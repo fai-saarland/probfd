@@ -28,17 +28,24 @@ set_target_properties(cplex::cplex PROPERTIES
 
 find_path(CPLEX_INCLUDE_DIRS
     NAMES
-    cplex.h
+    ilcplex/cplex.h
     HINTS
-    ${HINT_PATHS}
-    PATH_SUFFIXES
-    include/ilcplex
+    ${HINT_PATHS}/cplex/include
+    REQUIRED
 )
-target_include_directories(cplex::cplex INTERFACE ${CPLEX_INCLUDE_DIRS})
+find_path(CONCERT_INCLUDE_DIRS
+    NAMES
+    ilconcert/ilosys.h
+    HINTS
+    ${HINT_PATHS}/concert/include
+    REQUIRED
+)
+
+target_include_directories(cplex::cplex INTERFACE ${CPLEX_INCLUDE_DIRS} ${CONCERT_INCLUDE_DIRS})
 
 if(CPLEX_INCLUDE_DIRS)
     # Parse CPLEX version.
-    file(STRINGS ${CPLEX_INCLUDE_DIRS}/cpxconst.h CPLEX_VERSION_STR
+    file(STRINGS ${CPLEX_INCLUDE_DIRS}/ilcplex/cpxconst.h CPLEX_VERSION_STR
          REGEX "#define[ ]+CPX_VERSION[ ]+[0-9]+")
     string(REGEX MATCH "[0-9]+" CPLEX_VERSION_STR ${CPLEX_VERSION_STR})
     if(CPLEX_VERSION_STR)
@@ -147,7 +154,7 @@ foreach(CONFIG_ORIG ${IMPORTED_CONFIGURATIONS})
             NAMES
             cplex${CPLEX_VERSION_NO_DOTS}.dll
             HINTS
-            ${HINT_PATHS}/bin
+            ${HINT_PATHS}/cplex/bin
             PATH_SUFFIXES
             ${SUFFIXES_${CONFIG}}
         )
@@ -155,7 +162,7 @@ foreach(CONFIG_ORIG ${IMPORTED_CONFIGURATIONS})
             NAMES
             cplex${CPLEX_VERSION_NO_DOTS}
             HINTS
-            ${HINT_PATHS}/lib
+            ${HINT_PATHS}/cplex/lib
             PATH_SUFFIXES
             ${SUFFIXES_${CONFIG}}
         )
@@ -171,8 +178,8 @@ foreach(CONFIG_ORIG ${IMPORTED_CONFIGURATIONS})
             cplex${CPLEX_VERSION_NO_DOTS}
             cplex
             HINTS
-            ${HINT_PATHS}/bin
-            ${HINT_PATHS}/lib
+            ${HINT_PATHS}/cplex/bin
+            ${HINT_PATHS}/cplex/lib
             PATH_SUFFIXES
             ${SUFFIXES_${CONFIG}}
         )

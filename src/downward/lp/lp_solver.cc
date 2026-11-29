@@ -135,7 +135,7 @@ LPSolver::LPSolver(LPSolverType solver_type)
     switch (solver_type) {
     case LPSolverType::CPLEX:
 #ifdef HAS_CPLEX
-        pimpl = make_unique<CplexSolverInterface>();
+        pimpl = create_cplex_interface();
 #else
         missing_solver = "CPLEX";
 #endif
