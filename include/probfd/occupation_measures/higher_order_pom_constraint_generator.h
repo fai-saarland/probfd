@@ -19,7 +19,7 @@ namespace probfd::occupation_measures {
  * @brief Implements the optimal operator cost partitioning heuristic over a set
  * of PDBs.
  */
-class HigherOrderHPOMConstraintGenerator : public ConstraintGenerator {
+class HigherOrderPOMConstraintGenerator : public ConstraintGenerator {
     const int projection_size_;
 
     struct PatternInfo {
@@ -48,7 +48,7 @@ class HigherOrderHPOMConstraintGenerator : public ConstraintGenerator {
     std::vector<PatternInfo> infos_;
 
 public:
-    explicit HigherOrderHPOMConstraintGenerator(int projection_size);
+    explicit HigherOrderPOMConstraintGenerator(int projection_size);
 
     void initialize_constraints(
         const SharedProbabilisticTask& task,
@@ -67,12 +67,12 @@ private:
     std::vector<int> get_first_pattern() const;
 };
 
-class HigherOrderHPOMConstraintGeneratorFactory
+class HigherOrderPOMConstraintGeneratorFactory
     : public ConstraintGeneratorFactory {
     const int projection_size_;
 
 public:
-    explicit HigherOrderHPOMConstraintGeneratorFactory(int projection_size);
+    explicit HigherOrderPOMConstraintGeneratorFactory(int projection_size);
 
     std::unique_ptr<ConstraintGenerator> construct_constraint_generator(
         const SharedProbabilisticTask& task) override;

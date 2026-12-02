@@ -1,4 +1,4 @@
-#include "probfd/occupation_measures/hroc_constraint_generator.h"
+#include "probfd/occupation_measures/roc_constraint_generator.h"
 
 #include "probfd/occupation_measures/utils.h"
 
@@ -18,6 +18,7 @@
 #include "downward/utils/timer.h"
 
 #include "downward/state.h"
+#include "probfd/pmf.h"
 
 #include <cassert>
 #include <memory>
@@ -26,7 +27,7 @@ using namespace downward;
 
 namespace probfd::occupation_measures {
 
-void HROCConstraintGenerator::initialize_constraints(
+void ROCConstraintGenerator::initialize_constraints(
     const SharedProbabilisticTask& task,
     lp::LinearProgram& lp)
 {
@@ -58,28 +59,38 @@ void HROCConstraintGenerator::initialize_constraints(
     // Set up net change constraint offsets, one constraint per fact
     ncc_offsets_.reserve(num_variables);
 
+    auto& lp_variables = lp.get_variables();
+    auto& constraints = lp.get_constraints();
+
+    const std::size_t num_constraints = constraints.size();
+
     std::size_t offset = 0;
     for (const VariableProxy variable : variables) {
-        ncc_offsets_.push_back(offset);
+        ncc_offsets_.push_back(offset + num_constraints);
         offset += variable.get_domain_size();
     }
 
     const std::size_t num_facts = offset;
 
-    auto& lp_variables = lp.get_variables();
-    auto& constraints = lp.get_constraints();
+    constraints.reserve(num_constraints + num_facts);
 
-    constraints.resize(num_facts, lp::LPConstraint(0.0, inf));
+    for (const VariableProxy variable : variables) {
+        for (int d = 0; d != variable.get_domain_size(); ++d) {
+            constraints.emplace_back_with_name(
+                std::format("ncc_{}_{}", variable.get_id(), d),
+                lp::LPConstraint(0.0, inf));
+        }
+    }
 
     const auto flow_var_id = lp_variables.size();
 
-    assert(flow_var_id == operators.size());
+    assert(flow_var_id >= operators.size());
 
     // Insert flow absorption variable into goal fact constraints
     if (maxprob) {
-        lp_variables.emplace_back(0, 1, -1);
+        lp_variables.emplace_back_with_name("sink", 0, 1, -1);
     } else {
-        lp_variables.emplace_back(1, 1, 0);
+        lp_variables.emplace_back_with_name("sink", 1, 1, 0);
     }
 
     for (const auto [var, value] : goals) {
@@ -96,27 +107,38 @@ void HROCConstraintGenerator::initialize_constraints(
         const std::vector<int> pre =
             pasmt_to_vector(op.get_preconditions(), num_variables);
 
+        PMF<FactPair> ap_sp_probs;
+        PMF<FactPair> ac_probs;
+
         for (const ProbabilisticOutcomeProxy outcome : outcomes) {
             const value_t probability = outcome.get_probability();
 
             for (const auto& effect : outcome.get_effects()) {
                 const auto [var, val] = effect.get_fact();
 
-                auto var_constraints = constraints.begin() + ncc_offsets_[var];
-
                 // Always produces / Sometimes produces
-                var_constraints[val].insert(op_id, probability);
+                ap_sp_probs.add_probability({var, val}, probability);
 
                 if (const int pre_val = pre[var]; pre_val != -1) {
                     // Always consumes
-                    var_constraints[pre_val].insert(op_id, -probability);
+                    ac_probs.add_probability({var, pre_val}, probability);
                 }
             }
+        }
+
+        for (const auto [fact, prob] : ap_sp_probs) {
+            auto var_constraints = constraints.begin() + ncc_offsets_[fact.var];
+            var_constraints[fact.value].insert(op_id, prob);
+        }
+
+        for (const auto [fact, prob] : ac_probs) {
+            auto var_constraints = constraints.begin() + ncc_offsets_[fact.var];
+            var_constraints[fact.value].insert(op_id, -prob);
         }
     }
 }
 
-void HROCConstraintGenerator::update_constraints(
+void ROCConstraintGenerator::update_constraints(
     const State& state,
     lp::LPSolver& solver)
 {
@@ -127,7 +149,7 @@ void HROCConstraintGenerator::update_constraints(
     }
 }
 
-void HROCConstraintGenerator::reset_constraints(
+void ROCConstraintGenerator::reset_constraints(
     const State& state,
     lp::LPSolver& solver)
 {
@@ -139,10 +161,10 @@ void HROCConstraintGenerator::reset_constraints(
 }
 
 std::unique_ptr<ConstraintGenerator>
-HROCConstraintGeneratorFactory::construct_constraint_generator(
+ROCConstraintGeneratorFactory::construct_constraint_generator(
     const SharedProbabilisticTask&)
 {
-    return std::make_unique<HROCConstraintGenerator>();
+    return std::make_unique<ROCConstraintGenerator>();
 }
 
 } // namespace probfd::occupation_measures

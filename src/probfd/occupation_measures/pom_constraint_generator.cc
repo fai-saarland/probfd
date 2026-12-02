@@ -1,11 +1,13 @@
-#include "probfd/occupation_measures/hpom_constraint_generator.h"
+#include "probfd/occupation_measures/pom_constraint_generator.h"
 
 #include "probfd/occupation_measures/utils.h"
 
 #include "probfd/task_utils/task_properties.h"
+#include "probfd/utils/timed.h"
 
+#include "probfd/probabilistic_operator_space.h"
 #include "probfd/probabilistic_task.h"
-#include "probfd/termination_cost_function.h"
+#include "probfd/termination_costs.h"
 #include "probfd/value_type.h"
 
 #include "downward/lp/lp_solver.h"
@@ -14,13 +16,9 @@
 
 #include "downward/task_utils/task_properties.h"
 
-#include "downward/utils/system.h"
 #include "downward/utils/timer.h"
 
 #include "downward/state.h"
-#include "probfd/probabilistic_operator_space.h"
-#include "probfd/termination_costs.h"
-#include "probfd/utils/timed.h"
 
 #include <iostream>
 #include <memory>
@@ -65,20 +63,19 @@ std::vector<std::vector<value_t>> get_transition_probs_explicit(
 }
 } // namespace
 
-void HPOMConstraintGenerator::initialize_constraints(
+void POMConstraintGenerator::initialize_constraints(
     const SharedProbabilisticTask& task,
     lp::LinearProgram& lp)
 {
-    std::print(std::cout, "Initializing HPOM LP constraints... ");
     run_log_time(
         std::cout,
-        &HPOMConstraintGenerator::generate_hpom_lp,
+        &POMConstraintGenerator::generate_hpom_lp,
         to_refs(task),
         lp,
         offset_);
 }
 
-void HPOMConstraintGenerator::update_constraints(
+void POMConstraintGenerator::update_constraints(
     const State& state,
     lp::LPSolver& solver)
 {
@@ -89,7 +86,7 @@ void HPOMConstraintGenerator::update_constraints(
     }
 }
 
-void HPOMConstraintGenerator::reset_constraints(
+void POMConstraintGenerator::reset_constraints(
     const State& state,
     lp::LPSolver& solver)
 {
@@ -99,7 +96,7 @@ void HPOMConstraintGenerator::reset_constraints(
     }
 }
 
-void HPOMConstraintGenerator::generate_hpom_lp(
+void POMConstraintGenerator::generate_hpom_lp(
     const ProbabilisticTaskTuple& task,
     lp::LinearProgram& lp,
     std::vector<int>& offsets)
@@ -134,18 +131,18 @@ void HPOMConstraintGenerator::generate_hpom_lp(
 
     const auto num_ocm_vars = lp_variables.size();
 
-    assert(num_ocm_vars == operators.size());
+    assert(num_ocm_vars >= operators.size());
 
-    std::size_t offset = 0;
+    std::size_t offset = constraints.size();
     for (const VariableProxy variable : variables) {
         offsets.push_back(offset);
         offset += variable.get_domain_size();
     }
 
-    const std::size_t num_facts = offset;
+    const std::size_t num_constraints = offset;
 
     // One flow constraint for every state of every atomic projections
-    constraints.resize(num_facts, lp::LPConstraint(-inf, 0_vt));
+    constraints.resize(num_constraints, lp::LPConstraint(-inf, 0_vt));
 
     // Variable representing total inflow to artificial goal
     // Maximized in MaxProb, must be constant 1 for SSPs
@@ -257,7 +254,7 @@ void HPOMConstraintGenerator::generate_hpom_lp(
     }
 }
 
-void HPOMConstraintGenerator::generate_hpom_lp_with_ocm_variables(
+void POMConstraintGenerator::generate_hpom_lp_with_ocm_variables(
     const ProbabilisticTaskTuple& task,
     lp::LinearProgram& lp,
     std::vector<int>& offsets)
@@ -277,10 +274,10 @@ void HPOMConstraintGenerator::generate_hpom_lp_with_ocm_variables(
 }
 
 std::unique_ptr<ConstraintGenerator>
-HPOMConstraintGeneratorFactory::construct_constraint_generator(
+POMConstraintGeneratorFactory::construct_constraint_generator(
     const SharedProbabilisticTask&)
 {
-    return std::make_unique<HPOMConstraintGenerator>();
+    return std::make_unique<POMConstraintGenerator>();
 }
 
 } // namespace probfd::occupation_measures

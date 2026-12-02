@@ -32,7 +32,8 @@ OccupationMeasureHeuristic::OccupationMeasureHeuristic(
     auto& lp_variables = lp.get_variables();
 
     for (const auto& op : operators) {
-        lp_variables.emplace_back(
+        lp_variables.emplace_back_with_name(
+            std::format("ocm_{}", op.get_id()),
             0.0,
             lp.get_infinity(),
             cost_function.get_operator_cost(op.get_id()));

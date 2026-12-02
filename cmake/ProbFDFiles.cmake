@@ -152,10 +152,11 @@ create_library(
     NAME occupation_measures
     SOURCES
         probfd/occupation_measures/constraint_generator
-    probfd/occupation_measures/hpom_constraint_generator
-    probfd/occupation_measures/hroc_constraint_generator
-    probfd/occupation_measures/higher_order_hpom_constraint_generator
-    probfd/occupation_measures/pho_constraint_generator
+        probfd/occupation_measures/pom_constraint_generator
+        probfd/occupation_measures/roc_constraint_generator
+        probfd/occupation_measures/higher_order_pom_constraint_generator
+        probfd/occupation_measures/pho_constraint_generator
+        probfd/occupation_measures/union_constraint_generator
     DEPENDS
         probfd_core
         lp_based_heuristic

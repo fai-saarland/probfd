@@ -1,11 +1,10 @@
-#ifndef PROBFD_OCCUPATION_MEASURES_HROC_CONSTRAINT_GENERATOR_H
-#define PROBFD_OCCUPATION_MEASURES_HROC_CONSTRAINT_GENERATOR_H
+#ifndef PROBFD_OCCUPATION_MEASURES_HPOM_CONSTRAINT_GENERATOR_H
+#define PROBFD_OCCUPATION_MEASURES_HPOM_CONSTRAINT_GENERATOR_H
 
 #include "probfd/occupation_measures/constraint_generator.h"
 
 #include "probfd/fdr_types.h"
 
-#include <cstddef>
 #include <memory>
 #include <vector>
 
@@ -22,11 +21,12 @@ class LinearProgram;
 namespace probfd::occupation_measures {
 
 /**
- * @brief Implements the regrouped operator counting heuristic constraints
+ * @brief Implements the projection occupation measure constraints
  * \cite trevizan:etal:icaps-17 .
  */
-class HROCConstraintGenerator : public ConstraintGenerator {
-    std::vector<std::size_t> ncc_offsets_;
+class POMConstraintGenerator : public ConstraintGenerator {
+    std::vector<int> offset_;
+    mutable std::vector<int> reset_indices_;
 
 public:
     void initialize_constraints(
@@ -39,9 +39,19 @@ public:
     void reset_constraints(
         const downward::State& state,
         downward::lp::LPSolver& solver) final;
+
+    static void generate_hpom_lp(
+        const ProbabilisticTaskTuple& task,
+        downward::lp::LinearProgram& lp,
+        std::vector<int>& offsets);
+
+    static void generate_hpom_lp_with_ocm_variables(
+        const ProbabilisticTaskTuple& task,
+        downward::lp::LinearProgram& lp,
+        std::vector<int>& offsets);
 };
 
-class HROCConstraintGeneratorFactory : public ConstraintGeneratorFactory {
+class POMConstraintGeneratorFactory : public ConstraintGeneratorFactory {
 public:
     std::unique_ptr<ConstraintGenerator> construct_constraint_generator(
         const SharedProbabilisticTask& task) override;

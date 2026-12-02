@@ -27,6 +27,7 @@ namespace probfd::occupation_measures {
 class PHOConstraintGenerator : public ConstraintGenerator {
     pdbs::PPDBCollection pdbs_;
     bool use_saturated_costs;
+    std::size_t constraint_offset;
 
 public:
     explicit PHOConstraintGenerator(

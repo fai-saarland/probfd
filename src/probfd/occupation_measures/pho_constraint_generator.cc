@@ -30,6 +30,7 @@ PHOConstraintGenerator::PHOConstraintGenerator(
     bool use_saturated_costs)
     : pdbs_(std::move(pdbs))
     , use_saturated_costs(use_saturated_costs)
+    , constraint_offset(0)
 {
 }
 
@@ -43,6 +44,7 @@ void PHOConstraintGenerator::initialize_constraints(
     const double lp_infinity = lp.get_infinity();
 
     auto& lp_constraints = lp.get_constraints();
+    constraint_offset = lp_constraints.size();
 
     std::vector<std::set<int>> affected_vars;
     affected_vars.reserve(operators.size());
@@ -61,8 +63,11 @@ void PHOConstraintGenerator::initialize_constraints(
             cost_function.get_operator_cost(op.get_id());
     }
 
-    for (const auto& pdb : pdbs_) {
-        auto& pdb_constraint = lp_constraints.emplace_back(0.0, lp_infinity);
+    for (const auto [i, pdb] : std::views::enumerate(pdbs_)) {
+        auto& pdb_constraint = lp_constraints.emplace_back_with_name(
+            std::format("pho_{}", i),
+            0.0,
+            lp_infinity);
 
         if (use_saturated_costs) {
             ProjectionStateSpace state_space(
@@ -92,7 +97,9 @@ void PHOConstraintGenerator::update_constraints(
     lp::LPSolver& solver)
 {
     for (std::size_t i = 0; i != pdbs_.size(); ++i) {
-        solver.set_constraint_lower_bound(i, pdbs_[i]->lookup_estimate(state));
+        solver.set_constraint_lower_bound(
+            constraint_offset + i,
+            pdbs_[i]->lookup_estimate(state));
     }
 }
 

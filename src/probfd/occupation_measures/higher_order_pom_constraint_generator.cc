@@ -1,4 +1,4 @@
-#include "probfd/occupation_measures/higher_order_hpom_constraint_generator.h"
+#include "probfd/occupation_measures/higher_order_pom_constraint_generator.h"
 
 #include "probfd/task_utils/task_properties.h"
 
@@ -92,7 +92,7 @@ static bool next_partial_state(
     return false;
 }
 
-std::vector<int> HigherOrderHPOMConstraintGenerator::get_first_pattern() const
+std::vector<int> HigherOrderPOMConstraintGenerator::get_first_pattern() const
 {
     std::vector<int> pattern(projection_size_);
 
@@ -103,7 +103,7 @@ std::vector<int> HigherOrderHPOMConstraintGenerator::get_first_pattern() const
     return pattern;
 }
 
-int HigherOrderHPOMConstraintGenerator::PatternInfo::get_state_id(
+int HigherOrderPOMConstraintGenerator::PatternInfo::get_state_id(
     const std::vector<int>& state) const
 {
     int res = 0;
@@ -115,7 +115,7 @@ int HigherOrderHPOMConstraintGenerator::PatternInfo::get_state_id(
     return res;
 }
 
-int HigherOrderHPOMConstraintGenerator::PatternInfo::get_updated_id(
+int HigherOrderPOMConstraintGenerator::PatternInfo::get_updated_id(
     const std::vector<int>& pattern,
     const std::vector<int>& state,
     const std::vector<int>& pstate) const
@@ -134,7 +134,7 @@ int HigherOrderHPOMConstraintGenerator::PatternInfo::get_updated_id(
     return res;
 }
 
-int HigherOrderHPOMConstraintGenerator::PatternInfo::to_id(
+int HigherOrderPOMConstraintGenerator::PatternInfo::to_id(
     const std::vector<int>& pattern,
     const State& state) const
 {
@@ -147,13 +147,13 @@ int HigherOrderHPOMConstraintGenerator::PatternInfo::to_id(
     return id;
 }
 
-HigherOrderHPOMConstraintGenerator::HigherOrderHPOMConstraintGenerator(
+HigherOrderPOMConstraintGenerator::HigherOrderPOMConstraintGenerator(
     int projection_size)
     : projection_size_(projection_size)
 {
 }
 
-void HigherOrderHPOMConstraintGenerator::initialize_constraints(
+void HigherOrderPOMConstraintGenerator::initialize_constraints(
     const SharedProbabilisticTask& task,
     lp::LinearProgram& lp)
 {
@@ -337,7 +337,7 @@ void HigherOrderHPOMConstraintGenerator::initialize_constraints(
     std::println(std::cout, "Finished HO-POM LP setup after {}", timer());
 }
 
-void HigherOrderHPOMConstraintGenerator::update_constraints(
+void HigherOrderPOMConstraintGenerator::update_constraints(
     const State& state,
     lp::LPSolver& lp_solver)
 {
@@ -352,7 +352,7 @@ void HigherOrderHPOMConstraintGenerator::update_constraints(
     } while (next_pattern(state.size(), pattern));
 }
 
-void HigherOrderHPOMConstraintGenerator::reset_constraints(
+void HigherOrderPOMConstraintGenerator::reset_constraints(
     const State& state,
     lp::LPSolver& lp_solver)
 {
@@ -367,17 +367,17 @@ void HigherOrderHPOMConstraintGenerator::reset_constraints(
     } while (next_pattern(state.size(), pattern));
 }
 
-HigherOrderHPOMConstraintGeneratorFactory::
-    HigherOrderHPOMConstraintGeneratorFactory(int projection_size)
+HigherOrderPOMConstraintGeneratorFactory::
+    HigherOrderPOMConstraintGeneratorFactory(int projection_size)
     : projection_size_(projection_size)
 {
 }
 
 std::unique_ptr<ConstraintGenerator>
-HigherOrderHPOMConstraintGeneratorFactory::construct_constraint_generator(
+HigherOrderPOMConstraintGeneratorFactory::construct_constraint_generator(
     const SharedProbabilisticTask&)
 {
-    return std::make_unique<HigherOrderHPOMConstraintGenerator>(
+    return std::make_unique<HigherOrderPOMConstraintGenerator>(
         projection_size_);
 }
 

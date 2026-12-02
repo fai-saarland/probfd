@@ -26,6 +26,13 @@ public:
         return elements.emplace_back(std::forward<Args>(args)...);
     }
 
+    template <typename... Args>
+    T& emplace_back_with_name(std::string name, Args&&... args)
+    {
+        names.emplace_back(std::move(name));
+        return elements.emplace_back(std::forward<Args>(args)...);
+    }
+
     void push_back(const T& element)
     {
         elements.push_back(element);
