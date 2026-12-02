@@ -605,6 +605,10 @@ CplexSolverInterface::CplexSolverInterface()
             status);
     }
 
+#ifndef NDEBUG
+    CPX_CALL<CPXsetintparam>(env, CPX_PARAM_DATACHECK, CPX_ON);
+#endif
+
     CPX_CALL<CPXsetintparam>(env, CPX_PARAM_THREADS, 1);
     CPX_CALL<CPXsetintparam>(
         env,
