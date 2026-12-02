@@ -4,8 +4,9 @@
 
 #include "probfd/task_utils/task_properties.h"
 
+#include "probfd/probabilistic_operator_space.h"
 #include "probfd/probabilistic_task.h"
-#include "probfd/termination_cost_function.h"
+#include "probfd/termination_costs.h"
 #include "probfd/value_type.h"
 
 #include "downward/algorithms/named_vector.h"
@@ -14,15 +15,11 @@
 
 #include "downward/task_utils/task_properties.h"
 
-#include "downward/utils/system.h"
 #include "downward/utils/timer.h"
 
 #include "downward/state.h"
-#include "probfd/probabilistic_operator_space.h"
-#include "probfd/termination_costs.h"
 
 #include <cassert>
-#include <iostream>
 #include <memory>
 
 using namespace downward;
@@ -39,9 +36,8 @@ void HROCConstraintGenerator::initialize_constraints(
     const auto& goals = get_goal(task);
     const auto& term_costs = get_termination_costs(task);
 
-    const value_t term_cost = term_costs.get_non_goal_termination_cost();
-
-    if (term_cost != INFINITE_VALUE && term_cost != 1_vt) {
+    if (const value_t term_cost = term_costs.get_non_goal_termination_cost();
+        term_cost != INFINITE_VALUE && term_cost != 1_vt) {
         throw utils::UnsupportedError(
             "Termination costs beyond 1 (MaxProb) and +infinity (SSP) "
             "currently unsupported in hroc implementation.");
@@ -51,10 +47,6 @@ void HROCConstraintGenerator::initialize_constraints(
 
     ::task_properties::verify_no_axioms(axioms);
     task_properties::verify_no_conditional_effects(operators);
-
-    std::println(
-        std::cout,
-        "Initializing regrouped operator counting heuristic...");
 
     const utils::Timer timer;
 
@@ -122,8 +114,6 @@ void HROCConstraintGenerator::initialize_constraints(
             }
         }
     }
-
-    std::println(std::cout, "Finished ROC LP setup after {}", timer());
 }
 
 void HROCConstraintGenerator::update_constraints(
