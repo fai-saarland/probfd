@@ -31,7 +31,6 @@ struct TypedDefinition {
 
 class Scope {
     std::unordered_map<string, TypedDefinition> variables;
-    std::size_t total_stack_size = 0;
 
 public:
     void insert(const Context& context, std::pair<string, TypedDefinition> pair)
@@ -41,8 +40,6 @@ public:
                 "Variable '{}' is already defined in the current scope.",
                 pair.first);
         }
-
-        ++total_stack_size;
     }
 
     const TypedDefinition* get_typed_definition(const string& name) const
@@ -53,19 +50,12 @@ public:
 
         return nullptr;
     }
-
-    std::size_t get_total_stack_size() const
-    {
-        return total_stack_size;
-    }
 };
 } // namespace
 
 class DecorateContext : public Context {
     const plugins::Registry registry;
     std::deque<Scope> scopes;
-
-    std::size_t current_stack_index = 0;
 
 public:
     explicit DecorateContext(const plugins::RawRegistry& raw_registry)
@@ -82,7 +72,6 @@ public:
         scopes.back().insert(
             *this,
             {name, TypedDefinition{.type = &type, .definition = &definition}});
-        ++current_stack_index;
     }
 
     const TypedDefinition* get_typed_definition(const string& name) const
@@ -96,11 +85,6 @@ public:
         return nullptr;
     }
 
-    std::size_t get_current_stack_index() const
-    {
-        return current_stack_index;
-    }
-
     void enter_scope()
     {
         scopes.emplace_back();
@@ -108,7 +92,6 @@ public:
 
     void leave_scope()
     {
-        current_stack_index -= scopes.back().get_total_stack_size();
         scopes.pop_back();
     }
 
@@ -161,8 +144,7 @@ LetExpression::decorate(DecorateContext& context) const
         "Checking Let: {:n}",
         variable_definitions | views::keys);
 
-    std::vector<VariableDefinition> decorated_variable_definitions;
-    decorated_variable_definitions.reserve(variable_definitions.size());
+    std::list<VariableDefinition> decorated_variable_definitions;
 
     context.enter_scope();
 

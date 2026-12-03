@@ -5,6 +5,7 @@
 #include "language/parser/token.h"
 
 #include <any>
+#include <list>
 #include <memory>
 #include <string>
 #include <vector>
@@ -21,12 +22,12 @@ struct Declaration;
 namespace language::parser {
 
 class DecoratedLetExpression : public DecoratedExpression {
-    std::vector<VariableDefinition> decorated_variable_definitions;
+    std::list<VariableDefinition> decorated_variable_definitions;
     std::unique_ptr<DecoratedExpression> nested_value;
 
 public:
     DecoratedLetExpression(
-        std::vector<VariableDefinition> decorated_variable_definitions,
+        std::list<VariableDefinition> decorated_variable_definitions,
         std::unique_ptr<DecoratedExpression> nested_value);
 
     void
@@ -115,6 +116,8 @@ public:
 
 class DecoratedLocalIdentifierExpression : public DecoratedExpression {
     friend VariableDefinition;
+
+    friend void swap(VariableDefinition& lhs, VariableDefinition& rhs) noexcept;
 
     VariableDefinition* declaration;
 

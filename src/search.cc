@@ -232,7 +232,7 @@ void add_search_subcommand(argparse::ArgumentParser& arg_parser)
             "even features ultimately not used by the solver factory are "
             "constructed.")
         .flag()
-        .default_value(false);
+        .default_value(true);
 
     search_parser.add_argument("algorithm")
         .help(

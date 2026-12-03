@@ -33,6 +33,8 @@ struct VariableDefinition : public Declaration {
 
     VariableDefinition(VariableDefinition&& other) noexcept;
     VariableDefinition& operator=(VariableDefinition&& other) noexcept;
+
+    friend void swap(VariableDefinition& lhs, VariableDefinition& rhs) noexcept;
 };
 
 } // namespace language::parser

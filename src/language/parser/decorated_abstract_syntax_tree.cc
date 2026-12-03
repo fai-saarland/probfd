@@ -143,7 +143,7 @@ bool FunctionArgument::is_default_argument() const
 }
 
 DecoratedLetExpression::DecoratedLetExpression(
-    std::vector<VariableDefinition> decorated_variable_definitions,
+    std::list<VariableDefinition> decorated_variable_definitions,
     std::unique_ptr<DecoratedExpression> nested_value)
     : decorated_variable_definitions(std::move(decorated_variable_definitions))
     , nested_value(std::move(nested_value))

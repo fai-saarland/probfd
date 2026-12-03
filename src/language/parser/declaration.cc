@@ -23,6 +23,7 @@ VariableDefinition::VariableDefinition(
 
 VariableDefinition::VariableDefinition(VariableDefinition&& other) noexcept
     : Declaration(std::move(other.identifier))
+    , variable_expression(std::move(other.variable_expression))
     , usages(std::move(other.usages))
     , stack_index(other.stack_index)
 {
@@ -34,7 +35,8 @@ VariableDefinition::VariableDefinition(VariableDefinition&& other) noexcept
 VariableDefinition&
 VariableDefinition::operator=(VariableDefinition&& other) noexcept
 {
-    identifier = std::move(other.identifier);
+    Declaration::operator=(std::move(other));
+    variable_expression = std::move(other.variable_expression);
     usages = std::move(other.usages);
     stack_index = other.stack_index;
 
@@ -43,6 +45,22 @@ VariableDefinition::operator=(VariableDefinition&& other) noexcept
     }
 
     return *this;
+}
+
+void swap(VariableDefinition& lhs, VariableDefinition& rhs) noexcept
+{
+    std::swap(static_cast<Declaration&>(lhs), static_cast<Declaration&>(rhs));
+    std::swap(lhs.usages, rhs.usages);
+    std::swap(lhs.stack_index, rhs.stack_index);
+    std::swap(lhs.variable_expression, rhs.variable_expression);
+
+    for (DecoratedLocalIdentifierExpression* u : rhs.usages) {
+        u->declaration = &rhs;
+    }
+
+    for (DecoratedLocalIdentifierExpression* u : lhs.usages) {
+        u->declaration = &lhs;
+    }
 }
 
 } // namespace language::parser
