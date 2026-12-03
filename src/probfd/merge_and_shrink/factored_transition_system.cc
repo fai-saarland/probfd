@@ -183,7 +183,7 @@ void FactoredTransitionSystem::apply_label_mapping(
 
     for (size_t i = 0; std::cmp_less(i, combinable_index); ++i) {
         if (const auto& ts = factors[i].transition_system) {
-            ts->apply_equivalent_label_reduction(labels, label_mapping);
+            ts->apply_equivalent_label_reduction(label_mapping);
         }
     }
 
@@ -194,7 +194,7 @@ void FactoredTransitionSystem::apply_label_mapping(
 
     for (size_t i = combinable_index + 1; i < factors.size(); ++i) {
         if (const auto& ts = factors[i].transition_system) {
-            ts->apply_equivalent_label_reduction(labels, label_mapping);
+            ts->apply_equivalent_label_reduction(label_mapping);
         }
     }
 

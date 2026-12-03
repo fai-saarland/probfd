@@ -226,7 +226,6 @@ public:
         downward::utils::LogProxy& log);
 
     void apply_equivalent_label_reduction(
-        const Labels& labels,
         const std::vector<std::pair<int, std::vector<int>>>& label_mapping);
 
     void apply_non_equivalent_label_reduction(

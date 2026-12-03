@@ -208,7 +208,7 @@ struct SearchNodeInfos : StateProperties {
  */
 template <typename State, typename Action, bool UseInterval>
 class ExhaustiveDepthFirstSearch : public IterativeMDPAlgorithm<State, Action> {
-    using Base = ExhaustiveDepthFirstSearch::IterativeMDPAlgorithm;
+    using Base = typename ExhaustiveDepthFirstSearch::IterativeMDPAlgorithm;
 
     using MDPType = Base::MDPType;
     using HeuristicType = Base::HeuristicType;

@@ -93,7 +93,7 @@ class AcyclicValueIteration
           GoalStateExpansion,
           TerminalStateExpansion,
           PruneStateExpansion> {
-    using Base = AcyclicValueIteration::MDPAlgorithm;
+    using Base = typename AcyclicValueIteration::MDPAlgorithm;
 
     using PolicyType = Base::PolicyType;
     using MDPType = Base::MDPType;

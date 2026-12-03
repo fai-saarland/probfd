@@ -94,7 +94,7 @@ class TALRTDPImpl
           internal::PerStateInformation<
               quotients::QuotientAction<Action>,
               UseInterval>> {
-    using Base = TALRTDPImpl::HeuristicSearchBase;
+    using Base = typename TALRTDPImpl::HeuristicSearchBase;
 
     using AlgorithmValueType = Base::AlgorithmValueType;
 
@@ -235,7 +235,7 @@ private:
 
 template <typename State, typename Action, bool UseInterval>
 class TALRTDP : public MDPAlgorithm<State, Action> {
-    using Base = TALRTDP::MDPAlgorithm;
+    using Base = typename TALRTDP::MDPAlgorithm;
 
     using QuotientSystem = quotients::QuotientSystem<State, Action>;
     using QState = quotients::QuotientState<State, Action>;

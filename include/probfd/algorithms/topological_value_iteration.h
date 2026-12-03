@@ -67,7 +67,7 @@ struct Statistics {
  */
 template <typename State, typename Action, bool UseInterval = false>
 class TopologicalValueIteration : public IterativeMDPAlgorithm<State, Action> {
-    using Base = TopologicalValueIteration::MDPAlgorithm;
+    using Base = typename TopologicalValueIteration::MDPAlgorithm;
 
     using PolicyType = Base::PolicyType;
     using MDPType = Base::MDPType;

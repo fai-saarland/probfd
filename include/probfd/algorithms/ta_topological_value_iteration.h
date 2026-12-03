@@ -65,7 +65,8 @@ struct Statistics {
 template <typename State, typename Action, bool UseInterval = false>
 class TATopologicalValueIteration
     : public IterativeMDPAlgorithm<State, Action> {
-    using Base = TATopologicalValueIteration::MDPAlgorithm;
+    using Base =
+        TATopologicalValueIteration::IterativeMDPAlgorithm::MDPAlgorithm;
 
     using MDPType = Base::MDPType;
     using HeuristicType = Base::HeuristicType;

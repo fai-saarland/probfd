@@ -3,7 +3,9 @@
 
 #include <cassert>
 #include <memory>
+#include <type_traits>
 #include <vector>
+#include <version>
 
 namespace probfd::storage {
 
@@ -24,7 +26,10 @@ public:
     }
 
     template <typename T>
+#if defined(__cpp_lib_is_implicit_lifetime) &&\
+    __cpp_lib_is_implicit_lifetime >= 202302L
         requires std::is_implicit_lifetime_v<T>
+#endif
     T* allocate(const std::size_t elements)
     {
         const std::size_t size = elements * sizeof(T);

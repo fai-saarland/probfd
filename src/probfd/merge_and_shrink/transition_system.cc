@@ -490,7 +490,6 @@ void TransitionSystem::apply_abstraction(
 }
 
 void TransitionSystem::apply_equivalent_label_reduction(
-    const Labels& labels,
     const vector<pair<int, vector<int>>>& label_mapping)
 {
     /*
@@ -512,8 +511,6 @@ void TransitionSystem::apply_equivalent_label_reduction(
             label_to_local_label[old_label] = -1;
         }
     }
-
-    assert(is_valid(labels));
 }
 
 void TransitionSystem::apply_non_equivalent_label_reduction(

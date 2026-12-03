@@ -74,7 +74,7 @@ private:
  */
 template <typename State, typename Action>
 class IDual : public MDPAlgorithm<State, Action> {
-    using Base = IDual::MDPAlgorithm;
+    using Base = typename IDual::MDPAlgorithm;
 
     using MDPType = Base::MDPType;
     using HeuristicType = Base::HeuristicType;

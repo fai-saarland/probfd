@@ -112,19 +112,48 @@ bool contains_facts(const R& facts, const CartesianSet& cartesian_set)
     });
 }
 
+template <typename R>
+struct CustomFilterWrapper {
+    R view;
+};
+
 } // namespace downward
+
+template <typename R>
+struct std::formatter<downward::CustomFilterWrapper<R>> {
+    std::range_formatter<std::ranges::range_value_t<R>> underlying_;
+
+    constexpr formatter() {
+        underlying_.set_brackets("{", "}");
+    }
+
+    template <class ParseContext>
+    constexpr ParseContext::iterator parse(ParseContext& ctx)
+    {
+        return underlying_.parse(ctx);
+    }
+
+    template <typename FmtContext>
+    FmtContext::iterator
+    format(
+        const downward::CustomFilterWrapper<R>& wrapper,
+        FmtContext& ctx) const
+    {
+        auto view_copy = wrapper.view; // Copy to enable constness of wrapper
+        return underlying_.format(view_copy, ctx);
+    }
+};
 
 template <>
 struct std::formatter<downward::CartesianSet> {
     using R = decltype(std::declval<const downward::Bitset&>().set_indices());
 
-    std::range_formatter<R> underlying_;
+    std::range_formatter<downward::CustomFilterWrapper<R>> underlying_;
 
     constexpr formatter()
     {
         underlying_.set_brackets("", "");
         underlying_.set_separator(" x ");
-        underlying_.underlying().set_brackets("{", "}");
     }
 
     template <class ParseContext>
@@ -140,8 +169,11 @@ struct std::formatter<downward::CartesianSet> {
     FmtContext::iterator
     format(const downward::CartesianSet& t, FmtContext& ctx) const
     {
-        auto r = t.domain_subsets |
-                 std::views::transform(&downward::Bitset::set_indices);
+        auto wrap = [](const auto& bitset){
+            return downward::CustomFilterWrapper{bitset.set_indices()};
+        };
+
+        auto r = t.domain_subsets | std::views::transform(wrap);
         return underlying_.format(r, ctx);
     }
 };

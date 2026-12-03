@@ -323,8 +323,9 @@ template <typename State, typename Action, typename StateInfoT>
 class HeuristicSearchAlgorithm
     : public IterativeMDPAlgorithm<State, Action>
     , public HeuristicSearchBase<State, Action, StateInfoT> {
-    using AlgorithmBase = HeuristicSearchAlgorithm::MDPAlgorithm;
-    using HSBase = HeuristicSearchAlgorithm::HeuristicSearchBase;
+    using AlgorithmBase =
+        HeuristicSearchAlgorithm::IterativeMDPAlgorithm::MDPAlgorithm;
+    using HSBase = typename HeuristicSearchAlgorithm::HeuristicSearchBase;
 
 public:
     using LPMFType = HSBase::LPMFType;

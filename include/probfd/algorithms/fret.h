@@ -136,7 +136,7 @@ class FRET
     using State = RemoveQType<QState>;
     using Action = RemoveQType<QAction>;
 
-    using Base = FRET::MDPAlgorithm;
+    using Base = typename FRET::MDPAlgorithm;
 
     using PolicyType = Base::PolicyType;
     using MDPType = Base::MDPType;

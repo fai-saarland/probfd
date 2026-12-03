@@ -1,6 +1,7 @@
 #ifndef LANGUAGE_PARSER_DECLARATION_H
 #define LANGUAGE_PARSER_DECLARATION_H
 
+#include <limits>
 #include <memory>
 #include <string>
 #include <vector>

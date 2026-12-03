@@ -93,7 +93,7 @@ class HeuristicDepthFirstSearch
           State,
           Action,
           internal::PerStateInformation<Action, UseInterval>> {
-    using Base = HeuristicDepthFirstSearch::HeuristicSearchAlgorithm;
+    using Base = typename HeuristicDepthFirstSearch::HeuristicSearchAlgorithm;
 
 public:
     using StateInfo = Base::StateInfo;

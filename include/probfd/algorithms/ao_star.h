@@ -41,7 +41,7 @@ class AOStar
           State,
           Action,
           PerStateInformation<Action, UseInterval, true>> {
-    using Base = AOStar::AOBase;
+    using Base = typename AOStar::AOBase;
 
     friend Base;
 

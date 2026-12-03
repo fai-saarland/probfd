@@ -80,7 +80,7 @@ class TADFHSImpl
           internal::PerStateInformation<
               quotients::QuotientAction<Action>,
               UseInterval>> {
-    using Base = TADFHSImpl::HeuristicSearchBase;
+    using Base = typename TADFHSImpl::HeuristicSearchBase;
 
     using AlgorithmValueType = Base::AlgorithmValueType;
 
@@ -251,7 +251,7 @@ private:
 
 template <typename State, typename Action, bool UseInterval>
 class TADepthFirstHeuristicSearch : public MDPAlgorithm<State, Action> {
-    using Base = TADepthFirstHeuristicSearch::MDPAlgorithm;
+    using Base = typename TADepthFirstHeuristicSearch::MDPAlgorithm;
 
     using PolicyType = Base::PolicyType;
     using MDPType = Base::MDPType;

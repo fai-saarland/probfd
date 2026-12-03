@@ -44,7 +44,7 @@ class ExhaustiveAOSearch
           State,
           Action,
           internal::PerStateInformation<Action, UseInterval>> {
-    using Base = ExhaustiveAOSearch::AOBase;
+    using Base = typename ExhaustiveAOSearch::AOBase;
 
     friend Base;
 

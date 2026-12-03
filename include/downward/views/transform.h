@@ -4,6 +4,7 @@
 #include "downward/views/utils.h"
 
 #include <concepts>
+#include <functional>
 #include <ranges>
 #include <type_traits>
 

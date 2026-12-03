@@ -23,6 +23,7 @@ constexpr auto bind_back(Args&&... args)
 
 #else
 
+#include <functional>
 #include <type_traits>
 
 namespace probfd {

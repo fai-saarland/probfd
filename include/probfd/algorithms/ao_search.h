@@ -92,7 +92,7 @@ template <typename State, typename Action, typename StateInfo>
 class AOBase
     : public heuristic_search::
           HeuristicSearchAlgorithm<State, Action, StateInfo> {
-    using Base = AOBase::HeuristicSearchAlgorithm;
+    using Base = typename AOBase::HeuristicSearchAlgorithm;
 
 protected:
     using MDPType = Base::MDPType;

@@ -136,7 +136,7 @@ class LRTDP
           State,
           Action,
           internal::PerStateInformation<Action, UseInterval>> {
-    using Base = LRTDP::HeuristicSearchAlgorithm;
+    using Base = typename LRTDP::HeuristicSearchAlgorithm;
 
     using AlgorithmValueType = Base::AlgorithmValueType;
 

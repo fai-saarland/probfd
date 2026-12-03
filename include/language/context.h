@@ -46,6 +46,7 @@ public:
     void error(std::format_string<Args...> text, Args&&... args) const
     {
         error(std::format(std::move(text), std::forward<Args>(args)...));
+        abort();
     }
 
     template <typename... Args>

@@ -60,7 +60,7 @@ struct Statistics {
  */
 template <typename State, typename Action>
 class IntervalIteration : public MDPAlgorithm<State, Action> {
-    using Base = IntervalIteration::MDPAlgorithm;
+    using Base = typename IntervalIteration::MDPAlgorithm;
 
     using MDPType = Base::MDPType;
     using HeuristicType = Base::HeuristicType;

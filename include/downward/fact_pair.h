@@ -60,11 +60,12 @@ struct std::formatter<downward::FactPair, Char> {
     template <class ParseContext>
     constexpr typename ParseContext::iterator parse(ParseContext& ctx)
     {
-        if (*ctx.begin() == 'a') {
+        if (ctx.begin() != ctx.end() && *ctx.begin() == 'a') {
             underlying_.set_brackets("", "");
             underlying_.set_separator(" -> ");
 
-            if (auto it = std::next(ctx.begin()); *it == '}') {
+            if (auto it = std::next(ctx.begin());
+                it != ctx.end() && *it == '}') {
                 return it;
             }
 
