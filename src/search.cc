@@ -83,7 +83,7 @@ static std::unique_ptr<Expression> insert_definitions(
 {
     std::ifstream fs(definitions_file);
     try {
-        auto defs = json::read<std::map<std::string, std::string>>(fs);
+        auto defs = json::read<std::vector<std::pair<std::string, std::string>>>(fs);
         parsed = construct_let(std::move(parsed), defs);
     } catch (std::invalid_argument& e) {
         throw InputError(
