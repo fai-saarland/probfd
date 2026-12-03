@@ -123,7 +123,7 @@ public:
 class HOHPOMFactoryFeature : public SharedTypedFeature<TaskHeuristicFactory> {
 public:
     HOHPOMFactoryFeature()
-        : TypedFeature("ho_hpom")
+        : TypedFeature("hpom_ho")
     {
         document_title("Higher-Order Projection Occupation Measure Heuristic");
         document_synopsis(
@@ -167,7 +167,7 @@ public:
 class HPHOFactoryFeature : public SharedTypedFeature<TaskHeuristicFactory> {
 public:
     HPHOFactoryFeature()
-        : TypedFeature("pho")
+        : TypedFeature("hpho")
     {
         document_title("Post-hoc Optimization Heuristic");
 
@@ -204,7 +204,7 @@ public:
 class HSPHOFactoryFeature : public SharedTypedFeature<TaskHeuristicFactory> {
 public:
     HSPHOFactoryFeature()
-        : TypedFeature("spho")
+        : TypedFeature("hspho")
     {
         document_title("Saturated Post-hoc Optimization Heuristic");
 
