@@ -1,4 +1,18 @@
 {
-  "st": "pshrink_bisimulation()",
-  "too": "tailao(heuristic=pa_merge_and_shrink(merge_strategy=pmerge_sccs_selector(merge_selector=pscore_based_filtering([psf_miasm(shrink_strategy=st), psingle_random()])), shrink_strategy=st))"
+    "pgen": "psystematic(pattern_max_size=2)",
+    "a": "45",
+    "report_threshold": "500000",
+    "search_blind": "tailao(report_epsilon=report_threshold, heuristic=blind_heuristic())",
+    "search_hroc": "tailao(report_epsilon=report_threshold, heuristic=hroc())",
+    "search_hpom": "tailao(report_epsilon=report_threshold, heuristic=hpom())",
+    "search_hpho": "tailao(report_epsilon=report_threshold, heuristic=hpho(patterns=pgen))",
+    "search_hspho": "tailao(report_epsilon=report_threshold, heuristic=hspho(patterns=pgen))",
+    "search_ocm": "tailao(report_epsilon=report_threshold, heuristic=hocm(constraints=union_constraints([roc_constraints(), spho_constraints(patterns=pgen)])))",
+    "search_ocp": "tailao(report_epsilon=report_threshold, heuristic=ocp_heuristic(patterns=pgen))",
+    "search_scp_desc": "tailao(report_epsilon=500000, heuristic=scp_heuristic(patterns=psystematic(pattern_max_size=2), order=pattern_collection_sorter_size_descending()))",
+    "search_scp_random": "tailao(report_epsilon=500000, heuristic=scp_heuristic(patterns=psystematic(pattern_max_size=2), order=pattern_collection_sorter_random(rng=seeded_rng(random_seed=a))))",
+    "search_ucp": "tailao(report_epsilon=report_threshold, heuristic=ucp_heuristic(patterns=pgen))",
+    "search_cucp": "tailao(report_epsilon=report_threshold, heuristic=cucp_heuristic(patterns=pgen))",
+    "search_gzocp": "tailao(report_epsilon=report_threshold, heuristic=gzocp_heuristic(patterns=pgen))",
+    "search_can": "tailao(report_epsilon=report_threshold, heuristic=ppdbs(patterns=pgen))"
 }
