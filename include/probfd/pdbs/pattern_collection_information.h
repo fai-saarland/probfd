@@ -38,9 +38,6 @@ class PatternCollectionInformation {
     // for creation if missing
     heuristics::BlindHeuristic<StateRank> h;
 
-    void create_pdbs_if_missing();
-    void create_pattern_cliques_if_missing();
-
 public:
     PatternCollectionInformation(
         SharedProbabilisticTask task,
@@ -64,6 +61,13 @@ public:
     PPDBCollection& get_pdbs();
     std::vector<PatternSubCollection>& get_subcollections();
     std::shared_ptr<SubCollectionFinder> get_subcollection_finder();
+
+private:
+    void create_pdbs_if_missing();
+    void create_pdbs();
+
+    void create_pattern_cliques_if_missing();
+    void create_pattern_cliques();
 };
 
 } // namespace probfd::pdbs
