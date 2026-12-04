@@ -32,6 +32,9 @@ PHOConstraintGenerator::PHOConstraintGenerator(
     , use_saturated_costs(use_saturated_costs)
     , constraint_offset(0)
 {
+    unsolvable_constraints.emplace_back_with_name(
+        "unsolvable",
+        lp::LPConstraint(1, 2));
 }
 
 void PHOConstraintGenerator::initialize_constraints(
@@ -58,10 +61,14 @@ void PHOConstraintGenerator::initialize_constraints(
 
     std::vector<value_t> operator_costs(operators.size());
 
-    for (const ProbabilisticOperatorProxy op : operators) {
-        operator_costs[op.get_id()] =
-            cost_function.get_operator_cost(op.get_id());
+    if (!use_saturated_costs) {
+        for (const ProbabilisticOperatorProxy op : operators) {
+            operator_costs[op.get_id()] =
+                cost_function.get_operator_cost(op.get_id());
+        }
     }
+
+    std::set<int> dead_operator_ids;
 
     for (const auto [i, pdb] : std::views::enumerate(pdbs_)) {
         auto& pdb_constraint = lp_constraints.emplace_back_with_name(
@@ -82,13 +89,32 @@ void PHOConstraintGenerator::initialize_constraints(
 
         for (const ProbabilisticOperatorProxy op : operators) {
             const int op_id = op.get_id();
-            const auto cost = operator_costs[op.get_id()];
+            const auto cost = operator_costs[op_id];
+
+            // This operator is dead, omit it.
+            if (cost == -INFINITE_VALUE) {
+                dead_operator_ids.insert(op_id);
+                continue;
+            }
+
             const bool affects_pdb = utils::have_common_element(
                 pdb->get_pattern(),
                 affected_vars[op_id]);
 
-            pdb_constraint.insert(op_id, affects_pdb ? cost : 0.0);
+            if (affects_pdb) {
+                pdb_constraint.insert(op_id, cost);
+            }
         }
+    }
+
+    // Set occupation measures of dead operators to zero.
+    for (int dead_operator_id : dead_operator_ids) {
+        auto& dead_constraint = lp_constraints.emplace_back_with_name(
+            std::format("dead_{}", dead_operator_id),
+            -lp_infinity,
+            0.0);
+
+        dead_constraint.insert(dead_operator_id, 1);
     }
 }
 
@@ -97,9 +123,14 @@ void PHOConstraintGenerator::update_constraints(
     lp::LPSolver& solver)
 {
     for (std::size_t i = 0; i != pdbs_.size(); ++i) {
-        solver.set_constraint_lower_bound(
-            constraint_offset + i,
-            pdbs_[i]->lookup_estimate(state));
+        const auto estimate = pdbs_[i]->lookup_estimate(state);
+
+        if (estimate == INFINITE_VALUE) {
+            solver.add_temporary_constraints(unsolvable_constraints);
+            return;
+        }
+
+        solver.set_constraint_lower_bound(constraint_offset + i, estimate);
     }
 }
 
