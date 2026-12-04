@@ -132,13 +132,15 @@ static auto construct_solver(const argparse::ArgumentParser& parser)
     register_definitions(raw_registry);
 
     // Type check
-    const std::unique_ptr<DecoratedExpression> decorated =
+    std::unique_ptr<DecoratedExpression> decorated =
         parsed->decorate(raw_registry);
 
     // Remove unused definitions if enabled
     if (parser.get<bool>("--ignore-unused-definitions")) {
-        if (const auto defs = decorated->prune_unused_definitions();
-            !defs.empty()) {
+        const auto defs = decorated->prune_unused_definitions();
+        decorated = compress(std::move(decorated));
+
+        if (!defs.empty()) {
             std::println(
                 std::cout,
                 "Removed unused variables from feature expression: {}",

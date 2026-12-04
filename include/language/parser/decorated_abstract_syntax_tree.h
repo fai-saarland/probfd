@@ -33,19 +33,20 @@ public:
     void
     prune_unused_definitions(std::vector<VariableDefinition>& defs) override;
 
-    void remove_variable_usages() override;
-
     std::any construct(ConstructContext& context) const override;
 
     void print(std::ostream& out, std::size_t indent, bool print_default_args)
         const override;
+
+    void remove_variable_usages() override;
+
+    DecoratedExpression* compress() override;
 };
 
-class FunctionArgument {
+struct FunctionArgument {
     std::unique_ptr<DecoratedExpression> value;
     bool is_default;
 
-public:
     FunctionArgument(
         std::unique_ptr<DecoratedExpression> value,
         bool is_default);
@@ -68,12 +69,14 @@ public:
         std::vector<std::pair<std::string, FunctionArgument>>&& arguments,
         std::string unparsed_config);
 
-    void remove_variable_usages() override;
-
     std::any construct(ConstructContext& context) const override;
 
     void print(std::ostream& out, std::size_t indent, bool print_default_args)
         const override;
+
+    void remove_variable_usages() override;
+
+    DecoratedExpression* compress() override;
 };
 
 class DecoratedListExpression : public DecoratedExpression {
@@ -82,8 +85,6 @@ class DecoratedListExpression : public DecoratedExpression {
 public:
     explicit DecoratedListExpression(
         std::vector<std::unique_ptr<DecoratedExpression>>&& elements);
-
-    void remove_variable_usages() override;
 
     std::any construct(ConstructContext& context) const override;
 
@@ -95,6 +96,10 @@ public:
     {
         return elements;
     }
+
+    void remove_variable_usages() override;
+
+    DecoratedExpression* compress() override;
 };
 
 class DecoratedUnaryExpression : public DecoratedExpression {
@@ -106,12 +111,14 @@ public:
         Token token,
         std::unique_ptr<DecoratedExpression> operand);
 
-    void remove_variable_usages() override;
-
     std::any construct(ConstructContext& context) const override;
 
     void print(std::ostream& out, std::size_t indent, bool print_default_args)
         const override;
+
+    void remove_variable_usages() override;
+
+    DecoratedExpression* compress() override;
 };
 
 class DecoratedLocalIdentifierExpression : public DecoratedExpression {
@@ -125,12 +132,14 @@ public:
     explicit DecoratedLocalIdentifierExpression(
         VariableDefinition& declaration);
 
-    void remove_variable_usages() override;
-
     std::any construct(ConstructContext& context) const override;
 
     void print(std::ostream& out, std::size_t indent, bool print_default_args)
         const override;
+
+    void remove_variable_usages() override;
+
+    DecoratedExpression* compress() override;
 };
 
 class DecoratedBoolLiteralExpression : public DecoratedExpression {
@@ -204,12 +213,14 @@ public:
         const plugins::Type& from_type,
         const plugins::Type& to_type);
 
-    void remove_variable_usages() override;
-
     std::any construct(ConstructContext& context) const override;
 
     void print(std::ostream& out, std::size_t indent, bool print_default_args)
         const override;
+
+    void remove_variable_usages() override;
+
+    DecoratedExpression* compress() override;
 };
 
 } // namespace language::parser

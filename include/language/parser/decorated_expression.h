@@ -9,7 +9,7 @@
 namespace language::parser {
 class ConstructContext;
 struct VariableDefinition;
-}
+} // namespace language::parser
 
 namespace language::parser {
 
@@ -25,16 +25,24 @@ public:
     {
     }
 
-    virtual void remove_variable_usages()
-    {
-    }
-
     virtual std::any construct(ConstructContext& context) const = 0;
 
     virtual void
     print(std::ostream& out, std::size_t indent, bool print_default_args)
         const = 0;
+
+    virtual void remove_variable_usages()
+    {
+    }
+
+    virtual DecoratedExpression* compress()
+    {
+        return this;
+    }
 };
+
+std::unique_ptr<DecoratedExpression>
+compress(std::unique_ptr<DecoratedExpression> expr);
 
 } // namespace language::parser
 #endif

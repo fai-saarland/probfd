@@ -119,6 +119,17 @@ std::any DecoratedExpression::construct() const
     return construct(context);
 }
 
+std::unique_ptr<DecoratedExpression>
+compress(std::unique_ptr<DecoratedExpression> expr)
+{
+    auto* p = expr->compress();
+    if (p != expr.get()) {
+        expr.reset(p);
+    }
+
+    return std::move(expr);
+}
+
 FunctionArgument::FunctionArgument(
     std::unique_ptr<DecoratedExpression> value,
     bool is_default)
@@ -176,6 +187,15 @@ void DecoratedLetExpression::remove_variable_usages()
     for (const auto& declaration : decorated_variable_definitions) {
         declaration.variable_expression->remove_variable_usages();
     }
+}
+
+DecoratedExpression* DecoratedLetExpression::compress()
+{
+    if (decorated_variable_definitions.empty()) {
+        return nested_value.release();
+    }
+
+    return this;
 }
 
 std::any DecoratedLetExpression::construct(ConstructContext& context) const
@@ -255,6 +275,18 @@ void DecoratedFunctionCallExpression::remove_variable_usages()
     }
 }
 
+DecoratedExpression* DecoratedFunctionCallExpression::compress()
+{
+    for (auto& arg : arguments | views::values) {
+        auto* p = arg.value->compress();
+        if (p != arg.value.get()) {
+            arg.value.reset(p);
+        }
+    }
+
+    return this;
+}
+
 std::any
 DecoratedFunctionCallExpression::construct(ConstructContext& context) const
 {
@@ -320,6 +352,18 @@ void DecoratedListExpression::remove_variable_usages()
     }
 }
 
+DecoratedExpression* DecoratedListExpression::compress()
+{
+    for (auto& el : elements) {
+        auto* p = el->compress();
+        if (p != el.get()) {
+            el.reset(p);
+        }
+    }
+
+    return this;
+}
+
 std::any DecoratedListExpression::construct(ConstructContext& context) const
 {
     TraceBlock _(context, "Constructing list");
@@ -368,6 +412,15 @@ void DecoratedUnaryExpression::remove_variable_usages()
     operand->remove_variable_usages();
 }
 
+DecoratedExpression* DecoratedUnaryExpression::compress()
+{
+    auto* p = operand->compress();
+    if (p != operand.get()) {
+        operand.reset(p);
+    }
+    return this;
+}
+
 std::any DecoratedUnaryExpression::construct(ConstructContext& context) const
 {
     std::any operand_value = operand->construct(context);
@@ -402,6 +455,11 @@ void DecoratedLocalIdentifierExpression::remove_variable_usages()
     const auto it = std::ranges::find(declaration->usages, this);
     assert(it != declaration->usages.end());
     declaration->usages.erase(it);
+}
+
+DecoratedExpression* DecoratedLocalIdentifierExpression::compress()
+{
+    return this;
 }
 
 std::any
@@ -633,6 +691,15 @@ DecoratedConvertExpression::DecoratedConvertExpression(
 void DecoratedConvertExpression::remove_variable_usages()
 {
     value->remove_variable_usages();
+}
+
+DecoratedExpression* DecoratedConvertExpression::compress()
+{
+    auto* p = value->compress();
+    if (p != value.get()) {
+        value.reset(p);
+    }
+    return this;
 }
 
 std::any DecoratedConvertExpression::construct(ConstructContext& context) const
