@@ -3,7 +3,6 @@ import os
 import sys
 
 from . import __version__
-from . import aliases
 from . import arguments
 from . import cleanup
 from . import limits
@@ -20,10 +19,6 @@ def main():
 
     if args.version:
         print(__version__)
-        sys.exit()
-
-    if args.show_aliases:
-        aliases.show_aliases()
         sys.exit()
 
     if args.cleanup:

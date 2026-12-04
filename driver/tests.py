@@ -12,7 +12,6 @@ import pytest
 
 from . import limits
 from . import returncodes
-from .aliases import ALIASES
 from .arguments import EXAMPLES
 from .call import check_call
 from .run_components import get_executable, REL_SEARCH_PATH
@@ -38,17 +37,6 @@ def test_commandline_args():
         parameters = [x.strip('"') for x in cmd]
         run_driver(parameters)
 
-
-def test_aliases():
-    for alias, config in ALIASES.items():
-        parameters = ["--alias", alias, "output.sas"]
-        run_driver(parameters)
-
-
-def test_show_aliases():
-    run_driver(["--show-aliases"])
-
-
 def _convert_to_standalone_config(config):
     replacements = [
         ("H_COST_TRANSFORM", "no_transform()"),
@@ -60,7 +48,6 @@ def _convert_to_standalone_config(config):
             part = part.replace(before, after)
         config[index] = part
     return config
-
 
 def _run_search(config):
     check_call(

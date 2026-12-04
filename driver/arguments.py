@@ -3,7 +3,6 @@ import os.path
 import re
 import sys
 
-from . import aliases
 from . import returncodes
 from . import util
 
@@ -51,8 +50,6 @@ EXAMPLES = [
     ("Translate and run no search:",
      ["--translate",
       "misc/tests/benchmarks/gripper/prob01.pddl"]),
-    ("Run predefined configuration on translated task:",
-     ["--alias", "my-alias-config", "output.sas"]),
     ("Run the search component in debug mode (with assertions enabled):",
      ["--debug", "output.sas", "--search", '"ilao()"']),
     ("Pass options to translator and search components:",
@@ -347,9 +344,6 @@ def parse_args():
     help_options.add_argument(
         "-v", "--version", action="store_true",
         help="print version number and exit")
-    help_options.add_argument(
-        "--show-aliases", action="store_true",
-        help="show the known aliases (see --alias) and exit")
 
     components = parser.add_argument_group(
         title=("driver options selecting the planner components to be run\n"
@@ -372,9 +366,6 @@ def parse_args():
 
     driver_other = parser.add_argument_group(
         title="other driver options")
-    driver_other.add_argument(
-        "--alias",
-        help="run a config with an alias (e.g. seq-sat-lama-2011)")
     driver_other.add_argument(
         "--build",
         help="absolute or relative path to a directory holding the planner "
@@ -461,22 +452,11 @@ def parse_args():
 
     _split_planner_args(parser, args)
 
-    _check_mutex_args(parser, [
-        ("--alias", args.alias is not None),
-        ("options for search component", bool(args.search_options))])
-
     _set_translator_output_options(parser, args)
 
     _convert_limits_to_ints(parser, args)
 
-    if args.alias:
-        try:
-            aliases.set_options_for_alias(args.alias, args)
-        except KeyError:
-            print_usage_and_exit_with_driver_input_error(
-                parser, "unknown alias: %r" % args.alias)
-
-    if not args.version and not args.show_aliases and not args.cleanup:
+    if not args.version and not args.cleanup:
         _set_components_and_inputs(parser, args)
         if "translate" not in args.components or "search" not in args.components:
             args.keep_sas_file = True
