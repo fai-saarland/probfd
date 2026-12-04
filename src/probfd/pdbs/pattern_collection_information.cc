@@ -3,6 +3,8 @@
 #include "probfd/pdbs/probability_aware_pattern_database.h"
 #include "probfd/pdbs/trivial_finder.h"
 
+#include "probfd/utils/timed.h"
+
 #include "probfd/probabilistic_task.h"
 #include "probfd/termination_cost_function.h"
 
@@ -42,7 +44,9 @@ PatternCollectionInformation::PatternCollectionInformation(
 
     const auto pdbs = det_info.get_pdbs();
 
-    if (!pdbs) { return; }
+    if (!pdbs) {
+        return;
+    }
 
     for (size_t i = 0; i != pdbs->size(); ++i) {
         auto& dpdb = *(*pdbs)[i];
@@ -89,54 +93,49 @@ PatternCollectionInformation::PatternCollectionInformation(
 
 void PatternCollectionInformation::create_pdbs_if_missing()
 {
+    if (pdbs_.size() != patterns_.size()) {
+        print(std::cout, "Computing PDBs for pattern collection... ");
+        run_log_time(
+            std::cout,
+            &PatternCollectionInformation::create_pdbs,
+            *this);
+    }
+}
+
+void PatternCollectionInformation::create_pdbs()
+{
     const auto& variables = get_variables(task_);
     const auto& init_vals = get_init(task_);
 
-    if (pdbs_.size() != patterns_.size()) {
-        assert(pdbs_.empty());
+    assert(pdbs_.empty());
 
-            println(std::cout, "Computing PDBs for pattern collection...");
-
-
-        utils::Timer timer;
-
-        for (const Pattern& pattern : patterns_) {
-            auto& pdb = pdbs_.emplace_back(
-                std::make_unique<ProbabilityAwarePatternDatabase>(
-                    variables,
-                    pattern));
-            const StateRank istate =
-                pdb->get_abstract_state(init_vals.get_initial_state());
-            compute_distances(*pdb, task_, istate, h);
-        }
-
-        timer.stop();
-
-            println(std::cout, "PDBs for pattern collection: {}",
-                timer());
-
+    for (const Pattern& pattern : patterns_) {
+        auto& pdb = pdbs_.emplace_back(
+            std::make_unique<ProbabilityAwarePatternDatabase>(
+                variables,
+                pattern));
+        const StateRank istate =
+            pdb->get_abstract_state(init_vals.get_initial_state());
+        compute_distances(*pdb, task_, istate, h);
     }
 }
 
 void PatternCollectionInformation::create_pattern_cliques_if_missing()
 {
     if (subcollections_.empty()) {
-        println(
+        print(
             std::cout,
-            "Computing pattern cliques for pattern collection...");
-
-        utils::Timer timer;
-
-        subcollections_ =
-            subcollection_finder_->compute_subcollections(patterns_);
-
-        timer.stop();
-
-        println(
+            "Computing pattern cliques for pattern collection... ");
+        run_log_time(
             std::cout,
-            "Done computing pattern cliques for pattern collection: {}",
-            timer());
+            &PatternCollectionInformation::create_pattern_cliques,
+            *this);
     }
+}
+
+void PatternCollectionInformation::create_pattern_cliques()
+{
+    subcollections_ = subcollection_finder_->compute_subcollections(patterns_);
 }
 
 void PatternCollectionInformation::set_pdbs(PPDBCollection pdbs)
