@@ -32,6 +32,7 @@
 #include "downward/goal_fact_list.h"
 #include "downward/initial_state_values.h"
 #include "downward/operator_cost_function.h"
+#include "downward/task_utils/task_properties.h"
 #include "downward/variable_space.h"
 
 #include <any>
@@ -53,6 +54,48 @@ using namespace language::plugins;
 using downward::utils::ExitCode;
 
 namespace probfd {
+
+namespace {
+
+void print_task_stats(
+    std::ostream& out,
+    const ProbabilisticTaskTuple& input_task)
+{
+    std::println(out, "Input task statistics:");
+    std::println(
+        out,
+        "  Number of variables: {}",
+        get_variables(input_task).size());
+    std::println(
+        out,
+        "  Number of facts: {}",
+        std::ranges::fold_left(
+            get_variables(input_task),
+            0,
+            [](int left, const auto& var) {
+                return left + var.get_domain_size();
+            }));
+    std::println(
+        out,
+        "  Number of states: {}",
+        std::ranges::fold_left(
+            get_variables(input_task),
+            1,
+            [](int left, const auto& var) {
+                return left * var.get_domain_size();
+            }));
+    std::println(
+        out,
+        "  Number of operators: {}",
+        get_operators(input_task).size());
+    std::println(out, "  Number of axioms: {}", get_axioms(input_task).size());
+    std::println(
+        out,
+        "  Number of goal facts: {}",
+        get_goal(input_task).size());
+}
+
+} // namespace
 
 template <std::ranges::input_range R>
     requires std::convertible_to<
@@ -83,7 +126,8 @@ static std::unique_ptr<Expression> insert_definitions(
 {
     std::ifstream fs(definitions_file);
     try {
-        auto defs = json::read<std::vector<std::pair<std::string, std::string>>>(fs);
+        auto defs =
+            json::read<std::vector<std::pair<std::string, std::string>>>(fs);
         parsed = construct_let(std::move(parsed), defs);
     } catch (std::invalid_argument& e) {
         throw InputError(
@@ -157,6 +201,8 @@ static auto construct_solver(const argparse::ArgumentParser& parser)
         std::cout,
         probfd::tasks::read_sas_task_from_file,
         parser.get("problem_file"));
+
+    print_task_stats(std::cout, to_refs(input_task));
 
     // Create the solver from the input task and return it.
     return solver_factory->create(input_task);
