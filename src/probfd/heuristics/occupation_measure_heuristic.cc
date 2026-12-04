@@ -41,6 +41,12 @@ OccupationMeasureHeuristic::OccupationMeasureHeuristic(
 
     constraint_generator_->initialize_constraints(task, lp);
 
+    std::println(std::cout, "Number of LP Variables: {}", lp_variables.size());
+    std::println(
+        std::cout,
+        "Number of LP Constraints: {}",
+        lp.get_constraints().size());
+
     lp_solver_.load_problem(lp);
 }
 
