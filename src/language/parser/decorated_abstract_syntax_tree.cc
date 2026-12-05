@@ -191,6 +191,11 @@ void DecoratedLetExpression::remove_variable_usages()
 
 DecoratedExpression* DecoratedLetExpression::compress()
 {
+    auto* p = nested_value->compress();
+    if (p != nested_value.get()) {
+        nested_value.reset(p);
+    }
+
     if (decorated_variable_definitions.empty()) {
         return nested_value.release();
     }
