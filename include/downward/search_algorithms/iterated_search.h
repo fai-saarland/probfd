@@ -29,7 +29,6 @@ public:
         OperatorCost operator_cost,
         int bound,
         utils::FSeconds max_time,
-        std::string description,
         utils::Verbosity verbosity,
         std::vector<std::shared_ptr<TaskDependentFactory<SearchAlgorithm>>>
             algorithm_configs,

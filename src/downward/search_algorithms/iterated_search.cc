@@ -15,7 +15,6 @@ IteratedSearch::IteratedSearch(
     OperatorCost operator_cost,
     int bound,
     utils::FSeconds max_time,
-    std::string description,
     utils::Verbosity verbosity,
     std::vector<std::shared_ptr<TaskDependentFactory<SearchAlgorithm>>>
         algorithm_configs,
@@ -28,7 +27,7 @@ IteratedSearch::IteratedSearch(
           operator_cost,
           bound,
           max_time,
-          std::move(description),
+          "iterated_search",
           verbosity)
     , algorithm_configs(std::move(algorithm_configs))
     , pass_bound(pass_bound)

@@ -241,9 +241,7 @@ void DecoratedLetExpression::print(
             const auto& declaration = decorated_variable_definitions.front();
             std::print(out, "{:{}}", "", indent + 4);
             std::print(out, "{} := ", declaration.identifier);
-            declaration.variable_expression->print(
-                out,
-                0, print_default_args);
+            declaration.variable_expression->print(out, 0, print_default_args);
         }
 
         for (const auto& declaration :
@@ -251,9 +249,7 @@ void DecoratedLetExpression::print(
             std::println(out, ",");
             std::print(out, "{:{}}", "", indent + 4);
             std::print(out, "{} := ", declaration.identifier);
-            declaration.variable_expression->print(
-                out,
-                0, print_default_args);
+            declaration.variable_expression->print(out, 0, print_default_args);
         }
     }
 
@@ -265,11 +261,9 @@ void DecoratedLetExpression::print(
 
 DecoratedFunctionCallExpression::DecoratedFunctionCallExpression(
     const shared_ptr<const plugins::Feature>& feature,
-    vector<std::pair<std::string, FunctionArgument>>&& arguments,
-    string unparsed_config)
+    vector<std::pair<std::string, FunctionArgument>>&& arguments)
     : feature(feature)
     , arguments(std::move(arguments))
-    , unparsed_config(std::move(unparsed_config))
 {
 }
 
@@ -295,14 +289,9 @@ DecoratedExpression* DecoratedFunctionCallExpression::compress()
 std::any
 DecoratedFunctionCallExpression::construct(ConstructContext& context) const
 {
-    TraceBlock _(
-        context,
-        "Constructing feature '{}': {}",
-        feature->get_key(),
-        unparsed_config);
+    TraceBlock _(context, "Constructing feature '{}'", feature->get_key());
 
     plugins::Options opts;
-    opts.set_unparsed_config(unparsed_config);
     for (const auto& [key, arg] : arguments) {
         TraceBlock _(context, "Constructing argument '{}'", key);
         opts.set(key, arg.get_value().construct(context));

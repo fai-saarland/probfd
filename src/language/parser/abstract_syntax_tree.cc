@@ -193,12 +193,10 @@ void LetExpression::dump(string indent) const
 FunctionCallExpression::FunctionCallExpression(
     std::unique_ptr<Expression> callee,
     vector<std::unique_ptr<Expression>>&& positional_arguments,
-    unordered_map<string, std::unique_ptr<Expression>>&& keyword_arguments,
-    string unparsed_config)
+    unordered_map<string, std::unique_ptr<Expression>>&& keyword_arguments)
     : callee(std::move(callee))
     , positional_arguments(std::move(positional_arguments))
     , keyword_arguments(std::move(keyword_arguments))
-    , unparsed_config(std::move(unparsed_config))
 {
 }
 
@@ -227,11 +225,11 @@ static std::unique_ptr<DecoratedExpression> decorate_and_convert(
     return std::move(decorated_expression);
 }
 
-bool FunctionCallExpression::collect_argument(
+static bool collect_argument(
     const Expression& arg,
     const plugins::ArgumentInfo& arg_info,
     DecorateContext& context,
-    CollectedArguments& arguments,
+    std::unordered_map<std::string, FunctionArgument>& arguments,
     bool is_default)
 {
     string key = arg_info.key;
@@ -344,10 +342,10 @@ void FunctionCallExpression::collect_positional_arguments(
 }
 
 /* This function has to be called *AFTER* collect_positional_arguments. */
-void FunctionCallExpression::collect_default_values(
+static void collect_default_values(
     const vector<plugins::ArgumentInfo>& argument_infos,
     DecorateContext& context,
-    CollectedArguments& arguments)
+    std::unordered_map<std::string, FunctionArgument>& arguments)
 {
     for (const plugins::ArgumentInfo& arg_info : argument_infos) {
         const string& key = arg_info.key;
@@ -415,8 +413,7 @@ FunctionCallExpression::decorate(DecorateContext& context) const
 
     return {.expression = std::make_unique<DecoratedFunctionCallExpression>(
                 feature,
-                std::move(arguments),
-                unparsed_config),
+                std::move(arguments)),
             .type = &feature->get_type()};
 }
 

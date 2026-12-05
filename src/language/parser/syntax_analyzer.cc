@@ -250,8 +250,6 @@ std::unique_ptr<Expression> function_call_parselet(
     SyntaxAnalyzerContext& context,
     std::unique_ptr<Expression> left)
 {
-    const int initial_token_stream_index = tokens.get_position();
-
     tokens.pop(context);
 
     vector<std::unique_ptr<Expression>> positional_arguments;
@@ -271,15 +269,13 @@ std::unique_ptr<Expression> function_call_parselet(
             TokenType::CLOSING_PARENTHESIS,
             callback);
     }
-    string unparsed_config =
-        tokens.str(initial_token_stream_index, tokens.get_position());
+
     tokens.pop(context, TokenType::CLOSING_PARENTHESIS);
 
     return std::make_unique<FunctionCallExpression>(
         std::move(left),
         std::move(positional_arguments),
-        std::move(keyword_arguments),
-        unparsed_config);
+        std::move(keyword_arguments));
 }
 
 using PrefixParselet = std::unique_ptr<Expression> (*)(

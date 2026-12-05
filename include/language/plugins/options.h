@@ -79,7 +79,6 @@ struct OptionsAnyCaster<std::vector<T>> {
 // Wrapper for unordered_map<string, std::any>.
 class Options {
     std::unordered_map<std::string, std::any> storage;
-    std::string unparsed_config;
 
 public:
     Options() = default;
@@ -136,10 +135,6 @@ public:
     }
 
     bool contains(const std::string& key) const;
-
-    const std::string& get_unparsed_config() const;
-
-    void set_unparsed_config(const std::string& config);
 };
 
 template <typename T>

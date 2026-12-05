@@ -61,13 +61,11 @@ struct FunctionArgument {
 class DecoratedFunctionCallExpression : public DecoratedExpression {
     std::shared_ptr<const plugins::Feature> feature;
     std::vector<std::pair<std::string, FunctionArgument>> arguments;
-    std::string unparsed_config;
 
 public:
     DecoratedFunctionCallExpression(
         const std::shared_ptr<const plugins::Feature>& feature,
-        std::vector<std::pair<std::string, FunctionArgument>>&& arguments,
-        std::string unparsed_config);
+        std::vector<std::pair<std::string, FunctionArgument>>&& arguments);
 
     std::any construct(ConstructContext& context) const override;
 

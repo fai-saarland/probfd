@@ -40,18 +40,23 @@ class FunctionCallExpression : public Expression {
     std::vector<std::unique_ptr<Expression>> positional_arguments;
     std::unordered_map<std::string, std::unique_ptr<Expression>>
         keyword_arguments;
-    std::string unparsed_config;
 
     using CollectedArguments =
         std::unordered_map<std::string, FunctionArgument>;
 
-    static bool collect_argument(
-        const Expression& arg,
-        const plugins::ArgumentInfo& arg_info,
-        DecorateContext& context,
-        CollectedArguments& arguments,
-        bool is_default);
+public:
+    FunctionCallExpression(
+        std::unique_ptr<Expression> callee,
+        std::vector<std::unique_ptr<Expression>>&& positional_arguments,
+        std::unordered_map<std::string, std::unique_ptr<Expression>>&&
+            keyword_arguments);
 
+    TypedDecoratedExpressionPtr
+    decorate(DecorateContext& context) const override;
+
+    void dump(std::string indent) const override;
+
+private:
     void collect_keyword_arguments(
         const std::vector<plugins::ArgumentInfo>& argument_infos,
         DecorateContext& context,
@@ -61,24 +66,6 @@ class FunctionCallExpression : public Expression {
         const std::vector<plugins::ArgumentInfo>& argument_infos,
         DecorateContext& context,
         CollectedArguments& arguments) const;
-
-    static void collect_default_values(
-        const std::vector<plugins::ArgumentInfo>& argument_infos,
-        DecorateContext& context,
-        CollectedArguments& arguments);
-
-public:
-    FunctionCallExpression(
-        std::unique_ptr<Expression> callee,
-        std::vector<std::unique_ptr<Expression>>&& positional_arguments,
-        std::unordered_map<std::string, std::unique_ptr<Expression>>&&
-            keyword_arguments,
-        std::string unparsed_config);
-
-    TypedDecoratedExpressionPtr
-    decorate(DecorateContext& context) const override;
-
-    void dump(std::string indent) const override;
 };
 
 class ListExpression : public Expression {

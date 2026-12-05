@@ -25,7 +25,6 @@ class IteratedSearchFactory : public TaskDependentFactory<SearchAlgorithm> {
     OperatorCost cost_type;
     int bound;
     utils::FSeconds max_time;
-    std::string description;
     utils::Verbosity verbosity;
     std::vector<std::shared_ptr<TaskDependentFactory<SearchAlgorithm>>>
         algorithm_configs;
@@ -39,7 +38,6 @@ public:
         OperatorCost cost_type,
         int bound,
         utils::FSeconds max_time,
-        std::string description,
         utils::Verbosity verbosity,
         std::vector<std::shared_ptr<TaskDependentFactory<SearchAlgorithm>>>
             algorithm_configs,
@@ -50,7 +48,6 @@ public:
         : cost_type(cost_type)
         , bound(bound)
         , max_time(max_time)
-        , description(std::move(description))
         , verbosity(verbosity)
         , algorithm_configs(std::move(algorithm_configs))
         , pass_bound(pass_bound)
@@ -68,7 +65,6 @@ public:
             cost_type,
             bound,
             max_time,
-            description,
             verbosity,
             algorithm_configs,
             pass_bound,
@@ -145,7 +141,6 @@ public:
             options.get<OperatorCost>(context, "cost_type"),
             options.get<int>(context, "bound"),
             options.get<utils::FSeconds>(context, "max_time"),
-            options.get_unparsed_config(),
             options.get<utils::Verbosity>(context, "verbosity"),
             options.get_list<
                 std::shared_ptr<TaskDependentFactory<SearchAlgorithm>>>(
