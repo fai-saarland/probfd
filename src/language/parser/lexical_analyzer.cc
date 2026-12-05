@@ -41,7 +41,7 @@ static vector<pair<TokenType, regex>> construct_token_type_expressions()
          R"((((\d*\.\d+|\d+\.)(e[+-]?\d+)?)|\d+e[+-]?\d+))"},
         {TokenType::INTEGER, R"((infinity|\d+([kKmMgG]\b)?))"},
         {TokenType::IN, R"(in(?![a-z0-9]))"},
-        {TokenType::AS, R"(as(?![a-z0-9]))"},
+        {TokenType::DEFINED_AS, R"(:=)"},
         /*
           Identifiers have to be parsed last to prevent reserved words (
           'infinity', 'true', 'false', and 'let') from being recognized as
@@ -111,6 +111,6 @@ TokenStream split_tokens(std::string_view text)
     continue_next_token:
     }
 
-    return TokenStream(move(tokens));
+    return TokenStream(std::move(tokens));
 }
 } // namespace language::parser

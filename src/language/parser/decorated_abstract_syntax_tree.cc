@@ -239,21 +239,21 @@ void DecoratedLetExpression::print(
     if (!decorated_variable_definitions.empty()) {
         {
             const auto& declaration = decorated_variable_definitions.front();
+            std::print(out, "{:{}}", "", indent + 4);
+            std::print(out, "{} := ", declaration.identifier);
             declaration.variable_expression->print(
                 out,
-                indent + 4,
-                print_default_args);
-            std::print(out, " as {}", declaration.identifier);
+                0, print_default_args);
         }
 
         for (const auto& declaration :
              decorated_variable_definitions | std::views::drop(1)) {
             std::println(out, ",");
+            std::print(out, "{:{}}", "", indent + 4);
+            std::print(out, "{} := ", declaration.identifier);
             declaration.variable_expression->print(
                 out,
-                indent + 4,
-                print_default_args);
-            std::print(out, " as {}", declaration.identifier);
+                0, print_default_args);
         }
     }
 

@@ -18,11 +18,11 @@ string token_type_name(TokenType token_type)
     case TokenType::EQUALS: return "=";
     case TokenType::PLUS: return "+";
     case TokenType::MINUS: return "-";
-    case TokenType::LET: return "Let";
-    case TokenType::AS: return "As";
-    case TokenType::IN: return "In";
-    case TokenType::TRUE: return "True";
-    case TokenType::FALSE: return "False";
+    case TokenType::LET: return "let";
+    case TokenType::DEFINED_AS: return ":=";
+    case TokenType::IN: return "in";
+    case TokenType::TRUE: return "true";
+    case TokenType::FALSE: return "false";
     case TokenType::STRING: return "String";
     case TokenType::INTEGER: return "Integer";
     case TokenType::FLOAT: return "Float";

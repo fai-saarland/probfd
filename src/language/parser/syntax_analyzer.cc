@@ -107,16 +107,16 @@ parse_let(TokenStream& tokens, SyntaxAnalyzerContext& context)
             variable_definitions.emplace_back();
 
         {
-            TraceBlock _(context, "Parsing variable definition");
-            variable_definition = parse_expression(tokens, context);
-        }
-        {
-            TraceBlock _(context, "Parsing 'as' after variable definition.");
-            tokens.pop(context, TokenType::AS);
-        }
-        {
             TraceBlock _(context, "Parsing variable name");
             variable_name = tokens.pop(context, TokenType::IDENTIFIER).content;
+        }
+        {
+            TraceBlock _(context, "Parsing ':=' after variable name.");
+            tokens.pop(context, TokenType::DEFINED_AS);
+        }
+        {
+            TraceBlock _(context, "Parsing variable definition");
+            variable_definition = parse_expression(tokens, context);
         }
 
         {

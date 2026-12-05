@@ -15,7 +15,7 @@ enum class TokenType {
     PLUS,
     MINUS,
     LET,
-    AS,
+    DEFINED_AS,
     IN,
     TRUE,
     FALSE,
