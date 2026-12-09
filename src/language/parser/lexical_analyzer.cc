@@ -1,9 +1,8 @@
 #include "language/parser/lexical_analyzer.h"
 
-#include "language/parser/token.h"
-#include "language/parser/token_stream.h"
-
 #include "language/context.h"
+#include "language/token.h"
+#include "language/token_stream.h"
 
 #include <ranges>
 #include <regex>
@@ -37,8 +36,7 @@ static vector<pair<TokenType, regex>> construct_token_type_expressions()
           parsed as one float token rather than an integer token '1' followed
           by a float token '.2'.
         */
-        {TokenType::FLOAT,
-         R"((((\d*\.\d+|\d+\.)(e[+-]?\d+)?)|\d+e[+-]?\d+))"},
+        {TokenType::FLOAT, R"((((\d*\.\d+|\d+\.)(e[+-]?\d+)?)|\d+e[+-]?\d+))"},
         {TokenType::INTEGER, R"((infinity|\d+([kKmMgG]\b)?))"},
         {TokenType::IN, R"(in(?![a-z0-9]))"},
         {TokenType::DEFINED_AS, R"(:=)"},

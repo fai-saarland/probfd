@@ -1,5 +1,5 @@
-#ifndef LANGUAGE_PARSER_TOKEN_STREAM_H
-#define LANGUAGE_PARSER_TOKEN_STREAM_H
+#ifndef LANGUAGE_TOKEN_STREAM_H
+#define LANGUAGE_TOKEN_STREAM_H
 
 #include <string>
 #include <vector>
@@ -8,7 +8,7 @@ namespace language {
 class Context;
 }
 
-namespace language::parser {
+namespace language {
 
 enum class TokenType;
 struct Token;

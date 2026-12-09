@@ -1,9 +1,9 @@
-#ifndef LANGUAGE_PARSER_TOKEN_H
-#define LANGUAGE_PARSER_TOKEN_H
+#ifndef LANGUAGE_TOKEN_H
+#define LANGUAGE_TOKEN_H
 
 #include <string>
 
-namespace language::parser {
+namespace language {
 
 enum class TokenType {
     OPENING_PARENTHESIS,
@@ -30,47 +30,45 @@ struct Token {
     TokenType type;
 };
 
-extern std::string token_type_name(TokenType token_type);
+extern std::string_view token_type_name(TokenType token_type);
 
 extern std::ostream& operator<<(std::ostream& out, TokenType token_type);
 extern std::ostream& operator<<(std::ostream& out, const Token& token);
-} // namespace language::parser
+} // namespace language
 
 #include <format>
 #include <vector>
 
 template <>
-struct std::hash<language::parser::TokenType> {
-    size_t operator()(const language::parser::TokenType& t) const noexcept
+struct std::hash<language::TokenType> {
+    size_t operator()(const language::TokenType& t) const noexcept
     {
         return static_cast<size_t>(t);
     }
 };
 
 template <>
-struct std::formatter<language::parser::TokenType> {
-    static constexpr auto parse(const std::format_parse_context& ctx)
-    {
-        return ctx.begin();
-    }
-
-    static auto format(
-        const language::parser::TokenType& token_type,
-        std::format_context& ctx)
-    {
-        return std::format_to(ctx.out(), "{}", token_type_name(token_type));
-    }
-};
-
-template <>
-struct std::formatter<language::parser::Token> {
+struct std::formatter<language::TokenType> {
     static constexpr auto parse(const std::format_parse_context& ctx)
     {
         return ctx.begin();
     }
 
     static auto
-    format(const language::parser::Token& token, std::format_context& ctx)
+    format(const language::TokenType& token_type, std::format_context& ctx)
+    {
+        return std::format_to(ctx.out(), "{}", token_type_name(token_type));
+    }
+};
+
+template <>
+struct std::formatter<language::Token> {
+    static constexpr auto parse(const std::format_parse_context& ctx)
+    {
+        return ctx.begin();
+    }
+
+    static auto format(const language::Token& token, std::format_context& ctx)
     {
         return std::format_to(
             ctx.out(),

@@ -4,14 +4,19 @@
 #include <memory>
 #include <string>
 
+namespace language {
+class TokenStream;
+}
+
+namespace language::ast {
+class Expression;
+}
+
 namespace language::parser {
 
-class Expression;
-class TokenStream;
+extern std::unique_ptr<ast::Expression> parse(TokenStream& tokens);
 
-extern std::unique_ptr<Expression> parse(TokenStream& tokens);
-
-extern std::unique_ptr<Expression>
+extern std::unique_ptr<ast::Expression>
 tokenize_and_parse(const std::string& expression);
 
 } // namespace language::parser

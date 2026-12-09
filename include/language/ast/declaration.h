@@ -1,17 +1,17 @@
-#ifndef LANGUAGE_PARSER_DECLARATION_H
-#define LANGUAGE_PARSER_DECLARATION_H
+#ifndef LANGUAGE_AST_DECLARATION_H
+#define LANGUAGE_AST_DECLARATION_H
 
 #include <limits>
 #include <memory>
 #include <string>
 #include <vector>
 
-namespace language::parser {
+namespace language::ast {
 class DecoratedExpression;
 class DecoratedLocalIdentifierExpression;
 } // namespace language::parser
 
-namespace language::parser {
+namespace language::ast {
 
 struct Declaration {
     std::string identifier;

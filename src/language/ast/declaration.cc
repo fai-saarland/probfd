@@ -1,12 +1,12 @@
-#include "language/parser/declaration.h"
+#include "language/ast/declaration.h"
 
-#include "language/parser/decorated_abstract_syntax_tree.h"
+#include "language/ast/decorated_abstract_syntax_tree.h"
 
 #include <functional>
 
 using namespace std;
 
-namespace language::parser {
+namespace language::ast {
 
 Declaration::Declaration(std::string variable_name)
     : identifier(std::move(variable_name))

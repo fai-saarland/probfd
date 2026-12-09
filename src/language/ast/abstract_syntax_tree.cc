@@ -1,14 +1,16 @@
-#include "language/parser/abstract_syntax_tree.h"
+#include "language/ast/abstract_syntax_tree.h"
 
-#include "language/parser/declaration.h"
-#include "language/parser/decorated_abstract_syntax_tree.h"
+#include "language/ast/declaration.h"
+#include "language/ast/decorated_abstract_syntax_tree.h"
+
 #include "language/parser/lexical_analyzer.h"
 #include "language/parser/syntax_analyzer.h"
-#include "language/parser/token_stream.h"
 
 #include "language/plugins/plugin.h"
 #include "language/plugins/registry.h"
 #include "language/plugins/types.h"
+
+#include "language/token_stream.h"
 
 #include <cassert>
 #include <deque>
@@ -19,7 +21,7 @@
 
 using namespace std;
 
-namespace language::parser {
+namespace language::ast {
 
 struct VariableDefinition;
 
@@ -115,8 +117,8 @@ static vector<T> get_keys(const unordered_map<T, K>& map)
 static std::unique_ptr<Expression>
 parse_expression(const string& definition, DecorateContext&)
 {
-    TokenStream tokens = split_tokens(definition);
-    return parse(tokens);
+    TokenStream tokens = parser::split_tokens(definition);
+    return parser::parse(tokens);
 }
 
 std::unique_ptr<DecoratedExpression>

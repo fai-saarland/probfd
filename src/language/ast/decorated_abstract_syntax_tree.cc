@@ -1,6 +1,6 @@
-#include "language/parser/decorated_abstract_syntax_tree.h"
+#include "language/ast/decorated_abstract_syntax_tree.h"
 
-#include "language/parser/declaration.h"
+#include "language/ast/declaration.h"
 
 #include "language/plugins/options.h"
 #include "language/plugins/plugin.h"
@@ -71,7 +71,7 @@ bool is_product_within_limits(
 
 } // namespace
 
-namespace language::parser {
+namespace language::ast {
 
 class ConstructContext : public Context {
     std::vector<std::any> variables;

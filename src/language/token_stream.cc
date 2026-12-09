@@ -1,18 +1,17 @@
-#include "language/parser/token_stream.h"
-
-#include "language/parser/token.h"
+#include "language/token_stream.h"
 
 #include "language/context.h"
+#include "language/token.h"
 
 #include <cassert>
 #include <sstream>
 
 using namespace std;
 
-namespace language::parser {
+namespace language {
 
 TokenStream::TokenStream(vector<Token>&& tokens)
-    : tokens(move(tokens))
+    : tokens(std::move(tokens))
     , pos(0)
 {
 }
@@ -37,7 +36,9 @@ Token TokenStream::peek(const Context& context, int n) const
 
 Token TokenStream::pop(const Context& context)
 {
-    if (!has_tokens(1)) { context.error("Input stream exhausted."); }
+    if (!has_tokens(1)) {
+        context.error("Input stream exhausted.");
+    }
     return tokens[pos++];
 }
 
@@ -72,7 +73,7 @@ int TokenStream::size() const
 string TokenStream::str(int from, int to) const
 {
     int curr_position = max(0, from);
-    int max_position = min(static_cast<int>(tokens.size()), to);
+    const int max_position = min(static_cast<int>(tokens.size()), to);
     ostringstream message;
     while (curr_position < max_position) {
         message << tokens[curr_position].content;
@@ -81,4 +82,4 @@ string TokenStream::str(int from, int to) const
     return message.str();
 }
 
-} // namespace language::parser
+} // namespace language

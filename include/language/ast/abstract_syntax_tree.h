@@ -1,11 +1,12 @@
-#ifndef LANGUAGE_PARSER_ABSTRACT_SYNTAX_TREE_H
-#define LANGUAGE_PARSER_ABSTRACT_SYNTAX_TREE_H
+#ifndef LANGUAGE_AST_ABSTRACT_SYNTAX_TREE_H
+#define LANGUAGE_AST_ABSTRACT_SYNTAX_TREE_H
 
-#include "language/parser/decorated_abstract_syntax_tree.h"
-#include "language/parser/expression.h"
-#include "language/parser/token.h"
+#include "language/ast/decorated_abstract_syntax_tree.h"
+#include "language/ast/expression.h"
 
 #include "language/plugins/raw_registry.h"
+
+#include "language/token.h"
 
 #include <memory>
 #include <string>
@@ -16,7 +17,7 @@ namespace language::plugins {
 struct ArgumentInfo;
 } // namespace language::plugins
 
-namespace language::parser {
+namespace language::ast {
 
 class LetExpression : public Expression {
     std::vector<std::pair<std::string, std::unique_ptr<Expression>>>

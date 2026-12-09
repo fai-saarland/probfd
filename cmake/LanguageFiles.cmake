@@ -27,13 +27,13 @@ create_library(
     NAME parser
     HELP "Option parsing"
     SOURCES
-    language/parser/abstract_syntax_tree
-    language/parser/declaration
-    language/parser/decorated_abstract_syntax_tree
+    language/ast/abstract_syntax_tree
+    language/ast/declaration
+    language/ast/decorated_abstract_syntax_tree
     language/parser/lexical_analyzer
     language/parser/syntax_analyzer
-    language/parser/token
-    language/parser/token_stream
+    language/token
+    language/token_stream
     DEPENDS
     context
 )

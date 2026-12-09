@@ -1,5 +1,5 @@
-#ifndef LANGUAGE_PARSER_EXPRESSION_H
-#define LANGUAGE_PARSER_EXPRESSION_H
+#ifndef LANGUAGE_AST_EXPRESSION_H
+#define LANGUAGE_AST_EXPRESSION_H
 
 #include "language/plugins/raw_registry.h"
 
@@ -10,10 +10,12 @@ namespace language::plugins {
 class Type;
 } // namespace language::plugins
 
-namespace language::parser {
-
+namespace language::ast {
 class DecoratedExpression;
 class DecorateContext;
+} // namespace language::ast
+
+namespace language::ast {
 
 struct TypedDecoratedExpressionPtr {
     std::unique_ptr<DecoratedExpression> expression;
@@ -30,7 +32,7 @@ public:
     virtual TypedDecoratedExpressionPtr
     decorate(DecorateContext& context) const = 0;
 
-    virtual void dump(std::string indent = "+") const = 0;
+    virtual void dump(std::string indent) const = 0;
 };
 
 } // namespace language::parser

@@ -2,14 +2,16 @@
 
 #include "register_definitions.h"
 
-#include "language/parser/abstract_syntax_tree.h"
-#include "language/parser/declaration.h"
-#include "language/parser/decorated_abstract_syntax_tree.h"
+#include "language/ast/abstract_syntax_tree.h"
+#include "language/ast/declaration.h"
+#include "language/ast/decorated_abstract_syntax_tree.h"
+
 #include "language/parser/lexical_analyzer.h"
 #include "language/parser/syntax_analyzer.h"
-#include "language/parser/token_stream.h"
 
 #include "language/plugins/raw_registry.h"
+
+#include "language/token_stream.h"
 
 #include "probfd/tasks/root_task.h"
 
@@ -47,6 +49,7 @@
 
 using namespace std;
 using namespace downward::utils;
+using namespace language::ast;
 using namespace language::parser;
 using namespace language::plugins;
 
@@ -83,7 +86,8 @@ static std::unique_ptr<Expression> insert_definitions(
 {
     std::ifstream fs(definitions_file);
     try {
-        auto defs = json::read<std::vector<std::pair<std::string, std::string>>>(fs);
+        auto defs =
+            json::read<std::vector<std::pair<std::string, std::string>>>(fs);
         parsed = construct_let(std::move(parsed), defs);
     } catch (std::invalid_argument& e) {
         throw InputError(

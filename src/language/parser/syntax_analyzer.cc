@@ -1,11 +1,12 @@
 #include "language/parser/syntax_analyzer.h"
 
-#include "language/parser/abstract_syntax_tree.h"
+#include "language/ast/abstract_syntax_tree.h"
+
 #include "language/parser/lexical_analyzer.h"
-#include "language/parser/token.h"
-#include "language/parser/token_stream.h"
 
 #include "language/context.h"
+#include "language/token.h"
+#include "language/token_stream.h"
 
 #include <functional>
 #include <map>
@@ -14,6 +15,8 @@
 #include <unordered_set>
 
 using namespace std;
+
+using namespace language::ast;
 
 namespace language::parser {
 

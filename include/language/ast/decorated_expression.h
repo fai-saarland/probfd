@@ -1,17 +1,17 @@
-#ifndef LANGUAGE_PARSER_DECORATED_EXPRESSION_H
-#define LANGUAGE_PARSER_DECORATED_EXPRESSION_H
+#ifndef LANGUAGE_AST_DECORATED_EXPRESSION_H
+#define LANGUAGE_AST_DECORATED_EXPRESSION_H
 
 #include <any>
 #include <memory>
 #include <string>
 #include <vector>
 
-namespace language::parser {
+namespace language::ast {
 class ConstructContext;
 struct VariableDefinition;
 } // namespace language::parser
 
-namespace language::parser {
+namespace language::ast {
 
 class DecoratedExpression {
 public:

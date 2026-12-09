@@ -1,8 +1,9 @@
-#ifndef LANGUAGE_PARSER_DECORATED_ABSTRACT_SYNTAX_TREE_H
-#define LANGUAGE_PARSER_DECORATED_ABSTRACT_SYNTAX_TREE_H
+#ifndef LANGUAGE_AST_DECORATED_ABSTRACT_SYNTAX_TREE_H
+#define LANGUAGE_AST_DECORATED_ABSTRACT_SYNTAX_TREE_H
 
-#include "language/parser/decorated_expression.h"
-#include "language/parser/token.h"
+#include "language/ast/decorated_expression.h"
+
+#include "language/token.h"
 
 #include <any>
 #include <list>
@@ -15,11 +16,11 @@ class Feature;
 class Type;
 } // namespace language::plugins
 
-namespace language::parser {
+namespace language::ast {
 struct Declaration;
 }
 
-namespace language::parser {
+namespace language::ast {
 
 class DecoratedLetExpression : public DecoratedExpression {
     std::list<VariableDefinition> decorated_variable_definitions;

@@ -1,13 +1,13 @@
-#include "language/parser/token.h"
+#include "language/token.h"
 
 #include <ostream>
 #include <utility>
 
 using namespace std;
 
-namespace language::parser {
+namespace language {
 
-string token_type_name(TokenType token_type)
+std::string_view token_type_name(TokenType token_type)
 {
     switch (token_type) {
     case TokenType::OPENING_PARENTHESIS: return "(";
