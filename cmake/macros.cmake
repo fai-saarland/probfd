@@ -64,8 +64,8 @@ function(create_library)
     add_existing_sources_to_list(_LIBRARY_HEADERS _LIBRARY_SOURCES)
 
     if (_LIBRARY_SOURCES)
-        add_library(${_LIBRARY_NAME}_obj OBJECT ${_LIBRARY_HEADERS}
-        ${_LIBRARY_SOURCES})
+        add_library(${_LIBRARY_NAME}_obj OBJECT ${_LIBRARY_HEADERS} ${_LIBRARY_SOURCES})
+        set_target_properties(${_LIBRARY_NAME}_obj PROPERTIES FOLDER "ObjLibs")
         target_link_libraries(${_LIBRARY_NAME}_obj PUBLIC common_cxx_flags)
         foreach(lib ${_LIBRARY_DEPENDS})
             target_link_libraries(${_LIBRARY_NAME}_obj PUBLIC ${lib})
@@ -76,6 +76,7 @@ function(create_library)
         $<TARGET_OBJECTS:${_LIBRARY_NAME}_obj>)
     else()
         add_library(${_LIBRARY_NAME} INTERFACE ${_LIBRARY_HEADERS})
+        set_target_properties(${_LIBRARY_NAME} PROPERTIES FOLDER "IntLibs")
         target_link_libraries(${_LIBRARY_NAME} INTERFACE common_cxx_flags)
 
         foreach(lib ${_LIBRARY_DEPENDS})

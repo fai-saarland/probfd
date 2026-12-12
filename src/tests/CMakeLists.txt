@@ -20,6 +20,35 @@ FetchContent_Declare(
 
 FetchContent_MakeAvailable(googletest)
 
+get_target_property(gtest_target GTest::gtest ALIASED_TARGET)
+
+if (NOT gtest_target)
+    set(gtest_target GTest::gtest)
+endif ()
+
+get_target_property(gmock_main_target GTest::gmock_main ALIASED_TARGET)
+
+if (NOT gmock_main_target)
+    set(gmock_main_target GTest::gmock_main)
+endif ()
+
+get_target_property(gmock_target GTest::gmock ALIASED_TARGET)
+
+if (NOT gmock_target)
+    set(gmock_target GTest::gmock)
+endif ()
+
+get_target_property(gtest_main_target GTest::gtest_main ALIASED_TARGET)
+
+if (NOT gtest_main_target)
+    set(gtest_main_target GTest::gtest_main)
+endif ()
+
+set_target_properties(gtest PROPERTIES FOLDER "GTest")
+set_target_properties(gtest_main PROPERTIES FOLDER "GTest")
+set_target_properties(gmock PROPERTIES FOLDER "GMock")
+set_target_properties(gmock_main PROPERTIES FOLDER "GMock")
+
 add_executable(probfd_tests test_main.cc)
 target_link_libraries(probfd_tests PRIVATE GTest::gtest)
 
