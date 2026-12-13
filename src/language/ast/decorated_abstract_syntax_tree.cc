@@ -127,7 +127,7 @@ compress(std::unique_ptr<DecoratedExpression> expr)
         expr.reset(p);
     }
 
-    return std::move(expr);
+    return expr;
 }
 
 FunctionArgument::FunctionArgument(

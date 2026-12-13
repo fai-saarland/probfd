@@ -13,13 +13,14 @@
 using namespace std;
 
 namespace downward::utils {
-void out_of_memory_handler()
+
+static void out_of_memory_handler()
 {
     cout << "Failed to allocate memory." << endl;
     exit_with_reentrant(ExitCode::SEARCH_OUT_OF_MEMORY);
 }
 
-void signal_handler(int signal_number)
+static void signal_handler(int signal_number)
 {
     cout << "Peak memory: " << get_peak_memory_in_kib() << endl;
     cout << "caught signal " << signal_number << " -- exiting" << endl;

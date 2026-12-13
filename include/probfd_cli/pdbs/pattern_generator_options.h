@@ -3,6 +3,10 @@
 
 #include "probfd_cli/pdbs/pattern_generator_options_fwd.h"
 
+namespace language {
+class Context;
+} // namespace language
+
 namespace language::plugins {
 class Feature;
 class Options;
@@ -10,10 +14,11 @@ class Options;
 
 namespace probfd::cli::pdbs {
 
-extern void add_pattern_generator_options_to_feature(
-    language::plugins::Feature& feature);
+extern void
+add_pattern_generator_options_to_feature(language::plugins::Feature& feature);
 
 extern PatternGeneratorArgs get_generator_arguments_from_options(
+    const language::Context& context,
     const language::plugins::Options& opts);
 
 } // namespace probfd::cli::pdbs

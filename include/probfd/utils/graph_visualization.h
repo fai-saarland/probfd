@@ -96,8 +96,9 @@ private:
 
 public:
     explicit GraphBuilder(StateID initial)
-        : GraphBuilder(initial, get_default_node_name())
+        : initial_(initial)
     {
+        insert_state_node(initial, 0, get_default_node_name());
     }
 
     GraphBuilder(StateID initial, std::string name)
@@ -274,7 +275,7 @@ private:
     [[nodiscard]]
     std::string get_default_node_name() const
     {
-        return "node_" + std::to_string(nodes_.size());
+        return std::format("node_{}", nodes_.size());
     }
 
     [[nodiscard]]

@@ -1,3 +1,5 @@
+#include "downward_cli/open_lists/best_first_open_list_feature.h"
+
 #include "language/plugins/plugin.h"
 #include "language/plugins/raw_registry.h"
 

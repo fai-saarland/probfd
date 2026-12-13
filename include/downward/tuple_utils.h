@@ -37,7 +37,7 @@ constexpr auto slice_unique(TupleLike&& t)
 template <typename... T, typename TupleLike>
 constexpr std::tuple<T...> slice(TupleLike&& t)
 {
-    return std::forward_as_tuple(std::get<T>(std::forward<TupleLike>(t))...);
+    return std::tuple<T...>(std::get<T>(std::forward<TupleLike>(t))...);
 }
 
 namespace detail {
