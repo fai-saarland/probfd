@@ -50,17 +50,29 @@ public:
         return operator_costs[index];
     }
 
-    auto begin() { return std::ranges::begin(operator_costs); }
+    auto begin()
+    {
+        return std::ranges::begin(operator_costs);
+    }
 
-    auto end() { return std::ranges::end(operator_costs); }
+    auto end()
+    {
+        return std::ranges::end(operator_costs);
+    }
 
-    auto begin() const { return std::ranges::begin(operator_costs); }
+    auto begin() const
+    {
+        return std::ranges::begin(operator_costs);
+    }
 
-    auto end() const { return std::ranges::end(operator_costs); }
+    auto end() const
+    {
+        return std::ranges::end(operator_costs);
+    }
 };
 
 template <typename Range>
-RangeOperatorCostFunction(Range&&...)
+RangeOperatorCostFunction(Range&&)
     -> RangeOperatorCostFunction<views::all_t<Range>>;
 
 template <typename Range>
