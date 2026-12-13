@@ -113,12 +113,14 @@ public:
     {
     }
 
-    PerStateInformation(const PerStateInformation<Entry>&) = delete;
-    PerStateInformation& operator=(const PerStateInformation<Entry>&) = delete;
+    PerStateInformation(const PerStateInformation&) = delete;
+    PerStateInformation& operator=(const PerStateInformation&) = delete;
 
-    virtual ~PerStateInformation() override
+    ~PerStateInformation() override
     {
-        for (auto it : entries_by_registry) { delete it.second; }
+        for (auto it : entries_by_registry) {
+            delete it.second;
+        }
     }
 
     Entry& operator[](const State& state)
@@ -151,17 +153,21 @@ public:
         }
         const segmented_vector::SegmentedVector<Entry>* entries =
             get_entries(registry);
-        if (!entries) { return default_value; }
+        if (!entries) {
+            return default_value;
+        }
         int state_id = state.get_id().value;
         assert(state.get_id() != StateID::no_state);
         assert(utils::in_bounds(state_id, *registry));
-        int num_entries = entries->size();
-        if (state_id >= num_entries) { return default_value; }
+        const int num_entries = entries->size();
+        if (state_id >= num_entries) {
+            return default_value;
+        }
         return (*entries)[state_id];
     }
 
-    virtual void
-    notify_service_destroyed(const StateRegistry* registry) override
+private:
+    void notify_service_destroyed(const StateRegistry* registry) override
     {
         delete entries_by_registry[registry];
         entries_by_registry.erase(registry);

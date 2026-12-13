@@ -26,10 +26,9 @@ namespace downward {
 
 template <typename Derived, typename Component, std::size_t Idx>
 class PerComponentInformationBase : public subscriber::Subscriber<Component> {
-protected:
     void notify_service_destroyed(const Component* task) override
     {
-        uintptr_t addr = reinterpret_cast<uintptr_t>(task);
+        const auto addr = reinterpret_cast<uintptr_t>(task);
 
         auto& entries = static_cast<Derived&>(*this).entries;
 
@@ -45,7 +44,7 @@ protected:
 
 namespace detail {
 template <typename T, typename... List>
-struct index_of_helper {};
+struct index_of_helper;
 
 template <typename T, typename R, typename... List>
     requires(std::is_same_v<T, R>)
@@ -60,7 +59,7 @@ struct index_of_helper<T, R, List...>
     : std::integral_constant<
           std::size_t,
           1 + index_of_helper<T, List...>::value> {};
-}
+} // namespace detail
 
 template <typename T, typename... List>
     requires requires { detail::index_of_helper<T, List...>::value; }
@@ -78,7 +77,7 @@ class PerComponentInformation
     using KeyType = std::array<uintptr_t, sizeof...(DependentComponents)>;
 
     /*
-      EntryConstructor is the type of a function that can create objects for
+      EntryConstructor is the type of function that can create objects for
       a given task if the PerTaskInformation is accessed for a task that has no
       associated entry yet. It should return a unique_ptr to the newly created
       object.
@@ -108,14 +107,12 @@ public:
 
     Entry&
     operator[](const std::tuple<const DependentComponents&...>& components)
+        requires(
+            std::derived_from<
+                DependentComponents,
+                subscriber::SubscriberService<DependentComponents>> &&
+            ...)
     {
-        static_assert(
-            (std::derived_from<
-                 DependentComponents,
-                 subscriber::SubscriberService<DependentComponents>> &&
-             ...),
-            "All components must derive from SubscriberService<T>!");
-
         KeyType id = to_array(
             std::apply(
                 [](auto&&... t) {
@@ -134,14 +131,12 @@ public:
     }
 
     Entry& operator[](const DependentComponents&... components)
+        requires(
+            std::derived_from<
+                DependentComponents,
+                subscriber::SubscriberService<DependentComponents>> &&
+            ...)
     {
-        static_assert(
-            (std::derived_from<
-                 DependentComponents,
-                 subscriber::SubscriberService<DependentComponents>> &&
-             ...),
-            "All components must derive from SubscriberService<T>!");
-
         KeyType id{reinterpret_cast<uintptr_t>(&components)...};
 
         const auto& it = entries.find(id);
