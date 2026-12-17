@@ -97,6 +97,9 @@ void ROCConstraintGenerator::initialize_constraints(
         constraints[ncc_offsets_[var] + value].insert(flow_var_id, -1);
     }
 
+    PMF<FactPair> ap_sp_probs;
+    PMF<FactPair> ac_probs;
+
     for (const ProbabilisticOperatorProxy op : operators) {
         const auto op_id = op.get_id();
         const ProbabilisticOutcomesProxy outcomes = op.get_outcomes();
@@ -106,9 +109,6 @@ void ROCConstraintGenerator::initialize_constraints(
         // Get explicit precondition
         const std::vector<int> pre =
             pasmt_to_vector(op.get_preconditions(), num_variables);
-
-        PMF<FactPair> ap_sp_probs;
-        PMF<FactPair> ac_probs;
 
         for (const ProbabilisticOutcomeProxy outcome : outcomes) {
             const value_t probability = outcome.get_probability();
@@ -135,6 +135,9 @@ void ROCConstraintGenerator::initialize_constraints(
             auto var_constraints = constraints.begin() + ncc_offsets_[fact.var];
             var_constraints[fact.value].insert(op_id, -prob);
         }
+
+        ap_sp_probs.clear();
+        ac_probs.clear();
     }
 }
 
