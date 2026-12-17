@@ -87,7 +87,11 @@ void PMF<T>::add_probability(T t, value_t prob)
 {
     assert(prob > 0.0);
 
-    auto it = this->find(t);
+    auto it = std::ranges::lower_bound(
+        graph_,
+        t,
+        std::less{},
+        &ItemProbabilityPair<T>::item);
 
     if (it != end()) {
         it->probability += prob;
