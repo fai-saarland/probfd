@@ -185,7 +185,10 @@ static int search(const argparse::ArgumentParser& parser)
             exitcode = found_solution ? ExitCode::SUCCESS
                                       : ExitCode::SEARCH_UNSOLVED_INCOMPLETE;
         } catch (const std::exception& e) {
-            std::println(std::cerr, "{}", e.what());
+            std::println(
+                std::cout,
+                "Search aborted by exception: {}",
+                e.what());
             throw;
         }
     } catch (const language::ContextError&) {
