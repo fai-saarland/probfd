@@ -22,12 +22,14 @@
     },
     {
       "name": "default",
-      "displayName": "Configure the project with all libraries enabled.",
+      "displayName": "Default",
+      "description": "Configure the project with all libraries enabled.",
       "inherits": "base"
     },
     {
       "name": "tests",
-      "displayName": "Configure the project with all libraries enabled and enable the unit tests.",
+      "displayName": "With unit tests",
+      "description": "Configure the project with all libraries enabled and enable the unit tests.",
       "inherits": "base",
       "cacheVariables": {
         "BUILD_TESTS": "ON"
@@ -35,7 +37,8 @@
     },
     {
       "name": "nolp",
-      "displayName": "Disable LP support. Calling a component that requires LP support will abort the planner at runtime.",
+      "displayName": "No LP solvers",
+      "description": "Disable LP support. Calling a component that requires LP support will abort the planner at runtime.",
       "inherits": "base",
       "cacheVariables": {
         "USE_LP": "NO"
@@ -43,7 +46,8 @@
     },
     {
       "name": "minimal",
-      "displayName": "Disable all optional libraries.",
+      "displayName": "Minimal",
+      "description": "Disable all optional libraries.",
       "inherits": "base",
       "cacheVariables": {
         "DISABLE_LIBRARIES_BY_DEFAULT": "YES"
