@@ -10,26 +10,24 @@
 #    -DLIBRARY_FOO_ENABLED=TRUE
 #
 # Defining a new library:
-#    create_fast_downward_library(
+#    create_library(
 #        NAME <NAME>
 #        [ HELP <HELP> ]
 #        SOURCES
 #            <FILE_1> [ <FILE_2> ... ]
 #        [ DEPENDS <LIBRARY_NAME_1> [ <LIBRARY_NAME_2> ... ] ]
-#        [ DEPENDENCY_ONLY ]
-#        [ CORE_LIBRARY ]
+#        [ TARGET <TARGET_NAME> ]
 #    )
 #
 # <HELP> is used to describe the cmake option, for example in ccmake.
 # SOURCES lists the source files that are part of the library. Entries are
 #    listed without extension. For an entry <file>, both <file>.h and <file>.cc
 #    are added if the files exist.
-# DEPENDS lists libraries that will be compiled as dependendies if this library
+# DEPENDS lists libraries that will be compiled as dependencies if this library
 #    is enabled.
-# DEPENDENCY_ONLY disables the library unless it is needed as a dependency and
-#    hides the option to enable the library in cmake GUIs like ccmake.
-# CORE_LIBRARY always enables the library (even if DISABLE_LIBRARIES_BY_DEFAULT
-#    is used) and hides the option to disable it in CMake GUIs like ccmake.
+# TARGET links the library into the given target (e.g. probfd) if it is
+#    enabled. Only libraries with a TARGET get a LIBRARY_<NAME>_ENABLED option;
+#    all others are only compiled when needed as a dependency.
 
 cmake_minimum_required(VERSION 3.21)
 
