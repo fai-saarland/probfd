@@ -38,5 +38,12 @@ else ()
     message(VERBOSE "Documentation target not added because Doxyfile is missing.")
 endif ()
 
+# The unit tests are added in src/tests. enable_testing() has to be called in
+# the top-level directory so that ctest finds the tests in the build root.
+option(BUILD_TESTS "Enables the unit tests." OFF)
+if (BUILD_TESTS)
+    enable_testing()
+endif ()
+
 # Add search component as a subproject.
 add_subdirectory(src)

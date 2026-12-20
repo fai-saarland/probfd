@@ -41,6 +41,7 @@ FetchContent_Declare(
     argparse
     GIT_REPOSITORY https://github.com/t-kloessner/argparse.git
     GIT_TAG 1d16edc68e902fcd70fba4c12a1d48c7bcc7a8e2
+    SYSTEM
 )
 
 FetchContent_MakeAvailable(argparse)
