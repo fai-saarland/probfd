@@ -33,16 +33,48 @@ function (msvs::directory out-var)
     endif()
 endfunction()
 
-# On MacOS, select LLVM's C++ compiler.
+# On MacOS, select Homebrew LLVM's C++ compiler unless a compiler was chosen.
+# If Homebrew LLVM's compiler is used, link against its libc++.
+#
+# The LLVM prefix is passed on to try_compile projects (e.g. the compiler
+# checks), which read this file again without knowing the chosen compiler.
 if (${CMAKE_HOST_SYSTEM_NAME} MATCHES "Darwin")
-    if (EXISTS "/usr/local/opt/llvm/bin/clang++")
-        set(CMAKE_CXX_COMPILER "/usr/local/opt/llvm/bin/clang++")
-        set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -L/usr/local/opt/llvm/lib/c++ -Wl,-rpath,/usr/local/opt/llvm/lib/c++")
-    elseif(EXISTS "/opt/homebrew/opt/llvm/bin/clang++")
-        set(CMAKE_CXX_COMPILER "/opt/homebrew/opt/llvm/bin/clang++")
-        set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -L/opt/homebrew/opt/llvm/lib/c++ -Wl,-rpath,/opt/homebrew/opt/llvm/lib/c++")
-    else()
-        message(FATAL_ERROR "Could not determine location of LLVM's clang.")
+    set(probfd_llvm_prefixes "/usr/local/opt/llvm" "/opt/homebrew/opt/llvm")
+
+    if (NOT DEFINED probfd_llvm_prefix)
+        set(probfd_llvm_prefix "")
+        if (NOT DEFINED CMAKE_CXX_COMPILER)
+            foreach (prefix IN LISTS probfd_llvm_prefixes)
+                if (EXISTS "${prefix}/bin/clang++")
+                    set(probfd_llvm_prefix "${prefix}")
+                    break()
+                endif()
+            endforeach()
+
+            if (NOT probfd_llvm_prefix)
+                message(FATAL_ERROR
+                    "Could not find Homebrew LLVM's clang++. Install it with "
+                    "'brew install llvm' or choose a compiler with "
+                    "-DCMAKE_CXX_COMPILER=<compiler>.")
+            endif()
+
+            set(CMAKE_CXX_COMPILER "${probfd_llvm_prefix}/bin/clang++")
+        else()
+            # A compiler was chosen, e.g. on a later configure run. Check
+            # whether it is Homebrew LLVM's compiler.
+            foreach (prefix IN LISTS probfd_llvm_prefixes)
+                string(FIND "${CMAKE_CXX_COMPILER}" "${prefix}/" pos)
+                if (pos EQUAL 0)
+                    set(probfd_llvm_prefix "${prefix}")
+                    break()
+                endif()
+            endforeach()
+        endif()
+    endif()
+    list(APPEND CMAKE_TRY_COMPILE_PLATFORM_VARIABLES probfd_llvm_prefix)
+
+    if (probfd_llvm_prefix)
+        set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -L${probfd_llvm_prefix}/lib/c++ -Wl,-rpath,${probfd_llvm_prefix}/lib/c++")
     endif()
 endif()
 
