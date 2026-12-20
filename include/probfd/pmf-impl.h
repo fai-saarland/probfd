@@ -93,7 +93,7 @@ void PMF<T>::add_probability(T t, value_t prob)
         std::less{},
         &ItemProbabilityPair<T>::item);
 
-    if (it != end()) {
+    if (it != end() && it->item == t) {
         it->probability += prob;
         return;
     }

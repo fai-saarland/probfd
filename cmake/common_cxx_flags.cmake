@@ -3,7 +3,9 @@ include_guard(GLOBAL)
 set(CMAKE_INTERPROCEDURAL_OPTIMIZATION_RELEASE TRUE)
 
 add_library(common_cxx_flags INTERFACE)
-target_compile_features(common_cxx_flags INTERFACE cxx_std_23)
+
+target_compile_features(common_cxx_flags INTERFACE cxx_std_26)
+
 target_include_directories(
     common_cxx_flags
     INTERFACE
@@ -33,11 +35,13 @@ target_compile_options(common_cxx_warnings INTERFACE
 
 # We ignore the warning "restrict" because of a bug in GCC 12:
 # https://gcc.gnu.org/bugzilla/show_bug.cgi?id=105651
-set(v12_or_later "$<VERSION_GREATER_EQUAL:$<CXX_COMPILER_VERSION>,12>")
-set(before_v13 "$<VERSION_LESS:$<CXX_COMPILER_VERSION>,13>")
-set(bugged_gcc "$<AND:${using_gcc},${v12_or_later},${before_v13}>")
 target_compile_options(common_cxx_warnings INTERFACE
-    "$<${bugged_gcc}:-Wno-restrict>")
+    "$<$<AND:${using_gcc},$<VERSION_GREATER_EQUAL:$<CXX_COMPILER_VERSION>,12>,$<VERSION_LESS:$<CXX_COMPILER_VERSION>,13>>:-Wno-restrict>")
+
+if (MINGW)
+    target_link_libraries(common_cxx_warnings INTERFACE
+        "$<$<AND:${using_gcc},$<VERSION_GREATER_EQUAL:$<CXX_COMPILER_VERSION>,14>>:stdc++exp>")
+endif()
 
 target_compile_options(common_cxx_warnings INTERFACE
     "$<${using_clang_like}:-Wno-unqualified-std-cast-call>")
