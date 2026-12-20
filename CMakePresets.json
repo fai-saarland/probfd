@@ -38,7 +38,7 @@
       "displayName": "Disable LP support. Calling a component that requires LP support will abort the planner at runtime.",
       "inherits": "base",
       "cacheVariables": {
-        "DUSE_LP": "NO"
+        "USE_LP": "NO"
       }
     },
     {
@@ -46,7 +46,7 @@
       "displayName": "Disable all optional libraries.",
       "inherits": "base",
       "cacheVariables": {
-        "DISABLE_PLUGINS_BY_DEFAULT": "YES"
+        "DISABLE_LIBRARIES_BY_DEFAULT": "YES"
       }
     }
   ],
