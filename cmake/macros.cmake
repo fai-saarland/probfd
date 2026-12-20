@@ -1,7 +1,5 @@
 include_guard(GLOBAL)
 
-include(CMakeParseArguments)
-
 function(set_up_build_types allowedBuildTypes)
     get_property(isMultiConfig GLOBAL PROPERTY GENERATOR_IS_MULTI_CONFIG)
     if(isMultiConfig)
@@ -52,7 +50,7 @@ endfunction()
 function(create_library)
     set(_ONE_VALUE_ARGS NAME HELP TARGET)
     set(_MULTI_VALUE_ARGS SOURCES DEPENDS)
-    cmake_parse_arguments(_LIBRARY "${_OPTIONS}" "${_ONE_VALUE_ARGS}" "${_MULTI_VALUE_ARGS}" ${ARGN})
+    cmake_parse_arguments(_LIBRARY "" "${_ONE_VALUE_ARGS}" "${_MULTI_VALUE_ARGS}" ${ARGN})
     # Check mandatory arguments.
     if(NOT _LIBRARY_NAME)
         message(FATAL_ERROR "create_library: 'NAME' argument required.")
@@ -86,23 +84,19 @@ function(create_library)
 
     # Link with target
     if (_LIBRARY_TARGET)
-        if (_LIBRARY_CORE_LIBRARY)
-            target_link_libraries(${_LIBRARY_TARGET} PUBLIC ${_LIBRARY_NAME})
+        # Decide whether the library should be enabled by default.
+        if (DISABLE_LIBRARIES_BY_DEFAULT)
+            set(_OPTION_DEFAULT FALSE)
         else()
-            # Decide whether the library should be enabled by default.
-            if (DISABLE_LIBRARIES_BY_DEFAULT)
-                set(_OPTION_DEFAULT FALSE)
-            else()
-                set(_OPTION_DEFAULT TRUE)
-            endif()
+            set(_OPTION_DEFAULT TRUE)
+        endif()
 
-            # Add option to enable library
-            string(TOUPPER ${_LIBRARY_NAME} _LIBRARY_NAME_UPPER)
-            option(LIBRARY_${_LIBRARY_NAME_UPPER}_ENABLED ${_LIBRARY_HELP} ${_OPTION_DEFAULT})
+        # Add option to enable library
+        string(TOUPPER ${_LIBRARY_NAME} _LIBRARY_NAME_UPPER)
+        option(LIBRARY_${_LIBRARY_NAME_UPPER}_ENABLED ${_LIBRARY_HELP} ${_OPTION_DEFAULT})
 
-            if (LIBRARY_${_LIBRARY_NAME_UPPER}_ENABLED)
-                target_link_libraries(${_LIBRARY_TARGET} PUBLIC ${_LIBRARY_NAME})
-            endif()
+        if (LIBRARY_${_LIBRARY_NAME_UPPER}_ENABLED)
+            target_link_libraries(${_LIBRARY_TARGET} PUBLIC ${_LIBRARY_NAME})
         endif()
     endif()
 endfunction()

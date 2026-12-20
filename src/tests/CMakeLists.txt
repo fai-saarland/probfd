@@ -1,60 +1,47 @@
-option(BUILD_TESTS "Enables the unit tests." OFF)
-
 if (NOT BUILD_TESTS)
     return()
 endif ()
 
-enable_testing()
-
 include(FetchContent)
 include(GoogleTest)
 
-Set(FETCHCONTENT_QUIET FALSE)
+set(FETCHCONTENT_QUIET FALSE)
 
 FetchContent_Declare(
     googletest
     GIT_REPOSITORY https://github.com/google/googletest.git
     GIT_TAG f8d7d77c06936315286eb55f8de22cd23c188571 # release-1.14.0
+    SYSTEM
     FIND_PACKAGE_ARGS NAMES GTest
 )
 
 FetchContent_MakeAvailable(googletest)
 
-get_target_property(gtest_target GTest::gtest ALIASED_TARGET)
+# Group the GoogleTest targets in IDE folders. If GoogleTest was fetched, the
+# GTest:: targets are aliases, and the properties have to be set on the
+# targets they refer to.
+foreach (lib gtest gtest_main gmock gmock_main)
+    get_target_property(lib_target GTest::${lib} ALIASED_TARGET)
+    if (NOT lib_target)
+        set(lib_target GTest::${lib})
+    endif ()
 
-if (NOT gtest_target)
-    set(gtest_target GTest::gtest)
-endif ()
-
-get_target_property(gmock_main_target GTest::gmock_main ALIASED_TARGET)
-
-if (NOT gmock_main_target)
-    set(gmock_main_target GTest::gmock_main)
-endif ()
-
-get_target_property(gmock_target GTest::gmock ALIASED_TARGET)
-
-if (NOT gmock_target)
-    set(gmock_target GTest::gmock)
-endif ()
-
-get_target_property(gtest_main_target GTest::gtest_main ALIASED_TARGET)
-
-if (NOT gtest_main_target)
-    set(gtest_main_target GTest::gtest_main)
-endif ()
-
-set_target_properties(${gtest_target} PROPERTIES FOLDER "GTest")
-set_target_properties(${gtest_main_target} PROPERTIES FOLDER "GTest")
-set_target_properties(${gmock_target} PROPERTIES FOLDER "GMock")
-set_target_properties(${gmock_main_target} PROPERTIES FOLDER "GMock")
+    if (lib MATCHES "^gtest")
+        set_target_properties(${lib_target} PROPERTIES FOLDER "GTest")
+    else ()
+        set_target_properties(${lib_target} PROPERTIES FOLDER "GMock")
+    endif ()
+endforeach ()
 
 add_executable(probfd_tests test_main.cc)
 target_link_libraries(probfd_tests PRIVATE GTest::gtest)
 
 include(TestFiles)
 
+# The tests read files from resources/ via relative paths, so they have to run
+# in the source root.
 gtest_discover_tests(
     probfd_tests
+    WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}
     DISCOVERY_MODE PRE_TEST
 )

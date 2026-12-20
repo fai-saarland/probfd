@@ -1,48 +1,32 @@
 # Find the CPLEX LP solver and export the target cplex::cplex.
 #
 # Usage:
-#  find_package(cplex)
+#  find_package(Cplex)
 #  target_link_libraries(<target> PRIVATE cplex::cplex)
 #
 # The location of CPLEX can be specified using the environment variable
 # or cmake parameter cplex_DIR.
 #
 # The standard FIND_PACKAGE features are supported (QUIET, REQUIRED, etc.).
+# The target cplex::cplex is only created if CPLEX was found.
 
 set(IMPORTED_CONFIGURATIONS "Debug" "Release")
 set(HINT_PATHS ${cplex_DIR} $ENV{cplex_DIR})
-
-if(WIN32)
-    # On Windows we have to declare the library as SHARED to correctly
-    # communicate the location of the dll and impllib files.
-    add_library(cplex::cplex IMPORTED SHARED)
-else()
-    # On Linux, the CPLEX installer sometimes does not provide dynamic
-    # libraries. If they are absent, we fall back to static ones further down,
-    # hence we mark the type unknown here.
-    add_library(cplex::cplex IMPORTED UNKNOWN)
-endif()
-set_target_properties(cplex::cplex PROPERTIES
-    IMPORTED_CONFIGURATIONS "${IMPORTED_CONFIGURATIONS}"
-)
 
 find_path(CPLEX_INCLUDE_DIRS
     NAMES
     ilcplex/cplex.h
     HINTS
     ${HINT_PATHS}/cplex/include
-    REQUIRED
 )
 find_path(CONCERT_INCLUDE_DIRS
     NAMES
     ilconcert/ilosys.h
     HINTS
     ${HINT_PATHS}/concert/include
-    REQUIRED
 )
 
-target_include_directories(cplex::cplex INTERFACE ${CPLEX_INCLUDE_DIRS} ${CONCERT_INCLUDE_DIRS})
-
+set(CPLEX_NEEDS_DL FALSE)
 if(CPLEX_INCLUDE_DIRS)
     # Parse CPLEX version.
     file(STRINGS ${CPLEX_INCLUDE_DIRS}/ilcplex/cpxconst.h CPLEX_VERSION_STR
@@ -60,7 +44,7 @@ if(CPLEX_INCLUDE_DIRS)
 
     # Versions >= 12.8 depend on dl.
     if(NOT (${CPLEX_VERSION} VERSION_LESS "12.8"))
-        target_link_libraries(cplex::cplex INTERFACE ${CMAKE_DL_LIBS})
+        set(CPLEX_NEEDS_DL TRUE)
     endif()
 else()
     set(CPLEX_VERSION "CPLEX_VERSION-NOTFOUND")
@@ -69,14 +53,13 @@ endif()
 
 # Find dependencies.
 set(FIND_OPTIONS)
-if(${CPLEX_FIND_QUIETLY})
+if(Cplex_FIND_QUIETLY)
     list(APPEND FIND_OPTIONS "QUIET")
 endif()
-if(${CPLEX_FIND_REQUIRED})
+if(Cplex_FIND_REQUIRED)
     list(APPEND FIND_OPTIONS "REQUIRED")
 endif()
 find_package(Threads ${FIND_OPTIONS})
-target_link_libraries(cplex::cplex INTERFACE Threads::Threads)
 
 
 # CPLEX stores libraries under different paths of the form
@@ -166,10 +149,6 @@ foreach(CONFIG_ORIG ${IMPORTED_CONFIGURATIONS})
             PATH_SUFFIXES
             ${SUFFIXES_${CONFIG}}
         )
-        set_target_properties(cplex::cplex PROPERTIES
-            IMPORTED_LOCATION_${CONFIG} ${CPLEX_SHARED_LIBRARY_${CONFIG}}
-            IMPORTED_IMPLIB_${CONFIG} ${CPLEX_IMPLIB_${CONFIG}}
-        )
         list(APPEND REQUIRED_LIBRARIES CPLEX_SHARED_LIBRARY_${CONFIG} CPLEX_IMPLIB_${CONFIG})
     else()
         # CPLEX stores .so files in /bin
@@ -183,9 +162,6 @@ foreach(CONFIG_ORIG ${IMPORTED_CONFIGURATIONS})
             PATH_SUFFIXES
             ${SUFFIXES_${CONFIG}}
         )
-        set_target_properties(cplex::cplex PROPERTIES
-            IMPORTED_LOCATION_${CONFIG} ${CPLEX_LIBRARY_${CONFIG}}
-        )
         list(APPEND REQUIRED_LIBRARIES CPLEX_LIBRARY_${CONFIG})
     endif()
 endforeach()
@@ -194,9 +170,46 @@ endforeach()
 include(FindPackageHandleStandardArgs)
 find_package_handle_standard_args(
     Cplex
-    REQUIRED_VARS CPLEX_INCLUDE_DIRS ${REQUIRED_LIBRARIES}
+    REQUIRED_VARS CPLEX_INCLUDE_DIRS CONCERT_INCLUDE_DIRS ${REQUIRED_LIBRARIES}
     THREADS_FOUND VERSION_VAR CPLEX_VERSION
 )
+
+# Create the imported target only if everything was found.
+if(Cplex_FOUND AND NOT TARGET cplex::cplex)
+    if(WIN32)
+        # On Windows we have to declare the library as SHARED to correctly
+        # communicate the location of the dll and impllib files.
+        add_library(cplex::cplex IMPORTED SHARED)
+    else()
+        # On Linux, the CPLEX installer sometimes does not provide dynamic
+        # libraries. If they are absent, we fall back to static ones, hence we
+        # mark the type unknown here.
+        add_library(cplex::cplex IMPORTED UNKNOWN)
+    endif()
+    set_target_properties(cplex::cplex PROPERTIES
+        IMPORTED_CONFIGURATIONS "${IMPORTED_CONFIGURATIONS}"
+    )
+
+    target_include_directories(cplex::cplex INTERFACE ${CPLEX_INCLUDE_DIRS} ${CONCERT_INCLUDE_DIRS})
+    if(CPLEX_NEEDS_DL)
+        target_link_libraries(cplex::cplex INTERFACE ${CMAKE_DL_LIBS})
+    endif()
+    target_link_libraries(cplex::cplex INTERFACE Threads::Threads)
+
+    foreach(CONFIG_ORIG ${IMPORTED_CONFIGURATIONS})
+        string(TOUPPER ${CONFIG_ORIG} CONFIG)
+        if(WIN32)
+            set_target_properties(cplex::cplex PROPERTIES
+                IMPORTED_LOCATION_${CONFIG} ${CPLEX_SHARED_LIBRARY_${CONFIG}}
+                IMPORTED_IMPLIB_${CONFIG} ${CPLEX_IMPLIB_${CONFIG}}
+            )
+        else()
+            set_target_properties(cplex::cplex PROPERTIES
+                IMPORTED_LOCATION_${CONFIG} ${CPLEX_LIBRARY_${CONFIG}}
+            )
+        endif()
+    endforeach()
+endif()
 
 mark_as_advanced(
     IMPORTED_CONFIGURATIONS HINT_PATHS CPLEX_INCLUDE_DIRS CPLEX_LIBRARIES

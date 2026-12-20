@@ -86,7 +86,6 @@ endif()
 
 # On Windows, find the psapi library for determining peak memory.
 if (WIN32)
-    cmake_policy(SET CMP0074 NEW)
     target_link_libraries(utils_obj INTERFACE psapi)
 endif()
 
@@ -358,8 +357,8 @@ if(USE_LP)
         target_sources(
             lp_solver_obj
             PRIVATE
-            ../include/downward/lp/cplex_solver_interface.h
-            ../src/downward/lp/cplex_solver_interface.cc)
+            ${PROJECT_SOURCE_DIR}/include/downward/lp/cplex_solver_interface.h
+            ${PROJECT_SOURCE_DIR}/src/downward/lp/cplex_solver_interface.cc)
     endif()
 
     # TODO: we actually require a version greater than 6.0.3 but it is not released yet.
@@ -371,8 +370,8 @@ if(USE_LP)
         target_sources(
             lp_solver_obj
             PRIVATE
-            ../include/downward/lp/soplex_solver_interface.h
-            ../src/downward/lp/soplex_solver_interface.cc)
+            ${PROJECT_SOURCE_DIR}/include/downward/lp/soplex_solver_interface.h
+            ${PROJECT_SOURCE_DIR}/src/downward/lp/soplex_solver_interface.cc)
     endif()
 endif()
 

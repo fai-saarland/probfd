@@ -33,18 +33,73 @@ function (msvs::directory out-var)
     endif()
 endfunction()
 
-# On MacOS, select LLVM's C++ compiler.
+# On MacOS, select Homebrew LLVM's C++ compiler unless a compiler was chosen.
+# If Homebrew LLVM's compiler is used, link against its libc++.
+#
+# The LLVM prefix is passed on to try_compile projects (e.g. the compiler
+# checks), which read this file again without knowing the chosen compiler.
 if (${CMAKE_HOST_SYSTEM_NAME} MATCHES "Darwin")
-    if (EXISTS "/usr/local/opt/llvm/bin/clang++")
-        set(CMAKE_CXX_COMPILER "/usr/local/opt/llvm/bin/clang++")
-        set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -L/usr/local/opt/llvm/lib/c++ -Wl,-rpath,/usr/local/opt/llvm/lib/c++")
-    elseif(EXISTS "/opt/homebrew/opt/llvm/bin/clang++")
-        set(CMAKE_CXX_COMPILER "/opt/homebrew/opt/llvm/bin/clang++")
-        set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -L/opt/homebrew/opt/llvm/lib/c++ -Wl,-rpath,/opt/homebrew/opt/llvm/lib/c++")
-    else()
-        message(FATAL_ERROR "Could not determine location of LLVM's clang.")
+    set(probfd_llvm_prefixes "/usr/local/opt/llvm" "/opt/homebrew/opt/llvm")
+
+    if (NOT DEFINED probfd_llvm_prefix)
+        set(probfd_llvm_prefix "")
+        if (NOT DEFINED CMAKE_CXX_COMPILER)
+            foreach (prefix IN LISTS probfd_llvm_prefixes)
+                if (EXISTS "${prefix}/bin/clang++")
+                    set(probfd_llvm_prefix "${prefix}")
+                    break()
+                endif()
+            endforeach()
+
+            if (NOT probfd_llvm_prefix)
+                message(FATAL_ERROR
+                    "Could not find Homebrew LLVM's clang++. Install it with "
+                    "'brew install llvm' or choose a compiler with "
+                    "-DCMAKE_CXX_COMPILER=<compiler>.")
+            endif()
+
+            set(CMAKE_CXX_COMPILER "${probfd_llvm_prefix}/bin/clang++")
+        else()
+            # A compiler was chosen, e.g. on a later configure run. Check
+            # whether it is Homebrew LLVM's compiler.
+            foreach (prefix IN LISTS probfd_llvm_prefixes)
+                string(FIND "${CMAKE_CXX_COMPILER}" "${prefix}/" pos)
+                if (pos EQUAL 0)
+                    set(probfd_llvm_prefix "${prefix}")
+                    break()
+                endif()
+            endforeach()
+        endif()
     endif()
-elseif (${CMAKE_HOST_SYSTEM_NAME} MATCHES "Windows")
+    list(APPEND CMAKE_TRY_COMPILE_PLATFORM_VARIABLES probfd_llvm_prefix)
+
+    if (probfd_llvm_prefix)
+        set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -L${probfd_llvm_prefix}/lib/c++ -Wl,-rpath,${probfd_llvm_prefix}/lib/c++")
+    endif()
+endif()
+
+# On Windows, set up the MSVC toolchain without requiring a Developer Command
+# Prompt. This is skipped if a Developer Command Prompt is already active or if
+# a compiler other than MSVC (cl or clang-cl) was chosen.
+#
+# The decision is passed on to try_compile projects (e.g. the compiler checks),
+# which read this file again without knowing the chosen compiler.
+if (NOT DEFINED probfd_setup_msvc)
+    set(probfd_setup_msvc FALSE)
+    if (${CMAKE_HOST_SYSTEM_NAME} MATCHES "Windows" AND NOT DEFINED ENV{VCToolsInstallDir})
+        set(probfd_setup_msvc TRUE)
+        if (DEFINED CMAKE_CXX_COMPILER)
+            cmake_path(GET CMAKE_CXX_COMPILER STEM probfd_compiler_name)
+            string(TOLOWER "${probfd_compiler_name}" probfd_compiler_name)
+            if (NOT probfd_compiler_name MATCHES "^(cl|clang-cl)$")
+                set(probfd_setup_msvc FALSE)
+            endif()
+        endif()
+    endif()
+endif()
+list(APPEND CMAKE_TRY_COMPILE_PLATFORM_VARIABLES probfd_setup_msvc)
+
+if (probfd_setup_msvc)
     include_guard(GLOBAL)
 
     if (NOT CMAKE_GENERATOR MATCHES "^Visual Studio")
@@ -75,7 +130,7 @@ elseif (${CMAKE_HOST_SYSTEM_NAME} MATCHES "Windows")
     # using a function.
     block(SCOPE_FOR VARIABLES)
         cmake_path(
-            CONVERT "$ENV{ProgramFiles\(x86\)}/Microsoft Visual Studio Installer"
+            CONVERT "$ENV{ProgramFiles\(x86\)}/Microsoft Visual Studio/Installer"
             TO_CMAKE_PATH_LIST vswhere.dir
             NORMALIZE)
 
@@ -85,18 +140,19 @@ elseif (${CMAKE_HOST_SYSTEM_NAME} MATCHES "Windows")
             VSWHERE_EXECUTABLE
             NAMES vswhere
             DOC "Visual Studio Locator"
-            PATHS ${CMAKE_CURRENT_LIST_DIR}
             REQUIRED)
     endblock()
 
     message(CHECK_START "Searching for Visual Studio installation")
 
-    # Find installation path using vswhere
+    # Find installation path using vswhere. Only consider installations that
+    # include the C++ build tools.
     execute_process(COMMAND "${VSWHERE_EXECUTABLE}"
         -nologo
         -nocolor
         -format json
         -products "*"
+        -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64
         -utf8
         -sort
         ENCODING UTF-8
@@ -108,7 +164,7 @@ elseif (${CMAKE_HOST_SYSTEM_NAME} MATCHES "Windows")
     if (candidates.length EQUAL 0)
         message(CHECK_FAIL "no products")
         # You can choose to either hard fail here, or continue
-        message(FATAL_ERROR "Could not find any installation of Visual Studio.")
+        message(FATAL_ERROR "Could not find any installation of Visual Studio with the C++ build tools.")
     endif()
 
     string(
