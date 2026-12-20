@@ -5,7 +5,7 @@
 # * debug
 #      no optimisation, full debugging information, assertions active
 
-cmake_minimum_required(VERSION 3.25)
+cmake_minimum_required(VERSION 3.27)
 
 project(probfd
     DESCRIPTION "Probabilistic Fast Downward is an extension of the \
