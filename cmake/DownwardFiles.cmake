@@ -357,8 +357,8 @@ if(USE_LP)
         target_sources(
             lp_solver_obj
             PRIVATE
-            ../include/downward/lp/cplex_solver_interface.h
-            ../src/downward/lp/cplex_solver_interface.cc)
+            ${PROJECT_SOURCE_DIR}/include/downward/lp/cplex_solver_interface.h
+            ${PROJECT_SOURCE_DIR}/src/downward/lp/cplex_solver_interface.cc)
     endif()
 
     # TODO: we actually require a version greater than 6.0.3 but it is not released yet.
@@ -370,8 +370,8 @@ if(USE_LP)
         target_sources(
             lp_solver_obj
             PRIVATE
-            ../include/downward/lp/soplex_solver_interface.h
-            ../src/downward/lp/soplex_solver_interface.cc)
+            ${PROJECT_SOURCE_DIR}/include/downward/lp/soplex_solver_interface.h
+            ${PROJECT_SOURCE_DIR}/src/downward/lp/soplex_solver_interface.cc)
     endif()
 endif()
 
