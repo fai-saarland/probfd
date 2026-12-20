@@ -44,7 +44,30 @@ if (${CMAKE_HOST_SYSTEM_NAME} MATCHES "Darwin")
     else()
         message(FATAL_ERROR "Could not determine location of LLVM's clang.")
     endif()
-elseif (${CMAKE_HOST_SYSTEM_NAME} MATCHES "Windows")
+endif()
+
+# On Windows, set up the MSVC toolchain without requiring a Developer Command
+# Prompt. This is skipped if a Developer Command Prompt is already active or if
+# a compiler other than MSVC (cl or clang-cl) was chosen.
+#
+# The decision is passed on to try_compile projects (e.g. the compiler checks),
+# which read this file again without knowing the chosen compiler.
+if (NOT DEFINED probfd_setup_msvc)
+    set(probfd_setup_msvc FALSE)
+    if (${CMAKE_HOST_SYSTEM_NAME} MATCHES "Windows" AND NOT DEFINED ENV{VCToolsInstallDir})
+        set(probfd_setup_msvc TRUE)
+        if (DEFINED CMAKE_CXX_COMPILER)
+            cmake_path(GET CMAKE_CXX_COMPILER STEM probfd_compiler_name)
+            string(TOLOWER "${probfd_compiler_name}" probfd_compiler_name)
+            if (NOT probfd_compiler_name MATCHES "^(cl|clang-cl)$")
+                set(probfd_setup_msvc FALSE)
+            endif()
+        endif()
+    endif()
+endif()
+list(APPEND CMAKE_TRY_COMPILE_PLATFORM_VARIABLES probfd_setup_msvc)
+
+if (probfd_setup_msvc)
     include_guard(GLOBAL)
 
     if (NOT CMAKE_GENERATOR MATCHES "^Visual Studio")
@@ -75,7 +98,7 @@ elseif (${CMAKE_HOST_SYSTEM_NAME} MATCHES "Windows")
     # using a function.
     block(SCOPE_FOR VARIABLES)
         cmake_path(
-            CONVERT "$ENV{ProgramFiles\(x86\)}/Microsoft Visual Studio Installer"
+            CONVERT "$ENV{ProgramFiles\(x86\)}/Microsoft Visual Studio/Installer"
             TO_CMAKE_PATH_LIST vswhere.dir
             NORMALIZE)
 
@@ -85,18 +108,19 @@ elseif (${CMAKE_HOST_SYSTEM_NAME} MATCHES "Windows")
             VSWHERE_EXECUTABLE
             NAMES vswhere
             DOC "Visual Studio Locator"
-            PATHS ${CMAKE_CURRENT_LIST_DIR}
             REQUIRED)
     endblock()
 
     message(CHECK_START "Searching for Visual Studio installation")
 
-    # Find installation path using vswhere
+    # Find installation path using vswhere. Only consider installations that
+    # include the C++ build tools.
     execute_process(COMMAND "${VSWHERE_EXECUTABLE}"
         -nologo
         -nocolor
         -format json
         -products "*"
+        -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64
         -utf8
         -sort
         ENCODING UTF-8
@@ -108,7 +132,7 @@ elseif (${CMAKE_HOST_SYSTEM_NAME} MATCHES "Windows")
     if (candidates.length EQUAL 0)
         message(CHECK_FAIL "no products")
         # You can choose to either hard fail here, or continue
-        message(FATAL_ERROR "Could not find any installation of Visual Studio.")
+        message(FATAL_ERROR "Could not find any installation of Visual Studio with the C++ build tools.")
     endif()
 
     string(
