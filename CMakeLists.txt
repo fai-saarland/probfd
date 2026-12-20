@@ -9,9 +9,7 @@
 # include "-g", allow cross compilation and switch to pedantic error
 # reporting.
 
-cmake_minimum_required(VERSION 3.22)
-
-cmake_policy(SET CMP0091 NEW)
+cmake_minimum_required(VERSION 3.25)
 
 project(probfd
     DESCRIPTION "Probabilistic Fast Downward is an extension of the \

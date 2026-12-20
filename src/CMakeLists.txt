@@ -29,8 +29,6 @@
 #    enabled. Only libraries with a TARGET get a LIBRARY_<NAME>_ENABLED option;
 #    all others are only compiled when needed as a dependency.
 
-cmake_minimum_required(VERSION 3.21)
-
 include(common_cxx_flags)
 include(macros)
 include(options)

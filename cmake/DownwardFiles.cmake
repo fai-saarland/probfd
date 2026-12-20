@@ -86,7 +86,6 @@ endif()
 
 # On Windows, find the psapi library for determining peak memory.
 if (WIN32)
-    cmake_policy(SET CMP0074 NEW)
     target_link_libraries(utils_obj INTERFACE psapi)
 endif()
 
