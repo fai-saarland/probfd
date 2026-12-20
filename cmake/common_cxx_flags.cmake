@@ -1,6 +1,13 @@
 include_guard(GLOBAL)
 
-set(CMAKE_INTERPROCEDURAL_OPTIMIZATION_RELEASE TRUE)
+# Use link-time optimization in release builds if the compiler supports it.
+include(CheckIPOSupported)
+check_ipo_supported(RESULT ipo_supported OUTPUT ipo_output LANGUAGES CXX)
+if (ipo_supported)
+    set(CMAKE_INTERPROCEDURAL_OPTIMIZATION_RELEASE TRUE)
+else()
+    message(WARNING "Link-time optimization is not supported: ${ipo_output}")
+endif()
 
 add_library(common_cxx_flags INTERFACE)
 target_compile_features(common_cxx_flags INTERFACE cxx_std_23)
@@ -17,24 +24,15 @@ set(using_gcc_like_release "$<AND:${using_gcc_like},$<CONFIG:RELEASE>>")
 set(using_gcc_like_debug "$<AND:${using_gcc_like},$<CONFIG:DEBUG>>")
 set(should_use_glibcxx_debug "$<AND:${using_gcc_like_debug},$<BOOL:${USE_GLIBCXX_DEBUG}>>")
 
+# CMake already adds "-g" for debug builds and "-O3 -DNDEBUG" for release builds.
 target_compile_options(common_cxx_flags INTERFACE
-    "$<${using_gcc_like_debug}:-O0;-g>")
-target_compile_options(common_cxx_flags INTERFACE
-    "$<${using_gcc_like_release}:-O3;-DNDEBUG;-fomit-frame-pointer>")
+    "$<${using_gcc_like_release}:-fomit-frame-pointer>")
 target_compile_definitions(common_cxx_flags INTERFACE
     "$<${should_use_glibcxx_debug}:_GLIBCXX_DEBUG>")
-# Enable exceptions for MSVC.
-target_compile_options(common_cxx_flags INTERFACE
-    "$<${using_msvc}:/EHsc>")
 
 add_library(common_cxx_warnings INTERFACE)
 target_compile_options(common_cxx_warnings INTERFACE
     "$<${using_gcc_like}:-Wall;-Wextra;-Wpedantic;-Wnon-virtual-dtor;-Wfloat-conversion;-Wmissing-declarations;-Wno-zero-as-null-pointer-constant>")
-
-# We ignore the warning "restrict" because of a bug in GCC 12:
-# https://gcc.gnu.org/bugzilla/show_bug.cgi?id=105651
-target_compile_options(common_cxx_warnings INTERFACE
-    "$<$<AND:${using_gcc},$<VERSION_GREATER_EQUAL:$<CXX_COMPILER_VERSION>,12>,$<VERSION_LESS:$<CXX_COMPILER_VERSION>,13>>:-Wno-restrict>")
 
 if (MINGW)
     target_link_libraries(common_cxx_warnings INTERFACE
