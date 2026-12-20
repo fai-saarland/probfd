@@ -53,10 +53,10 @@ endif()
 
 # Find dependencies.
 set(FIND_OPTIONS)
-if(${CPLEX_FIND_QUIETLY})
+if(Cplex_FIND_QUIETLY)
     list(APPEND FIND_OPTIONS "QUIET")
 endif()
-if(${CPLEX_FIND_REQUIRED})
+if(Cplex_FIND_REQUIRED)
     list(APPEND FIND_OPTIONS "REQUIRED")
 endif()
 find_package(Threads ${FIND_OPTIONS})
