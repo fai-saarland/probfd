@@ -1,7 +1,5 @@
 #include "language/plugins/options.h"
 
-#include <algorithm>
-
 using namespace std;
 
 namespace language::plugins {
@@ -26,19 +24,6 @@ size_t Options::size() const
 bool Options::contains(size_t index) const
 {
     return values.at(index).has_value();
-}
-
-bool Options::contains(const string& key) const
-{
-    const optional<size_t> index = find_index(key);
-    return index && contains(*index);
-}
-
-optional<size_t> Options::find_index(const string& key) const
-{
-    const auto it = ranges::find(arguments, key, &ArgumentInfo::key);
-    if (it == arguments.end()) return nullopt;
-    return it - arguments.begin();
 }
 
 } // namespace language::plugins

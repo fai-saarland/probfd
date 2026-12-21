@@ -22,7 +22,6 @@ using namespace language;
 using namespace language::plugins;
 
 using downward::cli::add_heuristic_options_to_feature;
-using downward::cli::get_heuristic_arguments_from_options;
 using downward::cli::HeuristicArgs;
 
 namespace {

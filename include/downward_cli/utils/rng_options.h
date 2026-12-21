@@ -8,7 +8,6 @@
 
 namespace language::plugins {
 class Feature;
-class Options;
 } // namespace language::plugins
 
 namespace downward::utils {
@@ -22,9 +21,6 @@ extern void add_rng_options_to_feature(language::plugins::Feature& feature);
 
 using RNGArgs =
     std::tuple<std::shared_ptr<downward::utils::RandomNumberGenerator>>;
-
-extern RNGArgs
-get_rng_arguments_from_options(const language::plugins::Options& opts);
 
 void add_rng_category(language::plugins::RawRegistry& raw_registry);
 void add_rng_features(language::plugins::RawRegistry& raw_registry);

@@ -13,7 +13,6 @@ using namespace std;
 using namespace language;
 
 using downward::cli::utils::add_rng_options_to_feature;
-using downward::cli::utils::get_rng_arguments_from_options;
 
 namespace downward::cli::pdbs {
 
@@ -100,22 +99,6 @@ void add_multiple_options_to_feature(plugins::Feature& feature)
         "hit.",
         "true");
     add_rng_options_to_feature(feature);
-}
-
-PatternCollectionGeneratorMultipleArgs
-get_multiple_arguments_from_options(const plugins::Options& opts)
-{
-    return tuple_cat(
-        get_generator_arguments_from_options(opts),
-        make_tuple(
-            opts.get<int>("max_pdb_size"),
-            opts.get<int>("max_collection_size"),
-            opts.get<downward::utils::FSeconds>("pattern_generation_max_time"),
-            opts.get<downward::utils::FSeconds>("total_max_time"),
-            opts.get<downward::utils::FSeconds>("stagnation_limit"),
-            opts.get<double>("blacklist_trigger_percentage"),
-            opts.get<bool>("enable_blacklist_on_stagnation")),
-        get_rng_arguments_from_options(opts));
 }
 
 } // namespace downward::cli::pdbs

@@ -20,7 +20,6 @@ using namespace language;
 using namespace language::plugins;
 
 using downward::cli::add_search_algorithm_options_to_feature;
-using downward::cli::get_search_algorithm_arguments_from_options;
 using downward::cli::SearchAlgorithmArgs;
 
 namespace {

@@ -5,17 +5,12 @@
 
 namespace language::plugins {
 class Feature;
-class Options;
 } // namespace language::plugins
 
 namespace probfd::cli::pdbs {
 
 extern void add_pattern_collection_generator_options_to_feature(
     language::plugins::Feature& feature);
-
-extern PatternCollectionGeneratorArgs
-get_pattern_collection_generator_arguments_from_options(
-    const language::plugins::Options& opts);
 
 } // namespace probfd::cli::pdbs
 

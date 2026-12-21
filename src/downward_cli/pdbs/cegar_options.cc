@@ -94,10 +94,4 @@ void add_cegar_wildcard_option_to_feature(plugins::Feature& feature)
         "true");
 }
 
-CEGARWildcardArgs
-get_cegar_wildcard_arguments_from_options(const plugins::Options& opts)
-{
-    return make_tuple(opts.get<bool>("use_wildcard_plans"));
-}
-
 } // namespace downward::cli::pdbs

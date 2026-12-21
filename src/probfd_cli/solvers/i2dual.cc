@@ -26,7 +26,6 @@ using namespace language;
 using namespace language::plugins;
 
 using downward::cli::lp::add_lp_solver_option_to_feature;
-using downward::cli::lp::get_lp_solver_arguments_from_options;
 using downward::cli::lp::LPSolverArgs;
 
 namespace {

@@ -17,7 +17,6 @@ enum class Verbosity;
 }
 
 namespace language::plugins {
-class Options;
 class Feature;
 } // namespace language::plugins
 
@@ -32,9 +31,6 @@ add_search_pruning_options_to_feature(language::plugins::Feature& feature);
 
 using SearchPruningArgs = std::tuple<std::shared_ptr<PruningMethod>>;
 
-extern SearchPruningArgs get_search_pruning_arguments_from_options(
-    const language::plugins::Options& opts);
-
 extern void add_search_algorithm_options_to_feature(
     language::plugins::Feature& feature,
     const std::string& description);
@@ -46,17 +42,11 @@ using SearchAlgorithmArgs = std::tuple<
     std::string,
     utils::Verbosity>;
 
-extern SearchAlgorithmArgs get_search_algorithm_arguments_from_options(
-    const language::plugins::Options& opts);
-
 extern void
 add_successors_order_options_to_feature(language::plugins::Feature& feature);
 
 using SuccessorsOrderArgs = std::
     tuple<bool, bool, std::shared_ptr<downward::utils::RandomNumberGenerator>>;
-
-extern SuccessorsOrderArgs get_successors_order_arguments_from_options(
-    const language::plugins::Options& opts);
 
 } // namespace downward::cli
 

@@ -21,12 +21,10 @@ using namespace language;
 using namespace language::plugins;
 
 using downward::cli::add_heuristic_options_to_feature;
-using downward::cli::get_heuristic_arguments_from_options;
 using downward::cli::HeuristicArgs;
 
 using downward::cli::pdbs::add_canonical_pdbs_options_to_feature;
 using downward::cli::pdbs::CanonicalPDBsArgs;
-using downward::cli::pdbs::get_canonical_pdbs_arguments_from_options;
 
 namespace {
 class CanonicalPDBsHeuristicFactory : public TaskDependentFactory<Evaluator> {

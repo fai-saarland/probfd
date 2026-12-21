@@ -24,10 +24,4 @@ void add_merge_strategy_sccs_options_to_feature(Feature& feature)
         "topological");
 }
 
-MergeStrategySCCsArgs
-get_merge_strategy_sccs_args_from_options(const Options& options)
-{
-    return options.get<OrderOfSCCs>("order_of_sccs");
-}
-
 } // namespace probfd::cli::merge_and_shrink

@@ -17,7 +17,6 @@ enum class Verbosity;
 
 namespace language::plugins {
 class Feature;
-class Options;
 } // namespace language::plugins
 
 namespace downward::cli::combining_evaluator {
@@ -30,9 +29,6 @@ using CombiningEvaluatorArgs = std::tuple<
     std::vector<std::shared_ptr<TaskDependentFactory<Evaluator>>>,
     std::string,
     utils::Verbosity>;
-
-extern CombiningEvaluatorArgs get_combining_evaluator_arguments_from_options(
-    const language::plugins::Options& opts);
 
 } // namespace downward::cli::combining_evaluator
 

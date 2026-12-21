@@ -18,9 +18,4 @@ void add_merge_strategy_options_to_feature(Feature& feature)
     add_log_options_to_feature(feature);
 }
 
-MergeStrategyArgs get_merge_strategy_arguments_from_options(const Options& opts)
-{
-    return get_log_arguments_from_options(opts);
-}
-
 } // namespace downward::cli::merge_and_shrink

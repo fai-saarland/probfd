@@ -7,7 +7,6 @@
 
 namespace language::plugins {
 class Feature;
-class Options;
 } // namespace language::plugins
 
 namespace probfd::merge_and_shrink {
@@ -20,9 +19,6 @@ extern void
 add_merge_strategy_sccs_options_to_feature(language::plugins::Feature& feature);
 
 using MergeStrategySCCsArgs = std::tuple<probfd::merge_and_shrink::OrderOfSCCs>;
-
-extern MergeStrategySCCsArgs get_merge_strategy_sccs_args_from_options(
-    const language::plugins::Options& options);
 
 } // namespace probfd::cli::merge_and_shrink
 

@@ -12,7 +12,6 @@ class RandomNumberGenerator;
 
 namespace language::plugins {
 class Feature;
-class Options;
 } // namespace language::plugins
 
 namespace downward::cli::pdbs {
@@ -27,9 +26,6 @@ using HillclimbingArgs = std::tuple<
     int,
     utils::FSeconds,
     std::shared_ptr<downward::utils::RandomNumberGenerator>>;
-
-extern HillclimbingArgs
-get_hillclimbing_arguments_from_options(const language::plugins::Options& opts);
 
 } // namespace downward::cli::pdbs
 

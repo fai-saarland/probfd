@@ -17,9 +17,4 @@ void add_merge_strategy_options_to_feature(Feature& feature)
     downward::cli::utils::add_log_options_to_feature(feature);
 }
 
-MergeStrategyArgs get_merge_strategy_args_from_options(const Options& options)
-{
-    return downward::cli::utils::get_log_arguments_from_options(options);
-}
-
 } // namespace probfd::cli::merge_and_shrink

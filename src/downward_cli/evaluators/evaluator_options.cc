@@ -24,11 +24,4 @@ void add_evaluator_options_to_feature(
     utils::add_log_options_to_feature(feature);
 }
 
-EvaluatorArgs get_evaluator_arguments_from_options(const Options& opts)
-{
-    return tuple_cat(
-        make_tuple(opts.get<string>("description")),
-        utils::get_log_arguments_from_options(opts));
-}
-
 } // namespace downward::cli

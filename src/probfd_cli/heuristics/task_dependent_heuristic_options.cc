@@ -6,18 +6,11 @@ using namespace language;
 using namespace language::plugins;
 
 using downward::cli::utils::add_log_options_to_feature;
-using downward::cli::utils::get_log_arguments_from_options;
 
 namespace probfd::cli::heuristics {
 
 void add_task_dependent_heuristic_options_to_feature(Feature&)
 {
-}
-
-TaskDependentHeuristicArgs
-get_task_dependent_heuristic_arguments_from_options(const Options&)
-{
-    return {};
 }
 
 } // namespace probfd::cli::heuristics

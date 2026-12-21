@@ -15,7 +15,6 @@ using namespace language;
 using namespace language::plugins;
 
 using downward::cli::merge_and_shrink::add_shrink_bucket_options_to_feature;
-using downward::cli::merge_and_shrink::get_shrink_bucket_arguments_from_options;
 using downward::cli::merge_and_shrink::ShrinkBucketArgs;
 
 namespace {

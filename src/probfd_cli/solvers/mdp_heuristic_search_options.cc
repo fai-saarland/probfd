@@ -42,18 +42,6 @@ void add_mdp_hs_base_options_to_feature(Feature& feature)
 }
 
 template <bool Bisimulation, bool Fret>
-MDPHeuristicSearchBaseArgs<Bisimulation, Fret>
-get_mdp_hs_base_args_from_options(const Options& options)
-{
-    return std::tuple_cat(
-        std::make_tuple(
-            options.get<value_t>("convergence_epsilon"),
-            options.get<bool>("dual_bounds"),
-            options.get<std::shared_ptr<PolicyPickerType<Bisimulation, Fret>>>(
-                "policy")));
-}
-
-template <bool Bisimulation, bool Fret>
 void add_mdp_hs_options_to_feature(Feature& feature)
 {
     add_mdp_hs_base_options_to_feature<Bisimulation, Fret>(feature);
@@ -67,46 +55,15 @@ void add_mdp_hs_options_to_feature(Feature& feature)
     }
 }
 
-template <bool Bisimulation, bool Fret>
-MDPHeuristicSearchArgs<Bisimulation, Fret>
-get_mdp_hs_args_from_options(const Options& options)
-{
-    if constexpr (Fret) {
-        return std::tuple_cat(
-            get_mdp_hs_base_args_from_options<Bisimulation, Fret>(options),
-            std::make_tuple(options.get<bool>("fret_on_policy")));
-    } else {
-        return get_mdp_hs_base_args_from_options<Bisimulation, Fret>(options);
-    }
-}
-
 template void add_mdp_hs_base_options_to_feature<true, true>(Feature& feature);
 template void add_mdp_hs_base_options_to_feature<true, false>(Feature& feature);
 template void add_mdp_hs_base_options_to_feature<false, true>(Feature& feature);
 template void
 add_mdp_hs_base_options_to_feature<false, false>(Feature& feature);
 
-template MDPHeuristicSearchBaseArgs<true, true>
-get_mdp_hs_base_args_from_options<true, true>(const Options& options);
-template MDPHeuristicSearchBaseArgs<true, false>
-get_mdp_hs_base_args_from_options<true, false>(const Options& options);
-template MDPHeuristicSearchBaseArgs<false, true>
-get_mdp_hs_base_args_from_options<false, true>(const Options& options);
-template MDPHeuristicSearchBaseArgs<false, false>
-get_mdp_hs_base_args_from_options<false, false>(const Options& options);
-
 template void add_mdp_hs_options_to_feature<true, true>(Feature& feature);
 template void add_mdp_hs_options_to_feature<true, false>(Feature& feature);
 template void add_mdp_hs_options_to_feature<false, true>(Feature& feature);
 template void add_mdp_hs_options_to_feature<false, false>(Feature& feature);
-
-template MDPHeuristicSearchArgs<true, true>
-get_mdp_hs_args_from_options<true, true>(const Options& options);
-template MDPHeuristicSearchArgs<true, false>
-get_mdp_hs_args_from_options<true, false>(const Options& options);
-template MDPHeuristicSearchArgs<false, true>
-get_mdp_hs_args_from_options<false, true>(const Options& options);
-template MDPHeuristicSearchArgs<false, false>
-get_mdp_hs_args_from_options<false, false>(const Options& options);
 
 } // namespace probfd::cli::solvers

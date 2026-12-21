@@ -17,7 +17,6 @@ using namespace language;
 using namespace language::plugins;
 
 using downward::cli::add_open_list_options_to_feature;
-using downward::cli::get_open_list_arguments_from_options;
 using downward::cli::OpenListArgs;
 
 namespace {

@@ -19,8 +19,6 @@ using namespace language::plugins;
 
 using downward::cli::merge_and_shrink::
     add_transition_system_size_limit_options_to_feature;
-using downward::cli::merge_and_shrink::
-    get_transition_system_size_limit_arguments_from_options;
 using downward::cli::merge_and_shrink::TransitionSystemSizeLimitArgs;
 
 using namespace downward::merge_and_shrink;

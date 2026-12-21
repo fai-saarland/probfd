@@ -26,11 +26,4 @@ void add_merge_tree_factory_options_to_feature(Feature& feature)
         "use_random");
 }
 
-MergeTreeFactoryArgs
-get_merge_tree_factory_args_from_options(const Options& options)
-{
-    return std::make_tuple(
-        options.get<std::shared_ptr<MergeUpdateStrategy>>("update_option"));
-}
-
 } // namespace probfd::cli::merge_and_shrink

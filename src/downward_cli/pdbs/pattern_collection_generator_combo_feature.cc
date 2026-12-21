@@ -16,7 +16,6 @@ using namespace language::plugins;
 
 using downward::cli::pdbs::add_generator_options_to_feature;
 using downward::cli::pdbs::GeneratorArgs;
-using downward::cli::pdbs::get_generator_arguments_from_options;
 
 namespace {
 class PatternCollectionGeneratorComboFeature

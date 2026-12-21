@@ -62,17 +62,4 @@ void add_landmark_heuristic_options_to_feature(
         "yes (if enabled; see ``pref`` option)");
 }
 
-LandmarkHeuristicArgs
-get_landmark_heuristic_arguments_from_options(const plugins::Options& opts)
-{
-    return tuple_cat(
-        make_tuple(
-            opts.get<shared_ptr<LandmarkFactory>>("lm_factory"),
-            opts.get<bool>("pref"),
-            opts.get<bool>("prog_goal"),
-            opts.get<bool>("prog_gn"),
-            opts.get<bool>("prog_r")),
-        get_heuristic_arguments_from_options(opts));
-}
-
 } // namespace downward::cli::landmarks

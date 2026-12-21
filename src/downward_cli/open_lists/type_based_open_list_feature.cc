@@ -19,10 +19,8 @@ using namespace language;
 using namespace language::plugins;
 
 using downward::cli::add_open_list_options_to_feature;
-using downward::cli::get_open_list_arguments_from_options;
 
 using downward::cli::utils::add_rng_options_to_feature;
-using downward::cli::utils::get_rng_arguments_from_options;
 using downward::cli::utils::RNGArgs;
 
 namespace {

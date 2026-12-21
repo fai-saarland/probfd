@@ -88,7 +88,7 @@ public:
   endl. Logs are written to stdout.
 
   We need to have this wrapper because we want to be able to return plain
-  objects (as opposed to pointers) in function get_log_from_options below,
+  objects (as opposed to pointers) in function get_log_for_verbosity below,
   which internally returns a wrapper to the default Log if default options
   are specified or a new instance if non-default options are specified.
 */

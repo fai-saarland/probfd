@@ -8,7 +8,6 @@
 
 namespace language::plugins {
 class Feature;
-class Options;
 } // namespace language::plugins
 
 namespace downward::merge_and_shrink {
@@ -33,18 +32,10 @@ using MergeAndShrinkAlgorithmArgs = std::tuple<
     int,
     downward::utils::FSeconds>;
 
-extern MergeAndShrinkAlgorithmArgs
-get_merge_and_shrink_algorithm_arguments_from_options(
-    const language::plugins::Options& opts);
-
 extern void add_transition_system_size_limit_options_to_feature(
     language::plugins::Feature& feature);
 
 using TransitionSystemSizeLimitArgs = std::tuple<int, int, int>;
-
-extern TransitionSystemSizeLimitArgs
-get_transition_system_size_limit_arguments_from_options(
-    const language::plugins::Options& opts);
 
 } // namespace downward::cli::merge_and_shrink
 

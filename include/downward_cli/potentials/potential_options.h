@@ -18,7 +18,6 @@ enum class Verbosity;
 
 namespace language::plugins {
 class Feature;
-class Options;
 } // namespace language::plugins
 
 namespace downward::cli::potentials {
@@ -36,9 +35,6 @@ using AdmissiblePotentialArgs = std::tuple<
     bool,
     std::string,
     utils::Verbosity>;
-
-extern AdmissiblePotentialArgs get_admissible_potential_arguments_from_options(
-    const language::plugins::Options& opts);
 
 } // namespace downward::cli::potentials
 

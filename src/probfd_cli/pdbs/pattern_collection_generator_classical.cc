@@ -18,7 +18,6 @@ using namespace probfd::cli::pdbs;
 using namespace language;
 using namespace language::plugins;
 
-using downward::cli::utils::get_log_arguments_from_options;
 using downward::cli::utils::LogArgs;
 
 namespace {

@@ -1,8 +1,6 @@
 #ifndef PROBFD_CLI_MERGE_AND_SHRINK_MERGE_AND_SHRINK_ALGORITHM_OPTIONS_H
 #define PROBFD_CLI_MERGE_AND_SHRINK_MERGE_AND_SHRINK_ALGORITHM_OPTIONS_H
 
-#include "language/plugins/options.h"
-
 #include "probfd/merge_and_shrink/label_reduction_factory.h"
 
 #include "downward/utils/timer.h"
@@ -11,7 +9,6 @@
 
 namespace language::plugins {
 class Feature;
-class Options;
 } // namespace language::plugins
 
 namespace probfd::merge_and_shrink {
@@ -36,18 +33,10 @@ using MergeAndShrinkAlgorithmArgs = std::tuple<
     int,
     downward::utils::FSeconds>;
 
-extern MergeAndShrinkAlgorithmArgs
-get_merge_and_shrink_algorithm_arguments_from_options(
-    const language::plugins::Options& opts);
-
 extern void add_transition_system_size_limit_options_to_feature(
     language::plugins::Feature& feature);
 
 using TransitionSystemSizeLimitArgs = std::tuple<int, int, int>;
-
-extern TransitionSystemSizeLimitArgs
-get_transition_system_size_limit_arguments_from_options(
-    const language::plugins::Options& opts);
 
 } // namespace probfd::cli::merge_and_shrink
 

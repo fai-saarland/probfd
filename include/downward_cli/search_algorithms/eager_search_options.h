@@ -20,7 +20,6 @@ enum class Verbosity;
 
 namespace language::plugins {
 class Feature;
-class Options;
 } // namespace language::plugins
 
 namespace downward::cli::eager_search {
@@ -36,9 +35,6 @@ using EagerSearchArgs = std::tuple<
     downward::utils::FSeconds,
     std::string,
     utils::Verbosity>;
-
-extern EagerSearchArgs
-get_eager_search_arguments_from_options(const language::plugins::Options& opts);
 
 } // namespace downward::cli::eager_search
 

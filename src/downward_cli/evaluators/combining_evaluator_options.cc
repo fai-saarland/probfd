@@ -24,13 +24,4 @@ void add_combining_evaluator_options_to_feature(
     add_evaluator_options_to_feature(feature, description);
 }
 
-CombiningEvaluatorArgs
-get_combining_evaluator_arguments_from_options(const Options& opts)
-{
-    return tuple_cat(
-        make_tuple(opts.get_list<shared_ptr<TaskDependentFactory<Evaluator>>>(
-            "evals")),
-        get_evaluator_arguments_from_options(opts));
-}
-
 } // namespace downward::cli::combining_evaluator

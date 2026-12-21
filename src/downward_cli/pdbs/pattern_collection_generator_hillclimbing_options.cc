@@ -11,7 +11,6 @@ using namespace language;
 using namespace language::plugins;
 
 using downward::cli::utils::add_rng_options_to_feature;
-using downward::cli::utils::get_rng_arguments_from_options;
 
 namespace downward::cli::pdbs {
 
@@ -105,18 +104,6 @@ void add_hillclimbing_options_to_feature(Feature& feature)
         "spent for pruning dominated patterns.",
         "infinity");
     add_rng_options_to_feature(feature);
-}
-
-HillclimbingArgs get_hillclimbing_arguments_from_options(const Options& opts)
-{
-    return tuple_cat(
-        make_tuple(
-            opts.get<int>("pdb_max_size"),
-            opts.get<int>("collection_max_size"),
-            opts.get<int>("num_samples"),
-            opts.get<int>("min_improvement"),
-            opts.get<FSeconds>("max_time")),
-        get_rng_arguments_from_options(opts));
 }
 
 } // namespace downward::cli::pdbs

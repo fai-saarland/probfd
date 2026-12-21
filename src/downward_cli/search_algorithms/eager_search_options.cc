@@ -1,7 +1,5 @@
 #include "downward_cli/search_algorithms/eager_search_options.h"
 
-#include "language/plugins/options.h"
-
 #include "downward_cli/open_lists/open_list_options.h"
 #include "downward_cli/search_algorithms/search_algorithm_options.h"
 
@@ -17,9 +15,6 @@ using namespace language::plugins;
 using downward::cli::add_search_algorithm_options_to_feature;
 using downward::cli::add_search_pruning_options_to_feature;
 
-using downward::cli::get_search_algorithm_arguments_from_options;
-using downward::cli::get_search_pruning_arguments_from_options;
-
 namespace downward::cli::eager_search {
 
 void add_eager_search_options_to_feature(
@@ -28,13 +23,6 @@ void add_eager_search_options_to_feature(
 {
     add_search_pruning_options_to_feature(feature);
     add_search_algorithm_options_to_feature(feature, description);
-}
-
-EagerSearchArgs get_eager_search_arguments_from_options(const Options& opts)
-{
-    return tuple_cat(
-        get_search_pruning_arguments_from_options(opts),
-        get_search_algorithm_arguments_from_options(opts));
 }
 
 } // namespace downward::cli::eager_search

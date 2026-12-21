@@ -29,13 +29,4 @@ void add_heuristic_options_to_feature(
     add_evaluator_options_to_feature(feature, description);
 }
 
-HeuristicArgs get_heuristic_arguments_from_options(const Options& opts)
-{
-    return tuple_cat(
-        make_tuple(
-            opts.get<shared_ptr<TaskTransformation>>("transform"),
-            opts.get<bool>("cache_estimates")),
-        get_evaluator_arguments_from_options(opts));
-}
-
 } // namespace downward::cli

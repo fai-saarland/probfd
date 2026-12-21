@@ -22,7 +22,6 @@ using namespace language::plugins;
 
 using downward::cli::add_evaluator_options_to_feature;
 using downward::cli::EvaluatorArgs;
-using downward::cli::get_evaluator_arguments_from_options;
 
 namespace {
 class ConstEvaluatorFactory : public TaskDependentFactory<Evaluator> {

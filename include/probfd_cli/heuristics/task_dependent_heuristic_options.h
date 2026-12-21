@@ -5,17 +5,12 @@
 
 namespace language::plugins {
 class Feature;
-class Options;
 } // namespace language::plugins
 
 namespace probfd::cli::heuristics {
 
 extern void add_task_dependent_heuristic_options_to_feature(
     language::plugins::Feature& feature);
-
-extern TaskDependentHeuristicArgs
-get_task_dependent_heuristic_arguments_from_options(
-    const language::plugins::Options& opts);
 
 } // namespace probfd::cli::heuristics
 

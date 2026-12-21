@@ -6,7 +6,6 @@
 
 namespace language::plugins {
 class Feature;
-class Options;
 } // namespace language::plugins
 
 namespace downward::utils {
@@ -20,9 +19,6 @@ add_shrink_bucket_options_to_feature(language::plugins::Feature& feature);
 
 using ShrinkBucketArgs =
     std::tuple<std::shared_ptr<downward::utils::RandomNumberGenerator>>;
-
-extern ShrinkBucketArgs get_shrink_bucket_arguments_from_options(
-    const language::plugins::Options& opts);
 
 } // namespace downward::cli::merge_and_shrink
 

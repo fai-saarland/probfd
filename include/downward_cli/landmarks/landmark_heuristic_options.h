@@ -15,7 +15,6 @@ enum class Verbosity;
 
 namespace language::plugins {
 class Feature;
-class Options;
 } // namespace language::plugins
 
 namespace downward::landmarks {
@@ -38,9 +37,6 @@ using LandmarkHeuristicArgs = std::tuple<
     bool,
     std::string,
     utils::Verbosity>;
-
-extern LandmarkHeuristicArgs get_landmark_heuristic_arguments_from_options(
-    const language::plugins::Options& opts);
 
 } // namespace downward::cli::landmarks
 

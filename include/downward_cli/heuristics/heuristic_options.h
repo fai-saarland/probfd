@@ -15,7 +15,6 @@ enum class Verbosity;
 
 namespace language::plugins {
 class Feature;
-class Options;
 } // namespace language::plugins
 
 namespace downward::cli {
@@ -29,9 +28,6 @@ using HeuristicArgs = std::tuple<
     bool,
     std::string,
     utils::Verbosity>;
-
-extern HeuristicArgs
-get_heuristic_arguments_from_options(const language::plugins::Options& opts);
 
 } // namespace downward::cli
 

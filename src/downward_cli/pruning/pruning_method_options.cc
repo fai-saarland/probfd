@@ -24,9 +24,4 @@ void add_pruning_options_to_feature(plugins::Feature& feature)
         "normal verbosity for running experiments.");
 }
 
-PruningArgs get_pruning_arguments_from_options(const plugins::Options& opts)
-{
-    return utils::get_log_arguments_from_options(opts);
-}
-
 } // namespace downward::cli

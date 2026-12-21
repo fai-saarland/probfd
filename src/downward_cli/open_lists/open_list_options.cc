@@ -14,10 +14,4 @@ void add_open_list_options_to_feature(language::plugins::Feature& feature)
         "false");
 }
 
-OpenListArgs
-get_open_list_arguments_from_options(const language::plugins::Options& opts)
-{
-    return make_tuple(opts.get<bool>("pref_only"));
-}
-
 } // namespace downward::cli

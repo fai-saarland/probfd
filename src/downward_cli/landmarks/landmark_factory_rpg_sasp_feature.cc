@@ -15,10 +15,8 @@ using namespace language;
 using namespace language::plugins;
 
 using downward::cli::landmarks::add_landmark_factory_options_to_feature;
-using downward::cli::landmarks::get_landmark_factory_arguments_from_options;
 
 using downward::cli::landmarks::add_use_orders_option_to_feature;
-using downward::cli::landmarks::get_use_orders_arguments_from_options;
 using downward::cli::landmarks::LandmarkFactoryArgs;
 
 namespace {

@@ -27,8 +27,6 @@ using downward::cli::combining_evaluator ::
     add_combining_evaluator_options_to_feature;
 
 using downward::cli::combining_evaluator::CombiningEvaluatorArgs;
-using downward::cli::combining_evaluator ::
-    get_combining_evaluator_arguments_from_options;
 
 namespace {
 

@@ -21,7 +21,6 @@ using namespace language::plugins;
 
 using downward::cli::add_cost_type_options_to_feature;
 using downward::cli::CostTypeArgs;
-using downward::cli::get_cost_type_arguments_from_options;
 
 namespace {
 class CostAdaptedTaskTransformation : public TaskTransformation {

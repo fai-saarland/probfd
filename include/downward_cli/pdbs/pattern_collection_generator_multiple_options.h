@@ -12,7 +12,6 @@ class RandomNumberGenerator;
 
 namespace language::plugins {
 class Feature;
-class Options;
 } // namespace language::plugins
 
 namespace downward::cli::pdbs {
@@ -33,9 +32,6 @@ using PatternCollectionGeneratorMultipleArgs = std::tuple<
     double,
     bool,
     std::shared_ptr<downward::utils::RandomNumberGenerator>>;
-
-extern PatternCollectionGeneratorMultipleArgs
-get_multiple_arguments_from_options(const language::plugins::Options& opts);
 
 } // namespace downward::cli::pdbs
 

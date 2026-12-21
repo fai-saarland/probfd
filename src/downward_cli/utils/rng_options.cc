@@ -3,7 +3,6 @@
 #include "downward/utils/rng.h"
 #include "downward/utils/rng_options.h"
 
-#include "language/plugins/options.h"
 #include "language/plugins/plugin.h"
 
 using namespace std;
@@ -49,12 +48,6 @@ void add_rng_options_to_feature(plugins::Feature& feature)
         "rng",
         "A random number generator.",
         "default_rng()");
-}
-
-RNGArgs get_rng_arguments_from_options(const plugins::Options& opts)
-{
-    return make_tuple(
-        opts.get<shared_ptr<downward::utils::RandomNumberGenerator>>("rng"));
 }
 
 void add_rng_category(language::plugins::RawRegistry& raw_registry)

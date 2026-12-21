@@ -7,7 +7,6 @@
 #include "downward/utils/markup.h"
 #include "downward/utils/rng.h"
 
-#include "language/plugins/options.h"
 #include "language/plugins/plugin.h"
 #include "language/plugins/raw_registry.h"
 

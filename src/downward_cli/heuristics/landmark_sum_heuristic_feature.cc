@@ -21,7 +21,6 @@ using namespace language;
 using namespace language::plugins;
 
 using downward::cli::landmarks::add_landmark_heuristic_options_to_feature;
-using downward::cli::landmarks::get_landmark_heuristic_arguments_from_options;
 using downward::cli::landmarks::LandmarkHeuristicArgs;
 
 namespace {

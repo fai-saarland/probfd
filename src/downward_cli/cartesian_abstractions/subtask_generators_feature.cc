@@ -24,7 +24,6 @@ using namespace language;
 using namespace language::plugins;
 
 using downward::cli::utils::add_rng_options_to_feature;
-using downward::cli::utils::get_rng_arguments_from_options;
 
 namespace {
 void add_fact_order_option(Feature& feature)

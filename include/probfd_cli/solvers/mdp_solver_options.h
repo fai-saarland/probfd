@@ -4,7 +4,6 @@
 #include "probfd_cli/solvers/mdp_solver_options_fwd.h"
 
 namespace language::plugins {
-class Options;
 class Feature;
 } // namespace language::plugins
 
@@ -16,12 +15,6 @@ extern void add_base_solver_options_except_algorithm_to_feature(
 
 extern void
 add_base_solver_options_to_feature(language::plugins::Feature& feature);
-
-extern MDPSolverArgs
-get_base_solver_args_from_options(const language::plugins::Options& options);
-
-extern MDPSolverNoAlgorithmArgs get_base_solver_args_no_algorithm_from_options(
-    const language::plugins::Options& options);
 
 } // namespace probfd::cli::solvers
 

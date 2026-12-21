@@ -15,8 +15,6 @@ using namespace language;
 using namespace language::plugins;
 
 using downward::cli::merge_and_shrink::add_merge_strategy_options_to_feature;
-using downward::cli::merge_and_shrink::
-    get_merge_strategy_arguments_from_options;
 using downward::cli::merge_and_shrink::MergeStrategyArgs;
 
 namespace {

@@ -22,11 +22,4 @@ void add_canonical_pdbs_options_to_feature(plugins::Feature& feature)
         "infinity");
 }
 
-CanonicalPDBsArgs
-get_canonical_pdbs_arguments_from_options(const plugins::Options& opts)
-{
-    return make_tuple(
-        opts.get<downward::utils::FSeconds>("max_time_dominance_pruning"));
-}
-
 } // namespace downward::cli::pdbs

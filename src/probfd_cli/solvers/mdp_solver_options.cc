@@ -13,7 +13,6 @@ using namespace language;
 using namespace language::plugins;
 
 using downward::cli::utils::add_log_options_to_feature;
-using downward::cli::utils::get_log_arguments_from_options;
 
 namespace probfd::cli::solvers {
 
@@ -63,41 +62,6 @@ void add_base_solver_options_except_algorithm_to_feature(Feature& feature)
         "index of the value of the fact.",
         "true");
     add_log_options_to_feature(feature);
-}
-
-MDPSolverArgs get_base_solver_args_from_options(const Options& options)
-{
-    return std::tuple_cat(
-        std::make_tuple(
-            options.get<std::shared_ptr<StatisticalMDPAlgorithmFactory>>(
-                "algorithm"),
-            options.get<std::shared_ptr<TaskStateSpaceFactory>>("state_space"),
-            options.get<std::shared_ptr<TaskHeuristicFactory>>("heuristic"),
-            options.contains("report_epsilon")
-                ? std::optional<value_t>(options.get<value_t>("report_epsilon"))
-                : std::nullopt,
-            options.get<bool>("report_enabled"),
-            options.get<std::string>("policy_file"),
-            options.get<bool>("discard_policy"),
-            options.get<bool>("print_fact_names")),
-        get_log_arguments_from_options(options));
-}
-
-MDPSolverNoAlgorithmArgs
-get_base_solver_args_no_algorithm_from_options(const Options& options)
-{
-    return std::tuple_cat(
-        std::make_tuple(
-            options.get<std::shared_ptr<TaskStateSpaceFactory>>("state_space"),
-            options.get<std::shared_ptr<TaskHeuristicFactory>>("heuristic"),
-            options.contains("report_epsilon")
-                ? std::optional<value_t>(options.get<value_t>("report_epsilon"))
-                : std::nullopt,
-            options.get<bool>("report_enabled"),
-            options.get<std::string>("policy_file"),
-            options.get<bool>("discard_policy"),
-            options.get<bool>("print_fact_names")),
-        get_log_arguments_from_options(options));
 }
 
 } // namespace probfd::cli::solvers

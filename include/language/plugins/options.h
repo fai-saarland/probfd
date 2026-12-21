@@ -41,8 +41,7 @@ template <typename ValueType>
 struct OptionsAnyCaster<ValueType> {
     static ValueType cast(const std::any& operand)
     {
-        // Enums set within the code (options.set()) are already the right
-        // ValueType...
+        // Enums stored as ValueType are returned directly...
         if (operand.type() == typeid(ValueType)) {
             return std::any_cast<ValueType>(operand);
         }
@@ -135,40 +134,6 @@ public:
         if (!contains(index)) return std::nullopt;
         return get<T>(index);
     }
-
-    template <typename T>
-    T get(const std::string& key) const
-    {
-        const std::optional<std::size_t> index = find_index(key);
-        if (!index) {
-            throw std::out_of_range(
-                std::format(
-                    "Attempt to retrieve non-existing object '{}' (type: {})",
-                    key,
-                    typeid(T).name()));
-        }
-        return get<T>(*index);
-    }
-
-    template <typename T>
-    T get(const std::string& key, const T& default_value) const
-    {
-        if (contains(key))
-            return get<T>(key);
-        else
-            return default_value;
-    }
-
-    template <typename T>
-    std::vector<T> get_list(const std::string& key) const
-    {
-        return get<std::vector<T>>(key);
-    }
-
-    bool contains(const std::string& key) const;
-
-private:
-    std::optional<std::size_t> find_index(const std::string& key) const;
 };
 } // namespace language::plugins
 

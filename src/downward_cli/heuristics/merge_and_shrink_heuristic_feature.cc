@@ -25,13 +25,10 @@ using namespace language;
 using namespace language::plugins;
 
 using downward::cli::add_heuristic_options_to_feature;
-using downward::cli::get_heuristic_arguments_from_options;
 using downward::cli::HeuristicArgs;
 
 using downward::cli::merge_and_shrink::
     add_merge_and_shrink_algorithm_options_to_feature;
-using downward::cli::merge_and_shrink::
-    get_merge_and_shrink_algorithm_arguments_from_options;
 using downward::cli::merge_and_shrink::TransitionSystemSizeLimitArgs;
 
 using namespace downward::merge_and_shrink;
