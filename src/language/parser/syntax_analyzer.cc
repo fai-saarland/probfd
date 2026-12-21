@@ -1,6 +1,6 @@
 #include "language/parser/syntax_analyzer.h"
 
-#include "language/ast/abstract_syntax_tree.h"
+#include "language/ast/expressions.h"
 
 #include "language/parser/lexical_analyzer.h"
 

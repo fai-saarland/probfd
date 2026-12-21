@@ -1,7 +1,7 @@
-#ifndef LANGUAGE_AST_ABSTRACT_SYNTAX_TREE_H
-#define LANGUAGE_AST_ABSTRACT_SYNTAX_TREE_H
+#ifndef LANGUAGE_AST_EXPRESSIONS_H
+#define LANGUAGE_AST_EXPRESSIONS_H
 
-#include "language/ast/decorated_abstract_syntax_tree.h"
+#include "language/ast/decorated_expressions.h"
 #include "language/ast/expression.h"
 
 #include "language/plugins/raw_registry.h"

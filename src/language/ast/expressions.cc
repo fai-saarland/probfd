@@ -1,7 +1,7 @@
-#include "language/ast/abstract_syntax_tree.h"
+#include "language/ast/expressions.h"
 
 #include "language/ast/declaration.h"
-#include "language/ast/decorated_abstract_syntax_tree.h"
+#include "language/ast/decorated_expressions.h"
 
 #include "language/parser/lexical_analyzer.h"
 #include "language/parser/syntax_analyzer.h"
