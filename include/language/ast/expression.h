@@ -5,7 +5,6 @@
 
 #include <concepts>
 #include <memory>
-#include <string>
 #include <type_traits>
 
 namespace language::plugins {
@@ -48,8 +47,6 @@ public:
 
     virtual TypedDecoratedExpressionPtr
     decorate(DecorateContext& context) const = 0;
-
-    virtual void dump(std::string indent) const = 0;
 
     /*
       Visits this expression with the visitor and returns the visitor's

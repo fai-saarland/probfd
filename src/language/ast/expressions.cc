@@ -15,7 +15,6 @@
 
 #include <cassert>
 #include <deque>
-#include <iostream>
 #include <ranges>
 #include <unordered_map>
 #include <vector>
@@ -186,22 +185,6 @@ LetExpression::decorate(DecorateContext& context) const
                 std::move(decorated_variable_definitions),
                 std::move(decorated_nested_value.expression)),
             .type = decorated_nested_value.type};
-}
-
-void LetExpression::dump(string indent) const
-{
-    cout << indent << "LET:";
-
-    indent = "| " + indent;
-
-    for (const auto& [variable_name, variable_definition] :
-         variable_definitions) {
-        cout << variable_name << " = " << endl;
-        variable_definition->dump(indent);
-    }
-
-    cout << indent << "IN:" << endl;
-    nested_value->dump("| " + indent);
 }
 
 void LetExpression::do_accept(ExpressionVisitor& visitor, void* result) const
@@ -458,22 +441,6 @@ FunctionCallExpression::decorate(DecorateContext& context) const
             .type = &feature->get_type()};
 }
 
-void FunctionCallExpression::dump(string indent) const
-{
-    cout << indent << "FUNC:" << endl;
-    callee->dump("| " + indent);
-    indent = "| " + indent;
-    cout << indent << "POSITIONAL ARGS:" << endl;
-    for (const std::unique_ptr<Expression>& expression : positional_arguments) {
-        expression->dump("| " + indent);
-    }
-    cout << indent << "KEYWORD ARGS:" << endl;
-    for (const auto& [fst, snd] : keyword_arguments) {
-        cout << indent << fst << " = " << endl;
-        snd->dump("| " + indent);
-    }
-}
-
 void FunctionCallExpression::do_accept(ExpressionVisitor& visitor, void* result)
     const
 {
@@ -565,15 +532,6 @@ ListExpression::decorate(DecorateContext& context) const
                 *common_element_type)};
 }
 
-void ListExpression::dump(string indent) const
-{
-    cout << indent << "LIST:" << endl;
-    indent = "| " + indent;
-    for (const std::unique_ptr<Expression>& expression : elements) {
-        expression->dump(indent);
-    }
-}
-
 void ListExpression::do_accept(ExpressionVisitor& visitor, void* result) const
 {
     visitor.visit(*this, result);
@@ -613,12 +571,6 @@ IdentifierExpression::decorate(DecorateContext& context) const
     return {.expression =
                 std::make_unique<DecoratedSymbolExpression>(identifier.content),
             .type = &plugins::TypeRegistry::SYMBOL_TYPE};
-}
-
-void IdentifierExpression::dump(std::string indent) const
-{
-    cout << indent << token_type_name(identifier.type) << ": "
-         << identifier.content << endl;
 }
 
 void IdentifierExpression::do_accept(ExpressionVisitor& visitor, void* result)
@@ -674,12 +626,6 @@ LiteralExpression::decorate(DecorateContext& context) const
             "LiteralExpression has unexpected token type '{}'.",
             token_type_name(value.type));
     }
-}
-
-void LiteralExpression::dump(string indent) const
-{
-    cout << indent << token_type_name(value.type) << ": " << value.content
-         << endl;
 }
 
 void LiteralExpression::do_accept(ExpressionVisitor& visitor, void* result)
@@ -739,11 +685,6 @@ PrefixExpression::decorate(DecorateContext& context) const
             "Unary expression expression has unexpected token type '{}'.",
             token_type_name(expr_operator.type));
     }
-}
-
-void PrefixExpression::dump(string indent) const
-{
-    cout << indent << "UNARY: " << expr_operator.content << endl;
 }
 
 void PrefixExpression::do_accept(ExpressionVisitor& visitor, void* result) const

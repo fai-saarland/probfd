@@ -29,6 +29,7 @@ create_library(
     SOURCES
     language/ast/declaration
     language/ast/decorated_expressions
+    language/ast/expression_dumper
     language/ast/expression_visitor
     language/ast/expressions
     language/parser/lexical_analyzer

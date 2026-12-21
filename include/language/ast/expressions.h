@@ -38,8 +38,6 @@ public:
     TypedDecoratedExpressionPtr
     decorate(DecorateContext& context) const override;
 
-    void dump(std::string indent) const override;
-
 private:
     void do_accept(ExpressionVisitor& visitor, void* result) const override;
 
@@ -73,8 +71,6 @@ public:
     TypedDecoratedExpressionPtr
     decorate(DecorateContext& context) const override;
 
-    void dump(std::string indent) const override;
-
 private:
     void do_accept(ExpressionVisitor& visitor, void* result) const override;
 
@@ -103,8 +99,6 @@ public:
     TypedDecoratedExpressionPtr
     decorate(DecorateContext& context) const override;
 
-    void dump(std::string indent) const override;
-
 private:
     void do_accept(ExpressionVisitor& visitor, void* result) const override;
 
@@ -122,8 +116,6 @@ public:
     TypedDecoratedExpressionPtr
     decorate(DecorateContext& context) const override;
 
-    void dump(std::string indent) const override;
-
 private:
     void do_accept(ExpressionVisitor& visitor, void* result) const override;
 
@@ -140,8 +132,6 @@ public:
 
     TypedDecoratedExpressionPtr
     decorate(DecorateContext& context) const override;
-
-    void dump(std::string indent) const override;
 
 private:
     void do_accept(ExpressionVisitor& visitor, void* result) const override;
@@ -164,8 +154,6 @@ public:
 
     TypedDecoratedExpressionPtr
     decorate(DecorateContext& context) const override;
-
-    void dump(std::string indent) const override;
 
 private:
     void do_accept(ExpressionVisitor& visitor, void* result) const override;
