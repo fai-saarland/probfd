@@ -25,6 +25,7 @@
 #include <format>
 #include <fstream>
 #include <numeric>
+#include <utility>
 
 using namespace downward;
 using namespace probfd;
@@ -52,7 +53,7 @@ TEST(MnSTests, test_atomic_fts)
     ASSERT_EQ(fts.get_size(), variables->get_num_variables())
         << "Unexpected number of atomic factors!";
 
-    for (int i = 0; i != fts.get_size(); ++i) {
+    for (int i = 0; std::cmp_not_equal(i, fts.get_size()); ++i) {
         const auto& ts = fts.get_transition_system(i);
         std::ifstream file(
             std::format("resources/mns_tests/bw1_ts_{}.json", i));
@@ -84,7 +85,7 @@ TEST(MnSTests, test_atomic_fts2)
     ASSERT_EQ(fts.get_size(), variables->get_num_variables())
         << "Unexpected number of atomic factors!";
 
-    for (int i = 0; i != fts.get_size(); ++i) {
+    for (int i = 0; std::cmp_not_equal(i, fts.get_size()); ++i) {
         const auto& ts = fts.get_transition_system(i);
         std::ifstream file(
             std::format("resources/mns_tests/bw2_ts_{}.json", i));
@@ -116,7 +117,7 @@ TEST(MnSTests, test_atomic_fts3)
     ASSERT_EQ(fts.get_size(), variables->get_num_variables())
         << "Unexpected number of atomic factors!";
 
-    for (int i = 0; i != fts.get_size(); ++i) {
+    for (int i = 0; std::cmp_not_equal(i, fts.get_size()); ++i) {
         const auto& ts = fts.get_transition_system(i);
         std::ifstream file(
             std::format("resources/mns_tests/bw3_ts_{}.json", i));
