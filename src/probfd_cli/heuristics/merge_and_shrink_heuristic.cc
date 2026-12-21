@@ -21,9 +21,12 @@
 #include "probfd/task_heuristic_factory.h"
 
 #include "downward/utils/logging.h"
+#include "downward/utils/validation.h"
 #include "downward_cli/utils/logging_options.h"
 #include "probfd/merge_and_shrink/merge_strategy_factory.h"
 #include "probfd/merge_and_shrink/prune_strategy.h"
+
+#include <stdexcept>
 
 using namespace std;
 using namespace downward;
@@ -134,6 +137,23 @@ MergeAndShrinkHeuristicFactory::MergeAndShrinkHeuristicFactory(
         this->max_states_before_merge,
         this->shrink_threshold_before_merge,
         log_);
+
+    utils::validate_param_gt(
+        "max_states_before_merge",
+        this->max_states_before_merge,
+        0);
+
+    if (this->max_states < this->max_states_before_merge) {
+        throw std::invalid_argument(
+            "Argument 'max_states' must be >= argument "
+            "'max_states_before_merge'");
+    }
+
+    if (this->shrink_threshold_before_merge > this->max_states_before_merge) {
+        throw std::invalid_argument(
+            "Argument 'threshold_before_merge' must be <= argument "
+            "'max_states_before_merge'");
+    }
 }
 
 std::unique_ptr<FDRHeuristic> MergeAndShrinkHeuristicFactory::create_object(

@@ -76,9 +76,9 @@ extern bool is_goal_relevant(const TransitionSystem& ts);
   limits. A value of -1 means that the limit has not been set. If neither
   max_states nor max_states_before_merge is set, max_states is set to 50000.
   If one of them is set, the other one is set so that it imposes no further
-  limit, and an unset threshold_before_merge is set to max_states. Limits that
-  exceed max_states are corrected, with a warning in the log. Throws
-  std::invalid_argument if a limit is smaller than 1.
+  limit. An unset threshold_before_merge is set to max_states_before_merge.
+  Limits that exceed max_states are corrected, with a warning in the log.
+  Throws std::invalid_argument if a limit is smaller than 1.
 */
 extern void handle_shrink_limit_options_defaults(
     int& max_states,

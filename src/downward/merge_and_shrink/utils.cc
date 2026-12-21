@@ -272,7 +272,7 @@ void handle_shrink_limit_options_defaults(
     }
 
     if (threshold_before_merge == -1) {
-        threshold_before_merge = max_states;
+        threshold_before_merge = max_states_before_merge;
     }
     if (threshold_before_merge < 1) {
         throw std::invalid_argument("Threshold must be at least 1");
