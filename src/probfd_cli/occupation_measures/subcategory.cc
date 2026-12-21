@@ -259,8 +259,7 @@ public:
 
         add_option<std::shared_ptr<ConstraintGeneratorFactory>>(
             "constraints",
-            "The constraints factory.",
-            ArgumentInfo::NO_DEFAULT);
+            "The constraints factory.");
     }
 };
 
@@ -352,8 +351,7 @@ public:
 
         add_list_option<std::shared_ptr<ConstraintGeneratorFactory>>(
             "factories",
-            "Nested factories.",
-            ArgumentInfo::NO_DEFAULT);
+            "Nested factories.");
     }
 };
 

@@ -71,8 +71,7 @@ public:
             "merge_tree",
             "the fallback merge strategy to use if a precomputed strategy "
             "should "
-            "be used.",
-            ArgumentInfo::NO_DEFAULT);
+            "be used.");
     }
 };
 } // namespace

@@ -5,6 +5,7 @@
 #include "downward/task_dependent_factory_fwd.h"
 
 #include <memory>
+#include <string>
 #include <vector>
 
 namespace downward::iterated_search {
@@ -29,6 +30,7 @@ public:
         OperatorCost operator_cost,
         int bound,
         utils::FSeconds max_time,
+        const std::string& description,
         utils::Verbosity verbosity,
         std::vector<std::shared_ptr<TaskDependentFactory<SearchAlgorithm>>>
             algorithm_configs,

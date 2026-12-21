@@ -122,6 +122,12 @@ struct DeclaredType<std::vector<T>> {
     using type = std::vector<typename DeclaredType<T>::type>;
 };
 
+// The declared type of a parameter and whether it may have no value.
+struct ParameterInfo {
+    const Type* type;
+    bool optional;
+};
+
 /*
   Reads a function parameter of type T from the options, starting at the given
   argument index. A parameter of type T reads one argument. A parameter of
@@ -138,10 +144,12 @@ struct ParameterReader {
         return options.get<T>(index);
     }
 
-    static void collect(std::vector<const Type*>& types)
+    static void collect(std::vector<ParameterInfo>& infos)
     {
-        types.push_back(&TypeRegistry::instance()
-                             ->get_type<typename DeclaredType<T>::type>());
+        infos.push_back(
+            {&TypeRegistry::instance()
+                  ->get_type<typename DeclaredType<T>::type>(),
+             false});
     }
 };
 
@@ -154,10 +162,12 @@ struct ParameterReader<std::optional<T>> {
         return options.get_optional<T>(index);
     }
 
-    static void collect(std::vector<const Type*>& types)
+    static void collect(std::vector<ParameterInfo>& infos)
     {
-        types.push_back(&TypeRegistry::instance()
-                             ->get_type<typename DeclaredType<T>::type>());
+        infos.push_back(
+            {&TypeRegistry::instance()
+                  ->get_type<typename DeclaredType<T>::type>(),
+             true});
     }
 };
 
@@ -185,9 +195,9 @@ struct ParameterReader<std::tuple<T...>> {
         }(std::index_sequence_for<T...>{});
     }
 
-    static void collect(std::vector<const Type*>& types)
+    static void collect(std::vector<ParameterInfo>& infos)
     {
-        (ParameterReader<T>::collect(types), ...);
+        (ParameterReader<T>::collect(infos), ...);
     }
 };
 
@@ -234,7 +244,7 @@ public:
 
     void check_arguments(std::vector<std::string>& errors) const override
     {
-        std::vector<const Type*> parameters;
+        std::vector<detail::ParameterInfo> parameters;
         Reader::collect(parameters);
 
         const std::vector<ArgumentInfo>& arguments = this->get_arguments();
@@ -251,8 +261,8 @@ public:
 
         for (std::size_t i = 0; i != arguments.size(); ++i) {
             const ArgumentInfo& argument = arguments[i];
-            const Type& parameter = *parameters[i];
-            if (!(parameter == argument.type)) {
+            const detail::ParameterInfo& parameter = parameters[i];
+            if (!(*parameter.type == argument.type)) {
                 errors.push_back(
                     std::format(
                         "The argument '{}' of the feature '{}' is declared "
@@ -260,7 +270,17 @@ public:
                         argument.key,
                         this->get_key(),
                         argument.type.name(),
-                        parameter.name()));
+                        parameter.type->name()));
+            }
+
+            if (!parameter.optional &&
+                argument.default_value == ArgumentInfo::NO_DEFAULT) {
+                errors.push_back(
+                    std::format(
+                        "The argument '{}' of the feature '{}' may have no "
+                        "value, but is read as a required value.",
+                        argument.key,
+                        this->get_key()));
             }
         }
     }

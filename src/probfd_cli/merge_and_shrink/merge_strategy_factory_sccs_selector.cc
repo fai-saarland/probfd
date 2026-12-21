@@ -70,8 +70,7 @@ public:
         add_option<shared_ptr<MergeSelectorFactory>>(
             "merge_selector",
             "the fallback merge strategy to use if a stateless strategy should "
-            "be used.",
-            ArgumentInfo::NO_DEFAULT);
+            "be used.");
     }
 };
 } // namespace

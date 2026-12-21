@@ -26,6 +26,7 @@ class IteratedSearchFactory : public TaskDependentFactory<SearchAlgorithm> {
     OperatorCost cost_type;
     int bound;
     utils::FSeconds max_time;
+    std::string description;
     utils::Verbosity verbosity;
     std::vector<std::shared_ptr<TaskDependentFactory<SearchAlgorithm>>>
         algorithm_configs;
@@ -45,10 +46,12 @@ public:
         OperatorCost cost_type,
         int bound,
         utils::FSeconds max_time,
+        std::string description,
         utils::Verbosity verbosity)
         : cost_type(cost_type)
         , bound(bound)
         , max_time(max_time)
+        , description(std::move(description))
         , verbosity(verbosity)
         , algorithm_configs(std::move(algorithm_configs))
         , pass_bound(pass_bound)
@@ -69,6 +72,7 @@ public:
             cost_type,
             bound,
             max_time,
+            description,
             verbosity,
             algorithm_configs,
             pass_bound,
@@ -78,7 +82,6 @@ public:
     }
 };
 
-// The description is not used.
 constexpr auto create_iterated_search =
     [](vector<shared_ptr<TaskDependentFactory<SearchAlgorithm>>>
            algorithm_configs,
@@ -89,7 +92,7 @@ constexpr auto create_iterated_search =
        OperatorCost cost_type,
        int bound,
        utils::FSeconds max_time,
-       string,
+       string description,
        utils::Verbosity verbosity) {
         return make_shared<IteratedSearchFactory>(
             std::move(algorithm_configs),
@@ -100,6 +103,7 @@ constexpr auto create_iterated_search =
             cost_type,
             bound,
             max_time,
+            std::move(description),
             verbosity);
     };
 

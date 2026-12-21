@@ -108,6 +108,22 @@ TEST(FunctionFeatureTests, test_check_reports_wrong_type)
     EXPECT_EQ(check(BoolFeature()).size(), 1);
 }
 
+TEST(
+    FunctionFeatureTests,
+    test_check_reports_required_read_of_optional_argument)
+{
+    class RequiredFeature : public FunctionFeature<int, [](int) { return 0; }> {
+    public:
+        RequiredFeature()
+            : FunctionFeature("required")
+        {
+            add_option<int>("a", "", ArgumentInfo::NO_DEFAULT);
+        }
+    };
+
+    EXPECT_EQ(check(RequiredFeature()).size(), 1);
+}
+
 TEST(FunctionFeatureTests, test_check_reports_wrong_number_of_arguments)
 {
     class FewerArgumentsFeature

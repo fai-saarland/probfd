@@ -144,7 +144,6 @@ constexpr auto create_dfhs_solver =
        bool fwup,
        BacktrackingUpdateType bwup,
        bool cutoff_inconsistent,
-       bool,
        bool cutoff_tip,
        MDPSolverNoAlgorithmArgs mdp_solver_no_algorithm_args,
        MDPHeuristicSearchArgs<Bisimulation, Fret> mdp_heuristic_search_args) {
@@ -172,24 +171,11 @@ public:
     {
         this->document_title("Depth-first heuristic search family");
 
-        this->template add_option<bool>(
-            "labeling",
-            "",
-            ArgumentInfo::NO_DEFAULT);
-        this->template add_option<bool>("fwup", "", ArgumentInfo::NO_DEFAULT);
-        this->template add_option<BacktrackingUpdateType>(
-            "bwup",
-            "",
-            ArgumentInfo::NO_DEFAULT);
-        this->template add_option<bool>(
-            "cutoff_inconsistent",
-            "",
-            ArgumentInfo::NO_DEFAULT);
-        this->template add_option<bool>("vi", "", ArgumentInfo::NO_DEFAULT);
-        this->template add_option<bool>(
-            "cutoff_tip",
-            "",
-            ArgumentInfo::NO_DEFAULT);
+        this->template add_option<bool>("labeling", "");
+        this->template add_option<bool>("fwup", "");
+        this->template add_option<BacktrackingUpdateType>("bwup", "");
+        this->template add_option<bool>("cutoff_inconsistent", "");
+        this->template add_option<bool>("cutoff_tip", "");
 
         add_base_solver_options_except_algorithm_to_feature(*this);
         add_mdp_hs_options_to_feature<Bisimulation, Fret>(*this);

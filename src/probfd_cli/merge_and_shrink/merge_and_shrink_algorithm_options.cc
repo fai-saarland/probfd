@@ -27,8 +27,7 @@ void add_merge_and_shrink_algorithm_options_to_feature(Feature& feature)
     // Merge strategy option.
     feature.add_option<shared_ptr<MergeStrategyFactory>>(
         "merge_strategy",
-        "See detailed documentation for merge strategies.",
-        ArgumentInfo::NO_DEFAULT);
+        "See detailed documentation for merge strategies.");
 
     // Shrink strategy option.
     feature.add_option<shared_ptr<ShrinkStrategy>>(

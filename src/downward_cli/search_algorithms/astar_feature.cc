@@ -27,7 +27,7 @@ class AStarFactory : public TaskDependentFactory<SearchAlgorithm> {
     OperatorCost cost_type;
     int bound;
     utils::FSeconds max_time;
-    const std::string& description;
+    std::string description;
     utils::Verbosity verbosity;
 
 public:
@@ -38,7 +38,7 @@ public:
         OperatorCost cost_type,
         int bound,
         utils::FSeconds max_time,
-        const std::string& description,
+        std::string description,
         utils::Verbosity verbosity)
         : eval_factory(std::move(eval_factory))
         , lazy_evaluator_factory(std::move(lazy_evaluator_factory))
@@ -46,7 +46,7 @@ public:
         , cost_type(cost_type)
         , bound(bound)
         , max_time(max_time)
-        , description(description)
+        , description(std::move(description))
         , verbosity(verbosity)
     {
     }

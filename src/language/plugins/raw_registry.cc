@@ -191,7 +191,7 @@ Registry RawRegistry::construct_registry() const
         throw std::runtime_error(
             std::format(
                 "Internal registry error(s):\n{:s}",
-                std::views::join_with(std::move(errors), "\n")));
+                std::views::join_with(std::move(errors), '\n')));
     }
 
     return Registry(
