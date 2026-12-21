@@ -1,19 +1,11 @@
 #ifndef LANGUAGE_AST_EXPRESSION_H
 #define LANGUAGE_AST_EXPRESSION_H
 
-#include "language/plugins/raw_registry.h"
-
 #include <concepts>
 #include <memory>
 #include <type_traits>
 
-namespace language::plugins {
-class Type;
-} // namespace language::plugins
-
 namespace language::ast {
-class DecoratedExpression;
-class DecorateContext;
 class ExpressionVisitor;
 class VoidExpressionVisitor;
 } // namespace language::ast
@@ -33,20 +25,9 @@ concept ExpressionVisitResult =
 template <typename Derived, ExpressionVisitResult R>
 class ReturningExpressionVisitor;
 
-struct TypedDecoratedExpressionPtr {
-    std::unique_ptr<DecoratedExpression> expression;
-    const plugins::Type* type;
-};
-
 class Expression {
 public:
     virtual ~Expression() = default;
-
-    std::unique_ptr<DecoratedExpression>
-    decorate(const plugins::RawRegistry& raw_registry) const;
-
-    virtual TypedDecoratedExpressionPtr
-    decorate(DecorateContext& context) const = 0;
 
     /*
       Visits this expression with the visitor and returns the visitor's
