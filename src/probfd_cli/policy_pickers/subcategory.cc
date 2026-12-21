@@ -86,9 +86,9 @@ public:
     }
 
     std::shared_ptr<PolicyPicker<Bisimulation, Fret>>
-    create_component(const Options& opts, const Context& context) const override
+    create_component(const Options& opts) const override
     {
-        return std::make_shared<R>(opts.get<bool>(context, "stable_policy"));
+        return std::make_shared<R>(opts.get<bool>("stable_policy"));
     }
 };
 
@@ -102,11 +102,11 @@ public:
     }
 
     std::shared_ptr<FDRPolicyPicker>
-    create_component(const Options& opts, const Context& context) const override
+    create_component(const Options& opts) const override
     {
         return make_shared_from_arg_tuples<OperatorIdTiebreaker>(
-            opts.get<bool>(context, "stable_policy"),
-            opts.get<bool>(context, "prefer_smaller"));
+            opts.get<bool>("stable_policy"),
+            opts.get<bool>("prefer_smaller"));
     }
 };
 
@@ -127,11 +127,11 @@ public:
     }
 
     std::shared_ptr<PolicyPicker<Bisimulation, Fret>>
-    create_component(const Options& opts, const Context& context) const override
+    create_component(const Options& opts) const override
     {
         return make_shared_from_arg_tuples<R>(
-            opts.get<bool>(context, "stable_policy"),
-            get_rng_arguments_from_options(context, opts));
+            opts.get<bool>("stable_policy"),
+            get_rng_arguments_from_options(opts));
     }
 };
 
@@ -151,11 +151,11 @@ public:
     }
 
     std::shared_ptr<PolicyPicker<Bisimulation, Fret>>
-    create_component(const Options& opts, const Context& context) const override
+    create_component(const Options& opts) const override
     {
         return make_shared_from_arg_tuples<R>(
-            opts.get<bool>(context, "stable_policy"),
-            opts.get<bool>(context, "prefer_large_gaps"));
+            opts.get<bool>("stable_policy"),
+            opts.get<bool>("prefer_large_gaps"));
     }
 };
 } // namespace

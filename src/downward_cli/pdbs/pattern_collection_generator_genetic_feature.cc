@@ -136,16 +136,16 @@ public:
     }
 
     shared_ptr<PatternCollectionGenerator>
-    create_component(const Options& opts, const Context& context) const override
+    create_component(const Options& opts) const override
     {
         return make_shared_from_arg_tuples<PatternCollectionGeneratorGenetic>(
-            opts.get<int>(context, "pdb_max_size"),
-            opts.get<int>(context, "num_collections"),
-            opts.get<int>(context, "num_episodes"),
-            opts.get<double>(context, "mutation_probability"),
-            opts.get<bool>(context, "disjoint"),
-            get_rng_arguments_from_options(context, opts),
-            get_generator_arguments_from_options(context, opts));
+            opts.get<int>("pdb_max_size"),
+            opts.get<int>("num_collections"),
+            opts.get<int>("num_episodes"),
+            opts.get<double>("mutation_probability"),
+            opts.get<bool>("disjoint"),
+            get_rng_arguments_from_options(opts),
+            get_generator_arguments_from_options(opts));
     }
 };
 } // namespace

@@ -34,13 +34,11 @@ public:
     }
 
     std::shared_ptr<TaskHeuristicFactory>
-    create_component(const Options& options, const Context& context)
-        const override
+    create_component(const Options& options) const override
     {
         return std::make_shared<DeterminizationCostHeuristicFactory>(
             options.get<
                 std::shared_ptr<downward::TaskDependentFactory<Evaluator>>>(
-                context,
                 "heuristic"));
     }
 };

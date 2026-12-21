@@ -30,7 +30,7 @@ public:
     }
 
     std::shared_ptr<MergeUpdateStrategy>
-    create_component(const Options&, const Context&) const override
+    create_component(const Options&) const override
     {
         return create_merge_update_strategy_use_first();
     }
@@ -46,7 +46,7 @@ public:
     }
 
     std::shared_ptr<MergeUpdateStrategy>
-    create_component(const Options&, const Context&) const override
+    create_component(const Options&) const override
     {
         return create_merge_update_strategy_use_second();
     }
@@ -63,10 +63,10 @@ public:
     }
 
     std::shared_ptr<MergeUpdateStrategy>
-    create_component(const Options& opts, const Context& context) const override
+    create_component(const Options& opts) const override
     {
         return create_merge_update_strategy_use_random(
-            get<0>(utils::get_rng_arguments_from_options(context, opts)));
+            get<0>(utils::get_rng_arguments_from_options(opts)));
     }
 };
 } // namespace

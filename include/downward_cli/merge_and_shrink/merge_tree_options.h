@@ -8,10 +8,6 @@ namespace downward::merge_and_shrink {
 class MergeUpdateStrategy;
 }
 
-namespace language {
-class Context;
-}
-
 namespace language::plugins {
 class Feature;
 class Options;
@@ -22,9 +18,7 @@ namespace downward::cli::merge_and_shrink {
 void add_merge_tree_options_to_feature(language::plugins::Feature& feature);
 
 std::tuple<std::shared_ptr<downward::merge_and_shrink::MergeUpdateStrategy>>
-get_merge_tree_arguments_from_options(
-    const language::Context& context,
-    const language::plugins::Options& opts);
+get_merge_tree_arguments_from_options(const language::plugins::Options& opts);
 
 } // namespace downward::cli::merge_and_shrink
 

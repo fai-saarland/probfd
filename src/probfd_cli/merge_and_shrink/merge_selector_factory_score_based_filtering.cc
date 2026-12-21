@@ -36,12 +36,10 @@ public:
     }
 
     shared_ptr<MergeSelectorFactory>
-    create_component(const Options& options, const Context& context)
-        const override
+    create_component(const Options& options) const override
     {
         return std::make_shared<MergeSelectorFactoryScoreBasedFiltering>(
             options.get_list<std::shared_ptr<MergeScoringFunctionFactory>>(
-                context,
                 "scoring_functions"));
     }
 };

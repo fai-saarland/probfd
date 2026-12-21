@@ -123,17 +123,14 @@ public:
     }
 
     shared_ptr<TaskDependentFactory<SearchAlgorithm>>
-    create_component(const Options& opts, const Context& context) const override
+    create_component(const Options& opts) const override
     {
         return make_shared_from_arg_tuples<AStarFactory>(
+            opts.get<shared_ptr<TaskDependentFactory<Evaluator>>>("eval"),
             opts.get<shared_ptr<TaskDependentFactory<Evaluator>>>(
-                context,
-                "eval"),
-            opts.get<shared_ptr<TaskDependentFactory<Evaluator>>>(
-                context,
                 "lazy_evaluator",
                 nullptr),
-            get_eager_search_arguments_from_options(context, opts));
+            get_eager_search_arguments_from_options(opts));
     }
 };
 } // namespace

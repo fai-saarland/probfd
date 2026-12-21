@@ -55,13 +55,13 @@ public:
     }
 
     shared_ptr<PatternCollectionGenerator>
-    create_component(const Options& opts, const Context& context) const override
+    create_component(const Options& opts) const override
     {
         return make_shared_from_arg_tuples<
             PatternCollectionGeneratorSystematic>(
-            opts.get<int>(context, "pattern_max_size"),
-            opts.get<bool>(context, "only_interesting_patterns"),
-            get_generator_arguments_from_options(context, opts));
+            opts.get<int>("pattern_max_size"),
+            opts.get<bool>("only_interesting_patterns"),
+            get_generator_arguments_from_options(opts));
     }
 };
 } // namespace

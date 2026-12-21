@@ -24,11 +24,10 @@ void add_pruning_options_to_feature(plugins::Feature& feature)
         "normal verbosity for running experiments.");
 }
 
-tuple<downward::utils::Verbosity> get_pruning_arguments_from_options(
-    const Context& context,
-    const plugins::Options& opts)
+tuple<downward::utils::Verbosity>
+get_pruning_arguments_from_options(const plugins::Options& opts)
 {
-    return utils::get_log_arguments_from_options(context, opts);
+    return utils::get_log_arguments_from_options(opts);
 }
 
 } // namespace downward::cli

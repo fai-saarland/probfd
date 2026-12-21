@@ -75,11 +75,11 @@ public:
     }
 
     shared_ptr<ShrinkStrategy>
-    create_component(const Options& opts, const Context& context) const override
+    create_component(const Options& opts) const override
     {
         return make_shared<ShrinkBisimulation>(
-            opts.get<bool>(context, "greedy"),
-            opts.get<AtLimit>(context, "at_limit"));
+            opts.get<bool>("greedy"),
+            opts.get<AtLimit>("at_limit"));
     }
 };
 } // namespace

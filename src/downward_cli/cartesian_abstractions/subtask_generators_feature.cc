@@ -37,13 +37,11 @@ void add_fact_order_option(Feature& feature)
 }
 
 tuple<FactOrder, std::shared_ptr<downward::utils::RandomNumberGenerator>>
-get_fact_order_arguments_from_options(
-    const Context& context,
-    const Options& opts)
+get_fact_order_arguments_from_options(const Options& opts)
 {
     return tuple_cat(
-        make_tuple(opts.get<FactOrder>(context, "order")),
-        get_rng_arguments_from_options(context, opts));
+        make_tuple(opts.get<FactOrder>("order")),
+        get_rng_arguments_from_options(opts));
 }
 
 class TaskDuplicatorFeature : public SharedTypedFeature<SubtaskGenerator> {
@@ -55,10 +53,10 @@ public:
     }
 
     shared_ptr<SubtaskGenerator>
-    create_component(const Options& opts, const Context& context) const override
+    create_component(const Options& opts) const override
     {
         return make_shared_from_arg_tuples<TaskDuplicator>(
-            opts.get<int>(context, "copies"));
+            opts.get<int>("copies"));
     }
 };
 
@@ -71,10 +69,10 @@ public:
     }
 
     shared_ptr<SubtaskGenerator>
-    create_component(const Options& opts, const Context& context) const override
+    create_component(const Options& opts) const override
     {
         return make_shared_from_arg_tuples<GoalDecomposition>(
-            get_fact_order_arguments_from_options(context, opts));
+            get_fact_order_arguments_from_options(opts));
     }
 };
 
@@ -96,14 +94,13 @@ public:
     }
 
     shared_ptr<SubtaskGenerator>
-    create_component(const Options& opts, const Context& context) const override
+    create_component(const Options& opts) const override
     {
         return make_shared_from_arg_tuples<LandmarkDecomposition>(
             opts.get<std::shared_ptr<TaskDependentFactory<MutexInformation>>>(
-                context,
                 "mutexes"),
-            get_fact_order_arguments_from_options(context, opts),
-            opts.get<bool>(context, "combine_facts"));
+            get_fact_order_arguments_from_options(opts),
+            opts.get<bool>("combine_facts"));
     }
 };
 } // namespace

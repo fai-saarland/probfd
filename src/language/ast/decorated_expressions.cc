@@ -2,6 +2,8 @@
 
 #include "language/ast/declaration.h"
 
+#include "language/context.h"
+
 #include "language/plugins/options.h"
 #include "language/plugins/plugin.h"
 #include "language/plugins/types.h"
@@ -304,7 +306,7 @@ DecoratedFunctionCallExpression::construct(ConstructContext& context) const
       features already carry their trace.
     */
     try {
-        return feature->construct(opts, context);
+        return feature->construct(opts);
     } catch (const ContextError&) {
         throw;
     } catch (const std::exception& e) {

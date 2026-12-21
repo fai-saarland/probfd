@@ -57,16 +57,15 @@ public:
     }
 
     shared_ptr<LandmarkFactory>
-    create_component(const Options& opts, const Context& context) const override
+    create_component(const Options& opts) const override
     {
         return make_shared_from_arg_tuples<LandmarkFactoryHM>(
             opts.get<std::shared_ptr<TaskDependentFactory<MutexInformation>>>(
-                context,
                 "mutexes"),
-            opts.get<int>(context, "m"),
-            opts.get<bool>(context, "conjunctive_landmarks"),
-            get_use_orders_arguments_from_options(context, opts),
-            get_landmark_factory_arguments_from_options(context, opts));
+            opts.get<int>("m"),
+            opts.get<bool>("conjunctive_landmarks"),
+            get_use_orders_arguments_from_options(opts),
+            get_landmark_factory_arguments_from_options(opts));
     }
 };
 } // namespace

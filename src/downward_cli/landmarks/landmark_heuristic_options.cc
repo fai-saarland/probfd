@@ -72,18 +72,16 @@ tuple<
     bool,
     bool,
     bool>
-get_landmark_heuristic_arguments_from_options(
-    const Context& context,
-    const plugins::Options& opts)
+get_landmark_heuristic_arguments_from_options(const plugins::Options& opts)
 {
     return tuple_cat(
-        get_heuristic_arguments_from_options(context, opts),
+        get_heuristic_arguments_from_options(opts),
         make_tuple(
-            opts.get<shared_ptr<LandmarkFactory>>(context, "lm_factory"),
-            opts.get<bool>(context, "pref"),
-            opts.get<bool>(context, "prog_goal"),
-            opts.get<bool>(context, "prog_gn"),
-            opts.get<bool>(context, "prog_r")));
+            opts.get<shared_ptr<LandmarkFactory>>("lm_factory"),
+            opts.get<bool>("pref"),
+            opts.get<bool>("prog_goal"),
+            opts.get<bool>("prog_gn"),
+            opts.get<bool>("prog_r")));
 }
 
 } // namespace downward::cli::landmarks

@@ -73,14 +73,12 @@ public:
     }
 
     shared_ptr<TaskDependentFactory<Evaluator>>
-    create_component(const Options& opts, const Context& context) const override
+    create_component(const Options& opts) const override
     {
         return make_shared_from_arg_tuples<WeightedEvaluatorFactory>(
-            get_evaluator_arguments_from_options(context, opts),
-            opts.get<shared_ptr<TaskDependentFactory<Evaluator>>>(
-                context,
-                "eval"),
-            opts.get<int>(context, "weight"));
+            get_evaluator_arguments_from_options(opts),
+            opts.get<shared_ptr<TaskDependentFactory<Evaluator>>>("eval"),
+            opts.get<int>("weight"));
     }
 };
 

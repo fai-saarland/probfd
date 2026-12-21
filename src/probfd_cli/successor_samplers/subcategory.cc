@@ -70,7 +70,7 @@ public:
 
     [[nodiscard]]
     std::shared_ptr<SuccessorSampler<Fret>>
-    create_component(const Options&, const Context&) const override
+    create_component(const Options&) const override
     {
         return std::make_shared<Wrapper<ArbitrarySuccessorSampler, Fret>>();
     }
@@ -89,7 +89,7 @@ public:
 
     [[nodiscard]]
     std::shared_ptr<SuccessorSampler<Fret>>
-    create_component(const Options&, const Context&) const override
+    create_component(const Options&) const override
     {
         return std::make_shared<Wrapper<MostLikelySuccessorSampler, Fret>>();
     }
@@ -108,11 +108,11 @@ public:
     }
 
     std::shared_ptr<SuccessorSampler<Fret>>
-    create_component(const Options& opts, const Context& context) const override
+    create_component(const Options& opts) const override
     {
         return make_shared_from_arg_tuples<
             Wrapper<UniformSuccessorSampler, Fret>>(
-            get_rng_arguments_from_options(context, opts));
+            get_rng_arguments_from_options(opts));
     }
 };
 
@@ -128,11 +128,11 @@ public:
     }
 
     std::shared_ptr<SuccessorSampler<Fret>>
-    create_component(const Options& opts, const Context& context) const override
+    create_component(const Options& opts) const override
     {
         return make_shared_from_arg_tuples<
             Wrapper<RandomSuccessorSampler, Fret>>(
-            get_rng_arguments_from_options(context, opts));
+            get_rng_arguments_from_options(opts));
     }
 };
 
@@ -148,11 +148,11 @@ public:
     }
 
     std::shared_ptr<SuccessorSampler<Fret>>
-    create_component(const Options& opts, const Context& context) const override
+    create_component(const Options& opts) const override
     {
         return make_shared_from_arg_tuples<
             Wrapper<VBiasedSuccessorSampler, Fret>>(
-            get_rng_arguments_from_options(context, opts));
+            get_rng_arguments_from_options(opts));
     }
 };
 
@@ -170,12 +170,12 @@ public:
     }
 
     std::shared_ptr<SuccessorSampler<Fret>>
-    create_component(const Options& opts, const Context& context) const override
+    create_component(const Options& opts) const override
     {
         return make_shared_from_arg_tuples<
             Wrapper<VDiffSuccessorSampler, Fret>>(
-            get_rng_arguments_from_options(context, opts),
-            opts.get<bool>(context, "prefer_large_gaps"));
+            get_rng_arguments_from_options(opts),
+            opts.get<bool>("prefer_large_gaps"));
     }
 };
 } // namespace

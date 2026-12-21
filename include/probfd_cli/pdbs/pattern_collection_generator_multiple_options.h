@@ -7,10 +7,6 @@
 #include <utility>
 
 // Forward Declarations
-namespace language {
-class Context;
-}
-
 namespace language::plugins {
 class Feature;
 class Options;
@@ -22,9 +18,7 @@ extern void
 add_multiple_options_to_feature(language::plugins::Feature& feature);
 
 extern PatternCollectionGeneratorMultipleArgs
-get_multiple_arguments_from_options(
-    const language::Context& context,
-    const language::plugins::Options& options);
+get_multiple_arguments_from_options(const language::plugins::Options& options);
 
 } // namespace probfd::cli::pdbs
 

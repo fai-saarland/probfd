@@ -89,11 +89,11 @@ public:
     }
 
     shared_ptr<TaskDependentFactory<Evaluator>>
-    create_component(const Options& opts, const Context& context) const override
+    create_component(const Options& opts) const override
     {
         return make_shared_from_arg_tuples<HMHeuristicFactory>(
-            get_heuristic_arguments_from_options(context, opts),
-            opts.get<int>(context, "m"));
+            get_heuristic_arguments_from_options(opts),
+            opts.get<int>("m"));
     }
 };
 } // namespace

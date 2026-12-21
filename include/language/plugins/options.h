@@ -1,10 +1,10 @@
 #ifndef LANGUAGE_PLUGINS_OPTIONS_H
 #define LANGUAGE_PLUGINS_OPTIONS_H
 
-#include "language/context.h"
-
 #include <any>
 #include <chrono>
+#include <format>
+#include <stdexcept>
 #include <string>
 #include <typeinfo>
 #include <unordered_map>
@@ -92,46 +92,48 @@ public:
         storage[key] = value;
     }
 
+    /*
+      Throws std::out_of_range if there is no value for the key, and
+      std::invalid_argument if the value does not have type T.
+    */
     template <typename T>
-    T get(const Context& context, const std::string& key) const
+    T get(const std::string& key) const
     {
         const auto it = storage.find(key);
         if (it == storage.end()) {
-            context.error(
-                "Attempt to retrieve non-existing object '{}' (type: {})",
-                key,
-                typeid(T).name());
+            throw std::out_of_range(
+                std::format(
+                    "Attempt to retrieve non-existing object '{}' (type: {})",
+                    key,
+                    typeid(T).name()));
         }
         try {
             T result = OptionsAnyCaster<T>::cast(it->second);
             return result;
         } catch (const std::bad_any_cast&) {
-            context.error(
-                "Invalid conversion while retrieving config options!\n"
-                "{} is not of type {} but of type {}",
-                key,
-                typeid(T).name(),
-                it->second.type().name());
+            throw std::invalid_argument(
+                std::format(
+                    "Invalid conversion while retrieving config options!\n"
+                    "{} is not of type {} but of type {}",
+                    key,
+                    typeid(T).name(),
+                    it->second.type().name()));
         }
     }
 
     template <typename T>
-    T get(
-        const Context& context,
-        const std::string& key,
-        const T& default_value) const
+    T get(const std::string& key, const T& default_value) const
     {
         if (storage.contains(key))
-            return get<T>(context, key);
+            return get<T>(key);
         else
             return default_value;
     }
 
     template <typename T>
-    std::vector<T>
-    get_list(const Context& context, const std::string& key) const
+    std::vector<T> get_list(const std::string& key) const
     {
-        return get<std::vector<T>>(context, key);
+        return get<std::vector<T>>(key);
     }
 
     bool contains(const std::string& key) const;

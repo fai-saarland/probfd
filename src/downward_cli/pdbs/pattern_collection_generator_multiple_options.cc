@@ -112,23 +112,19 @@ tuple<
     bool,
     std::shared_ptr<downward::utils::RandomNumberGenerator>,
     downward::utils::Verbosity>
-get_multiple_arguments_from_options(
-    const Context& context,
-    const plugins::Options& opts)
+get_multiple_arguments_from_options(const plugins::Options& opts)
 {
     return tuple_cat(
         make_tuple(
-            opts.get<int>(context, "max_pdb_size"),
-            opts.get<int>(context, "max_collection_size"),
-            opts.get<downward::utils::FSeconds>(
-                context,
-                "pattern_generation_max_time"),
-            opts.get<downward::utils::FSeconds>(context, "total_max_time"),
-            opts.get<downward::utils::FSeconds>(context, "stagnation_limit"),
-            opts.get<double>(context, "blacklist_trigger_percentage"),
-            opts.get<bool>(context, "enable_blacklist_on_stagnation")),
-        get_rng_arguments_from_options(context, opts),
-        get_generator_arguments_from_options(context, opts));
+            opts.get<int>("max_pdb_size"),
+            opts.get<int>("max_collection_size"),
+            opts.get<downward::utils::FSeconds>("pattern_generation_max_time"),
+            opts.get<downward::utils::FSeconds>("total_max_time"),
+            opts.get<downward::utils::FSeconds>("stagnation_limit"),
+            opts.get<double>("blacklist_trigger_percentage"),
+            opts.get<bool>("enable_blacklist_on_stagnation")),
+        get_rng_arguments_from_options(opts),
+        get_generator_arguments_from_options(opts));
 }
 
 } // namespace downward::cli::pdbs

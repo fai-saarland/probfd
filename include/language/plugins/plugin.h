@@ -13,10 +13,6 @@
 #include <typeindex>
 #include <vector>
 
-namespace language {
-class Context;
-}
-
 namespace language::plugins {
 class Feature {
     const Type& type;
@@ -37,8 +33,7 @@ public:
 
     Feature(const Feature&) = delete;
 
-    virtual std::any
-    construct(const Options& opts, const Context& context) const = 0;
+    virtual std::any construct(const Options& opts) const = 0;
 
     /* Add option with default value. Use def_val=ArgumentInfo::NO_DEFAULT for
        optional parameters without default values. */
@@ -86,14 +81,12 @@ public:
     {
     }
 
-    std::any
-    construct(const Options& options, const Context& context) const override
+    std::any construct(const Options& options) const override
     {
-        return {this->create_component(options, context)};
+        return {this->create_component(options)};
     }
 
-    virtual ReturnType
-    create_component(const Options&, const Context&) const = 0;
+    virtual ReturnType create_component(const Options&) const = 0;
 };
 
 template <typename ReturnType>

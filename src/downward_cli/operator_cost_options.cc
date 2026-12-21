@@ -21,11 +21,9 @@ void add_cost_type_options_to_feature(Feature& feature)
         "normal");
 }
 
-tuple<OperatorCost> get_cost_type_arguments_from_options(
-    const Context& context,
-    const Options& opts)
+tuple<OperatorCost> get_cost_type_arguments_from_options(const Options& opts)
 {
-    return make_tuple(opts.get<OperatorCost>(context, "cost_type"));
+    return make_tuple(opts.get<OperatorCost>("cost_type"));
 }
 
 TypedEnumPlugin<OperatorCost> _enum_plugin(

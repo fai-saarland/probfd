@@ -43,12 +43,12 @@ public:
     }
 
     shared_ptr<LandmarkFactory>
-    create_component(const Options& opts, const Context& context) const override
+    create_component(const Options& opts) const override
     {
         return make_shared_from_arg_tuples<LandmarkFactoryRpgSasp>(
-            opts.get<bool>(context, "disjunctive_landmarks"),
-            get_use_orders_arguments_from_options(context, opts),
-            get_landmark_factory_arguments_from_options(context, opts));
+            opts.get<bool>("disjunctive_landmarks"),
+            get_use_orders_arguments_from_options(opts),
+            get_landmark_factory_arguments_from_options(opts));
     }
 };
 } // namespace

@@ -16,10 +16,6 @@ namespace downward::utils {
 enum class Verbosity;
 }
 
-namespace language {
-class Context;
-}
-
 namespace language::plugins {
 class Feature;
 class Options;
@@ -41,7 +37,6 @@ std::tuple<
     std::string,
     utils::Verbosity>
 get_admissible_potential_arguments_from_options(
-    const language::Context& context,
     const language::plugins::Options& opts);
 
 } // namespace downward::cli::potentials

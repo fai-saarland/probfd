@@ -28,14 +28,11 @@ tuple<
     const string,
     utils::Verbosity,
     vector<shared_ptr<TaskDependentFactory<Evaluator>>>>
-get_combining_evaluator_arguments_from_options(
-    const language::Context& context,
-    const Options& opts)
+get_combining_evaluator_arguments_from_options(const Options& opts)
 {
     return tuple_cat(
-        get_evaluator_arguments_from_options(context, opts),
+        get_evaluator_arguments_from_options(opts),
         make_tuple(opts.get_list<shared_ptr<TaskDependentFactory<Evaluator>>>(
-            context,
             "evals")));
 }
 

@@ -190,20 +190,17 @@ public:
     }
 
     shared_ptr<TaskDependentFactory<SearchAlgorithm>>
-    create_component(const Options& opts, const Context& context) const override
+    create_component(const Options& opts) const override
     {
         return make_shared_from_arg_tuples<LazyWAstarSearchFactory>(
-            get_search_algorithm_arguments_from_options(context, opts),
-            opts.get<bool>(context, "reopen_closed"),
-            get_successors_order_arguments_from_options(context, opts),
+            get_search_algorithm_arguments_from_options(opts),
+            opts.get<bool>("reopen_closed"),
+            get_successors_order_arguments_from_options(opts),
+            opts.get_list<shared_ptr<TaskDependentFactory<Evaluator>>>("evals"),
             opts.get_list<shared_ptr<TaskDependentFactory<Evaluator>>>(
-                context,
-                "evals"),
-            opts.get_list<shared_ptr<TaskDependentFactory<Evaluator>>>(
-                context,
                 "preferred"),
-            opts.get<int>(context, "boost"),
-            opts.get<int>(context, "w"));
+            opts.get<int>("boost"),
+            opts.get<int>("w"));
     }
 };
 } // namespace

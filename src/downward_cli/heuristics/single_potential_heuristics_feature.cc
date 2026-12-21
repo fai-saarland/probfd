@@ -119,15 +119,15 @@ public:
     }
 
     shared_ptr<TaskDependentFactory<Evaluator>>
-    create_component(const Options& opts, const Context& context) const override
+    create_component(const Options& opts) const override
     {
         return make_shared<PotentialHeuristicFactory>(
-            opts.get<shared_ptr<TaskTransformation>>(context, "transform"),
-            opts.get<bool>(context, "cache_estimates"),
-            opts.get<string>(context, "description"),
-            opts.get<utils::Verbosity>(context, "verbosity"),
-            opts.get<double>(context, "max_potential"),
-            opts.get<lp::LPSolverType>(context, "lpsolver"),
+            opts.get<shared_ptr<TaskTransformation>>("transform"),
+            opts.get<bool>("cache_estimates"),
+            opts.get<string>("description"),
+            opts.get<utils::Verbosity>("verbosity"),
+            opts.get<double>("max_potential"),
+            opts.get<lp::LPSolverType>("lpsolver"),
             OptimizeFor::INITIAL_STATE);
     }
 };
@@ -148,15 +148,15 @@ public:
     }
 
     shared_ptr<TaskDependentFactory<Evaluator>>
-    create_component(const Options& opts, const Context& context) const override
+    create_component(const Options& opts) const override
     {
         return make_shared<PotentialHeuristicFactory>(
-            opts.get<shared_ptr<TaskTransformation>>(context, "transform"),
-            opts.get<bool>(context, "cache_estimates"),
-            opts.get<string>(context, "description"),
-            opts.get<utils::Verbosity>(context, "verbosity"),
-            opts.get<double>(context, "max_potential"),
-            opts.get<lp::LPSolverType>(context, "lpsolver"),
+            opts.get<shared_ptr<TaskTransformation>>("transform"),
+            opts.get<bool>("cache_estimates"),
+            opts.get<string>("description"),
+            opts.get<utils::Verbosity>("verbosity"),
+            opts.get<double>("max_potential"),
+            opts.get<lp::LPSolverType>("lpsolver"),
             OptimizeFor::ALL_STATES);
     }
 };

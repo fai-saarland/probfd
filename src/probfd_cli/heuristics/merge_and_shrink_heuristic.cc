@@ -275,15 +275,11 @@ public:
     }
 
     shared_ptr<TaskHeuristicFactory>
-    create_component(const Options& opts, const Context& context) const override
+    create_component(const Options& opts) const override
     {
         return make_shared_from_arg_tuples<MergeAndShrinkHeuristicFactory>(
-            get_merge_and_shrink_algorithm_arguments_from_options(
-                context,
-                opts),
-            downward::cli::utils::get_log_arguments_from_options(
-                context,
-                opts));
+            get_merge_and_shrink_algorithm_arguments_from_options(opts),
+            downward::cli::utils::get_log_arguments_from_options(opts));
     }
 };
 } // namespace

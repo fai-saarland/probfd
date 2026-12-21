@@ -36,10 +36,10 @@ public:
     }
 
     virtual shared_ptr<MergeScoringFunction>
-    create_component(const Options& opts, const Context& context) const override
+    create_component(const Options& opts) const override
     {
         return make_shared_from_arg_tuples<MergeScoringFunctionSingleRandom>(
-            get_rng_arguments_from_options(context, opts));
+            get_rng_arguments_from_options(opts));
     }
 };
 } // namespace

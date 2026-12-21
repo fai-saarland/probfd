@@ -48,16 +48,12 @@ public:
     }
 
     std::shared_ptr<TaskHeuristicFactory>
-    create_component(const Options& opts, const Context& context) const override
+    create_component(const Options& opts) const override
     {
         return make_shared_from_arg_tuples<ProbabilityAwarePDBHeuristicFactory>(
-            opts.get<std::shared_ptr<PatternCollectionGenerator>>(
-                context,
-                "patterns"),
-            opts.get<utils::FSeconds>(context, "max_time_dominance_pruning"),
-            downward::cli::utils::get_log_arguments_from_options(
-                context,
-                opts));
+            opts.get<std::shared_ptr<PatternCollectionGenerator>>("patterns"),
+            opts.get<utils::FSeconds>("max_time_dominance_pruning"),
+            downward::cli::utils::get_log_arguments_from_options(opts));
     }
 };
 } // namespace

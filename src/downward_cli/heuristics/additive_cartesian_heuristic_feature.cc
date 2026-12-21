@@ -177,17 +177,17 @@ public:
     }
 
     shared_ptr<TaskDependentFactory<Evaluator>>
-    create_component(const Options& opts, const Context& context) const override
+    create_component(const Options& opts) const override
     {
         return make_shared_from_arg_tuples<AdditiveCartesianHeuristicFactory>(
-            get_heuristic_arguments_from_options(context, opts),
-            opts.get_list<shared_ptr<SubtaskGenerator>>(context, "subtasks"),
-            opts.get<int>(context, "max_states"),
-            opts.get<int>(context, "max_transitions"),
-            opts.get<FSeconds>(context, "max_time"),
-            opts.get<PickSplit>(context, "pick"),
-            opts.get<bool>(context, "use_general_costs"),
-            get_rng_arguments_from_options(context, opts));
+            get_heuristic_arguments_from_options(opts),
+            opts.get_list<shared_ptr<SubtaskGenerator>>("subtasks"),
+            opts.get<int>("max_states"),
+            opts.get<int>("max_transitions"),
+            opts.get<FSeconds>("max_time"),
+            opts.get<PickSplit>("pick"),
+            opts.get<bool>("use_general_costs"),
+            get_rng_arguments_from_options(opts));
     }
 };
 } // namespace

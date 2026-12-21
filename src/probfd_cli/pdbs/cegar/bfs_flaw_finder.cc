@@ -27,11 +27,10 @@ public:
 
 protected:
     std::shared_ptr<FlawFindingStrategy>
-    create_component(const Options& options, const Context& context)
-        const override
+    create_component(const Options& options) const override
     {
         return std::make_shared<BFSFlawFinder>(
-            options.get<int>(context, "max_search_states"));
+            options.get<int>("max_search_states"));
     }
 };
 } // namespace

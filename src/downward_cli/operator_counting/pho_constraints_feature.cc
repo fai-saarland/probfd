@@ -44,12 +44,10 @@ public:
     }
 
     shared_ptr<ConstraintGenerator>
-    create_component(const Options& opts, const Context& context) const override
+    create_component(const Options& opts) const override
     {
         return make_shared_from_arg_tuples<PhOConstraints>(
-            opts.get<shared_ptr<PatternCollectionGenerator>>(
-                context,
-                "patterns"));
+            opts.get<shared_ptr<PatternCollectionGenerator>>("patterns"));
     }
 };
 } // namespace

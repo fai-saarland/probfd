@@ -77,26 +77,22 @@ public:
     }
 
     std::shared_ptr<PatternCollectionGenerator>
-    create_component(const Options& opts, const Context& context) const override
+    create_component(const Options& opts) const override
     {
         return make_shared_from_arg_tuples<
             PatternCollectionGeneratorHillclimbing>(
             opts.get<std::shared_ptr<PatternCollectionGenerator>>(
-                context,
                 "initial_generator"),
             opts.get<std::shared_ptr<SubCollectionFinderFactory>>(
-                context,
                 "subcollection_finder_factory"),
-            opts.get<int>(context, "pdb_max_size"),
-            opts.get<int>(context, "collection_max_size"),
-            opts.get<int>(context, "num_samples"),
-            opts.get<int>(context, "min_improvement"),
-            opts.get<utils::FSeconds>(context, "max_time"),
-            opts.get<int>(context, "search_space_max_size"),
-            get_rng_arguments_from_options(context, opts),
-            get_pattern_collection_generator_arguments_from_options(
-                context,
-                opts));
+            opts.get<int>("pdb_max_size"),
+            opts.get<int>("collection_max_size"),
+            opts.get<int>("num_samples"),
+            opts.get<int>("min_improvement"),
+            opts.get<utils::FSeconds>("max_time"),
+            opts.get<int>("search_space_max_size"),
+            get_rng_arguments_from_options(opts),
+            get_pattern_collection_generator_arguments_from_options(opts));
     }
 };
 } // namespace

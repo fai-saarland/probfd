@@ -66,12 +66,12 @@ public:
     }
 
     shared_ptr<downward::PruningMethod>
-    create_component(const Options& opts, const Context& context) const override
+    create_component(const Options& opts) const override
     {
         return make_shared_from_arg_tuples<StubbornSetsAtomCentric>(
-            opts.get<bool>(context, "use_sibling_shortcut"),
-            opts.get<AtomSelectionStrategy>(context, "atom_selection_strategy"),
-            get_pruning_arguments_from_options(context, opts));
+            opts.get<bool>("use_sibling_shortcut"),
+            opts.get<AtomSelectionStrategy>("atom_selection_strategy"),
+            get_pruning_arguments_from_options(opts));
     }
 };
 } // namespace

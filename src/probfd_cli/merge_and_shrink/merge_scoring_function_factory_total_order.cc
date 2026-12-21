@@ -77,17 +77,14 @@ public:
     }
 
     shared_ptr<MergeScoringFunctionFactory>
-    create_component(const Options& options, const Context& context)
-        const override
+    create_component(const Options& options) const override
     {
         return make_shared_from_arg_tuples<
             MergeScoringFunctionFactoryTotalOrder>(
-            options.get<AtomicTSOrder>(context, "atomic_ts_order"),
-            options.get<ProductTSOrder>(context, "product_ts_order"),
-            options.get<bool>(context, "atomic_before_product"),
-            downward::cli::utils::get_rng_arguments_from_options(
-                context,
-                options));
+            options.get<AtomicTSOrder>("atomic_ts_order"),
+            options.get<ProductTSOrder>("product_ts_order"),
+            options.get<bool>("atomic_before_product"),
+            downward::cli::utils::get_rng_arguments_from_options(options));
     }
 };
 } // namespace

@@ -56,7 +56,7 @@ public:
     }
 
     shared_ptr<ConstraintGenerator>
-    create_component(const Options&, const Context&) const override
+    create_component(const Options&) const override
     {
         return make_shared<LMCutConstraints>();
     }

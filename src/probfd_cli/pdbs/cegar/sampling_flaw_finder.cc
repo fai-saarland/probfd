@@ -36,11 +36,11 @@ public:
     }
 
     std::shared_ptr<FlawFindingStrategy>
-    create_component(const Options& opts, const Context& context) const override
+    create_component(const Options& opts) const override
     {
         return make_shared_from_arg_tuples<SamplingFlawFinder>(
-            get_rng_arguments_from_options(context, opts),
-            opts.get<int>(context, "max_search_states"));
+            get_rng_arguments_from_options(opts),
+            opts.get<int>("max_search_states"));
     }
 };
 } // namespace

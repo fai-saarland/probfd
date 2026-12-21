@@ -115,14 +115,12 @@ public:
     }
 
     shared_ptr<MergeScoringFunction>
-    create_component(const Options& opts, const Context& context) const override
+    create_component(const Options& opts) const override
     {
         return make_shared_from_arg_tuples<MergeScoringFunctionMIASM>(
-            opts.get<shared_ptr<ShrinkStrategy>>(context, "shrink_strategy"),
-            get_transition_system_size_limit_arguments_from_options(
-                context,
-                opts),
-            opts.get<bool>(context, "use_caching"),
+            opts.get<shared_ptr<ShrinkStrategy>>("shrink_strategy"),
+            get_transition_system_size_limit_arguments_from_options(opts),
+            opts.get<bool>("use_caching"),
             get_log_for_verbosity(Verbosity::NORMAL));
     }
 };

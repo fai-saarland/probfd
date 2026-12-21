@@ -27,12 +27,11 @@ public:
     }
 
     shared_ptr<downward::utils::RandomNumberGenerator>
-    create_component(const plugins::Options& opts, const Context& context)
-        const override
+    create_component(const plugins::Options& opts) const override
     {
         return plugins::make_shared_from_arg_tuples<
             downward::utils::RandomNumberGenerator>(
-            opts.get<int>(context, "random_seed"));
+            opts.get<int>("random_seed"));
     }
 };
 
@@ -46,7 +45,7 @@ public:
     }
 
     shared_ptr<downward::utils::RandomNumberGenerator>
-    create_component(const plugins::Options&, const Context&) const override
+    create_component(const plugins::Options&) const override
     {
         return downward::utils::get_default_rng();
     }
@@ -63,14 +62,10 @@ void add_rng_options_to_feature(plugins::Feature& feature)
 }
 
 tuple<std::shared_ptr<downward::utils::RandomNumberGenerator>>
-get_rng_arguments_from_options(
-    const Context& context,
-    const plugins::Options& opts)
+get_rng_arguments_from_options(const plugins::Options& opts)
 {
     return make_tuple(
-        opts.get<shared_ptr<downward::utils::RandomNumberGenerator>>(
-            context,
-            "rng"));
+        opts.get<shared_ptr<downward::utils::RandomNumberGenerator>>("rng"));
 }
 
 void add_rng_category(language::plugins::RawRegistry& raw_registry)

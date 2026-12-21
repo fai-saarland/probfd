@@ -74,26 +74,21 @@ void add_multiple_options_to_feature(Feature& feature)
     add_pattern_collection_generator_options_to_feature(feature);
 }
 
-PatternCollectionGeneratorMultipleArgs get_multiple_arguments_from_options(
-    const Context& context,
-    const Options& options)
+PatternCollectionGeneratorMultipleArgs
+get_multiple_arguments_from_options(const Options& options)
 {
     return std::tuple_cat(
         std::make_tuple(
-            options.get<int>(context, "max_pdb_size"),
-            options.get<int>(context, "max_collection_size"),
-            options.get<utils::FSeconds>(
-                context,
-                "pattern_generation_max_time"),
-            options.get<utils::FSeconds>(context, "total_max_time"),
-            options.get<utils::FSeconds>(context, "stagnation_limit"),
-            options.get<double>(context, "blacklist_trigger_percentage"),
-            options.get<bool>(context, "enable_blacklist_on_stagnation"),
-            options.get<bool>(context, "use_saturated_costs")),
-        get_rng_arguments_from_options(context, options),
-        get_pattern_collection_generator_arguments_from_options(
-            context,
-            options));
+            options.get<int>("max_pdb_size"),
+            options.get<int>("max_collection_size"),
+            options.get<utils::FSeconds>("pattern_generation_max_time"),
+            options.get<utils::FSeconds>("total_max_time"),
+            options.get<utils::FSeconds>("stagnation_limit"),
+            options.get<double>("blacklist_trigger_percentage"),
+            options.get<bool>("enable_blacklist_on_stagnation"),
+            options.get<bool>("use_saturated_costs")),
+        get_rng_arguments_from_options(options),
+        get_pattern_collection_generator_arguments_from_options(options));
 }
 
 } // namespace probfd::cli::pdbs

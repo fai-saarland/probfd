@@ -5,10 +5,6 @@
 
 #include <tuple>
 
-namespace language {
-class Context;
-}
-
 namespace language::plugins {
 class Feature;
 class Options;
@@ -19,7 +15,6 @@ namespace downward::cli::pdbs {
 void add_canonical_pdbs_options_to_feature(language::plugins::Feature& feature);
 
 std::tuple<utils::FSeconds> get_canonical_pdbs_arguments_from_options(
-    const language::Context& context,
     const language::plugins::Options& opts);
 
 } // namespace downward::cli::pdbs

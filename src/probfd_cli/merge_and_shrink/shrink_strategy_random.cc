@@ -33,11 +33,10 @@ public:
 
 protected:
     shared_ptr<ShrinkStrategy>
-    create_component(const Options& options, const Context& context)
-        const override
+    create_component(const Options& options) const override
     {
         return make_shared_from_arg_tuples<ShrinkStrategyRandom>(
-            get_bucket_based_shrink_args_from_options(context, options));
+            get_bucket_based_shrink_args_from_options(options));
     }
 };
 } // namespace

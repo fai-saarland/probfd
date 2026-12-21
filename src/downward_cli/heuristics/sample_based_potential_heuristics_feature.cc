@@ -138,18 +138,18 @@ public:
     }
 
     shared_ptr<TaskDependentFactory<Evaluator>>
-    create_component(const Options& opts, const Context& context) const override
+    create_component(const Options& opts) const override
     {
         return make_shared<PotentialMaxHeuristicFactory>(
-            opts.get<shared_ptr<TaskTransformation>>(context, "transform"),
-            opts.get<bool>(context, "cache_estimates"),
-            opts.get<string>(context, "description"),
-            opts.get<Verbosity>(context, "verbosity"),
-            opts.get<int>(context, "num_samples"),
-            opts.get<int>(context, "num_heuristics"),
-            opts.get<double>(context, "max_potential"),
-            opts.get<downward::lp::LPSolverType>(context, "lpsolver"),
-            get_rng(opts.get<int>(context, "random_seed")));
+            opts.get<shared_ptr<TaskTransformation>>("transform"),
+            opts.get<bool>("cache_estimates"),
+            opts.get<string>("description"),
+            opts.get<Verbosity>("verbosity"),
+            opts.get<int>("num_samples"),
+            opts.get<int>("num_heuristics"),
+            opts.get<double>("max_potential"),
+            opts.get<downward::lp::LPSolverType>("lpsolver"),
+            get_rng(opts.get<int>("random_seed")));
     }
 };
 } // namespace

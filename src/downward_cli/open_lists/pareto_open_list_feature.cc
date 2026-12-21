@@ -81,16 +81,14 @@ public:
     }
 
     shared_ptr<downward::TaskDependentFactory<downward::OpenList<T>>>
-    create_component(const Options& opts, const Context& context) const override
+    create_component(const Options& opts) const override
     {
         return make_shared_from_arg_tuples<ParetoOpenListFactory<T>>(
             opts.get_list<shared_ptr<
-                downward::TaskDependentFactory<downward::Evaluator>>>(
-                context,
-                "evals"),
-            opts.get<bool>(context, "state_uniform_selection"),
-            get_rng_arguments_from_options(context, opts),
-            get_open_list_arguments_from_options(context, opts));
+                downward::TaskDependentFactory<downward::Evaluator>>>("evals"),
+            opts.get<bool>("state_uniform_selection"),
+            get_rng_arguments_from_options(opts),
+            get_open_list_arguments_from_options(opts));
     }
 };
 } // namespace

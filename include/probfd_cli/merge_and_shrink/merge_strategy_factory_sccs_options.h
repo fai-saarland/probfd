@@ -5,10 +5,6 @@
 
 #include <tuple>
 
-namespace language {
-class Context;
-}
-
 namespace language::plugins {
 class Feature;
 class Options;
@@ -25,7 +21,6 @@ add_merge_strategy_sccs_options_to_feature(language::plugins::Feature& feature);
 
 extern std::tuple<probfd::merge_and_shrink::OrderOfSCCs>
 get_merge_strategy_sccs_args_from_options(
-    const language::Context& context,
     const language::plugins::Options& options);
 
 } // namespace probfd::cli::merge_and_shrink

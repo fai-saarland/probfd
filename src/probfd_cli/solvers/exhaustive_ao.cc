@@ -80,18 +80,13 @@ public:
 
 protected:
     std::shared_ptr<TaskSolverFactory>
-    create_component(const Options& options, const Context& context)
-        const override
+    create_component(const Options& options) const override
     {
         return make_shared_from_arg_tuples<MDPSolver>(
             make_shared_from_arg_tuples<ExhaustiveAOSolver<Bisimulation>>(
-                options.get<std::shared_ptr<OpenListType>>(
-                    context,
-                    "open_list"),
-                get_mdp_hs_args_from_options<Bisimulation, false>(
-                    context,
-                    options)),
-            get_base_solver_args_no_algorithm_from_options(context, options));
+                options.get<std::shared_ptr<OpenListType>>("open_list"),
+                get_mdp_hs_args_from_options<Bisimulation, false>(options)),
+            get_base_solver_args_no_algorithm_from_options(options));
     }
 };
 } // namespace

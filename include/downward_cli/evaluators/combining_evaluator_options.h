@@ -15,10 +15,6 @@ namespace downward::utils {
 enum class Verbosity;
 }
 
-namespace language {
-class Context;
-}
-
 namespace language::plugins {
 class Feature;
 class Options;
@@ -35,7 +31,6 @@ extern std::tuple<
     utils::Verbosity,
     std::vector<std::shared_ptr<TaskDependentFactory<Evaluator>>>>
 get_combining_evaluator_arguments_from_options(
-    const language::Context& context,
     const language::plugins::Options& opts);
 
 } // namespace downward::cli::combining_evaluator

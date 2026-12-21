@@ -23,7 +23,7 @@ public:
     }
 
     std::shared_ptr<SubCollectionFinderFactory>
-    create_component(const Options&, const Context&) const override
+    create_component(const Options&) const override
     {
         return std::make_shared<AdditiveMaxOrthogonalityFinderFactory>();
     }
@@ -38,7 +38,7 @@ public:
     }
 
     std::shared_ptr<SubCollectionFinderFactory>
-    create_component(const Options&, const Context&) const override
+    create_component(const Options&) const override
     {
         return std::make_shared<MultiplicativeMaxOrthogonalityFinderFactory>();
     }

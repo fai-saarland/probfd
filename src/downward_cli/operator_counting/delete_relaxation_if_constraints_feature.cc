@@ -84,11 +84,11 @@ public:
     }
 
     shared_ptr<ConstraintGenerator>
-    create_component(const Options& opts, const Context& context) const override
+    create_component(const Options& opts) const override
     {
         return make_shared<DeleteRelaxationIFConstraints>(
-            opts.get<bool>(context, "use_time_vars"),
-            opts.get<bool>(context, "use_integer_vars"));
+            opts.get<bool>("use_time_vars"),
+            opts.get<bool>("use_integer_vars"));
     }
 };
 } // namespace

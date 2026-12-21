@@ -177,17 +177,17 @@ public:
     }
 
     shared_ptr<TaskDependentFactory<Evaluator>>
-    create_component(const Options& opts, const Context& context) const override
+    create_component(const Options& opts) const override
     {
         return make_shared_from_arg_tuples<IPDBsHeuristicFactory>(
-            get_heuristic_arguments_from_options(context, opts),
-            opts.get<int>(context, "pdb_max_size"),
-            opts.get<int>(context, "collection_max_size"),
-            opts.get<int>(context, "num_samples"),
-            opts.get<int>(context, "min_improvement"),
-            opts.get<FSeconds>(context, "max_time"),
-            cli::utils::get_rng_arguments_from_options(context, opts),
-            opts.get<FSeconds>(context, "max_time_dominance_pruning"));
+            get_heuristic_arguments_from_options(opts),
+            opts.get<int>("pdb_max_size"),
+            opts.get<int>("collection_max_size"),
+            opts.get<int>("num_samples"),
+            opts.get<int>("min_improvement"),
+            opts.get<FSeconds>("max_time"),
+            cli::utils::get_rng_arguments_from_options(opts),
+            opts.get<FSeconds>("max_time_dominance_pruning"));
     }
 };
 } // namespace

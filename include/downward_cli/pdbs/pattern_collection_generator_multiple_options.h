@@ -10,10 +10,6 @@ enum class Verbosity;
 class RandomNumberGenerator;
 }
 
-namespace language {
-class Context;
-}
-
 namespace language::plugins {
 class Feature;
 class Options;
@@ -37,9 +33,7 @@ extern std::tuple<
     bool,
     std::shared_ptr<downward::utils::RandomNumberGenerator>,
     utils::Verbosity>
-get_multiple_arguments_from_options(
-    const language::Context& context,
-    const language::plugins::Options& opts);
+get_multiple_arguments_from_options(const language::plugins::Options& opts);
 
 } // namespace downward::cli::pdbs
 

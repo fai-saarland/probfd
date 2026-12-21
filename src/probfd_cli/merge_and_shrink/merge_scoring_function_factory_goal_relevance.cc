@@ -32,7 +32,7 @@ public:
     }
 
     shared_ptr<MergeScoringFunctionFactory>
-    create_component(const Options&, const Context&) const override
+    create_component(const Options&) const override
     {
         return make_shared<MergeScoringFunctionFactoryGoalRelevance>();
     }

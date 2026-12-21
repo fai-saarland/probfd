@@ -28,7 +28,7 @@ public:
 
     [[nodiscard]]
     std::shared_ptr<TaskHeuristicFactory>
-    create_component(const Options&, const Context&) const override
+    create_component(const Options&) const override
     {
         return std::make_shared<BlindHeuristicFactory>();
     }

@@ -48,11 +48,11 @@ public:
     }
 
     shared_ptr<LandmarkFactory>
-    create_component(const Options& opts, const Context& context) const override
+    create_component(const Options& opts) const override
     {
         return make_shared_from_arg_tuples<LandmarkFactoryRpgExhaust>(
-            opts.get<bool>(context, "use_unary_relaxation"),
-            get_landmark_factory_arguments_from_options(context, opts));
+            opts.get<bool>("use_unary_relaxation"),
+            get_landmark_factory_arguments_from_options(opts));
     }
 };
 } // namespace

@@ -181,14 +181,14 @@ public:
     }
 
     shared_ptr<TaskDependentFactory<Evaluator>>
-    create_component(const Options& opts, const Context& context) const override
+    create_component(const Options& opts) const override
     {
         return make_shared_from_arg_tuples<
             LandmarkCostPartitioningHeuristicFactory>(
-            get_landmark_heuristic_arguments_from_options(context, opts),
-            opts.get<CostPartitioningMethod>(context, "cost_partitioning"),
-            opts.get<bool>(context, "alm"),
-            get_lp_solver_arguments_from_options(context, opts));
+            get_landmark_heuristic_arguments_from_options(opts),
+            opts.get<CostPartitioningMethod>("cost_partitioning"),
+            opts.get<bool>("alm"),
+            get_lp_solver_arguments_from_options(opts));
     }
 };
 } // namespace

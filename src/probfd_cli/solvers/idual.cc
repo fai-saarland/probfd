@@ -77,14 +77,13 @@ public:
 
 protected:
     std::shared_ptr<TaskSolverFactory>
-    create_component(const Options& options, const Context& context)
-        const override
+    create_component(const Options& options) const override
     {
         return make_shared_from_arg_tuples<MDPSolver>(
             make_shared_from_arg_tuples<IDualSolver>(
-                get_lp_solver_arguments_from_options(context, options),
-                options.get<double>(context, "fp_epsilon")),
-            get_base_solver_args_no_algorithm_from_options(context, options));
+                get_lp_solver_arguments_from_options(options),
+                options.get<double>("fp_epsilon")),
+            get_base_solver_args_no_algorithm_from_options(options));
     }
 };
 } // namespace

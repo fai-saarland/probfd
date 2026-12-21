@@ -72,25 +72,19 @@ public:
     }
 
     std::shared_ptr<TaskHeuristicFactory>
-    create_component(const Options& opts, const Context& context) const override
+    create_component(const Options& opts) const override
     {
         return make_shared_from_arg_tuples<AdditiveCartesianHeuristicFactory>(
-            opts.get_list<std::shared_ptr<SubtaskGenerator>>(
-                context,
-                "subtasks"),
+            opts.get_list<std::shared_ptr<SubtaskGenerator>>("subtasks"),
             opts.get<std::shared_ptr<FlawGeneratorFactory>>(
-                context,
                 "flaw_generator_factory"),
             opts.get<std::shared_ptr<SplitSelectorFactory>>(
-                context,
                 "split_selector_factory"),
-            opts.get<int>(context, "max_states"),
-            opts.get<int>(context, "max_transitions"),
-            opts.get<utils::FSeconds>(context, "max_time"),
-            opts.get<bool>(context, "use_general_costs"),
-            downward::cli::utils::get_log_arguments_from_options(
-                context,
-                opts));
+            opts.get<int>("max_states"),
+            opts.get<int>("max_transitions"),
+            opts.get<utils::FSeconds>("max_time"),
+            opts.get<bool>("use_general_costs"),
+            downward::cli::utils::get_log_arguments_from_options(opts));
     }
 };
 } // namespace

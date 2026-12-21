@@ -58,14 +58,12 @@ tuple<
     bool,
     string,
     utils::Verbosity>
-get_admissible_potential_arguments_from_options(
-    const Context& context,
-    const plugins::Options& opts)
+get_admissible_potential_arguments_from_options(const plugins::Options& opts)
 {
     return tuple_cat(
-        make_tuple(opts.get<double>(context, "max_potential")),
-        lp::get_lp_solver_arguments_from_options(context, opts),
-        get_heuristic_arguments_from_options(context, opts));
+        make_tuple(opts.get<double>("max_potential")),
+        lp::get_lp_solver_arguments_from_options(opts),
+        get_heuristic_arguments_from_options(opts));
 }
 
 } // namespace downward::cli::potentials

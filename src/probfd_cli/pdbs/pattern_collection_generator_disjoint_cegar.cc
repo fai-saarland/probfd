@@ -86,26 +86,21 @@ public:
     }
 
     shared_ptr<PatternCollectionGenerator>
-    create_component(const Options& opts, const Context& context) const override
+    create_component(const Options& opts) const override
     {
         return make_shared_from_arg_tuples<
             PatternCollectionGeneratorDisjointCegar>(
-            opts.get<value_t>(context, "convergence_epsilon"),
-            get_cegar_wildcard_arguments_from_options(context, opts),
-            opts.get<bool>(context, "single_goal"),
-            opts.get<int>(context, "max_pdb_size"),
-            opts.get<int>(context, "max_collection_size"),
-            opts.get<utils::FSeconds>(context, "max_time"),
-            get_rng_arguments_from_options(context, opts),
+            opts.get<value_t>("convergence_epsilon"),
+            get_cegar_wildcard_arguments_from_options(opts),
+            opts.get<bool>("single_goal"),
+            opts.get<int>("max_pdb_size"),
+            opts.get<int>("max_collection_size"),
+            opts.get<utils::FSeconds>("max_time"),
+            get_rng_arguments_from_options(opts),
             opts.get<std::shared_ptr<SubCollectionFinderFactory>>(
-                context,
                 "subcollection_finder_factory"),
-            opts.get<std::shared_ptr<FlawFindingStrategy>>(
-                context,
-                "flaw_strategy"),
-            get_pattern_collection_generator_arguments_from_options(
-                context,
-                opts));
+            opts.get<std::shared_ptr<FlawFindingStrategy>>("flaw_strategy"),
+            get_pattern_collection_generator_arguments_from_options(opts));
     }
 };
 } // namespace

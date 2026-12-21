@@ -57,12 +57,11 @@ public:
 
 protected:
     shared_ptr<MergeStrategyFactory>
-    create_component(const Options& options, const Context& context)
-        const override
+    create_component(const Options& options) const override
     {
         return make_shared_from_arg_tuples<MergeStrategyFactoryPrecomputed>(
-            get_merge_strategy_args_from_options(context, options),
-            options.get<shared_ptr<MergeTreeFactory>>(context, "merge_tree"));
+            get_merge_strategy_args_from_options(options),
+            options.get<shared_ptr<MergeTreeFactory>>("merge_tree"));
     }
 };
 } // namespace

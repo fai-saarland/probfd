@@ -14,10 +14,6 @@ class Feature;
 class Options;
 } // namespace language::plugins
 
-namespace language {
-class Context;
-} // namespace language
-
 namespace probfd::merge_and_shrink {
 class MergeStrategyFactory;
 class ShrinkStrategy;
@@ -40,7 +36,6 @@ std::tuple<
     int,
     downward::utils::FSeconds>
 get_merge_and_shrink_algorithm_arguments_from_options(
-    const language::Context& context,
     const language::plugins::Options& opts);
 
 extern void add_transition_system_size_limit_options_to_feature(
@@ -48,7 +43,6 @@ extern void add_transition_system_size_limit_options_to_feature(
 
 extern std::tuple<int, int, int>
 get_transition_system_size_limit_arguments_from_options(
-    const language::Context& context,
     const language::plugins::Options& opts);
 
 } // namespace probfd::cli::merge_and_shrink

@@ -73,25 +73,18 @@ tuple<
     int,
     int,
     downward::utils::FSeconds>
-get_merge_and_shrink_algorithm_arguments_from_options(
-    const Context& context,
-    const Options& opts)
+get_merge_and_shrink_algorithm_arguments_from_options(const Options& opts)
 {
     return tuple_cat(
         make_tuple(
-            opts.get<shared_ptr<MergeStrategyFactory>>(
-                context,
-                "merge_strategy"),
-            opts.get<shared_ptr<ShrinkStrategy>>(context, "shrink_strategy"),
+            opts.get<shared_ptr<MergeStrategyFactory>>("merge_strategy"),
+            opts.get<shared_ptr<ShrinkStrategy>>("shrink_strategy"),
             opts.get<shared_ptr<LabelReductionFactory>>(
-                context,
                 "label_reduction",
                 nullptr),
-            opts.get<shared_ptr<PruneStrategy>>(context, "prune_strategy")),
-        get_transition_system_size_limit_arguments_from_options(context, opts),
-        make_tuple(opts.get<downward::utils::FSeconds>(
-            context,
-            "main_loop_max_time")));
+            opts.get<shared_ptr<PruneStrategy>>("prune_strategy")),
+        get_transition_system_size_limit_arguments_from_options(opts),
+        make_tuple(opts.get<downward::utils::FSeconds>("main_loop_max_time")));
 }
 
 void add_transition_system_size_limit_options_to_feature(Feature& feature)
@@ -113,14 +106,13 @@ void add_transition_system_size_limit_options_to_feature(Feature& feature)
         "-1");
 }
 
-tuple<int, int, int> get_transition_system_size_limit_arguments_from_options(
-    const language::Context& context,
-    const Options& opts)
+tuple<int, int, int>
+get_transition_system_size_limit_arguments_from_options(const Options& opts)
 {
     return make_tuple(
-        opts.get<int>(context, "max_states"),
-        opts.get<int>(context, "max_states_before_merge"),
-        opts.get<int>(context, "threshold_before_merge"));
+        opts.get<int>("max_states"),
+        opts.get<int>("max_states_before_merge"),
+        opts.get<int>("threshold_before_merge"));
 }
 
 } // namespace probfd::cli::merge_and_shrink

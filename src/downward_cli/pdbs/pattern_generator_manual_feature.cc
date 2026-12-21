@@ -32,11 +32,11 @@ public:
     }
 
     shared_ptr<PatternGenerator>
-    create_component(const Options& opts, const Context& context) const override
+    create_component(const Options& opts) const override
     {
         return make_shared_from_arg_tuples<PatternGeneratorManual>(
-            opts.get_list<int>(context, "pattern"),
-            get_generator_arguments_from_options(context, opts));
+            opts.get_list<int>("pattern"),
+            get_generator_arguments_from_options(opts));
     }
 };
 } // namespace

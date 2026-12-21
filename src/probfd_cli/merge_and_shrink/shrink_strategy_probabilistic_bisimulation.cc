@@ -42,15 +42,13 @@ public:
 
 protected:
     shared_ptr<ShrinkStrategy>
-    create_component(const Options& options, const Context& context)
-        const override
+    create_component(const Options& options) const override
     {
         return make_shared_from_arg_tuples<
             ShrinkStrategyProbabilisticBisimulation>(
             options.get<ShrinkStrategyProbabilisticBisimulation::AtLimit>(
-                context,
                 "at_limit"),
-            options.get<bool>(context, "require_goal_distances"));
+            options.get<bool>("require_goal_distances"));
     }
 };
 } // namespace

@@ -97,22 +97,16 @@ public:
 
 protected:
     std::shared_ptr<TaskSolverFactory>
-    create_component(const Options& options, const Context& context)
-        const override
+    create_component(const Options& options) const override
     {
         return make_shared_from_arg_tuples<MDPSolver>(
             make_shared_from_arg_tuples<TrapAwareLRTDPSolver>(
                 options.get<std::shared_ptr<QSuccessorSampler>>(
-                    context,
                     "successor_sampler"),
-                options.get<TrialTerminationCondition>(
-                    context,
-                    "terminate_trial"),
-                options.get<bool>(context, "reexpand_traps"),
-                get_mdp_hs_base_args_from_options<false, true>(
-                    context,
-                    options)),
-            get_base_solver_args_no_algorithm_from_options(context, options));
+                options.get<TrialTerminationCondition>("terminate_trial"),
+                options.get<bool>("reexpand_traps"),
+                get_mdp_hs_base_args_from_options<false, true>(options)),
+            get_base_solver_args_no_algorithm_from_options(options));
     }
 };
 } // namespace

@@ -51,10 +51,9 @@ void add_random_pattern_bidirectional_option_to_feature(
 }
 
 tuple<bool> get_random_pattern_bidirectional_arguments_from_options(
-    const Context& context,
     const plugins::Options& opts)
 {
-    return make_tuple(opts.get<bool>(context, "bidirectional"));
+    return make_tuple(opts.get<bool>("bidirectional"));
 }
 
 } // namespace downward::cli::pdbs

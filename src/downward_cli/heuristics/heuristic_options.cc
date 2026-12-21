@@ -30,15 +30,13 @@ void add_heuristic_options_to_feature(
 }
 
 tuple<shared_ptr<TaskTransformation>, bool, string, utils::Verbosity>
-get_heuristic_arguments_from_options(
-    const Context& context,
-    const Options& opts)
+get_heuristic_arguments_from_options(const Options& opts)
 {
     return tuple_cat(
         make_tuple(
-            opts.get<shared_ptr<TaskTransformation>>(context, "transform"),
-            opts.get<bool>(context, "cache_estimates")),
-        get_evaluator_arguments_from_options(context, opts));
+            opts.get<shared_ptr<TaskTransformation>>("transform"),
+            opts.get<bool>("cache_estimates")),
+        get_evaluator_arguments_from_options(opts));
 }
 
 } // namespace downward::cli

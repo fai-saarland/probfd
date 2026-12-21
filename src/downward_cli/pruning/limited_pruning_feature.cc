@@ -61,13 +61,13 @@ public:
     }
 
     shared_ptr<downward::PruningMethod>
-    create_component(const Options& opts, const Context& context) const override
+    create_component(const Options& opts) const override
     {
         return make_shared_from_arg_tuples<LimitedPruning>(
-            opts.get<shared_ptr<downward::PruningMethod>>(context, "pruning"),
-            opts.get<double>(context, "min_required_pruning_ratio"),
-            opts.get<int>(context, "expansions_before_checking_pruning_ratio"),
-            get_pruning_arguments_from_options(context, opts));
+            opts.get<shared_ptr<downward::PruningMethod>>("pruning"),
+            opts.get<double>("min_required_pruning_ratio"),
+            opts.get<int>("expansions_before_checking_pruning_ratio"),
+            get_pruning_arguments_from_options(opts));
     }
 };
 } // namespace

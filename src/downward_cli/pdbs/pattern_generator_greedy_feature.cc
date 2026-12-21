@@ -31,11 +31,11 @@ public:
     }
 
     shared_ptr<PatternGenerator>
-    create_component(const Options& opts, const Context& context) const override
+    create_component(const Options& opts) const override
     {
         return make_shared_from_arg_tuples<PatternGeneratorGreedy>(
-            opts.get<int>(context, "max_states"),
-            get_generator_arguments_from_options(context, opts));
+            opts.get<int>("max_states"),
+            get_generator_arguments_from_options(opts));
     }
 };
 } // namespace

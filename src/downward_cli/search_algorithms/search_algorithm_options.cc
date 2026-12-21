@@ -35,11 +35,10 @@ void add_search_pruning_options_to_feature(plugins::Feature& feature)
         "null()");
 }
 
-tuple<shared_ptr<PruningMethod>> get_search_pruning_arguments_from_options(
-    const Context& context,
-    const plugins::Options& opts)
+tuple<shared_ptr<PruningMethod>>
+get_search_pruning_arguments_from_options(const plugins::Options& opts)
 {
-    return make_tuple(opts.get<shared_ptr<PruningMethod>>(context, "pruning"));
+    return make_tuple(opts.get<shared_ptr<PruningMethod>>("pruning"));
 }
 
 void add_search_algorithm_options_to_feature(
@@ -77,17 +76,15 @@ tuple<
     downward::utils::FSeconds,
     string,
     downward::utils::Verbosity>
-get_search_algorithm_arguments_from_options(
-    const Context& context,
-    const plugins::Options& opts)
+get_search_algorithm_arguments_from_options(const plugins::Options& opts)
 {
     return tuple_cat(
-        get_cost_type_arguments_from_options(context, opts),
+        get_cost_type_arguments_from_options(opts),
         make_tuple(
-            opts.get<int>(context, "bound"),
-            opts.get<downward::utils::FSeconds>(context, "max_time"),
-            opts.get<string>(context, "description")),
-        utils::get_log_arguments_from_options(context, opts));
+            opts.get<int>("bound"),
+            opts.get<downward::utils::FSeconds>("max_time"),
+            opts.get<string>("description")),
+        utils::get_log_arguments_from_options(opts));
 }
 
 /* Method doesn't belong here because it's only useful for certain derived
@@ -113,15 +110,13 @@ void add_successors_order_options_to_feature(plugins::Feature& feature)
 }
 
 tuple<bool, bool, std::shared_ptr<downward::utils::RandomNumberGenerator>>
-get_successors_order_arguments_from_options(
-    const Context& context,
-    const plugins::Options& opts)
+get_successors_order_arguments_from_options(const plugins::Options& opts)
 {
     return tuple_cat(
         make_tuple(
-            opts.get<bool>(context, "randomize_successors"),
-            opts.get<bool>(context, "preferred_successors_first")),
-        utils::get_rng_arguments_from_options(context, opts));
+            opts.get<bool>("randomize_successors"),
+            opts.get<bool>("preferred_successors_first")),
+        utils::get_rng_arguments_from_options(opts));
 }
 
 } // namespace downward::cli

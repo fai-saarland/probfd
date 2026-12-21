@@ -27,10 +27,10 @@ public:
     }
 
     shared_ptr<TaskDependentFactory<MutexInformation>>
-    create_component(const Options& opts, const Context& context) const override
+    create_component(const Options& opts) const override
     {
         return make_shared_from_arg_tuples<FromFileMutexFactory>(
-            opts.get<std::string>(context, "file"));
+            opts.get<std::string>("file"));
     }
 };
 } // namespace

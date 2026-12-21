@@ -72,16 +72,16 @@ public:
     }
 
     shared_ptr<PatternCollectionGenerator>
-    create_component(const Options& opts, const Context& context) const override
+    create_component(const Options& opts) const override
     {
         return make_shared_from_arg_tuples<
             PatternCollectionGeneratorDisjointCegar>(
-            opts.get<int>(context, "max_pdb_size"),
-            opts.get<int>(context, "max_collection_size"),
-            opts.get<FSeconds>(context, "max_time"),
-            get_cegar_wildcard_arguments_from_options(context, opts),
-            get_rng_arguments_from_options(context, opts),
-            get_generator_arguments_from_options(context, opts));
+            opts.get<int>("max_pdb_size"),
+            opts.get<int>("max_collection_size"),
+            opts.get<FSeconds>("max_time"),
+            get_cegar_wildcard_arguments_from_options(opts),
+            get_rng_arguments_from_options(opts),
+            get_generator_arguments_from_options(opts));
     }
 };
 } // namespace

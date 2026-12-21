@@ -16,11 +16,9 @@ void add_shrink_bucket_options_to_feature(plugins::Feature& feature)
 }
 
 tuple<shared_ptr<downward::utils::RandomNumberGenerator>>
-get_shrink_bucket_arguments_from_options(
-    const Context& context,
-    const plugins::Options& opts)
+get_shrink_bucket_arguments_from_options(const plugins::Options& opts)
 {
-    return utils::get_rng_arguments_from_options(context, opts);
+    return utils::get_rng_arguments_from_options(opts);
 }
 
 } // namespace downward::cli::merge_and_shrink

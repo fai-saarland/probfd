@@ -33,14 +33,11 @@ public:
     }
 
     shared_ptr<MergeScoringFunctionFactory>
-    create_component(const Options& options, const Context& context)
-        const override
+    create_component(const Options& options) const override
     {
         return make_shared_from_arg_tuples<
             MergeScoringFunctionFactorySingleRandom>(
-            downward::cli::utils::get_rng_arguments_from_options(
-                context,
-                options));
+            downward::cli::utils::get_rng_arguments_from_options(options));
     }
 };
 } // namespace

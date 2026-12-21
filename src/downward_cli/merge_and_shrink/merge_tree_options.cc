@@ -24,13 +24,10 @@ void add_merge_tree_options_to_feature(plugins::Feature& feature)
 }
 
 tuple<std::shared_ptr<MergeUpdateStrategy>>
-get_merge_tree_arguments_from_options(
-    const Context& context,
-    const plugins::Options& opts)
+get_merge_tree_arguments_from_options(const plugins::Options& opts)
 {
-    return std::make_tuple(opts.get<std::shared_ptr<MergeUpdateStrategy>>(
-        context,
-        "tree_update_strategy"));
+    return std::make_tuple(
+        opts.get<std::shared_ptr<MergeUpdateStrategy>>("tree_update_strategy"));
 }
 
 } // namespace downward::cli::merge_and_shrink

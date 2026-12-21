@@ -37,13 +37,11 @@ tuple<
     downward::utils::FSeconds,
     string,
     utils::Verbosity>
-get_eager_search_arguments_from_options(
-    const Context& context,
-    const Options& opts)
+get_eager_search_arguments_from_options(const Options& opts)
 {
     return tuple_cat(
-        get_search_pruning_arguments_from_options(context, opts),
-        get_search_algorithm_arguments_from_options(context, opts));
+        get_search_pruning_arguments_from_options(opts),
+        get_search_algorithm_arguments_from_options(opts));
 }
 
 } // namespace downward::cli::eager_search

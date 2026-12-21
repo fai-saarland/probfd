@@ -65,56 +65,41 @@ void add_base_solver_options_except_algorithm_to_feature(Feature& feature)
     add_log_options_to_feature(feature);
 }
 
-MDPSolverArgs get_base_solver_args_from_options(
-    const Context& context,
-    const Options& options)
+MDPSolverArgs get_base_solver_args_from_options(const Options& options)
 {
     return std::tuple_cat(
         std::make_tuple(
             options.get<std::shared_ptr<StatisticalMDPAlgorithmFactory>>(
-                context,
                 "algorithm"),
-            options.get<std::shared_ptr<TaskStateSpaceFactory>>(
-                context,
-                "state_space"),
-            options.get<std::shared_ptr<TaskHeuristicFactory>>(
-                context,
-                "heuristic")),
-        get_log_arguments_from_options(context, options),
+            options.get<std::shared_ptr<TaskStateSpaceFactory>>("state_space"),
+            options.get<std::shared_ptr<TaskHeuristicFactory>>("heuristic")),
+        get_log_arguments_from_options(options),
         std::make_tuple(
-            options.get<std::string>(context, "policy_file"),
-            options.get<bool>(context, "print_fact_names"),
+            options.get<std::string>("policy_file"),
+            options.get<bool>("print_fact_names"),
             options.contains("report_epsilon")
-                ? std::optional<value_t>(
-                      options.get<value_t>(context, "report_epsilon"))
+                ? std::optional<value_t>(options.get<value_t>("report_epsilon"))
                 : std::nullopt,
-            options.get<bool>(context, "report_enabled")));
+            options.get<bool>("report_enabled")));
 }
 
-MDPSolverNoAlgorithmArgs get_base_solver_args_no_algorithm_from_options(
-    const Context& context,
-    const Options& options)
+MDPSolverNoAlgorithmArgs
+get_base_solver_args_no_algorithm_from_options(const Options& options)
 {
     return std::tuple_cat(
         std::make_tuple(
-            options.get<std::shared_ptr<TaskStateSpaceFactory>>(
-                context,
-                "state_space"),
-            options.get<std::shared_ptr<TaskHeuristicFactory>>(
-                context,
-                "heuristic")),
-        get_log_arguments_from_options(context, options),
+            options.get<std::shared_ptr<TaskStateSpaceFactory>>("state_space"),
+            options.get<std::shared_ptr<TaskHeuristicFactory>>("heuristic")),
+        get_log_arguments_from_options(options),
         std::make_tuple(
-            options.get<bool>(context, "discard_policy")
+            options.get<bool>("discard_policy")
                 ? std::nullopt
-                : std::optional(
-                      options.get<std::string>(context, "policy_file")),
-            options.get<bool>(context, "print_fact_names"),
+                : std::optional(options.get<std::string>("policy_file")),
+            options.get<bool>("print_fact_names"),
             options.contains("report_epsilon")
-                ? std::optional<value_t>(
-                      options.get<value_t>(context, "report_epsilon"))
+                ? std::optional<value_t>(options.get<value_t>("report_epsilon"))
                 : std::nullopt,
-            options.get<bool>(context, "report_enabled")));
+            options.get<bool>("report_enabled")));
 }
 
 } // namespace probfd::cli::solvers

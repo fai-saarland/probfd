@@ -252,10 +252,10 @@ public:
 
 protected:
     std::shared_ptr<TaskSolverFactory>
-    create_component(const Options& opts, const Context& context) const override
+    create_component(const Options& opts) const override
     {
         return std::make_shared<BisimulationIterationFactory>(
-            opts.get<value_t>(context, "convergence_epsilon"),
+            opts.get<value_t>("convergence_epsilon"),
             false);
     }
 };
@@ -276,10 +276,10 @@ public:
 
 protected:
     std::shared_ptr<TaskSolverFactory>
-    create_component(const Options& opts, const Context& context) const override
+    create_component(const Options& opts) const override
     {
         return std::make_shared<BisimulationIterationFactory>(
-            opts.get<value_t>(context, "convergence_epsilon"),
+            opts.get<value_t>("convergence_epsilon"),
             true);
     }
 };

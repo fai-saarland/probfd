@@ -33,11 +33,11 @@ public:
     }
 
     std::shared_ptr<FlawGeneratorFactory>
-    create_component(const Options& opts, const Context& context) const override
+    create_component(const Options& opts) const override
     {
         return std::make_shared<ILAOFlawGeneratorFactory>(
-            opts.get<probfd::value_t>(context, "convergence_epsilon"),
-            opts.get<int>(context, "max_search_states"));
+            opts.get<probfd::value_t>("convergence_epsilon"),
+            opts.get<int>("max_search_states"));
     }
 };
 } // namespace

@@ -23,11 +23,10 @@ void add_landmark_factory_options_to_feature(Feature& feature)
     add_log_options_to_feature(feature);
 }
 
-tuple<Verbosity> get_landmark_factory_arguments_from_options(
-    const Context& context,
-    const Options& opts)
+tuple<Verbosity>
+get_landmark_factory_arguments_from_options(const Options& opts)
 {
-    return get_log_arguments_from_options(context, opts);
+    return get_log_arguments_from_options(opts);
 }
 
 void add_use_orders_option_to_feature(Feature& feature)
@@ -38,11 +37,9 @@ void add_use_orders_option_to_feature(Feature& feature)
         "true");
 }
 
-bool get_use_orders_arguments_from_options(
-    const Context& context,
-    const Options& opts)
+bool get_use_orders_arguments_from_options(const Options& opts)
 {
-    return opts.get<bool>(context, "use_orders");
+    return opts.get<bool>("use_orders");
 }
 
 } // namespace downward::cli::landmarks

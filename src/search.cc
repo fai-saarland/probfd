@@ -12,6 +12,7 @@
 
 #include "language/plugins/raw_registry.h"
 
+#include "language/context.h"
 #include "language/token_stream.h"
 
 #include "probfd/tasks/root_task.h"

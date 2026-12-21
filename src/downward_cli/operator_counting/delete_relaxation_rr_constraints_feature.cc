@@ -83,11 +83,11 @@ public:
     }
 
     std::shared_ptr<ConstraintGenerator>
-    create_component(const Options& opts, const Context& context) const override
+    create_component(const Options& opts) const override
     {
         return std::make_shared<DeleteRelaxationRRConstraints>(
-            opts.get<AcyclicityType>(context, "acyclicity_type"),
-            opts.get<bool>(context, "use_integer_vars"));
+            opts.get<AcyclicityType>("acyclicity_type"),
+            opts.get<bool>("use_integer_vars"));
     }
 };
 } // namespace

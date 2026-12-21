@@ -105,16 +105,14 @@ public:
     }
 
     shared_ptr<downward::TaskDependentFactory<downward::OpenList<T>>>
-    create_component(const Options& opts, const Context& context) const override
+    create_component(const Options& opts) const override
     {
         return make_shared_from_arg_tuples<EpsilonGreedyOpenListFactory<T>>(
             opts.get<shared_ptr<
-                downward::TaskDependentFactory<downward::Evaluator>>>(
-                context,
-                "eval"),
-            opts.get<double>(context, "epsilon"),
-            get_rng_arguments_from_options(context, opts),
-            get_open_list_arguments_from_options(context, opts));
+                downward::TaskDependentFactory<downward::Evaluator>>>("eval"),
+            opts.get<double>("epsilon"),
+            get_rng_arguments_from_options(opts),
+            get_open_list_arguments_from_options(opts));
     }
 };
 } // namespace

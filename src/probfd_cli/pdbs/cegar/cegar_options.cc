@@ -17,11 +17,9 @@ void add_cegar_wildcard_option_to_feature(Feature& feature)
         "false");
 }
 
-CEGARArgs get_cegar_wildcard_arguments_from_options(
-    const Context& context,
-    const Options& opts)
+CEGARArgs get_cegar_wildcard_arguments_from_options(const Options& opts)
 {
-    return std::make_tuple(opts.get<bool>(context, "use_wildcard_policies"));
+    return std::make_tuple(opts.get<bool>("use_wildcard_policies"));
 }
 
 } // namespace probfd::cli::pdbs

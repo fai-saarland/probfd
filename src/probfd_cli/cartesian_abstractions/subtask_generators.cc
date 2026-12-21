@@ -30,10 +30,10 @@ public:
     }
 
     std::shared_ptr<SubtaskGenerator>
-    create_component(const Options& opts, const Context& context) const override
+    create_component(const Options& opts) const override
     {
         return make_shared_from_arg_tuples<TaskDuplicator>(
-            opts.get<int>(context, "copies"));
+            opts.get<int>("copies"));
     }
 };
 
@@ -50,11 +50,11 @@ public:
     }
 
     std::shared_ptr<SubtaskGenerator>
-    create_component(const Options& opts, const Context& context) const override
+    create_component(const Options& opts) const override
     {
         return make_shared_from_arg_tuples<GoalDecomposition>(
-            opts.get<FactOrder>(context, "order"),
-            get_rng_arguments_from_options(context, opts));
+            opts.get<FactOrder>("order"),
+            get_rng_arguments_from_options(opts));
     }
 };
 
@@ -80,15 +80,14 @@ public:
     }
 
     std::shared_ptr<SubtaskGenerator>
-    create_component(const Options& opts, const Context& context) const override
+    create_component(const Options& opts) const override
     {
         return make_shared_from_arg_tuples<LandmarkDecomposition>(
             opts.get<std::shared_ptr<TaskDependentFactory<MutexInformation>>>(
-                context,
                 "mutexes"),
-            opts.get<FactOrder>(context, "order"),
-            opts.get<bool>(context, "combine_facts"),
-            get_rng_arguments_from_options(context, opts));
+            opts.get<FactOrder>("order"),
+            opts.get<bool>("combine_facts"),
+            get_rng_arguments_from_options(opts));
     }
 };
 

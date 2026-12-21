@@ -59,14 +59,13 @@ public:
     }
 
     shared_ptr<MergeTreeFactory>
-    create_component(const Options& opts, const Context& context) const override
+    create_component(const Options& opts) const override
     {
         return make_shared_from_arg_tuples<MergeTreeFactoryLinear>(
             opts.get<std::shared_ptr<
                 downward::variable_order::TaskVariableOrderFactory>>(
-                context,
                 "variable_order"),
-            get_merge_tree_arguments_from_options(context, opts));
+            get_merge_tree_arguments_from_options(opts));
     }
 };
 
@@ -84,7 +83,7 @@ public:
     }
 
     shared_ptr<downward::variable_order::TaskVariableOrderFactory>
-    create_component(const Options&, const Context&) const override
+    create_component(const Options&) const override
     {
         return downward::variable_order::create_variable_order_level_factory();
     }
@@ -104,7 +103,7 @@ public:
     }
 
     shared_ptr<downward::variable_order::TaskVariableOrderFactory>
-    create_component(const Options&, const Context&) const override
+    create_component(const Options&) const override
     {
         return downward::variable_order::
             create_variable_order_reverse_level_factory();
@@ -125,10 +124,10 @@ public:
     }
 
     shared_ptr<downward::variable_order::TaskVariableOrderFactory>
-    create_component(const Options& opts, const Context& context) const override
+    create_component(const Options& opts) const override
     {
         return downward::variable_order::create_variable_order_random_factory(
-            get<0>(get_rng_arguments_from_options(context, opts)));
+            get<0>(get_rng_arguments_from_options(opts)));
     }
 };
 
@@ -147,7 +146,7 @@ public:
     }
 
     shared_ptr<downward::variable_order::TaskVariableOrderFactory>
-    create_component(const Options&, const Context&) const override
+    create_component(const Options&) const override
     {
         return downward::variable_order::
             create_variable_order_cg_goal_level_factory();
@@ -169,7 +168,7 @@ public:
     }
 
     shared_ptr<downward::variable_order::TaskVariableOrderFactory>
-    create_component(const Options&, const Context&) const override
+    create_component(const Options&) const override
     {
         return downward::variable_order::
             create_variable_order_goal_cg_level_factory();
@@ -193,11 +192,11 @@ public:
     }
 
     shared_ptr<downward::variable_order::TaskVariableOrderFactory>
-    create_component(const Options& opts, const Context& context) const override
+    create_component(const Options& opts) const override
     {
         return downward::variable_order::
             create_variable_order_cg_goal_random_factory(
-                get<0>(get_rng_arguments_from_options(context, opts)));
+                get<0>(get_rng_arguments_from_options(opts)));
     }
 };
 

@@ -100,13 +100,11 @@ public:
     }
 
     shared_ptr<TaskDependentFactory<Evaluator>>
-    create_component(const Options& opts, const Context& context) const override
+    create_component(const Options& opts) const override
     {
         return make_shared_from_arg_tuples<ZOPDBsHeuristicFactory>(
-            get_heuristic_arguments_from_options(context, opts),
-            opts.get<shared_ptr<PatternCollectionGenerator>>(
-                context,
-                "patterns"));
+            get_heuristic_arguments_from_options(opts),
+            opts.get<shared_ptr<PatternCollectionGenerator>>("patterns"));
     }
 };
 } // namespace

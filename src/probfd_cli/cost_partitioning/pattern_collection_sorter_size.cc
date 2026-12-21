@@ -26,7 +26,7 @@ public:
     }
 
     std::shared_ptr<PatternCollectionSorterFactory>
-    create_component(const Options&, const Context&) const override
+    create_component(const Options&) const override
     {
         return create_pattern_collection_sorter_size_ascending_factory();
     }
@@ -42,7 +42,7 @@ public:
     }
 
     std::shared_ptr<PatternCollectionSorterFactory>
-    create_component(const Options&, const Context&) const override
+    create_component(const Options&) const override
     {
         return create_pattern_collection_sorter_size_descending_factory();
     }

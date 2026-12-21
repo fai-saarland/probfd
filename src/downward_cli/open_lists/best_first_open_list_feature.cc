@@ -80,14 +80,12 @@ public:
     }
 
     shared_ptr<downward::TaskDependentFactory<downward::OpenList<T>>>
-    create_component(const Options& opts, const Context& context) const override
+    create_component(const Options& opts) const override
     {
         return make_shared_from_arg_tuples<BestFirstOpenListFactory<T>>(
             opts.get<shared_ptr<
-                downward::TaskDependentFactory<downward::Evaluator>>>(
-                context,
-                "eval"),
-            get_open_list_arguments_from_options(context, opts));
+                downward::TaskDependentFactory<downward::Evaluator>>>("eval"),
+            get_open_list_arguments_from_options(opts));
     }
 };
 } // namespace

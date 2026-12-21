@@ -53,11 +53,11 @@ public:
     }
 
     shared_ptr<MergeStrategyFactory>
-    create_component(const Options& opts, const Context& context) const override
+    create_component(const Options& opts) const override
     {
         return make_shared_from_arg_tuples<MergeStrategyFactoryPrecomputed>(
-            opts.get<shared_ptr<MergeTreeFactory>>(context, "merge_tree"),
-            get_merge_strategy_arguments_from_options(context, opts));
+            opts.get<shared_ptr<MergeTreeFactory>>("merge_tree"),
+            get_merge_strategy_arguments_from_options(opts));
     }
 };
 } // namespace

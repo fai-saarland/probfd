@@ -71,11 +71,10 @@ public:
     }
 
     std::shared_ptr<TaskHeuristicFactory>
-    create_component(const Options& options, const Context& context)
-        const override
+    create_component(const Options& options) const override
     {
         return make_shared_from_arg_tuples<OccupationMeasureHeuristicFactory>(
-            get_lp_solver_arguments_from_options(context, options),
+            get_lp_solver_arguments_from_options(options),
             std::make_shared<ROCConstraintGeneratorFactory>());
     }
 };
@@ -111,11 +110,10 @@ public:
     }
 
     std::shared_ptr<TaskHeuristicFactory>
-    create_component(const Options& options, const Context& context)
-        const override
+    create_component(const Options& options) const override
     {
         return make_shared_from_arg_tuples<OccupationMeasureHeuristicFactory>(
-            get_lp_solver_arguments_from_options(context, options),
+            get_lp_solver_arguments_from_options(options),
             std::make_shared<POMConstraintGeneratorFactory>());
     }
 };
@@ -154,13 +152,12 @@ public:
     }
 
     std::shared_ptr<TaskHeuristicFactory>
-    create_component(const Options& options, const Context& context)
-        const override
+    create_component(const Options& options) const override
     {
         return make_shared_from_arg_tuples<OccupationMeasureHeuristicFactory>(
-            get_lp_solver_arguments_from_options(context, options),
+            get_lp_solver_arguments_from_options(options),
             std::make_shared<HigherOrderPOMConstraintGeneratorFactory>(
-                options.get<int>(context, "projection_size")));
+                options.get<int>("projection_size")));
     }
 };
 
@@ -188,14 +185,12 @@ public:
     }
 
     std::shared_ptr<TaskHeuristicFactory>
-    create_component(const Options& options, const Context& context)
-        const override
+    create_component(const Options& options) const override
     {
         return make_shared_from_arg_tuples<OccupationMeasureHeuristicFactory>(
-            get_lp_solver_arguments_from_options(context, options),
+            get_lp_solver_arguments_from_options(options),
             std::make_shared<PHOConstraintGeneratorFactory>(
                 options.get<std::shared_ptr<PatternCollectionGenerator>>(
-                    context,
                     "patterns"),
                 false));
     }
@@ -225,14 +220,12 @@ public:
     }
 
     std::shared_ptr<TaskHeuristicFactory>
-    create_component(const Options& options, const Context& context)
-        const override
+    create_component(const Options& options) const override
     {
         return make_shared_from_arg_tuples<OccupationMeasureHeuristicFactory>(
-            get_lp_solver_arguments_from_options(context, options),
+            get_lp_solver_arguments_from_options(options),
             std::make_shared<PHOConstraintGeneratorFactory>(
                 options.get<std::shared_ptr<PatternCollectionGenerator>>(
-                    context,
                     "patterns"),
                 true));
     }
@@ -255,13 +248,11 @@ public:
     }
 
     std::shared_ptr<TaskHeuristicFactory>
-    create_component(const Options& options, const Context& context)
-        const override
+    create_component(const Options& options) const override
     {
         return make_shared_from_arg_tuples<OccupationMeasureHeuristicFactory>(
-            get_lp_solver_arguments_from_options(context, options),
+            get_lp_solver_arguments_from_options(options),
             options.get<std::shared_ptr<ConstraintGeneratorFactory>>(
-                context,
                 "constraints"));
     }
 };
@@ -276,7 +267,7 @@ public:
     }
 
     std::shared_ptr<ConstraintGeneratorFactory>
-    create_component(const Options&, const Context&) const override
+    create_component(const Options&) const override
     {
         return std::make_shared<POMConstraintGeneratorFactory>();
     }
@@ -292,7 +283,7 @@ public:
     }
 
     std::shared_ptr<ConstraintGeneratorFactory>
-    create_component(const Options&, const Context&) const override
+    create_component(const Options&) const override
     {
         return std::make_shared<ROCConstraintGeneratorFactory>();
     }
@@ -314,12 +305,10 @@ public:
     }
 
     std::shared_ptr<ConstraintGeneratorFactory>
-    create_component(const Options& options, const Context& context)
-        const override
+    create_component(const Options& options) const override
     {
         return std::make_shared<PHOConstraintGeneratorFactory>(
             options.get<std::shared_ptr<PatternCollectionGenerator>>(
-                context,
                 "patterns"),
             false);
     }
@@ -341,12 +330,10 @@ public:
     }
 
     std::shared_ptr<ConstraintGeneratorFactory>
-    create_component(const Options& options, const Context& context)
-        const override
+    create_component(const Options& options) const override
     {
         return std::make_shared<PHOConstraintGeneratorFactory>(
             options.get<std::shared_ptr<PatternCollectionGenerator>>(
-                context,
                 "patterns"),
             true);
     }
@@ -367,12 +354,10 @@ public:
     }
 
     std::shared_ptr<ConstraintGeneratorFactory>
-    create_component(const Options& options, const Context& context)
-        const override
+    create_component(const Options& options) const override
     {
         return std::make_shared<UnionConstraintGeneratorFactory>(
             options.get_list<std::shared_ptr<ConstraintGeneratorFactory>>(
-                context,
                 "factories"));
     }
 };

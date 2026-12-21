@@ -23,7 +23,7 @@ public:
     }
 
     std::shared_ptr<FlawGeneratorFactory>
-    create_component(const Options&, const Context&) const override
+    create_component(const Options&) const override
     {
         return std::make_shared<AStarFlawGeneratorFactory>();
     }

@@ -131,22 +131,19 @@ public:
 
 protected:
     std::shared_ptr<TaskSolverFactory>
-    create_component(const Options& options, const Context& context)
-        const override
+    create_component(const Options& options) const override
     {
         return make_shared_from_arg_tuples<MDPSolver>(
             make_shared_from_arg_tuples<TrapAwareDFHSSolver>(
-                options.get<std::shared_ptr<QOpenList>>(context, "open_list"),
-                options.get<bool>(context, "fwup"),
-                options.get<BacktrackingUpdateType>(context, "bwup"),
-                options.get<bool>(context, "cutoff_tip"),
-                options.get<bool>(context, "cutoff_inconsistent"),
-                options.get<bool>(context, "labeling"),
-                options.get<bool>(context, "reexpand_traps"),
-                get_mdp_hs_base_args_from_options<false, true>(
-                    context,
-                    options)),
-            get_base_solver_args_no_algorithm_from_options(context, options));
+                options.get<std::shared_ptr<QOpenList>>("open_list"),
+                options.get<bool>("fwup"),
+                options.get<BacktrackingUpdateType>("bwup"),
+                options.get<bool>("cutoff_tip"),
+                options.get<bool>("cutoff_inconsistent"),
+                options.get<bool>("labeling"),
+                options.get<bool>("reexpand_traps"),
+                get_mdp_hs_base_args_from_options<false, true>(options)),
+            get_base_solver_args_no_algorithm_from_options(options));
     }
 };
 
@@ -174,23 +171,20 @@ public:
     }
 
     std::shared_ptr<TaskSolverFactory>
-    create_component(const Options& options, const Context& context)
-        const override
+    create_component(const Options& options) const override
     {
         // opts_copy.set<std::string>("name", "ilao");
         return make_shared_from_arg_tuples<MDPSolver>(
             make_shared_from_arg_tuples<TrapAwareDFHSSolver>(
-                options.get<std::shared_ptr<QOpenList>>(context, "open_list"),
+                options.get<std::shared_ptr<QOpenList>>("open_list"),
                 false,
                 BacktrackingUpdateType::SINGLE,
                 true,
                 false,
                 false,
-                options.get<bool>(context, "reexpand_traps"),
-                get_mdp_hs_base_args_from_options<false, true>(
-                    context,
-                    options)),
-            get_base_solver_args_no_algorithm_from_options(context, options));
+                options.get<bool>("reexpand_traps"),
+                get_mdp_hs_base_args_from_options<false, true>(options)),
+            get_base_solver_args_no_algorithm_from_options(options));
     }
 };
 
@@ -219,25 +213,22 @@ public:
     }
 
     std::shared_ptr<TaskSolverFactory>
-    create_component(const Options& options, const Context& context)
-        const override
+    create_component(const Options& options) const override
     {
         // opts_copy.set<std::string>("name", "lilao");
         // opts_copy.set<bool>("labeling", true);
 
         return make_shared_from_arg_tuples<MDPSolver>(
             make_shared_from_arg_tuples<TrapAwareDFHSSolver>(
-                options.get<std::shared_ptr<QOpenList>>(context, "open_list"),
+                options.get<std::shared_ptr<QOpenList>>("open_list"),
                 false,
                 BacktrackingUpdateType::SINGLE,
                 true,
                 false,
                 true,
-                options.get<bool>(context, "reexpand_traps"),
-                get_mdp_hs_base_args_from_options<false, true>(
-                    context,
-                    options)),
-            get_base_solver_args_no_algorithm_from_options(context, options));
+                options.get<bool>("reexpand_traps"),
+                get_mdp_hs_base_args_from_options<false, true>(options)),
+            get_base_solver_args_no_algorithm_from_options(options));
     }
 };
 
@@ -264,24 +255,21 @@ public:
     }
 
     std::shared_ptr<TaskSolverFactory>
-    create_component(const Options& options, const Context& context)
-        const override
+    create_component(const Options& options) const override
     {
         // opts_copy.set<std::string>("name", "hdp");
         // opts_copy.set<bool>("labeling", true);
         return make_shared_from_arg_tuples<MDPSolver>(
             make_shared_from_arg_tuples<TrapAwareDFHSSolver>(
-                options.get<std::shared_ptr<QOpenList>>(context, "open_list"),
+                options.get<std::shared_ptr<QOpenList>>("open_list"),
                 true,
                 BacktrackingUpdateType::ON_DEMAND,
                 false,
                 true,
                 false,
-                options.get<bool>(context, "reexpand_traps"),
-                get_mdp_hs_base_args_from_options<false, true>(
-                    context,
-                    options)),
-            get_base_solver_args_no_algorithm_from_options(context, options));
+                options.get<bool>("reexpand_traps"),
+                get_mdp_hs_base_args_from_options<false, true>(options)),
+            get_base_solver_args_no_algorithm_from_options(options));
     }
 };
 } // namespace

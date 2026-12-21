@@ -3,10 +3,6 @@
 
 #include "probfd_cli/solvers/mdp_heuristic_search_options_fwd.h"
 
-namespace language {
-class Context;
-}
-
 namespace language::plugins {
 class Feature;
 class Options;
@@ -19,17 +15,14 @@ void add_mdp_hs_base_options_to_feature(language::plugins::Feature& feature);
 
 template <bool Bisimulation, bool Fret>
 MDPHeuristicSearchBaseArgs<Bisimulation, Fret>
-get_mdp_hs_base_args_from_options(
-    const language::Context& context,
-    const language::plugins::Options& options);
+get_mdp_hs_base_args_from_options(const language::plugins::Options& options);
 
 template <bool Bisimulation, bool Fret>
 void add_mdp_hs_options_to_feature(language::plugins::Feature& feature);
 
 template <bool Bisimulation, bool Fret>
-MDPHeuristicSearchArgs<Bisimulation, Fret> get_mdp_hs_args_from_options(
-    const language::Context& context,
-    const language::plugins::Options& options);
+MDPHeuristicSearchArgs<Bisimulation, Fret>
+get_mdp_hs_args_from_options(const language::plugins::Options& options);
 
 // Explicit instantion declarations
 extern template void add_mdp_hs_base_options_to_feature<true, true>(
@@ -43,19 +36,15 @@ extern template void add_mdp_hs_base_options_to_feature<false, false>(
 
 extern template MDPHeuristicSearchBaseArgs<true, true>
 get_mdp_hs_base_args_from_options<true, true>(
-    const language::Context& context,
     const language::plugins::Options& options);
 extern template MDPHeuristicSearchBaseArgs<true, false>
 get_mdp_hs_base_args_from_options<true, false>(
-    const language::Context& context,
     const language::plugins::Options& options);
 extern template MDPHeuristicSearchBaseArgs<false, true>
 get_mdp_hs_base_args_from_options<false, true>(
-    const language::Context& context,
     const language::plugins::Options& options);
 extern template MDPHeuristicSearchBaseArgs<false, false>
 get_mdp_hs_base_args_from_options<false, false>(
-    const language::Context& context,
     const language::plugins::Options& options);
 
 extern template void
@@ -69,19 +58,15 @@ extern template void add_mdp_hs_options_to_feature<false, false>(
 
 extern template MDPHeuristicSearchArgs<true, true>
 get_mdp_hs_args_from_options<true, true>(
-    const language::Context& context,
     const language::plugins::Options& options);
 extern template MDPHeuristicSearchArgs<true, false>
 get_mdp_hs_args_from_options<true, false>(
-    const language::Context& context,
     const language::plugins::Options& options);
 extern template MDPHeuristicSearchArgs<false, true>
 get_mdp_hs_args_from_options<false, true>(
-    const language::Context& context,
     const language::plugins::Options& options);
 extern template MDPHeuristicSearchArgs<false, false>
 get_mdp_hs_args_from_options<false, false>(
-    const language::Context& context,
     const language::plugins::Options& options);
 
 } // namespace probfd::cli::solvers

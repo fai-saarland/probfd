@@ -149,15 +149,14 @@ public:
     }
 
     shared_ptr<TaskDependentFactory<Evaluator>>
-    create_component(const Options& opts, const Context& context) const override
+    create_component(const Options& opts) const override
     {
         return make_shared_from_arg_tuples<OperatorCountingHeuristicFactory>(
-            get_heuristic_arguments_from_options(context, opts),
+            get_heuristic_arguments_from_options(opts),
             opts.get_list<shared_ptr<ConstraintGenerator>>(
-                context,
                 "constraint_generators"),
-            opts.get<bool>(context, "use_integer_operator_counts"),
-            get_lp_solver_arguments_from_options(context, opts));
+            opts.get<bool>("use_integer_operator_counts"),
+            get_lp_solver_arguments_from_options(opts));
     }
 };
 } // namespace

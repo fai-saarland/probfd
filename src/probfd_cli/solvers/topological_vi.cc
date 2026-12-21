@@ -70,13 +70,12 @@ public:
 
 protected:
     std::shared_ptr<TaskSolverFactory>
-    create_component(const Options& options, const Context& context)
-        const override
+    create_component(const Options& options) const override
     {
         return make_shared_from_arg_tuples<MDPSolver>(
             make_shared_from_arg_tuples<TopologicalVISolver>(
-                options.get<value_t>(context, "convergence_epsilon")),
-            get_base_solver_args_no_algorithm_from_options(context, options));
+                options.get<value_t>("convergence_epsilon")),
+            get_base_solver_args_no_algorithm_from_options(options));
     }
 };
 } // namespace

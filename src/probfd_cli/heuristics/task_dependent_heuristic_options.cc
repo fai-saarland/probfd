@@ -14,9 +14,8 @@ void add_task_dependent_heuristic_options_to_feature(Feature&)
 {
 }
 
-TaskDependentHeuristicArgs get_task_dependent_heuristic_arguments_from_options(
-    const Context&,
-    const Options&)
+TaskDependentHeuristicArgs
+get_task_dependent_heuristic_arguments_from_options(const Options&)
 {
     return {};
 }

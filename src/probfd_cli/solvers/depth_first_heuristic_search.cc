@@ -130,21 +130,18 @@ public:
 
 protected:
     std::shared_ptr<TaskSolverFactory>
-    create_component(const Options& options, const Context& context)
-        const override
+    create_component(const Options& options) const override
     {
         return make_shared_from_arg_tuples<MDPSolver>(
             make_shared_from_arg_tuples<DFHSSolver<Bisimulation, Fret>>(
                 "dfhs",
-                options.get<bool>(context, "fwup"),
-                options.get<BacktrackingUpdateType>(context, "bwup"),
-                options.get<bool>(context, "cutoff_tip"),
-                options.get<bool>(context, "cutoff_inconsistent"),
-                options.get<bool>(context, "labeling"),
-                get_mdp_hs_args_from_options<Bisimulation, Fret>(
-                    context,
-                    options)),
-            get_base_solver_args_no_algorithm_from_options(context, options));
+                options.get<bool>("fwup"),
+                options.get<BacktrackingUpdateType>("bwup"),
+                options.get<bool>("cutoff_tip"),
+                options.get<bool>("cutoff_inconsistent"),
+                options.get<bool>("labeling"),
+                get_mdp_hs_args_from_options<Bisimulation, Fret>(options)),
+            get_base_solver_args_no_algorithm_from_options(options));
     }
 };
 
@@ -162,8 +159,7 @@ public:
     }
 
     std::shared_ptr<TaskSolverFactory>
-    create_component(const Options& options, const Context& context)
-        const override
+    create_component(const Options& options) const override
     {
         return make_shared_from_arg_tuples<MDPSolver>(
             make_shared_from_arg_tuples<DFHSSolver<Bisimulation, Fret>>(
@@ -173,10 +169,8 @@ public:
                 true,
                 false,
                 false,
-                get_mdp_hs_args_from_options<Bisimulation, Fret>(
-                    context,
-                    options)),
-            get_base_solver_args_no_algorithm_from_options(context, options));
+                get_mdp_hs_args_from_options<Bisimulation, Fret>(options)),
+            get_base_solver_args_no_algorithm_from_options(options));
     }
 };
 
@@ -194,8 +188,7 @@ public:
     }
 
     std::shared_ptr<TaskSolverFactory>
-    create_component(const Options& options, const Context& context)
-        const override
+    create_component(const Options& options) const override
     {
         return make_shared_from_arg_tuples<MDPSolver>(
             make_shared_from_arg_tuples<DFHSSolver<Bisimulation, Fret>>(
@@ -205,10 +198,8 @@ public:
                 true,
                 false,
                 true,
-                get_mdp_hs_args_from_options<Bisimulation, Fret>(
-                    context,
-                    options)),
-            get_base_solver_args_no_algorithm_from_options(context, options));
+                get_mdp_hs_args_from_options<Bisimulation, Fret>(options)),
+            get_base_solver_args_no_algorithm_from_options(options));
     }
 };
 
@@ -226,8 +217,7 @@ public:
     }
 
     std::shared_ptr<TaskSolverFactory>
-    create_component(const Options& options, const Context& context)
-        const override
+    create_component(const Options& options) const override
     {
         return make_shared_from_arg_tuples<MDPSolver>(
             make_shared_from_arg_tuples<DFHSSolver<Bisimulation, Fret>>(
@@ -237,10 +227,8 @@ public:
                 false,
                 true,
                 false,
-                get_mdp_hs_args_from_options<Bisimulation, Fret>(
-                    context,
-                    options)),
-            get_base_solver_args_no_algorithm_from_options(context, options));
+                get_mdp_hs_args_from_options<Bisimulation, Fret>(options)),
+            get_base_solver_args_no_algorithm_from_options(options));
     }
 };
 } // namespace

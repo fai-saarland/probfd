@@ -114,18 +114,16 @@ tuple<
     int,
     FSeconds,
     std::shared_ptr<downward::utils::RandomNumberGenerator>>
-get_hillclimbing_arguments_from_options(
-    const Context& context,
-    const Options& opts)
+get_hillclimbing_arguments_from_options(const Options& opts)
 {
     return tuple_cat(
         make_tuple(
-            opts.get<int>(context, "pdb_max_size"),
-            opts.get<int>(context, "collection_max_size"),
-            opts.get<int>(context, "num_samples"),
-            opts.get<int>(context, "min_improvement"),
-            opts.get<FSeconds>(context, "max_time")),
-        get_rng_arguments_from_options(context, opts));
+            opts.get<int>("pdb_max_size"),
+            opts.get<int>("collection_max_size"),
+            opts.get<int>("num_samples"),
+            opts.get<int>("min_improvement"),
+            opts.get<FSeconds>("max_time")),
+        get_rng_arguments_from_options(opts));
 }
 
 } // namespace downward::cli::pdbs

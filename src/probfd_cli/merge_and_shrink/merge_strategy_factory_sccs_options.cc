@@ -24,11 +24,10 @@ void add_merge_strategy_sccs_options_to_feature(Feature& feature)
         "topological");
 }
 
-std::tuple<OrderOfSCCs> get_merge_strategy_sccs_args_from_options(
-    const Context& context,
-    const Options& options)
+std::tuple<OrderOfSCCs>
+get_merge_strategy_sccs_args_from_options(const Options& options)
 {
-    return options.get<OrderOfSCCs>(context, "order_of_sccs");
+    return options.get<OrderOfSCCs>("order_of_sccs");
 }
 
 } // namespace probfd::cli::merge_and_shrink

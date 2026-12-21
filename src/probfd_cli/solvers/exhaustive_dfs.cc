@@ -116,20 +116,18 @@ public:
 
 protected:
     std::shared_ptr<TaskSolverFactory>
-    create_component(const Options& options, const Context& context)
-        const override
+    create_component(const Options& options) const override
     {
         return make_shared_from_arg_tuples<MDPSolver>(
             make_shared_from_arg_tuples<ExhaustiveDFSSolver>(
-                options.get<value_t>(context, "convergence_epsilon"),
+                options.get<value_t>("convergence_epsilon"),
                 options.get<std::shared_ptr<FDRTransitionSorter>>(
-                    context,
                     "order",
                     nullptr),
-                options.get<bool>(context, "dual_bounds"),
-                options.get<bool>(context, "reverse_path_updates"),
-                options.get<bool>(context, "only_propagate_when_changed")),
-            get_base_solver_args_no_algorithm_from_options(context, options));
+                options.get<bool>("dual_bounds"),
+                options.get<bool>("reverse_path_updates"),
+                options.get<bool>("only_propagate_when_changed")),
+            get_base_solver_args_no_algorithm_from_options(options));
     }
 };
 } // namespace

@@ -58,10 +58,10 @@ public:
     }
 
     shared_ptr<PruningMethod>
-    create_component(const Options& opts, const Context& context) const override
+    create_component(const Options& opts) const override
     {
         return make_shared_from_arg_tuples<StubbornSetsEC>(
-            get_pruning_arguments_from_options(context, opts));
+            get_pruning_arguments_from_options(opts));
     }
 };
 } // namespace

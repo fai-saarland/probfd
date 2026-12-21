@@ -94,12 +94,11 @@ public:
 
 protected:
     std::shared_ptr<TaskSolverFactory>
-    create_component(const Options& options, const Context& context)
-        const override
+    create_component(const Options& options) const override
     {
         return make_shared_from_arg_tuples<MDPSolver>(
             std::make_shared<AcyclicVISolver>(),
-            get_base_solver_args_no_algorithm_from_options(context, options));
+            get_base_solver_args_no_algorithm_from_options(options));
     }
 };
 } // namespace

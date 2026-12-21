@@ -18,11 +18,9 @@ void add_pattern_collection_generator_options_to_feature(Feature& feature)
 }
 
 PatternCollectionGeneratorArgs
-get_pattern_collection_generator_arguments_from_options(
-    const Context& context,
-    const Options& opts)
+get_pattern_collection_generator_arguments_from_options(const Options& opts)
 {
-    return get_log_arguments_from_options(context, opts);
+    return get_log_arguments_from_options(opts);
 }
 
 } // namespace probfd::cli::pdbs

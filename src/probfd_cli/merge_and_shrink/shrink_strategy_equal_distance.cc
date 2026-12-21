@@ -44,14 +44,11 @@ public:
 
 protected:
     shared_ptr<ShrinkStrategy>
-    create_component(const Options& options, const Context& context)
-        const override
+    create_component(const Options& options) const override
     {
         return make_shared_from_arg_tuples<ShrinkStrategyEqualDistance>(
-            get_bucket_based_shrink_args_from_options(context, options),
-            options.get<ShrinkStrategyEqualDistance::Priority>(
-                context,
-                "priority"));
+            get_bucket_based_shrink_args_from_options(options),
+            options.get<ShrinkStrategyEqualDistance::Priority>("priority"));
     }
 };
 } // namespace

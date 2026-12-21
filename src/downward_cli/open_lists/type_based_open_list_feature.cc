@@ -91,13 +91,11 @@ public:
     }
 
     shared_ptr<downward::TaskDependentFactory<downward::OpenList<T>>>
-    create_component(const Options& opts, const Context& context) const override
+    create_component(const Options& opts) const override
     {
         return make_shared_from_arg_tuples<TypeBasedOpenListFactory<T>>(
-            opts.get_list<shared_ptr<downward::Evaluator>>(
-                context,
-                "evaluators"),
-            get_rng_arguments_from_options(context, opts));
+            opts.get_list<shared_ptr<downward::Evaluator>>("evaluators"),
+            get_rng_arguments_from_options(opts));
     }
 };
 } // namespace

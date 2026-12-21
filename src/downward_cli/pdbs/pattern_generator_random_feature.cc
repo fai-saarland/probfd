@@ -58,16 +58,14 @@ public:
     }
 
     shared_ptr<PatternGenerator>
-    create_component(const Options& opts, const Context& context) const override
+    create_component(const Options& opts) const override
     {
         return make_shared_from_arg_tuples<PatternGeneratorRandom>(
-            opts.get<int>(context, "max_pdb_size"),
-            opts.get<downward::utils::FSeconds>(context, "max_time"),
-            get_random_pattern_bidirectional_arguments_from_options(
-                context,
-                opts),
-            get_rng_arguments_from_options(context, opts),
-            get_generator_arguments_from_options(context, opts));
+            opts.get<int>("max_pdb_size"),
+            opts.get<downward::utils::FSeconds>("max_time"),
+            get_random_pattern_bidirectional_arguments_from_options(opts),
+            get_rng_arguments_from_options(opts),
+            get_generator_arguments_from_options(opts));
     }
 };
 

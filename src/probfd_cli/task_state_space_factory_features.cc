@@ -75,11 +75,10 @@ public:
     }
 
     std::shared_ptr<TaskStateSpaceFactory>
-    create_component(const Options& opts, const Context& context) const override
+    create_component(const Options& opts) const override
     {
         return make_shared_from_arg_tuples<DefaultTaskStateSpaceFactory>(
             opts.get_list<std::shared_ptr<Evaluator>>(
-                context,
                 "path_dependent_evaluators"));
     }
 };
@@ -101,11 +100,10 @@ public:
     }
 
     std::shared_ptr<TaskStateSpaceFactory>
-    create_component(const Options& opts, const Context& context) const override
+    create_component(const Options& opts) const override
     {
         return make_shared_from_arg_tuples<CachingTaskStateSpaceFactory>(
             opts.get_list<std::shared_ptr<Evaluator>>(
-                context,
                 "path_dependent_evaluators"));
     }
 };

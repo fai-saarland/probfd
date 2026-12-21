@@ -110,18 +110,15 @@ public:
     }
 
     shared_ptr<TaskDependentFactory<SearchAlgorithm>>
-    create_component(const Options& opts, const Context& context) const override
+    create_component(const Options& opts) const override
     {
         return make_shared_from_arg_tuples<LazySearchFactory>(
-            get_search_algorithm_arguments_from_options(context, opts),
-            opts.get<shared_ptr<TaskDependentFactory<EdgeOpenList>>>(
-                context,
-                "open"),
-            opts.get<bool>(context, "reopen_closed"),
+            get_search_algorithm_arguments_from_options(opts),
+            opts.get<shared_ptr<TaskDependentFactory<EdgeOpenList>>>("open"),
+            opts.get<bool>("reopen_closed"),
             opts.get_list<shared_ptr<TaskDependentFactory<Evaluator>>>(
-                context,
                 "preferred"),
-            get_successors_order_arguments_from_options(context, opts));
+            get_successors_order_arguments_from_options(opts));
     }
 };
 } // namespace

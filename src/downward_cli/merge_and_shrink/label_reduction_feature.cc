@@ -75,14 +75,14 @@ public:
     }
 
     shared_ptr<LabelReduction>
-    create_component(const Options& opts, const Context& context) const override
+    create_component(const Options& opts) const override
     {
         return make_shared_from_arg_tuples<LabelReduction>(
-            opts.get<bool>(context, "before_shrinking"),
-            opts.get<bool>(context, "before_merging"),
-            opts.get<LabelReductionMethod>(context, "method"),
-            opts.get<LabelReductionSystemOrder>(context, "system_order"),
-            get_rng_arguments_from_options(context, opts));
+            opts.get<bool>("before_shrinking"),
+            opts.get<bool>("before_merging"),
+            opts.get<LabelReductionMethod>("method"),
+            opts.get<LabelReductionSystemOrder>("system_order"),
+            get_rng_arguments_from_options(opts));
     }
 };
 } // namespace

@@ -62,12 +62,12 @@ public:
     }
 
     shared_ptr<downward::TaskDependentFactory<downward::OpenList<T>>>
-    create_component(const Options& opts, const Context& context) const override
+    create_component(const Options& opts) const override
     {
         return make_shared_from_arg_tuples<TieBreakingOpenListFactory<T>>(
-            opts.get_list<shared_ptr<downward::Evaluator>>(context, "evals"),
-            opts.get<bool>(context, "unsafe_pruning"),
-            get_open_list_arguments_from_options(context, opts));
+            opts.get_list<shared_ptr<downward::Evaluator>>("evals"),
+            opts.get<bool>("unsafe_pruning"),
+            get_open_list_arguments_from_options(opts));
     }
 };
 } // namespace

@@ -17,10 +17,6 @@ class MergeStrategyFactory;
 class ShrinkStrategy;
 } // namespace downward::merge_and_shrink
 
-namespace language {
-class Context;
-}
-
 namespace downward::cli::merge_and_shrink {
 
 extern void add_merge_and_shrink_algorithm_options_to_feature(
@@ -37,7 +33,6 @@ std::tuple<
     int,
     downward::utils::FSeconds>
 get_merge_and_shrink_algorithm_arguments_from_options(
-    const language::Context& context,
     const language::plugins::Options& opts);
 
 extern void add_transition_system_size_limit_options_to_feature(
@@ -45,7 +40,6 @@ extern void add_transition_system_size_limit_options_to_feature(
 
 std::tuple<int, int, int>
 get_transition_system_size_limit_arguments_from_options(
-    const language::Context& context,
     const language::plugins::Options& opts);
 
 } // namespace downward::cli::merge_and_shrink

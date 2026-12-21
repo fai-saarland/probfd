@@ -70,17 +70,12 @@ public:
     }
 
     shared_ptr<MergeStrategyFactory>
-    create_component(const Options& options, const Context& context)
-        const override
+    create_component(const Options& options) const override
     {
         return make_shared_from_arg_tuples<MergeStrategyFactorySCCsTree>(
-            downward::cli::utils::get_log_arguments_from_options(
-                context,
-                options),
-            get_merge_strategy_sccs_args_from_options(context, options),
-            options.get<shared_ptr<MergeTreeFactory>>(
-                context,
-                "merge_tree"));
+            downward::cli::utils::get_log_arguments_from_options(options),
+            get_merge_strategy_sccs_args_from_options(options),
+            options.get<shared_ptr<MergeTreeFactory>>("merge_tree"));
     }
 };
 } // namespace

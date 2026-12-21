@@ -42,11 +42,11 @@ public:
     }
 
     shared_ptr<LandmarkFactory>
-    create_component(const Options& opts, const Context& context) const override
+    create_component(const Options& opts) const override
     {
         return make_shared_from_arg_tuples<LandmarkFactoryZhuGivan>(
-            get_use_orders_arguments_from_options(context, opts),
-            get_landmark_factory_arguments_from_options(context, opts));
+            get_use_orders_arguments_from_options(opts),
+            get_landmark_factory_arguments_from_options(opts));
     }
 };
 } // namespace

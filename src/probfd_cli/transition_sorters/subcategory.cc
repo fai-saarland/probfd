@@ -24,10 +24,10 @@ public:
     }
 
     std::shared_ptr<FDRTransitionSorter>
-    create_component(const Options& opts, const Context& context) const override
+    create_component(const Options& opts) const override
     {
         return std::make_shared<VDiffSorter>(
-            opts.get<bool>(context, "prefer_large_gaps"));
+            opts.get<bool>("prefer_large_gaps"));
     }
 };
 } // namespace

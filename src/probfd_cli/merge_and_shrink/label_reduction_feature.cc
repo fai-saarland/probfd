@@ -161,17 +161,14 @@ public:
     }
 
     shared_ptr<LabelReductionFactory>
-    create_component(const Options& options, const Context& context)
-        const override
+    create_component(const Options& options) const override
     {
         return make_shared_from_arg_tuples<DefaultLabelReductionFactory>(
-            options.get<bool>(context, "before_shrinking"),
-            options.get<bool>(context, "before_merging"),
-            options.get<LabelReductionMethod>(context, "method"),
-            options.get<LabelReductionSystemOrder>(context, "system_order"),
-            downward::cli::utils::get_rng_arguments_from_options(
-                context,
-                options));
+            options.get<bool>("before_shrinking"),
+            options.get<bool>("before_merging"),
+            options.get<LabelReductionMethod>("method"),
+            options.get<LabelReductionSystemOrder>("system_order"),
+            downward::cli::utils::get_rng_arguments_from_options(options));
     }
 };
 

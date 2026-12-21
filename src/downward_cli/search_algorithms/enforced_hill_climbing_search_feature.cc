@@ -101,15 +101,14 @@ public:
     }
 
     shared_ptr<TaskDependentFactory<SearchAlgorithm>>
-    create_component(const Options& opts, const Context& context) const override
+    create_component(const Options& opts) const override
     {
         return make_shared_from_arg_tuples<EnforcedHillClimbingSearchFactory>(
-            opts.get<shared_ptr<TaskDependentFactory<Evaluator>>>(context, "h"),
-            opts.get<PreferredUsage>(context, "preferred_usage"),
+            opts.get<shared_ptr<TaskDependentFactory<Evaluator>>>("h"),
+            opts.get<PreferredUsage>("preferred_usage"),
             opts.get_list<shared_ptr<TaskDependentFactory<Evaluator>>>(
-                context,
                 "preferred"),
-            get_search_algorithm_arguments_from_options(context, opts));
+            get_search_algorithm_arguments_from_options(opts));
     }
 };
 } // namespace

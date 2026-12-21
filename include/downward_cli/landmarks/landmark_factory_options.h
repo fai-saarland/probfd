@@ -7,10 +7,6 @@ namespace downward::utils {
 enum class Verbosity;
 }
 
-namespace language {
-class Context;
-}
-
 namespace language::plugins {
 class Feature;
 class Options;
@@ -22,15 +18,13 @@ extern void
 add_landmark_factory_options_to_feature(language::plugins::Feature& feature);
 
 extern std::tuple<utils::Verbosity> get_landmark_factory_arguments_from_options(
-    const language::Context& context,
     const language::plugins::Options& opts);
 
 extern void
 add_use_orders_option_to_feature(language::plugins::Feature& feature);
 
-extern bool get_use_orders_arguments_from_options(
-    const language::Context& context,
-    const language::plugins::Options& opts);
+extern bool
+get_use_orders_arguments_from_options(const language::plugins::Options& opts);
 
 } // namespace downward::cli::landmarks
 

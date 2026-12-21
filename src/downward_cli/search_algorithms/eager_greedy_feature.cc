@@ -159,17 +159,14 @@ public:
     }
 
     shared_ptr<TaskDependentFactory<SearchAlgorithm>>
-    create_component(const Options& opts, const Context& context) const override
+    create_component(const Options& opts) const override
     {
         return make_shared_from_arg_tuples<EagerGreedySearchFactory>(
+            opts.get_list<shared_ptr<TaskDependentFactory<Evaluator>>>("evals"),
             opts.get_list<shared_ptr<TaskDependentFactory<Evaluator>>>(
-                context,
-                "evals"),
-            opts.get_list<shared_ptr<TaskDependentFactory<Evaluator>>>(
-                context,
                 "preferred"),
-            opts.get<int>(context, "boost"),
-            get_eager_search_arguments_from_options(context, opts));
+            opts.get<int>("boost"),
+            get_eager_search_arguments_from_options(opts));
     }
 };
 } // namespace

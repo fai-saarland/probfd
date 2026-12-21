@@ -60,7 +60,7 @@ public:
 
     [[nodiscard]]
     std::shared_ptr<OpenList<Fret>>
-    create_component(const Options&, const Context&) const override
+    create_component(const Options&) const override
     {
         return std::make_shared<Wrapped<FifoOpenList, Fret>>();
     }
@@ -77,7 +77,7 @@ public:
 
     [[nodiscard]]
     std::shared_ptr<OpenList<Fret>>
-    create_component(const Options&, const Context&) const override
+    create_component(const Options&) const override
     {
         return std::make_shared<Wrapped<LifoOpenList, Fret>>();
     }

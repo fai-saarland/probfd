@@ -3,10 +3,6 @@
 
 #include <tuple>
 
-namespace language {
-class Context;
-}
-
 namespace language::plugins {
 class Feature;
 class Options;
@@ -21,7 +17,6 @@ extern void add_random_pattern_bidirectional_option_to_feature(
     language::plugins::Feature& feature);
 
 extern std::tuple<bool> get_random_pattern_bidirectional_arguments_from_options(
-    const language::Context& context,
     const language::plugins::Options& opts);
 
 } // namespace downward::cli::pdbs

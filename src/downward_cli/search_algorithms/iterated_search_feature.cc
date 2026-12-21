@@ -132,22 +132,20 @@ public:
     }
 
     shared_ptr<TaskDependentFactory<SearchAlgorithm>>
-    create_component(const Options& options, const Context& context)
-        const override
+    create_component(const Options& options) const override
     {
         return make_shared<IteratedSearchFactory>(
-            options.get<OperatorCost>(context, "cost_type"),
-            options.get<int>(context, "bound"),
-            options.get<utils::FSeconds>(context, "max_time"),
-            options.get<utils::Verbosity>(context, "verbosity"),
+            options.get<OperatorCost>("cost_type"),
+            options.get<int>("bound"),
+            options.get<utils::FSeconds>("max_time"),
+            options.get<utils::Verbosity>("verbosity"),
             options.get_list<
                 std::shared_ptr<TaskDependentFactory<SearchAlgorithm>>>(
-                context,
                 "algorithm_configs"),
-            options.get<bool>(context, "pass_bound"),
-            options.get<bool>(context, "repeat_last"),
-            options.get<bool>(context, "continue_on_fail"),
-            options.get<bool>(context, "continue_on_solve"));
+            options.get<bool>("pass_bound"),
+            options.get<bool>("repeat_last"),
+            options.get<bool>("continue_on_fail"),
+            options.get<bool>("continue_on_solve"));
     }
 };
 } // namespace

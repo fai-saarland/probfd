@@ -35,10 +35,10 @@ public:
     }
 
     std::shared_ptr<SplitSelectorFactory>
-    create_component(const Options& opts, const Context& context) const override
+    create_component(const Options& opts) const override
     {
         return make_shared_from_arg_tuples<SplitSelectorRandomFactory>(
-            get_rng_arguments_from_options(context, opts));
+            get_rng_arguments_from_options(opts));
     }
 };
 
@@ -55,7 +55,7 @@ public:
     }
 
     std::shared_ptr<SplitSelectorFactory>
-    create_component(const Options&, const Context&) const override
+    create_component(const Options&) const override
     {
         return std::make_shared<SplitSelectorMinUnwantedFactory>();
     }
@@ -74,7 +74,7 @@ public:
     }
 
     std::shared_ptr<SplitSelectorFactory>
-    create_component(const Options&, const Context&) const override
+    create_component(const Options&) const override
     {
         return std::make_shared<SplitSelectorMaxUnwantedFactory>();
     }
@@ -93,7 +93,7 @@ public:
     }
 
     std::shared_ptr<SplitSelectorFactory>
-    create_component(const Options&, const Context&) const override
+    create_component(const Options&) const override
     {
         return std::make_shared<SplitSelectorMinRefinedFactory>();
     }
@@ -112,7 +112,7 @@ public:
     }
 
     std::shared_ptr<SplitSelectorFactory>
-    create_component(const Options&, const Context&) const override
+    create_component(const Options&) const override
     {
         return std::make_shared<SplitSelectorMaxRefinedFactory>();
     }
@@ -130,7 +130,7 @@ public:
     }
 
     std::shared_ptr<SplitSelectorFactory>
-    create_component(const Options&, const Context&) const override
+    create_component(const Options&) const override
     {
         return std::make_shared<SplitSelectorMinHAddFactory>();
     }
@@ -149,7 +149,7 @@ public:
     }
 
     std::shared_ptr<SplitSelectorFactory>
-    create_component(const Options&, const Context&) const override
+    create_component(const Options&) const override
     {
         return std::make_shared<SplitSelectorMaxHAddFactory>();
     }

@@ -111,21 +111,17 @@ public:
     }
 
     shared_ptr<TaskDependentFactory<SearchAlgorithm>>
-    create_component(const Options& opts, const Context& context) const override
+    create_component(const Options& opts) const override
     {
         return make_shared_from_arg_tuples<EagerSearchFactory>(
-            opts.get<shared_ptr<TaskDependentFactory<StateOpenList>>>(
-                context,
-                "open"),
-            opts.get<bool>(context, "reopen_closed"),
+            opts.get<shared_ptr<TaskDependentFactory<StateOpenList>>>("open"),
+            opts.get<bool>("reopen_closed"),
             opts.get<shared_ptr<TaskDependentFactory<Evaluator>>>(
-                context,
                 "f_eval",
                 nullptr),
             opts.get_list<shared_ptr<TaskDependentFactory<Evaluator>>>(
-                context,
                 "preferred"),
-            get_eager_search_arguments_from_options(context, opts));
+            get_eager_search_arguments_from_options(opts));
     }
 };
 } // namespace

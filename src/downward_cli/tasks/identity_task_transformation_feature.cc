@@ -22,7 +22,7 @@ public:
 
     [[nodiscard]]
     shared_ptr<TaskTransformation>
-    create_component(const Options&, const Context&) const override
+    create_component(const Options&) const override
     {
         return std::make_shared<IdentityTaskTransformation>();
     }

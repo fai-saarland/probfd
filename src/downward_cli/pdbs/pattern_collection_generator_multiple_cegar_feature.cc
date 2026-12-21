@@ -46,12 +46,12 @@ public:
     }
 
     shared_ptr<PatternCollectionGenerator>
-    create_component(const Options& opts, const Context& context) const override
+    create_component(const Options& opts) const override
     {
         return make_shared_from_arg_tuples<
             PatternCollectionGeneratorMultipleCegar>(
-            get_cegar_wildcard_arguments_from_options(context, opts),
-            get_multiple_arguments_from_options(context, opts));
+            get_cegar_wildcard_arguments_from_options(opts),
+            get_multiple_arguments_from_options(opts));
     }
 };
 } // namespace
