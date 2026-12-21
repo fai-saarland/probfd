@@ -48,20 +48,20 @@ protected:
 
 public:
     CGHeuristic(
-        int max_cache_size,
+        const std::string& description,
+        utils::Verbosity verbosity,
         SharedAbstractTask original_task,
         TaskTransformationResult transformation_result,
         bool cache_estimates,
-        const std::string& description,
-        utils::Verbosity verbosity);
+        int max_cache_size);
 
     CGHeuristic(
-        int max_cache_size,
+        const std::string& description,
+        utils::Verbosity verbosity,
         SharedAbstractTask original_task,
         const std::shared_ptr<TaskTransformation>& transformation,
         bool cache_estimates,
-        const std::string& description,
-        utils::Verbosity verbosity);
+        int max_cache_size);
 
     ~CGHeuristic() override;
 

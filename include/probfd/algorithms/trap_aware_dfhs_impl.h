@@ -61,8 +61,8 @@ TADFHSImpl<State, Action, UseInterval>::DFSExplorationState::get_successor()
 
 template <typename State, typename Action, bool UseInterval>
 TADFHSImpl<State, Action, UseInterval>::TADFHSImpl(
-    value_t epsilon,
     std::shared_ptr<QuotientPolicyPicker> policy_chooser,
+    value_t epsilon,
     bool forward_updates,
     BacktrackingUpdateType backtrack_update_type,
     bool cutoff_tip,
@@ -508,8 +508,8 @@ TADepthFirstHeuristicSearch<State, Action, UseInterval>::
         bool label_solved,
         bool reexpand_removed_traps)
     : algorithm_(
-          epsilon,
           std::move(policy_chooser),
+          epsilon,
           forward_updates,
           backtrack_update_type,
           cutoff_tip,

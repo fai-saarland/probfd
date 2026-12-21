@@ -216,10 +216,10 @@ protected:
 
 public:
     MDPHeuristicSearch(
-        bool fret_on_policy,
         value_t convergence_epsilon,
         bool dual_bounds,
-        std::shared_ptr<PolicyPicker> policy);
+        std::shared_ptr<PolicyPicker> policy,
+        bool fret_on_policy);
 
     std::string get_algorithm_name() const override;
 

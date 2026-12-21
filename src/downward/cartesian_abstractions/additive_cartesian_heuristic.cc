@@ -43,24 +43,24 @@ static vector<CartesianHeuristicFunction> generate_heuristic_functions(
 }
 
 AdditiveCartesianHeuristic::AdditiveCartesianHeuristic(
+    const string& description,
+    utils::Verbosity verbosity,
+    SharedAbstractTask original_task,
+    TaskTransformationResult transformation_result,
+    bool cache_estimates,
     const vector<shared_ptr<SubtaskGenerator>>& subtasks,
     int max_states,
     int max_transitions,
     utils::FSeconds max_time,
     PickSplit pick,
     bool use_general_costs,
-    utils::RandomNumberGenerator& rng,
-    SharedAbstractTask original_task,
-    TaskTransformationResult transformation_result,
-    bool cache_estimates,
-    const string& description,
-    utils::Verbosity verbosity)
+    utils::RandomNumberGenerator& rng)
     : Heuristic(
+          description,
+          verbosity,
           std::move(original_task),
           std::move(transformation_result),
-          cache_estimates,
-          description,
-          verbosity)
+          cache_estimates)
     , heuristic_functions(generate_heuristic_functions(
           subtasks,
           max_states,
@@ -75,31 +75,31 @@ AdditiveCartesianHeuristic::AdditiveCartesianHeuristic(
 }
 
 AdditiveCartesianHeuristic::AdditiveCartesianHeuristic(
+    const std::string& description,
+    utils::Verbosity verbosity,
+    SharedAbstractTask original_task,
+    const std::shared_ptr<TaskTransformation>& transformation,
+    bool cache_estimates,
     const std::vector<std::shared_ptr<SubtaskGenerator>>& subtasks,
     int max_states,
     int max_transitions,
     utils::FSeconds max_time,
     PickSplit pick,
     bool use_general_costs,
-    utils::RandomNumberGenerator& rng,
-    SharedAbstractTask original_task,
-    const std::shared_ptr<TaskTransformation>& transformation,
-    bool cache_estimates,
-    const std::string& description,
-    utils::Verbosity verbosity)
+    utils::RandomNumberGenerator& rng)
     : AdditiveCartesianHeuristic(
+          description,
+          verbosity,
+          original_task,
+          transformation->transform(original_task),
+          cache_estimates,
           subtasks,
           max_states,
           max_transitions,
           max_time,
           pick,
           use_general_costs,
-          rng,
-          original_task,
-          transformation->transform(original_task),
-          cache_estimates,
-          description,
-          verbosity)
+          rng)
 {
 }
 

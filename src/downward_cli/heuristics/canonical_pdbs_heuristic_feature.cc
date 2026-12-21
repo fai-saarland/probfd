@@ -37,12 +37,12 @@ class CanonicalPDBsHeuristicFactory : public TaskDependentFactory<Evaluator> {
 
 public:
     CanonicalPDBsHeuristicFactory(
+        std::shared_ptr<PatternCollectionGenerator> generator,
+        FSeconds max_time_dominance_pruning,
         shared_ptr<TaskTransformation> transformation,
         bool cache_estimates,
         string description,
-        utils::Verbosity verbosity,
-        std::shared_ptr<PatternCollectionGenerator> generator,
-        FSeconds max_time_dominance_pruning)
+        utils::Verbosity verbosity)
         : transformation(std::move(transformation))
         , cache_estimates(cache_estimates)
         , description(std::move(description))
@@ -57,13 +57,13 @@ public:
         auto transformation_result = transformation->transform(task);
 
         return std::make_unique<CanonicalPDBsHeuristic>(
-            std::move(generator),
-            max_time_dominance_pruning,
+            description,
+            verbosity,
             task,
             std::move(transformation_result),
             cache_estimates,
-            description,
-            verbosity);
+            std::move(generator),
+            max_time_dominance_pruning);
     }
 };
 
@@ -105,9 +105,9 @@ public:
     create_component(const Options& opts) const override
     {
         return make_shared_from_arg_tuples<CanonicalPDBsHeuristicFactory>(
-            get_heuristic_arguments_from_options(opts),
             opts.get<shared_ptr<PatternCollectionGenerator>>("patterns"),
-            get_canonical_pdbs_arguments_from_options(opts));
+            get_canonical_pdbs_arguments_from_options(opts),
+            get_heuristic_arguments_from_options(opts));
     }
 };
 } // namespace

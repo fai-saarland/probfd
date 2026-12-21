@@ -40,10 +40,10 @@ protected:
 
 public:
     ParetoOpenList(
+        bool pref_only,
         const std::vector<std::shared_ptr<Evaluator>>& evals,
         bool state_uniform_selection,
-        std::shared_ptr<utils::RandomNumberGenerator> rng,
-        bool pref_only);
+        std::shared_ptr<utils::RandomNumberGenerator> rng);
 
     virtual Entry remove_min() override;
     virtual bool empty() const override;
@@ -57,10 +57,10 @@ public:
 
 template <class Entry>
 ParetoOpenList<Entry>::ParetoOpenList(
+    bool pref_only,
     const std::vector<std::shared_ptr<Evaluator>>& evals,
     bool state_uniform_selection,
-    std::shared_ptr<utils::RandomNumberGenerator> rng,
-    bool pref_only)
+    std::shared_ptr<utils::RandomNumberGenerator> rng)
     : OpenList<Entry>(pref_only)
     , rng(std::move(rng))
     , state_uniform_selection(state_uniform_selection)
@@ -264,10 +264,10 @@ public:
         }
 
         return std::make_unique<ParetoOpenList<T>>(
+            pref_only,
             std::move(evals),
             state_uniform_selection,
-            rng,
-            pref_only);
+            rng);
     }
 };
 } // namespace downward::pareto_open_list

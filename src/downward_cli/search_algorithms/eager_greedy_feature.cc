@@ -80,18 +80,18 @@ public:
             boost);
 
         return std::make_unique<eager_search::EagerSearch>(
-            std::move(open),
-            false,
-            nullptr,
-            std::move(preferred),
-            nullptr,
-            pruning,
             task,
             cost_type,
             bound,
             max_time,
             description,
-            verbosity);
+            verbosity,
+            std::move(open),
+            false,
+            nullptr,
+            std::move(preferred),
+            nullptr,
+            pruning);
     }
 };
 

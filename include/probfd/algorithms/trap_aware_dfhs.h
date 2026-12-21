@@ -180,8 +180,8 @@ public:
      * @brief Constructs a trap-aware DFHS solver object.
      */
     TADFHSImpl(
-        value_t epsilon,
         std::shared_ptr<QuotientPolicyPicker> policy_chooser,
+        value_t epsilon,
         bool forward_updates,
         BacktrackingUpdateType backtrack_update_type,
         bool cutoff_tip,

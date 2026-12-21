@@ -349,16 +349,16 @@ bool PatternCollectionGeneratorHillclimbing::IncrementalPPDBs::
 }
 
 PatternCollectionGeneratorHillclimbing::PatternCollectionGeneratorHillclimbing(
+    utils::Verbosity verbosity,
     std::shared_ptr<PatternCollectionGenerator> initial_generator,
     std::shared_ptr<SubCollectionFinderFactory> subcollection_finder_factory,
     int pdb_max_size,
     int collection_max_size,
+    int search_space_max_size,
     int num_samples,
     int min_improvement,
     utils::FSeconds max_time,
-    int search_space_max_size,
-    std::shared_ptr<utils::RandomNumberGenerator> rng,
-    utils::Verbosity verbosity)
+    std::shared_ptr<utils::RandomNumberGenerator> rng)
     : LoggingComponent(verbosity)
     , initial_generator_(std::move(initial_generator))
     , subcollection_finder_factory_(std::move(subcollection_finder_factory))
@@ -478,9 +478,9 @@ unsigned int PatternCollectionGeneratorHillclimbing::generate_candidate_pdbs(
                     extended_pattern(pdb.get_pattern(), rel_var_id)));
 
             NonOwningIncrementalPPDBEvaluator h(
-                pdb.value_table,
                 new_pdb->ranking_function,
-                rel_var_id);
+                rel_var_id,
+                pdb.value_table);
 
             const StateRank abs_init =
                 new_pdb->get_abstract_state(initial_state);

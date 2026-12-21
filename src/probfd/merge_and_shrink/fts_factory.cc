@@ -305,8 +305,8 @@ FactoredTransitionSystem create_factored_transition_system(
             ts_data.init_state,
             std::move(ts_data.goal_states));
         fm = std::make_unique<FactoredMappingAtomic>(
-            var.get_id(),
-            var.get_domain_size());
+            var.get_domain_size(),
+            var.get_id());
         distances = std::make_unique<Distances>();
     }
 

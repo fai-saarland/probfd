@@ -31,9 +31,9 @@ public:
         document_synopsis(
             "The landmark generation method introduced by "
             "Zhu & Givan (ICAPS 2003 Doctoral Consortium).");
+        add_landmark_factory_options_to_feature(*this);
 
         add_use_orders_option_to_feature(*this);
-        add_landmark_factory_options_to_feature(*this);
 
         // TODO: Make sure that conditional effects are indeed supported.
         document_language_support(
@@ -45,8 +45,8 @@ public:
     create_component(const Options& opts) const override
     {
         return make_shared_from_arg_tuples<LandmarkFactoryZhuGivan>(
-            get_use_orders_arguments_from_options(opts),
-            get_landmark_factory_arguments_from_options(opts));
+            get_landmark_factory_arguments_from_options(opts),
+            get_use_orders_arguments_from_options(opts));
     }
 };
 } // namespace

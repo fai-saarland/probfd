@@ -45,15 +45,15 @@ class LandmarkCostPartitioningHeuristicFactory
 
 public:
     LandmarkCostPartitioningHeuristicFactory(
-        shared_ptr<TaskTransformation> transformation,
-        bool cache_estimates,
-        string description,
-        utils::Verbosity verbosity,
         shared_ptr<LandmarkFactory> landmark_factory,
         bool pref,
         bool prog_goal,
         bool prog_gn,
         bool prog_r,
+        shared_ptr<TaskTransformation> transformation,
+        bool cache_estimates,
+        string description,
+        utils::Verbosity verbosity,
         CostPartitioningMethod cost_partitioning_method,
         bool alm,
         lp::LPSolverType lp_solver_type)
@@ -76,16 +76,16 @@ public:
     {
         auto transformation_result = transformation->transform(task);
         return std::make_unique<LandmarkCostPartitioningHeuristic>(
-            landmark_factory,
-            pref,
-            prog_goal,
-            prog_gn,
-            prog_r,
+            description,
+            verbosity,
             task,
             std::move(transformation_result),
             cache_estimates,
-            description,
-            verbosity,
+            pref,
+            landmark_factory,
+            prog_goal,
+            prog_gn,
+            prog_r,
             cost_partitioning_method,
             alm,
             lp_solver_type);

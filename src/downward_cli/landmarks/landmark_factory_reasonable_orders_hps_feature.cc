@@ -53,12 +53,12 @@ public:
             "experimentally that obedient-reasonable orders have minimal "
             "effect on the performance of LAMA (Büchner et al., 2023) and "
             "decided to remove them in issue1089.");
+        add_landmark_factory_options_to_feature(*this);
 
         add_option<shared_ptr<LandmarkFactory>>("lm_factory");
         add_option<std::shared_ptr<TaskDependentFactory<MutexInformation>>>(
             "mutexes",
             "factory for mutexes");
-        add_landmark_factory_options_to_feature(*this);
 
         // TODO: correct?
         document_language_support(
@@ -70,10 +70,10 @@ public:
     create_component(const Options& opts) const override
     {
         return make_shared_from_arg_tuples<LandmarkFactoryReasonableOrdersHPS>(
+            get_landmark_factory_arguments_from_options(opts),
             opts.get<shared_ptr<LandmarkFactory>>("lm_factory"),
             opts.get<std::shared_ptr<TaskDependentFactory<MutexInformation>>>(
-                "mutexes"),
-            get_landmark_factory_arguments_from_options(opts));
+                "mutexes"));
     }
 };
 } // namespace

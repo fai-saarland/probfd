@@ -52,10 +52,6 @@ class MergeAndShrinkHeuristicFactory : public TaskDependentFactory<Evaluator> {
 
 public:
     MergeAndShrinkHeuristicFactory(
-        shared_ptr<TaskTransformation> transformation,
-        bool cache_estimates,
-        string description,
-        utils::Verbosity verbosity,
         shared_ptr<MergeStrategyFactory> merge_strategy,
         shared_ptr<ShrinkStrategy> shrink_strategy,
         shared_ptr<LabelReduction> label_reduction,
@@ -64,7 +60,11 @@ public:
         int max_states,
         int max_states_before_merge,
         int threshold_before_merge,
-        utils::FSeconds main_loop_max_time)
+        utils::FSeconds main_loop_max_time,
+        shared_ptr<TaskTransformation> transformation,
+        bool cache_estimates,
+        string description,
+        utils::Verbosity verbosity)
         : transformation(std::move(transformation))
         , cache_estimates(cache_estimates)
         , description(std::move(description))
@@ -108,6 +108,11 @@ public:
     {
         auto transformation_result = transformation->transform(task);
         return std::make_unique<MergeAndShrinkHeuristic>(
+            description,
+            verbosity,
+            task,
+            std::move(transformation_result),
+            cache_estimates,
             merge_strategy,
             shrink_strategy,
             label_reduction,
@@ -116,12 +121,7 @@ public:
             max_states,
             max_states_before_merge,
             threshold_before_merge,
-            main_loop_max_time,
-            task,
-            std::move(transformation_result),
-            cache_estimates,
-            description,
-            verbosity);
+            main_loop_max_time);
     }
 };
 
@@ -262,8 +262,8 @@ public:
     create_component(const Options& opts) const override
     {
         return make_shared_from_arg_tuples<MergeAndShrinkHeuristicFactory>(
-            get_heuristic_arguments_from_options(opts),
-            get_merge_and_shrink_algorithm_arguments_from_options(opts));
+            get_merge_and_shrink_algorithm_arguments_from_options(opts),
+            get_heuristic_arguments_from_options(opts));
     }
 };
 } // namespace

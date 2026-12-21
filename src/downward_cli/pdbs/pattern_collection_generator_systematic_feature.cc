@@ -41,6 +41,7 @@ public:
                 "2357-2364",
                 "AAAI Press",
                 "2013"));
+        add_generator_options_to_feature(*this);
 
         add_option<int>(
             "pattern_max_size",
@@ -51,7 +52,6 @@ public:
             "Only consider the union of two disjoint patterns if the union has "
             "more information than the individual patterns.",
             "true");
-        add_generator_options_to_feature(*this);
     }
 
     shared_ptr<PatternCollectionGenerator>
@@ -59,9 +59,9 @@ public:
     {
         return make_shared_from_arg_tuples<
             PatternCollectionGeneratorSystematic>(
+            get_generator_arguments_from_options(opts),
             opts.get<int>("pattern_max_size"),
-            opts.get<bool>("only_interesting_patterns"),
-            get_generator_arguments_from_options(opts));
+            opts.get<bool>("only_interesting_patterns"));
     }
 };
 } // namespace

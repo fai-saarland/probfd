@@ -38,9 +38,9 @@ class MaxEvaluatorFactory : public TaskDependentFactory<Evaluator> {
 
 public:
     MaxEvaluatorFactory(
+        vector<shared_ptr<TaskDependentFactory<Evaluator>>> evaluator_factories,
         std::string description,
-        Verbosity verbosity,
-        vector<shared_ptr<TaskDependentFactory<Evaluator>>> evaluator_factories)
+        Verbosity verbosity)
         : description(std::move(description))
         , verbosity(verbosity)
         , evaluator_factories(std::move(evaluator_factories))
@@ -59,9 +59,9 @@ public:
         }
 
         return std::make_unique<MaxEvaluator>(
-            std::move(evaluators),
             description,
-            verbosity);
+            verbosity,
+            std::move(evaluators));
     }
 };
 

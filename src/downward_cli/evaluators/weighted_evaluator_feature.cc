@@ -32,10 +32,10 @@ class WeightedEvaluatorFactory : public TaskDependentFactory<Evaluator> {
 
 public:
     WeightedEvaluatorFactory(
-        std::string description,
-        Verbosity verbosity,
         std::shared_ptr<TaskDependentFactory<Evaluator>> eval_factory,
-        int weight)
+        int weight,
+        std::string description,
+        Verbosity verbosity)
         : description(std::move(description))
         , verbosity(verbosity)
         , eval_factory(std::move(eval_factory))
@@ -47,10 +47,10 @@ public:
     {
         auto eval = eval_factory->create_object(task);
         return std::make_unique<WeightedEvaluator>(
-            std::move(eval),
-            weight,
             description,
-            verbosity);
+            verbosity,
+            std::move(eval),
+            weight);
     }
 };
 
@@ -76,9 +76,9 @@ public:
     create_component(const Options& opts) const override
     {
         return make_shared_from_arg_tuples<WeightedEvaluatorFactory>(
-            get_evaluator_arguments_from_options(opts),
             opts.get<shared_ptr<TaskDependentFactory<Evaluator>>>("eval"),
-            opts.get<int>("weight"));
+            opts.get<int>("weight"),
+            get_evaluator_arguments_from_options(opts));
     }
 };
 

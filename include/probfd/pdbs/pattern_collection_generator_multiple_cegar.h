@@ -23,9 +23,7 @@ class PatternCollectionGeneratorMultipleCegar
 
 public:
     explicit PatternCollectionGeneratorMultipleCegar(
-        value_t convergence_epsilon,
-        std::shared_ptr<cegar::FlawFindingStrategy> flaw_strategy,
-        bool use_wildcard_policies,
+        downward::utils::Verbosity verbosity,
         int max_pdb_size,
         int max_collection_size,
         downward::utils::FSeconds pattern_generation_max_time,
@@ -35,7 +33,9 @@ public:
         bool enable_blacklist_on_stagnation,
         bool use_saturated_costs,
         std::shared_ptr<downward::utils::RandomNumberGenerator> rng,
-        downward::utils::Verbosity verbosity);
+        value_t convergence_epsilon,
+        std::shared_ptr<cegar::FlawFindingStrategy> flaw_strategy,
+        bool use_wildcard_policies);
 
     ProjectionTransformation compute_pattern(
         int max_pdb_size,

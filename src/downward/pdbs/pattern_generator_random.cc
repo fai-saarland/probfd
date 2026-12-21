@@ -18,11 +18,11 @@ using namespace std;
 
 namespace downward::pdbs {
 PatternGeneratorRandom::PatternGeneratorRandom(
+    utils::Verbosity verbosity,
     int max_pdb_size,
     utils::FSeconds max_time,
     bool bidirectional,
-    std::shared_ptr<utils::RandomNumberGenerator> rng,
-    utils::Verbosity verbosity)
+    std::shared_ptr<utils::RandomNumberGenerator> rng)
     : PatternGenerator(verbosity)
     , max_pdb_size(max_pdb_size)
     , max_time(max_time)

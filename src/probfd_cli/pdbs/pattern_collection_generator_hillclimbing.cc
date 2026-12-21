@@ -30,6 +30,7 @@ public:
     PatternCollectionGeneratorHillclimbingFeature()
         : TypedFeature("hillclimbing_probabilistic")
     {
+        add_pattern_collection_generator_options_to_feature(*this);
         add_option<std::shared_ptr<PatternCollectionGenerator>>(
             "initial_generator",
             "generator for the initial pattern database ",
@@ -73,7 +74,6 @@ public:
             "infinity");
 
         add_rng_options_to_feature(*this);
-        add_pattern_collection_generator_options_to_feature(*this);
     }
 
     std::shared_ptr<PatternCollectionGenerator>
@@ -81,18 +81,18 @@ public:
     {
         return make_shared_from_arg_tuples<
             PatternCollectionGeneratorHillclimbing>(
+            get_pattern_collection_generator_arguments_from_options(opts),
             opts.get<std::shared_ptr<PatternCollectionGenerator>>(
                 "initial_generator"),
             opts.get<std::shared_ptr<SubCollectionFinderFactory>>(
                 "subcollection_finder_factory"),
             opts.get<int>("pdb_max_size"),
             opts.get<int>("collection_max_size"),
+            opts.get<int>("search_space_max_size"),
             opts.get<int>("num_samples"),
             opts.get<int>("min_improvement"),
             opts.get<utils::FSeconds>("max_time"),
-            opts.get<int>("search_space_max_size"),
-            get_rng_arguments_from_options(opts),
-            get_pattern_collection_generator_arguments_from_options(opts));
+            get_rng_arguments_from_options(opts));
     }
 };
 } // namespace

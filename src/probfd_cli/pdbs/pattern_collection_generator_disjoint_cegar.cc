@@ -66,7 +66,6 @@ void add_pattern_collection_generator_cegar_options_to_feature(Feature& feature)
         "strategy used to find flaws in a policy",
         "pucs_flaw_finder()");
 
-    add_pattern_collection_generator_options_to_feature(feature);
     add_cegar_wildcard_option_to_feature(feature);
 }
 
@@ -76,6 +75,7 @@ public:
     PatternCollectionGeneratorDisjointCEGARFeature()
         : TypedFeature("ppdbs_disjoint_cegar")
     {
+        add_pattern_collection_generator_options_to_feature(*this);
         add_option<value_t>(
             "convergence_epsilon",
             "The tolerance for convergence checks.",
@@ -90,17 +90,17 @@ public:
     {
         return make_shared_from_arg_tuples<
             PatternCollectionGeneratorDisjointCegar>(
+            get_pattern_collection_generator_arguments_from_options(opts),
             opts.get<value_t>("convergence_epsilon"),
-            get_cegar_wildcard_arguments_from_options(opts),
             opts.get<bool>("single_goal"),
             opts.get<int>("max_pdb_size"),
             opts.get<int>("max_collection_size"),
             opts.get<utils::FSeconds>("max_time"),
-            get_rng_arguments_from_options(opts),
             opts.get<std::shared_ptr<SubCollectionFinderFactory>>(
                 "subcollection_finder_factory"),
             opts.get<std::shared_ptr<FlawFindingStrategy>>("flaw_strategy"),
-            get_pattern_collection_generator_arguments_from_options(opts));
+            get_cegar_wildcard_arguments_from_options(opts),
+            get_rng_arguments_from_options(opts));
     }
 };
 } // namespace

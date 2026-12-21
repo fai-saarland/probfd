@@ -35,9 +35,9 @@ class SumEvaluatorFactory : public TaskDependentFactory<Evaluator> {
 
 public:
     SumEvaluatorFactory(
+        vector<shared_ptr<TaskDependentFactory<Evaluator>>> evaluator_factories,
         std::string description,
-        Verbosity verbosity,
-        vector<shared_ptr<TaskDependentFactory<Evaluator>>> evaluator_factories)
+        Verbosity verbosity)
         : description(std::move(description))
         , verbosity(verbosity)
         , evaluator_factories(std::move(evaluator_factories))
@@ -56,9 +56,9 @@ public:
         }
 
         return std::make_unique<SumEvaluator>(
-            std::move(evaluators),
             description,
-            verbosity);
+            verbosity,
+            std::move(evaluators));
     }
 };
 

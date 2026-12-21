@@ -57,6 +57,7 @@ void add_multiple_algorithm_implementation_notes_to_feature(
 
 void add_multiple_options_to_feature(plugins::Feature& feature)
 {
+    add_generator_options_to_feature(feature);
     feature.add_option<int>(
         "max_pdb_size",
         "maximum number of states for each pattern database, computed "
@@ -99,10 +100,10 @@ void add_multiple_options_to_feature(plugins::Feature& feature)
         "hit.",
         "true");
     add_rng_options_to_feature(feature);
-    add_generator_options_to_feature(feature);
 }
 
 tuple<
+    downward::utils::Verbosity,
     int,
     int,
     downward::utils::FSeconds,
@@ -110,11 +111,11 @@ tuple<
     downward::utils::FSeconds,
     double,
     bool,
-    std::shared_ptr<downward::utils::RandomNumberGenerator>,
-    downward::utils::Verbosity>
+    std::shared_ptr<downward::utils::RandomNumberGenerator>>
 get_multiple_arguments_from_options(const plugins::Options& opts)
 {
     return tuple_cat(
+        get_generator_arguments_from_options(opts),
         make_tuple(
             opts.get<int>("max_pdb_size"),
             opts.get<int>("max_collection_size"),
@@ -123,8 +124,7 @@ get_multiple_arguments_from_options(const plugins::Options& opts)
             opts.get<downward::utils::FSeconds>("stagnation_limit"),
             opts.get<double>("blacklist_trigger_percentage"),
             opts.get<bool>("enable_blacklist_on_stagnation")),
-        get_rng_arguments_from_options(opts),
-        get_generator_arguments_from_options(opts));
+        get_rng_arguments_from_options(opts));
 }
 
 } // namespace downward::cli::pdbs

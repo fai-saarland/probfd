@@ -46,17 +46,21 @@ class TrapAwareDFHSSolver : public MDPHeuristicSearchBase<false, true> {
     const bool reexpand_traps_;
 
 public:
-    template <typename... Args>
-    explicit TrapAwareDFHSSolver(
+    TrapAwareDFHSSolver(
+        value_t convergence_epsilon,
+        bool dual_bounds,
+        std::shared_ptr<PolicyPickerType<false, true>> policy,
         std::shared_ptr<QOpenList> open_list,
         bool fwup,
         BacktrackingUpdateType bwup,
         bool cutoff_tip,
         bool cutoff_inconsistent,
         bool labeling,
-        bool reexpand_traps,
-        Args&&... args)
-        : MDPHeuristicSearchBase<false, true>(std::forward<Args>(args)...)
+        bool reexpand_traps)
+        : MDPHeuristicSearchBase<false, true>(
+              convergence_epsilon,
+              dual_bounds,
+              std::move(policy))
         , open_list_(std::move(open_list))
         , forward_updates_(fwup)
         , backward_updates_(bwup)
@@ -135,14 +139,14 @@ protected:
     {
         return make_shared_from_arg_tuples<MDPSolver>(
             make_shared_from_arg_tuples<TrapAwareDFHSSolver>(
+                get_mdp_hs_base_args_from_options<false, true>(options),
                 options.get<std::shared_ptr<QOpenList>>("open_list"),
                 options.get<bool>("fwup"),
                 options.get<BacktrackingUpdateType>("bwup"),
                 options.get<bool>("cutoff_tip"),
                 options.get<bool>("cutoff_inconsistent"),
                 options.get<bool>("labeling"),
-                options.get<bool>("reexpand_traps"),
-                get_mdp_hs_base_args_from_options<false, true>(options)),
+                options.get<bool>("reexpand_traps")),
             get_base_solver_args_no_algorithm_from_options(options));
     }
 };
@@ -176,14 +180,14 @@ public:
         // opts_copy.set<std::string>("name", "ilao");
         return make_shared_from_arg_tuples<MDPSolver>(
             make_shared_from_arg_tuples<TrapAwareDFHSSolver>(
+                get_mdp_hs_base_args_from_options<false, true>(options),
                 options.get<std::shared_ptr<QOpenList>>("open_list"),
                 false,
                 BacktrackingUpdateType::SINGLE,
                 true,
                 false,
                 false,
-                options.get<bool>("reexpand_traps"),
-                get_mdp_hs_base_args_from_options<false, true>(options)),
+                options.get<bool>("reexpand_traps")),
             get_base_solver_args_no_algorithm_from_options(options));
     }
 };
@@ -220,14 +224,14 @@ public:
 
         return make_shared_from_arg_tuples<MDPSolver>(
             make_shared_from_arg_tuples<TrapAwareDFHSSolver>(
+                get_mdp_hs_base_args_from_options<false, true>(options),
                 options.get<std::shared_ptr<QOpenList>>("open_list"),
                 false,
                 BacktrackingUpdateType::SINGLE,
                 true,
                 false,
                 true,
-                options.get<bool>("reexpand_traps"),
-                get_mdp_hs_base_args_from_options<false, true>(options)),
+                options.get<bool>("reexpand_traps")),
             get_base_solver_args_no_algorithm_from_options(options));
     }
 };
@@ -261,14 +265,14 @@ public:
         // opts_copy.set<bool>("labeling", true);
         return make_shared_from_arg_tuples<MDPSolver>(
             make_shared_from_arg_tuples<TrapAwareDFHSSolver>(
+                get_mdp_hs_base_args_from_options<false, true>(options),
                 options.get<std::shared_ptr<QOpenList>>("open_list"),
                 true,
                 BacktrackingUpdateType::ON_DEMAND,
                 false,
                 true,
                 false,
-                options.get<bool>("reexpand_traps"),
-                get_mdp_hs_base_args_from_options<false, true>(options)),
+                options.get<bool>("reexpand_traps")),
             get_base_solver_args_no_algorithm_from_options(options));
     }
 };

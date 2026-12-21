@@ -47,9 +47,9 @@ static void compute_union_pattern(
 }
 
 PatternCollectionGeneratorSystematic::PatternCollectionGeneratorSystematic(
+    utils::Verbosity verbosity,
     int pattern_max_size,
-    bool only_interesting_patterns,
-    utils::Verbosity verbosity)
+    bool only_interesting_patterns)
     : PatternCollectionGenerator(verbosity)
     , max_pattern_size(pattern_max_size)
     , only_interesting_patterns(only_interesting_patterns)

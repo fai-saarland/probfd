@@ -49,17 +49,17 @@ class AdditiveCartesianHeuristicFactory
 
 public:
     AdditiveCartesianHeuristicFactory(
-        shared_ptr<TaskTransformation> transformation,
-        bool cache_estimates,
-        string description,
-        Verbosity verbosity,
         std::vector<std::shared_ptr<SubtaskGenerator>> subtasks,
         int max_states,
         int max_transitions,
         FSeconds max_time,
         PickSplit pick,
         bool use_general_costs,
-        std::shared_ptr<downward::utils::RandomNumberGenerator> rng)
+        std::shared_ptr<downward::utils::RandomNumberGenerator> rng,
+        shared_ptr<TaskTransformation> transformation,
+        bool cache_estimates,
+        string description,
+        Verbosity verbosity)
         : transformation(std::move(transformation))
         , cache_estimates(cache_estimates)
         , description(std::move(description))
@@ -81,18 +81,18 @@ public:
     {
         auto transformation_result = transformation->transform(task);
         return std::make_unique<AdditiveCartesianHeuristic>(
+            description,
+            verbosity,
+            task,
+            std::move(transformation_result),
+            cache_estimates,
             std::move(subtasks),
             max_states,
             max_transitions,
             max_time,
             pick,
             use_general_costs,
-            *rng,
-            task,
-            std::move(transformation_result),
-            cache_estimates,
-            description,
-            verbosity);
+            *rng);
     }
 };
 
@@ -180,14 +180,14 @@ public:
     create_component(const Options& opts) const override
     {
         return make_shared_from_arg_tuples<AdditiveCartesianHeuristicFactory>(
-            get_heuristic_arguments_from_options(opts),
             opts.get_list<shared_ptr<SubtaskGenerator>>("subtasks"),
             opts.get<int>("max_states"),
             opts.get<int>("max_transitions"),
             opts.get<FSeconds>("max_time"),
             opts.get<PickSplit>("pick"),
             opts.get<bool>("use_general_costs"),
-            get_rng_arguments_from_options(opts));
+            get_rng_arguments_from_options(opts),
+            get_heuristic_arguments_from_options(opts));
     }
 };
 } // namespace

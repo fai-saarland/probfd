@@ -136,13 +136,13 @@ class PatternCollectionGeneratorHillclimbing
 
 public:
     PatternCollectionGeneratorHillclimbing(
+        utils::Verbosity verbosity,
         int pdb_max_size,
         int collection_max_size,
         int num_samples,
         int min_improvement,
         utils::FSeconds max_time,
-        std::shared_ptr<utils::RandomNumberGenerator> rng,
-        utils::Verbosity verbosity);
+        std::shared_ptr<utils::RandomNumberGenerator> rng);
 
     ~PatternCollectionGeneratorHillclimbing() override;
 };

@@ -86,8 +86,8 @@ public:
             opts.get<std::shared_ptr<TaskDependentFactory<MutexInformation>>>(
                 "mutexes"),
             opts.get<FactOrder>("order"),
-            opts.get<bool>("combine_facts"),
-            get_rng_arguments_from_options(opts));
+            get_rng_arguments_from_options(opts),
+            opts.get<bool>("combine_facts"));
     }
 };
 

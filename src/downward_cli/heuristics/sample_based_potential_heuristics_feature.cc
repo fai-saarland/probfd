@@ -49,14 +49,14 @@ class PotentialMaxHeuristicFactory : public TaskDependentFactory<Evaluator> {
 
 public:
     PotentialMaxHeuristicFactory(
+        int num_heuristics,
+        int num_samples,
+        double max_potential,
+        lp::LPSolverType lp_solver,
         shared_ptr<TaskTransformation> transformation,
         bool cache_estimates,
         string description,
         utils::Verbosity verbosity,
-        int num_samples,
-        int num_heuristics,
-        double max_potential,
-        lp::LPSolverType lp_solver,
         std::shared_ptr<utils::RandomNumberGenerator> rng)
         : transformation(std::move(transformation))
         , cache_estimates(cache_estimates)
@@ -102,12 +102,12 @@ public:
         }
 
         return std::make_unique<PotentialMaxHeuristic>(
-            std::move(functions),
+            description,
+            verbosity,
             task,
             std::move(transformation_result),
             cache_estimates,
-            description,
-            verbosity);
+            std::move(functions));
     }
 };
 
@@ -141,14 +141,14 @@ public:
     create_component(const Options& opts) const override
     {
         return make_shared<PotentialMaxHeuristicFactory>(
+            opts.get<int>("num_heuristics"),
+            opts.get<int>("num_samples"),
+            opts.get<double>("max_potential"),
+            opts.get<downward::lp::LPSolverType>("lpsolver"),
             opts.get<shared_ptr<TaskTransformation>>("transform"),
             opts.get<bool>("cache_estimates"),
             opts.get<string>("description"),
             opts.get<Verbosity>("verbosity"),
-            opts.get<int>("num_samples"),
-            opts.get<int>("num_heuristics"),
-            opts.get<double>("max_potential"),
-            opts.get<downward::lp::LPSolverType>("lpsolver"),
             get_rng(opts.get<int>("random_seed")));
     }
 };

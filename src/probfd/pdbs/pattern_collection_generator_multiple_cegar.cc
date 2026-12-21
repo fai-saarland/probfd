@@ -26,9 +26,7 @@ using namespace cegar;
 
 PatternCollectionGeneratorMultipleCegar::
     PatternCollectionGeneratorMultipleCegar(
-        value_t convergence_epsilon,
-        std::shared_ptr<FlawFindingStrategy> flaw_strategy,
-        bool use_wildcard_policies,
+        utils::Verbosity verbosity,
         int max_pdb_size,
         int max_collection_size,
         utils::FSeconds pattern_generation_max_time,
@@ -38,8 +36,11 @@ PatternCollectionGeneratorMultipleCegar::
         bool enable_blacklist_on_stagnation,
         bool use_saturated_costs,
         std::shared_ptr<utils::RandomNumberGenerator> rng,
-        utils::Verbosity verbosity)
+        value_t convergence_epsilon,
+        std::shared_ptr<FlawFindingStrategy> flaw_strategy,
+        bool use_wildcard_policies)
     : PatternCollectionGeneratorMultiple(
+          verbosity,
           max_pdb_size,
           max_collection_size,
           pattern_generation_max_time,
@@ -49,8 +50,7 @@ PatternCollectionGeneratorMultipleCegar::
           enable_blacklist_on_stagnation,
           use_saturated_costs,
           std::move(rng),
-          "CEGAR",
-          verbosity)
+          "CEGAR")
     , convergence_epsilon_(convergence_epsilon)
     , flaw_strategy_(std::move(flaw_strategy))
     , use_wildcard_policies_(use_wildcard_policies)

@@ -33,11 +33,11 @@ public:
             "transition "
             "system, not requiring any additional information.");
 
+        add_merge_strategy_options_to_feature(*this);
+
         add_option<shared_ptr<MergeSelectorFactory>>(
             "merge_selector",
             "The merge selector to be used.");
-
-        add_merge_strategy_options_to_feature(*this);
 
         document_note(
             "Note",

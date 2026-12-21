@@ -35,9 +35,15 @@ class AOStarSolver : public MDPHeuristicSearch<Bisimulation, false> {
     const std::shared_ptr<Sampler> successor_sampler_;
 
 public:
-    template <typename... Args>
-    explicit AOStarSolver(std::shared_ptr<Sampler> sampler, Args&&... args)
-        : MDPHeuristicSearch<Bisimulation, false>(std::forward<Args>(args)...)
+    AOStarSolver(
+        value_t convergence_epsilon,
+        bool dual_bounds,
+        std::shared_ptr<PolicyPickerType<Bisimulation, false>> policy,
+        std::shared_ptr<Sampler> sampler)
+        : MDPHeuristicSearch<Bisimulation, false>(
+              convergence_epsilon,
+              dual_bounds,
+              std::move(policy))
         , successor_sampler_(std::move(sampler))
     {
     }
@@ -80,8 +86,8 @@ protected:
     {
         return make_shared_from_arg_tuples<MDPSolver>(
             make_shared_from_arg_tuples<AOStarSolver<Bisimulation>>(
-                options.get<std::shared_ptr<Sampler>>("successor_sampler"),
-                get_mdp_hs_args_from_options<Bisimulation, false>(options)),
+                get_mdp_hs_args_from_options<Bisimulation, false>(options),
+                options.get<std::shared_ptr<Sampler>>("successor_sampler")),
             get_base_solver_args_no_algorithm_from_options(options));
     }
 };

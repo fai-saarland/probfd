@@ -88,8 +88,8 @@ public:
         std::shared_ptr<downward::TaskDependentFactory<
             downward::MutexInformation>> mutex_factory,
         FactOrder order,
-        bool combine_facts,
-        std::shared_ptr<downward::utils::RandomNumberGenerator> rng);
+        std::shared_ptr<downward::utils::RandomNumberGenerator> rng,
+        bool combine_facts);
 
     TaskTransformations get_subtasks(
         const SharedProbabilisticTask& task,

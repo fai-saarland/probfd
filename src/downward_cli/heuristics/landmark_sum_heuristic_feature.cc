@@ -37,15 +37,15 @@ class LandmarkSumHeuristicFactory : public TaskDependentFactory<Evaluator> {
 
 public:
     LandmarkSumHeuristicFactory(
-        shared_ptr<TaskTransformation> transformation,
-        bool cache_estimates,
-        string description,
-        utils::Verbosity verbosity,
         shared_ptr<LandmarkFactory> landmark_factory,
         bool pref,
         bool prog_goal,
         bool prog_gn,
-        bool prog_r)
+        bool prog_r,
+        shared_ptr<TaskTransformation> transformation,
+        bool cache_estimates,
+        string description,
+        utils::Verbosity verbosity)
         : transformation(std::move(transformation))
         , cache_estimates(cache_estimates)
         , description(std::move(description))
@@ -62,16 +62,16 @@ public:
     {
         auto transformation_result = transformation->transform(task);
         return std::make_unique<LandmarkSumHeuristic>(
-            landmark_factory,
-            pref,
-            prog_goal,
-            prog_gn,
-            prog_r,
+            description,
+            verbosity,
             task,
             std::move(transformation_result),
             cache_estimates,
-            description,
-            verbosity);
+            pref,
+            landmark_factory,
+            prog_goal,
+            prog_gn,
+            prog_r);
     }
 };
 

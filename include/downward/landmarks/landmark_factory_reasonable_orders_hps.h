@@ -42,9 +42,9 @@ class LandmarkFactoryReasonableOrdersHPS : public LandmarkFactory {
 
 public:
     LandmarkFactoryReasonableOrdersHPS(
+        utils::Verbosity verbosity,
         const std::shared_ptr<LandmarkFactory>& lm_factory,
-        std::shared_ptr<TaskDependentFactory<MutexInformation>> mutex_factory,
-        utils::Verbosity verbosity);
+        std::shared_ptr<TaskDependentFactory<MutexInformation>> mutex_factory);
 
     bool supports_conditional_effects() const override;
 };

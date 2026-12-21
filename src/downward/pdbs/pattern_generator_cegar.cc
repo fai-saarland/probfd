@@ -16,11 +16,11 @@ using namespace std;
 
 namespace downward::pdbs {
 PatternGeneratorCEGAR::PatternGeneratorCEGAR(
+    utils::Verbosity verbosity,
     int max_pdb_size,
     utils::FSeconds max_time,
     bool use_wildcard_plans,
-    std::shared_ptr<utils::RandomNumberGenerator> rng,
-    utils::Verbosity verbosity)
+    std::shared_ptr<utils::RandomNumberGenerator> rng)
     : PatternGenerator(verbosity)
     , max_pdb_size(max_pdb_size)
     , max_time(max_time)

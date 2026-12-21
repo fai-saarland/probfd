@@ -85,18 +85,18 @@ public:
             verbosity);
 
         return std::make_unique<EagerSearch>(
-            std::move(open),
-            reopen_closed,
-            nullptr,
-            std::move(preferred),
-            nullptr,
-            pruning,
             task,
             cost_type,
             bound,
             max_time,
             description,
-            verbosity);
+            verbosity,
+            std::move(open),
+            reopen_closed,
+            nullptr,
+            std::move(preferred),
+            nullptr,
+            pruning);
     }
 };
 

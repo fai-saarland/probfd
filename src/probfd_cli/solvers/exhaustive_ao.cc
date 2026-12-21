@@ -35,9 +35,15 @@ class ExhaustiveAOSolver : public MDPHeuristicSearch<Bisimulation, false> {
     const std::shared_ptr<OpenListType> open_list_;
 
 public:
-    template <typename... Args>
-    ExhaustiveAOSolver(std::shared_ptr<OpenListType> open_list, Args&&... args)
-        : MDPHeuristicSearch<Bisimulation, false>(std::forward<Args>(args)...)
+    ExhaustiveAOSolver(
+        value_t convergence_epsilon,
+        bool dual_bounds,
+        std::shared_ptr<PolicyPickerType<Bisimulation, false>> policy,
+        std::shared_ptr<OpenListType> open_list)
+        : MDPHeuristicSearch<Bisimulation, false>(
+              convergence_epsilon,
+              dual_bounds,
+              std::move(policy))
         , open_list_(std::move(open_list))
     {
     }
@@ -84,8 +90,8 @@ protected:
     {
         return make_shared_from_arg_tuples<MDPSolver>(
             make_shared_from_arg_tuples<ExhaustiveAOSolver<Bisimulation>>(
-                options.get<std::shared_ptr<OpenListType>>("open_list"),
-                get_mdp_hs_args_from_options<Bisimulation, false>(options)),
+                get_mdp_hs_args_from_options<Bisimulation, false>(options),
+                options.get<std::shared_ptr<OpenListType>>("open_list")),
             get_base_solver_args_no_algorithm_from_options(options));
     }
 };

@@ -29,6 +29,7 @@ public:
         document_synopsis(
             "Exhaustively checks for each fact if it is a landmark."
             "This check is done using relaxed planning.");
+        add_landmark_factory_options_to_feature(*this);
 
         add_option<bool>(
             "use_unary_relaxation",
@@ -40,7 +41,6 @@ public:
             "landmarks, which can make the search more memory-efficient but "
             "potentially less informative.",
             "false");
-        add_landmark_factory_options_to_feature(*this);
 
         document_language_support(
             "conditional_effects",
@@ -51,8 +51,8 @@ public:
     create_component(const Options& opts) const override
     {
         return make_shared_from_arg_tuples<LandmarkFactoryRpgExhaust>(
-            opts.get<bool>("use_unary_relaxation"),
-            get_landmark_factory_arguments_from_options(opts));
+            get_landmark_factory_arguments_from_options(opts),
+            opts.get<bool>("use_unary_relaxation"));
     }
 };
 } // namespace

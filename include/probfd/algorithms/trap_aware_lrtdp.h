@@ -185,8 +185,8 @@ public:
      * @brief Constructs a trap-aware LRTDP solver object.
      */
     TALRTDPImpl(
-        value_t epsilon,
         std::shared_ptr<QuotientPolicyPicker> policy_chooser,
+        value_t epsilon,
         TrialTerminationCondition stop_consistent,
         bool reexpand_traps,
         std::shared_ptr<QuotientSuccessorSampler> succ_sampler);

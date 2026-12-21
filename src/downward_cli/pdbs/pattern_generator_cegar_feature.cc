@@ -40,6 +40,7 @@ public:
             "The original algorithm (called single CEGAR) is described in the "
             "paper " +
             get_rovner_et_al_reference());
+        add_generator_options_to_feature(*this);
 
         add_option<int>(
             "max_pdb_size",
@@ -53,7 +54,6 @@ public:
             "infinity");
         add_cegar_wildcard_option_to_feature(*this);
         add_rng_options_to_feature(*this);
-        add_generator_options_to_feature(*this);
 
         add_cegar_implementation_notes_to_feature(*this);
     }
@@ -62,11 +62,11 @@ public:
     create_component(const Options& opts) const override
     {
         return make_shared_from_arg_tuples<PatternGeneratorCEGAR>(
+            get_generator_arguments_from_options(opts),
             opts.get<int>("max_pdb_size"),
             opts.get<FSeconds>("max_time"),
             get_cegar_wildcard_arguments_from_options(opts),
-            get_rng_arguments_from_options(opts),
-            get_generator_arguments_from_options(opts));
+            get_rng_arguments_from_options(opts));
     }
 };
 } // namespace

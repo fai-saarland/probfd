@@ -19,8 +19,8 @@ namespace downward::landmarks {
    method with others, don't use it by itself. */
 
 LandmarkFactoryRpgExhaust::LandmarkFactoryRpgExhaust(
-    bool use_unary_relaxation,
-    utils::Verbosity verbosity)
+    utils::Verbosity verbosity,
+    bool use_unary_relaxation)
     : LandmarkFactoryRelaxation(verbosity)
     , use_unary_relaxation(use_unary_relaxation)
 {

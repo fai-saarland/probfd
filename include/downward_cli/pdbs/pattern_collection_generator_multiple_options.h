@@ -24,6 +24,7 @@ extern void
 add_multiple_options_to_feature(language::plugins::Feature& feature);
 
 extern std::tuple<
+    utils::Verbosity,
     int,
     int,
     utils::FSeconds,
@@ -31,8 +32,7 @@ extern std::tuple<
     utils::FSeconds,
     double,
     bool,
-    std::shared_ptr<downward::utils::RandomNumberGenerator>,
-    utils::Verbosity>
+    std::shared_ptr<downward::utils::RandomNumberGenerator>>
 get_multiple_arguments_from_options(const language::plugins::Options& opts);
 
 } // namespace downward::cli::pdbs

@@ -48,11 +48,11 @@ public:
     {
         auto transformation_result = transformation->transform(task);
         return std::make_unique<ContextEnhancedAdditiveHeuristic>(
+            description,
+            verbosity,
             task,
             std::move(transformation_result),
-            cache_estimates,
-            description,
-            verbosity);
+            cache_estimates);
     }
 };
 

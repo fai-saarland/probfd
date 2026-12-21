@@ -201,9 +201,9 @@ void SingleCEGAR::refine(
         timer.get_remaining_time());
 
     const NonOwningIncrementalPPDBEvaluator h(
-        pdb.value_table,
         new_transformation.pdb.ranking_function,
-        flaw_var);
+        flaw_var,
+        pdb.value_table);
 
     compute_value_table(
         *new_transformation.projection,

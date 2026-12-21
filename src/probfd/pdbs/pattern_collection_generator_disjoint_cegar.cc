@@ -21,17 +21,17 @@ using namespace cegar;
 
 PatternCollectionGeneratorDisjointCegar::
     PatternCollectionGeneratorDisjointCegar(
+        utils::Verbosity verbosity,
         value_t convergence_epsilon,
-        bool use_wildcard_policies,
         bool single_goal,
         int max_pdb_size,
         int max_collection_size,
         utils::FSeconds max_time,
-        std::shared_ptr<utils::RandomNumberGenerator> rng,
         const std::shared_ptr<SubCollectionFinderFactory>&
             subcollection_finder_factory,
         const std::shared_ptr<FlawFindingStrategy>& flaw_strategy,
-        utils::Verbosity verbosity)
+        bool use_wildcard_policies,
+        std::shared_ptr<utils::RandomNumberGenerator> rng)
     : LoggingComponent(verbosity)
     , convergence_epsilon_(convergence_epsilon)
     , use_wildcard_policies_(use_wildcard_policies)

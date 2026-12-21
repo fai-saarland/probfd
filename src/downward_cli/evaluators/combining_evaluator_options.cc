@@ -25,15 +25,15 @@ void add_combining_evaluator_options_to_feature(
 }
 
 tuple<
+    vector<shared_ptr<TaskDependentFactory<Evaluator>>>,
     const string,
-    utils::Verbosity,
-    vector<shared_ptr<TaskDependentFactory<Evaluator>>>>
+    utils::Verbosity>
 get_combining_evaluator_arguments_from_options(const Options& opts)
 {
     return tuple_cat(
-        get_evaluator_arguments_from_options(opts),
         make_tuple(opts.get_list<shared_ptr<TaskDependentFactory<Evaluator>>>(
-            "evals")));
+            "evals")),
+        get_evaluator_arguments_from_options(opts));
 }
 
 } // namespace downward::cli::combining_evaluator

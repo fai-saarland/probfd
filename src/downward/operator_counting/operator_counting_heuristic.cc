@@ -14,20 +14,20 @@ using namespace std;
 
 namespace downward::operator_counting {
 OperatorCountingHeuristic::OperatorCountingHeuristic(
-    const vector<shared_ptr<ConstraintGenerator>>& constraint_generators,
-    bool use_integer_operator_counts,
-    lp::LPSolverType lpsolver,
+    const string& description,
+    utils::Verbosity verbosity,
     SharedAbstractTask original_task,
     TaskTransformationResult transformation_result,
     bool cache_estimates,
-    const string& description,
-    utils::Verbosity verbosity)
+    const vector<shared_ptr<ConstraintGenerator>>& constraint_generators,
+    bool use_integer_operator_counts,
+    lp::LPSolverType lpsolver)
     : Heuristic(
+          description,
+          verbosity,
           std::move(original_task),
           std::move(transformation_result),
-          cache_estimates,
-          description,
-          verbosity)
+          cache_estimates)
     , constraint_generators(constraint_generators)
     , lp_solver(lpsolver)
 {
@@ -59,24 +59,24 @@ OperatorCountingHeuristic::OperatorCountingHeuristic(
 }
 
 OperatorCountingHeuristic::OperatorCountingHeuristic(
-    const std::vector<std::shared_ptr<ConstraintGenerator>>&
-        constraint_generators,
-    bool use_integer_operator_counts,
-    lp::LPSolverType lpsolver,
+    const std::string& description,
+    utils::Verbosity verbosity,
     SharedAbstractTask original_task,
     const std::shared_ptr<TaskTransformation>& transformation,
     bool cache_estimates,
-    const std::string& description,
-    utils::Verbosity verbosity)
+    const std::vector<std::shared_ptr<ConstraintGenerator>>&
+        constraint_generators,
+    bool use_integer_operator_counts,
+    lp::LPSolverType lpsolver)
     : OperatorCountingHeuristic(
-          constraint_generators,
-          use_integer_operator_counts,
-          lpsolver,
+          description,
+          verbosity,
           original_task,
           transformation->transform(original_task),
           cache_estimates,
-          description,
-          verbosity)
+          constraint_generators,
+          use_integer_operator_counts,
+          lpsolver)
 {
 }
 

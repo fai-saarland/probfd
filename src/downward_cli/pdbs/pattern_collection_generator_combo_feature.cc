@@ -24,19 +24,19 @@ public:
     PatternCollectionGeneratorComboFeature()
         : TypedFeature("combo")
     {
+        add_generator_options_to_feature(*this);
         add_option<int>(
             "max_states",
             "maximum abstraction size for combo strategy",
             "1000000");
-        add_generator_options_to_feature(*this);
     }
 
     shared_ptr<PatternCollectionGenerator>
     create_component(const Options& opts) const override
     {
         return make_shared_from_arg_tuples<PatternCollectionGeneratorCombo>(
-            opts.get<int>("max_states"),
-            get_generator_arguments_from_options(opts));
+            get_generator_arguments_from_options(opts),
+            opts.get<int>("max_states"));
     }
 };
 } // namespace

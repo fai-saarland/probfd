@@ -84,10 +84,10 @@ protected:
 
 public:
     EpsilonGreedyOpenList(
+        bool pref_only,
         const std::shared_ptr<Evaluator>& eval,
         double epsilon,
-        std::shared_ptr<utils::RandomNumberGenerator> rng,
-        bool pref_only);
+        std::shared_ptr<utils::RandomNumberGenerator> rng);
 
     virtual Entry remove_min() override;
     virtual bool is_dead_end(EvaluationContext& eval_context) const override;
@@ -128,10 +128,10 @@ void EpsilonGreedyOpenList<Entry>::do_insertion(
 
 template <class Entry>
 EpsilonGreedyOpenList<Entry>::EpsilonGreedyOpenList(
+    bool pref_only,
     const std::shared_ptr<Evaluator>& eval,
     double epsilon,
-    std::shared_ptr<utils::RandomNumberGenerator> rng,
-    bool pref_only)
+    std::shared_ptr<utils::RandomNumberGenerator> rng)
     : OpenList<Entry>(pref_only)
     , rng(std::move(rng))
     , evaluator(eval)
@@ -217,10 +217,10 @@ public:
     create_object(const SharedAbstractTask& task) override
     {
         return std::make_unique<EpsilonGreedyOpenList<T>>(
+            pref_only,
             eval_factory->create_object(task),
             epsilon,
-            rng,
-            pref_only);
+            rng);
     }
 };
 } // namespace downward::epsilon_greedy_open_list

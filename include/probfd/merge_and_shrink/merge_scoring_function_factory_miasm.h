@@ -29,22 +29,22 @@ public:
       corrected limits are written to the given log.
     */
     MergeScoringFunctionFactoryMIASM(
-        bool use_caching,
         std::shared_ptr<ShrinkStrategy> shrink_strategy,
         int max_states,
         int max_states_before_merge,
         int shrink_threshold_before_merge,
+        bool use_caching,
         downward::utils::LogProxy log);
 
     /*
       Like the constructor above, but discards the warnings.
     */
     MergeScoringFunctionFactoryMIASM(
-        bool use_caching,
         std::shared_ptr<ShrinkStrategy> shrink_strategy,
         int max_states,
         int max_states_before_merge,
-        int shrink_threshold_before_merge);
+        int shrink_threshold_before_merge,
+        bool use_caching);
 
     std::unique_ptr<MergeScoringFunction>
     compute_scoring_function(const FactoredTransitionSystem& fts) override;

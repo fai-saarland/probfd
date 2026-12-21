@@ -20,11 +20,11 @@ using namespace downward;
 namespace probfd::merge_and_shrink {
 
 MergeScoringFunctionFactoryMIASM::MergeScoringFunctionFactoryMIASM(
-    bool use_caching,
     std::shared_ptr<ShrinkStrategy> shrink_strategy,
     int max_states,
     int max_states_before_merge,
     int shrink_threshold_before_merge,
+    bool use_caching,
     utils::LogProxy log)
     : use_caching(use_caching)
     , shrink_strategy(std::move(shrink_strategy))
@@ -57,17 +57,17 @@ MergeScoringFunctionFactoryMIASM::MergeScoringFunctionFactoryMIASM(
 }
 
 MergeScoringFunctionFactoryMIASM::MergeScoringFunctionFactoryMIASM(
-    bool use_caching,
     std::shared_ptr<ShrinkStrategy> shrink_strategy,
     int max_states,
     int max_states_before_merge,
-    int shrink_threshold_before_merge)
+    int shrink_threshold_before_merge,
+    bool use_caching)
     : MergeScoringFunctionFactoryMIASM(
-          use_caching,
           std::move(shrink_strategy),
           max_states,
           max_states_before_merge,
           shrink_threshold_before_merge,
+          use_caching,
           utils::get_silent_log())
 {
 }

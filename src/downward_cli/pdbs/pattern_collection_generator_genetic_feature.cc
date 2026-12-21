@@ -57,6 +57,7 @@ public:
                 "35-50",
                 "AAAI Press",
                 "2007"));
+        add_generator_options_to_feature(*this);
 
         add_option<int>(
             "pdb_max_size",
@@ -81,7 +82,6 @@ public:
             "fitness) if its patterns are not disjoint",
             "false");
         add_rng_options_to_feature(*this);
-        add_generator_options_to_feature(*this);
 
         document_note(
             "Note",
@@ -139,13 +139,13 @@ public:
     create_component(const Options& opts) const override
     {
         return make_shared_from_arg_tuples<PatternCollectionGeneratorGenetic>(
+            get_generator_arguments_from_options(opts),
             opts.get<int>("pdb_max_size"),
             opts.get<int>("num_collections"),
             opts.get<int>("num_episodes"),
             opts.get<double>("mutation_probability"),
             opts.get<bool>("disjoint"),
-            get_rng_arguments_from_options(opts),
-            get_generator_arguments_from_options(opts));
+            get_rng_arguments_from_options(opts));
     }
 };
 } // namespace

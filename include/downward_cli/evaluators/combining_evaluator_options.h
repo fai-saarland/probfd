@@ -27,9 +27,9 @@ extern void add_combining_evaluator_options_to_feature(
     const std::string& description);
 
 extern std::tuple<
+    std::vector<std::shared_ptr<TaskDependentFactory<Evaluator>>>,
     const std::string,
-    utils::Verbosity,
-    std::vector<std::shared_ptr<TaskDependentFactory<Evaluator>>>>
+    utils::Verbosity>
 get_combining_evaluator_arguments_from_options(
     const language::plugins::Options& opts);
 

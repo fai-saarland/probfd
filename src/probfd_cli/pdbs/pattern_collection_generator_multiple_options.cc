@@ -21,6 +21,7 @@ namespace probfd::cli::pdbs {
 
 void add_multiple_options_to_feature(Feature& feature)
 {
+    add_pattern_collection_generator_options_to_feature(feature);
     feature.add_option<int>(
         "max_pdb_size",
         "maximum number of states for each pattern database, computed "
@@ -71,13 +72,13 @@ void add_multiple_options_to_feature(Feature& feature)
         "PDB estimate is used.",
         "true");
     add_rng_options_to_feature(feature);
-    add_pattern_collection_generator_options_to_feature(feature);
 }
 
 PatternCollectionGeneratorMultipleArgs
 get_multiple_arguments_from_options(const Options& options)
 {
     return std::tuple_cat(
+        get_pattern_collection_generator_arguments_from_options(options),
         std::make_tuple(
             options.get<int>("max_pdb_size"),
             options.get<int>("max_collection_size"),
@@ -87,8 +88,7 @@ get_multiple_arguments_from_options(const Options& options)
             options.get<double>("blacklist_trigger_percentage"),
             options.get<bool>("enable_blacklist_on_stagnation"),
             options.get<bool>("use_saturated_costs")),
-        get_rng_arguments_from_options(options),
-        get_pattern_collection_generator_arguments_from_options(options));
+        get_rng_arguments_from_options(options));
 }
 
 } // namespace probfd::cli::pdbs

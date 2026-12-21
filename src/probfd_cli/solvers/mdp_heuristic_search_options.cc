@@ -56,6 +56,8 @@ get_mdp_hs_base_args_from_options(const Options& options)
 template <bool Bisimulation, bool Fret>
 void add_mdp_hs_options_to_feature(Feature& feature)
 {
+    add_mdp_hs_base_options_to_feature<Bisimulation, Fret>(feature);
+
     if constexpr (Fret) {
         feature.add_option<bool>(
             "fret_on_policy",
@@ -63,8 +65,6 @@ void add_mdp_hs_options_to_feature(Feature& feature)
             "whole value graph.",
             "true");
     }
-
-    add_mdp_hs_base_options_to_feature<Bisimulation, Fret>(feature);
 }
 
 template <bool Bisimulation, bool Fret>
@@ -73,8 +73,8 @@ get_mdp_hs_args_from_options(const Options& options)
 {
     if constexpr (Fret) {
         return std::tuple_cat(
-            std::make_tuple(options.get<bool>("fret_on_policy")),
-            get_mdp_hs_base_args_from_options<Bisimulation, Fret>(options));
+            get_mdp_hs_base_args_from_options<Bisimulation, Fret>(options),
+            std::make_tuple(options.get<bool>("fret_on_policy")));
     } else {
         return get_mdp_hs_base_args_from_options<Bisimulation, Fret>(options);
     }

@@ -31,11 +31,11 @@ public:
             "merge only depending on the current state of the factored "
             "transition "
             "system, not requiring any additional information.");
+        add_merge_strategy_options_to_feature(*this);
 
         add_option<shared_ptr<MergeSelector>>(
             "merge_selector",
             "The merge selector to be used.");
-        add_merge_strategy_options_to_feature(*this);
 
         document_note(
             "Note",
@@ -62,8 +62,8 @@ public:
     create_component(const Options& opts) const override
     {
         return make_shared_from_arg_tuples<MergeStrategyFactoryStateless>(
-            opts.get<shared_ptr<MergeSelector>>("merge_selector"),
-            get_merge_strategy_arguments_from_options(opts));
+            get_merge_strategy_arguments_from_options(opts),
+            opts.get<shared_ptr<MergeSelector>>("merge_selector"));
     }
 };
 } // namespace

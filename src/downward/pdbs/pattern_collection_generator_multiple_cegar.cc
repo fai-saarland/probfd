@@ -10,7 +10,7 @@ using namespace std;
 namespace downward::pdbs {
 PatternCollectionGeneratorMultipleCegar::
     PatternCollectionGeneratorMultipleCegar(
-        bool use_wildcard_plans,
+        utils::Verbosity verbosity,
         int max_pdb_size,
         int max_collection_size,
         utils::FSeconds pattern_generation_max_time,
@@ -19,8 +19,9 @@ PatternCollectionGeneratorMultipleCegar::
         double blacklist_trigger_percentage,
         bool enable_blacklist_on_stagnation,
         std::shared_ptr<utils::RandomNumberGenerator> rng,
-        utils::Verbosity verbosity)
+        bool use_wildcard_plans)
     : PatternCollectionGeneratorMultiple(
+          verbosity,
           max_pdb_size,
           max_collection_size,
           pattern_generation_max_time,
@@ -28,8 +29,7 @@ PatternCollectionGeneratorMultipleCegar::
           stagnation_limit,
           blacklist_trigger_percentage,
           enable_blacklist_on_stagnation,
-          std::move(rng),
-          verbosity)
+          std::move(rng))
     , use_wildcard_plans(use_wildcard_plans)
 {
 }

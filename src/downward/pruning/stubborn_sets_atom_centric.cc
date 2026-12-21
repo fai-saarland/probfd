@@ -12,9 +12,9 @@ using namespace std;
 
 namespace downward::stubborn_sets_atom_centric {
 StubbornSetsAtomCentric::StubbornSetsAtomCentric(
+    utils::Verbosity verbosity,
     bool use_sibling_shortcut,
-    AtomSelectionStrategy atom_selection_strategy,
-    utils::Verbosity verbosity)
+    AtomSelectionStrategy atom_selection_strategy)
     : StubbornSets(verbosity)
     , use_sibling_shortcut(use_sibling_shortcut)
     , atom_selection_strategy(atom_selection_strategy)

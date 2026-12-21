@@ -261,14 +261,14 @@ compute_bisimulation_on_determinization(const AbstractTaskTuple& det_task)
 {
     // Construct a linear merge tree
     auto linear_merge_tree_factory = std::make_shared<MergeTreeFactoryLinear>(
-        variable_order::create_variable_order_level_factory(),
-        create_merge_update_strategy_use_first());
+        create_merge_update_strategy_use_first(),
+        variable_order::create_variable_order_level_factory());
 
     // Construct the merge strategy factory
     const auto merge_strategy_factory =
         std::make_shared<MergeStrategyFactoryPrecomputed>(
-            linear_merge_tree_factory,
-            utils::Verbosity::SILENT);
+            utils::Verbosity::SILENT,
+            linear_merge_tree_factory);
 
     // Construct a bisimulation-based shrinking strategy
     const auto shrinking =

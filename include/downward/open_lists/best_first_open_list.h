@@ -35,8 +35,8 @@ protected:
 
 public:
     BestFirstOpenList(
-        const std::shared_ptr<Evaluator>& eval,
-        bool preferred_only);
+        bool preferred_only,
+        const std::shared_ptr<Evaluator>& eval);
 
     virtual Entry remove_min() override;
     virtual bool empty() const override;
@@ -50,8 +50,8 @@ public:
 
 template <class Entry>
 BestFirstOpenList<Entry>::BestFirstOpenList(
-    const std::shared_ptr<Evaluator>& evaluator,
-    bool preferred_only)
+    bool preferred_only,
+    const std::shared_ptr<Evaluator>& evaluator)
     : OpenList<Entry>(preferred_only)
     , size(0)
     , evaluator(evaluator)
@@ -135,8 +135,8 @@ public:
     create_object(const SharedAbstractTask& task) override
     {
         return std::make_unique<BestFirstOpenList<T>>(
-            eval_factory->create_object(task),
-            pref_only);
+            pref_only,
+            eval_factory->create_object(task));
     }
 };
 } // namespace downward::standard_scalar_open_list

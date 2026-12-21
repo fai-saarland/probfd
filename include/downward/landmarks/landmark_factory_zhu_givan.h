@@ -97,7 +97,7 @@ class LandmarkFactoryZhuGivan : public LandmarkFactoryRelaxation {
         Exploration& exploration) override;
 
 public:
-    LandmarkFactoryZhuGivan(bool use_orders, utils::Verbosity verbosity);
+    LandmarkFactoryZhuGivan(utils::Verbosity verbosity, bool use_orders);
 
     bool supports_conditional_effects() const override;
 };

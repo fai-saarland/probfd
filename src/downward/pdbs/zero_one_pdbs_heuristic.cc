@@ -19,37 +19,37 @@ static ZeroOnePDBs get_zero_one_pdbs_from_generator(
 }
 
 ZeroOnePDBsHeuristic::ZeroOnePDBsHeuristic(
-    const shared_ptr<PatternCollectionGenerator>& patterns,
+    const string& description,
+    utils::Verbosity verbosity,
     SharedAbstractTask original_task,
     TaskTransformationResult transformation_result,
     bool cache_estimates,
-    const string& description,
-    utils::Verbosity verbosity)
+    const shared_ptr<PatternCollectionGenerator>& patterns)
     : Heuristic(
+          description,
+          verbosity,
           std::move(original_task),
           std::move(transformation_result),
-          cache_estimates,
-          description,
-          verbosity)
+          cache_estimates)
     , zero_one_pdbs(
           get_zero_one_pdbs_from_generator(transformed_task, patterns))
 {
 }
 
 ZeroOnePDBsHeuristic::ZeroOnePDBsHeuristic(
-    const std::shared_ptr<PatternCollectionGenerator>& patterns,
+    const std::string& name,
+    utils::Verbosity verbosity,
     SharedAbstractTask original_task,
     const std::shared_ptr<TaskTransformation>& transformation,
     bool cache_estimates,
-    const std::string& name,
-    utils::Verbosity verbosity)
+    const std::shared_ptr<PatternCollectionGenerator>& patterns)
     : ZeroOnePDBsHeuristic(
-          patterns,
+          name,
+          verbosity,
           original_task,
           transformation->transform(original_task),
           cache_estimates,
-          name,
-          verbosity)
+          patterns)
 {
 }
 

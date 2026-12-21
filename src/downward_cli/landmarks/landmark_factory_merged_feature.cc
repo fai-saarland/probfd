@@ -29,9 +29,9 @@ public:
         document_title("Merged Landmarks");
         document_synopsis(
             "Merges the landmarks and orderings from the parameter landmarks");
+        add_landmark_factory_options_to_feature(*this);
 
         add_list_option<shared_ptr<LandmarkFactory>>("lm_factories");
-        add_landmark_factory_options_to_feature(*this);
 
         document_note(
             "Precedence",
@@ -51,8 +51,8 @@ public:
     create_component(const Options& opts) const override
     {
         return make_shared_from_arg_tuples<LandmarkFactoryMerged>(
-            opts.get_list<shared_ptr<LandmarkFactory>>("lm_factories"),
-            get_landmark_factory_arguments_from_options(opts));
+            get_landmark_factory_arguments_from_options(opts),
+            opts.get_list<shared_ptr<LandmarkFactory>>("lm_factories"));
     }
 };
 } // namespace

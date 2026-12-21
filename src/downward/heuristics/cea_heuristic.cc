@@ -445,17 +445,17 @@ int ContextEnhancedAdditiveHeuristic::compute_heuristic(
 }
 
 ContextEnhancedAdditiveHeuristic::ContextEnhancedAdditiveHeuristic(
+    const string& description,
+    utils::Verbosity verbosity,
     SharedAbstractTask original_task,
     TaskTransformationResult transformation_result,
-    bool cache_estimates,
-    const string& description,
-    utils::Verbosity verbosity)
+    bool cache_estimates)
     : Heuristic(
+          description,
+          verbosity,
           std::move(original_task),
           std::move(transformation_result),
-          cache_estimates,
-          description,
-          verbosity)
+          cache_estimates)
     , min_action_cost(
           task_properties::get_min_operator_cost(
               get_operators(transformed_task),
@@ -488,17 +488,17 @@ ContextEnhancedAdditiveHeuristic::ContextEnhancedAdditiveHeuristic(
 }
 
 ContextEnhancedAdditiveHeuristic::ContextEnhancedAdditiveHeuristic(
+    const string& description,
+    utils::Verbosity verbosity,
     SharedAbstractTask original_task,
     const std::shared_ptr<TaskTransformation>& transformation,
-    bool cache_estimates,
-    const string& description,
-    utils::Verbosity verbosity)
+    bool cache_estimates)
     : ContextEnhancedAdditiveHeuristic(
+          description,
+          verbosity,
           original_task,
           transformation->transform(original_task),
-          cache_estimates,
-          description,
-          verbosity)
+          cache_estimates)
 {
 }
 

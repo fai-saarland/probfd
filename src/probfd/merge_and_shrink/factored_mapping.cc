@@ -45,7 +45,7 @@ void FactoredMapping::scale(int scale)
     }
 }
 
-FactoredMappingAtomic::FactoredMappingAtomic(int var_id, int domain_size)
+FactoredMappingAtomic::FactoredMappingAtomic(int domain_size, int var_id)
     : FactoredMapping(domain_size)
     , var_id(var_id)
 {

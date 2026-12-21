@@ -29,8 +29,8 @@ extern void add_merge_and_shrink_algorithm_options_to_feature(
 std::tuple<
     std::shared_ptr<probfd::merge_and_shrink::MergeStrategyFactory>,
     std::shared_ptr<probfd::merge_and_shrink::ShrinkStrategy>,
-    std::shared_ptr<probfd::merge_and_shrink::LabelReductionFactory>,
     std::shared_ptr<probfd::merge_and_shrink::PruneStrategy>,
+    std::shared_ptr<probfd::merge_and_shrink::LabelReductionFactory>,
     int,
     int,
     int,

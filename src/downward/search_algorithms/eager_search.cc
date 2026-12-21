@@ -20,18 +20,18 @@ using namespace std;
 
 namespace downward::eager_search {
 EagerSearch::EagerSearch(
-    unique_ptr<StateOpenList> open,
-    bool reopen_closed,
-    shared_ptr<Evaluator> f_eval,
-    vector<shared_ptr<Evaluator>> preferred,
-    shared_ptr<Evaluator> lazy_evaluator,
-    shared_ptr<PruningMethod> pruning,
     SharedAbstractTask task,
     OperatorCost cost_type,
     int bound,
     utils::FSeconds max_time,
     const string& description,
-    utils::Verbosity verbosity)
+    utils::Verbosity verbosity,
+    unique_ptr<StateOpenList> open,
+    bool reopen_closed,
+    shared_ptr<Evaluator> f_eval,
+    vector<shared_ptr<Evaluator>> preferred,
+    shared_ptr<Evaluator> lazy_evaluator,
+    shared_ptr<PruningMethod> pruning)
     : IterativeSearchAlgorithm(
           std::move(task),
           cost_type,

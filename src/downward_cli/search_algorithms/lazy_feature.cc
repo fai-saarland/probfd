@@ -73,18 +73,18 @@ public:
         }
 
         return std::make_unique<LazySearch>(
-            open_list_factory->create_object(task),
-            reopen_closed,
-            std::move(preferred),
-            randomize_successors,
-            preferred_successors_first,
-            rng,
             task,
             cost_type,
             bound,
             max_time,
             description,
-            verbosity);
+            verbosity,
+            open_list_factory->create_object(task),
+            reopen_closed,
+            std::move(preferred),
+            randomize_successors,
+            preferred_successors_first,
+            rng);
     }
 };
 

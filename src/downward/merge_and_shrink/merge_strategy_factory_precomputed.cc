@@ -10,8 +10,8 @@ using namespace std;
 
 namespace downward::merge_and_shrink {
 MergeStrategyFactoryPrecomputed::MergeStrategyFactoryPrecomputed(
-    const shared_ptr<MergeTreeFactory>& merge_tree,
-    utils::Verbosity verbosity)
+    utils::Verbosity verbosity,
+    const shared_ptr<MergeTreeFactory>& merge_tree)
     : MergeStrategyFactory(verbosity)
     , merge_tree_factory(merge_tree)
 {

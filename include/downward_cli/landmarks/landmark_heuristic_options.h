@@ -29,15 +29,15 @@ extern void add_landmark_heuristic_options_to_feature(
     const std::string& description);
 
 extern std::tuple<
-    std::shared_ptr<TaskTransformation>,
-    bool,
-    std::string,
-    utils::Verbosity,
     std::shared_ptr<downward::landmarks::LandmarkFactory>,
     bool,
     bool,
     bool,
-    bool>
+    bool,
+    std::shared_ptr<TaskTransformation>,
+    bool,
+    std::string,
+    utils::Verbosity>
 get_landmark_heuristic_arguments_from_options(
     const language::plugins::Options& opts);
 

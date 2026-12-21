@@ -97,8 +97,8 @@ public:
     explicit MergeAndShrinkHeuristicFactory(
         std::shared_ptr<MergeStrategyFactory> merge_strategy,
         std::shared_ptr<ShrinkStrategy> shrink_strategy,
-        std::shared_ptr<LabelReductionFactory> label_reduction_factory,
         std::shared_ptr<PruneStrategy> prune_strategy,
+        std::shared_ptr<LabelReductionFactory> label_reduction_factory,
         int max_states,
         int max_states_before_merge,
         int shrink_threshold_before_merge,
@@ -115,8 +115,8 @@ private:
 MergeAndShrinkHeuristicFactory::MergeAndShrinkHeuristicFactory(
     std::shared_ptr<MergeStrategyFactory> merge_strategy,
     std::shared_ptr<ShrinkStrategy> shrink_strategy,
-    std::shared_ptr<LabelReductionFactory> label_reduction_factory,
     std::shared_ptr<PruneStrategy> prune_strategy,
+    std::shared_ptr<LabelReductionFactory> label_reduction_factory,
     int max_states,
     int max_states_before_merge,
     int shrink_threshold_before_merge,

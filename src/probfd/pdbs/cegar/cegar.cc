@@ -157,9 +157,9 @@ CEGAR::PDBInfo::PDBInfo(
               timer.get_remaining_time()))
 {
     const NonOwningIncrementalPPDBEvaluator h(
-        previous.value_table,
         pdb->ranking_function,
-        add_var);
+        add_var,
+        previous.value_table);
 
     const StateRank abs_init = pdb->get_abstract_state(initial_state);
 

@@ -11,7 +11,7 @@ class PatternGeneratorGreedy : public PatternGenerator {
     PatternInformation compute_pattern(const SharedAbstractTask& task) override;
 
 public:
-    PatternGeneratorGreedy(int max_states, utils::Verbosity verbosity);
+    PatternGeneratorGreedy(utils::Verbosity verbosity, int max_states);
 };
 } // namespace downward::pdbs
 

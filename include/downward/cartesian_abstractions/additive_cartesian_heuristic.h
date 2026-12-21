@@ -22,32 +22,32 @@ protected:
 
 public:
     AdditiveCartesianHeuristic(
-        const std::vector<std::shared_ptr<SubtaskGenerator>>& subtasks,
-        int max_states,
-        int max_transitions,
-        utils::FSeconds max_time,
-        PickSplit pick,
-        bool use_general_costs,
-        utils::RandomNumberGenerator& rng,
+        const std::string& description,
+        utils::Verbosity verbosity,
         SharedAbstractTask original_task,
         TaskTransformationResult transformation_result,
         bool cache_estimates,
-        const std::string& description,
-        utils::Verbosity verbosity);
-
-    AdditiveCartesianHeuristic(
         const std::vector<std::shared_ptr<SubtaskGenerator>>& subtasks,
         int max_states,
         int max_transitions,
         utils::FSeconds max_time,
         PickSplit pick,
         bool use_general_costs,
-        utils::RandomNumberGenerator& rng,
+        utils::RandomNumberGenerator& rng);
+
+    AdditiveCartesianHeuristic(
+        const std::string& description,
+        utils::Verbosity verbosity,
         SharedAbstractTask original_task,
         const std::shared_ptr<TaskTransformation>& transformation,
         bool cache_estimates,
-        const std::string& description,
-        utils::Verbosity verbosity);
+        const std::vector<std::shared_ptr<SubtaskGenerator>>& subtasks,
+        int max_states,
+        int max_transitions,
+        utils::FSeconds max_time,
+        PickSplit pick,
+        bool use_general_costs,
+        utils::RandomNumberGenerator& rng);
 };
 } // namespace cartesian_abstractions
 

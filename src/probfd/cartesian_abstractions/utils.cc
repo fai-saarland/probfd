@@ -24,13 +24,13 @@ create_additive_heuristic(const SharedProbabilisticTask& task)
 {
     auto det = tasks::create_determinization_task(task);
     return std::make_unique<additive_heuristic::AdditiveHeuristic>(
+        "",
+        utils::Verbosity::SILENT,
         det,
         det,
         std::make_shared<IdentityStateMapping>(),
         std::make_shared<IdentityOperatorMapping>(),
-        false,
-        "",
-        utils::Verbosity::SILENT);
+        false);
 }
 
 static bool operator_applicable(

@@ -13,8 +13,8 @@ class LandmarkFactoryRpgExhaust : public LandmarkFactoryRelaxation {
 
 public:
     explicit LandmarkFactoryRpgExhaust(
-        bool use_unary_relaxation,
-        utils::Verbosity verbosity);
+        utils::Verbosity verbosity,
+        bool use_unary_relaxation);
 
     bool supports_conditional_effects() const override;
 };

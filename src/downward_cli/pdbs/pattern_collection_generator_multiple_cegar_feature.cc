@@ -37,9 +37,9 @@ public:
             "restricted to a single goal variable. See below for descriptions "
             "of "
             "the algorithms.");
+        add_multiple_options_to_feature(*this);
 
         add_cegar_wildcard_option_to_feature(*this);
-        add_multiple_options_to_feature(*this);
 
         add_cegar_implementation_notes_to_feature(*this);
         add_multiple_algorithm_implementation_notes_to_feature(*this);
@@ -50,8 +50,8 @@ public:
     {
         return make_shared_from_arg_tuples<
             PatternCollectionGeneratorMultipleCegar>(
-            get_cegar_wildcard_arguments_from_options(opts),
-            get_multiple_arguments_from_options(opts));
+            get_multiple_arguments_from_options(opts),
+            get_cegar_wildcard_arguments_from_options(opts));
     }
 };
 } // namespace

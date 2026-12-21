@@ -65,15 +65,15 @@ public:
         }
 
         return std::make_unique<EnforcedHillClimbingSearch>(
-            h_factory->create_object(task),
-            preferred_usage,
-            std::move(preferred),
             task,
             cost_type,
             bound,
             max_time,
             description,
-            verbosity);
+            verbosity,
+            h_factory->create_object(task),
+            preferred_usage,
+            std::move(preferred));
     }
 };
 

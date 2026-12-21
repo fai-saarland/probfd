@@ -50,6 +50,7 @@ public:
                 "57-65",
                 "AAAI Press",
                 "2020"));
+        add_pruning_options_to_feature(*this);
 
         add_option<bool>(
             "use_sibling_shortcut",
@@ -62,16 +63,15 @@ public:
             "the goal atoms. All strategies use the fast_downward strategy for "
             "breaking ties.",
             "quick_skip");
-        add_pruning_options_to_feature(*this);
     }
 
     shared_ptr<downward::PruningMethod>
     create_component(const Options& opts) const override
     {
         return make_shared_from_arg_tuples<StubbornSetsAtomCentric>(
+            get_pruning_arguments_from_options(opts),
             opts.get<bool>("use_sibling_shortcut"),
-            opts.get<AtomSelectionStrategy>("atom_selection_strategy"),
-            get_pruning_arguments_from_options(opts));
+            opts.get<AtomSelectionStrategy>("atom_selection_strategy"));
     }
 };
 } // namespace

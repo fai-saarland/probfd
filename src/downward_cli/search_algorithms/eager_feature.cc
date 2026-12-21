@@ -69,18 +69,18 @@ public:
         }
 
         return std::make_unique<EagerSearch>(
-            open_list_factory->create_object(task),
-            reopen_closed,
-            f_eval_factory ? f_eval_factory->create_object(task) : nullptr,
-            std::move(preferred),
-            nullptr,
-            pruning,
             task,
             cost_type,
             bound,
             max_time,
             description,
-            verbosity);
+            verbosity,
+            open_list_factory->create_object(task),
+            reopen_closed,
+            f_eval_factory ? f_eval_factory->create_object(task) : nullptr,
+            std::move(preferred),
+            nullptr,
+            pruning);
     }
 };
 

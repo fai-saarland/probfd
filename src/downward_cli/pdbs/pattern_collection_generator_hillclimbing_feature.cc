@@ -73,8 +73,8 @@ public:
             "described "
             "in the following paper:" +
             paper_references());
-        add_hillclimbing_options_to_feature(*this);
         add_generator_options_to_feature(*this);
+        add_hillclimbing_options_to_feature(*this);
     }
 
     shared_ptr<PatternCollectionGenerator>
@@ -82,8 +82,8 @@ public:
     {
         return make_shared_from_arg_tuples<
             PatternCollectionGeneratorHillclimbing>(
-            get_hillclimbing_arguments_from_options(opts),
-            get_generator_arguments_from_options(opts));
+            get_generator_arguments_from_options(opts),
+            get_hillclimbing_arguments_from_options(opts));
     }
 };
 } // namespace

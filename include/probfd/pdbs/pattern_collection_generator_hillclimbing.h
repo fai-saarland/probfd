@@ -66,17 +66,17 @@ class PatternCollectionGeneratorHillclimbing final
 
 public:
     explicit PatternCollectionGeneratorHillclimbing(
+        downward::utils::Verbosity verbosity,
         std::shared_ptr<PatternCollectionGenerator> initial_generator,
         std::shared_ptr<SubCollectionFinderFactory>
             subcollection_finder_factory,
         int pdb_max_size,
         int collection_max_size,
+        int search_space_max_size,
         int num_samples,
         int min_improvement,
         downward::utils::FSeconds max_time,
-        int search_space_max_size,
-        std::shared_ptr<downward::utils::RandomNumberGenerator> rng,
-        downward::utils::Verbosity verbosity);
+        std::shared_ptr<downward::utils::RandomNumberGenerator> rng);
 
     ~PatternCollectionGeneratorHillclimbing() override;
 

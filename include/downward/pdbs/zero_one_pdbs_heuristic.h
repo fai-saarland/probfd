@@ -17,20 +17,20 @@ protected:
 
 public:
     ZeroOnePDBsHeuristic(
-        const std::shared_ptr<PatternCollectionGenerator>& patterns,
+        const std::string& name,
+        utils::Verbosity verbosity,
         SharedAbstractTask original_task,
         TaskTransformationResult transformation_result,
         bool cache_estimates,
-        const std::string& name,
-        utils::Verbosity verbosity);
+        const std::shared_ptr<PatternCollectionGenerator>& patterns);
 
     ZeroOnePDBsHeuristic(
-        const std::shared_ptr<PatternCollectionGenerator>& patterns,
+        const std::string& name,
+        utils::Verbosity verbosity,
         SharedAbstractTask original_task,
         const std::shared_ptr<TaskTransformation>& transformation,
         bool cache_estimates,
-        const std::string& name,
-        utils::Verbosity verbosity);
+        const std::shared_ptr<PatternCollectionGenerator>& patterns);
 };
 } // namespace pdbs
 

@@ -51,11 +51,11 @@ public:
     create_component(const Options& opts) const override
     {
         return make_shared_from_arg_tuples<PatternCollectionGeneratorClassical>(
+            get_log_arguments_from_options(opts),
             opts.get<std::shared_ptr<::pdbs::PatternCollectionGenerator>>(
                 "generator"),
             opts.get<std::shared_ptr<SubCollectionFinderFactory>>(
-                "subcollection_finder_factory"),
-            get_log_arguments_from_options(opts));
+                "subcollection_finder_factory"));
     }
 };
 } // namespace

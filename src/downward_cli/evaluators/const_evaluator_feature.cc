@@ -31,9 +31,9 @@ class ConstEvaluatorFactory : public TaskDependentFactory<Evaluator> {
 
 public:
     ConstEvaluatorFactory(
+        int value,
         std::string description,
-        Verbosity verbosity,
-        int value)
+        Verbosity verbosity)
         : description(std::move(description))
         , verbosity(verbosity)
         , value(value)
@@ -43,7 +43,7 @@ public:
 
     unique_ptr<Evaluator> create_object(const SharedAbstractTask&) override
     {
-        return std::make_unique<ConstEvaluator>(value, description, verbosity);
+        return std::make_unique<ConstEvaluator>(description, verbosity, value);
     }
 };
 
@@ -65,8 +65,8 @@ public:
     create_component(const Options& opts) const override
     {
         return make_shared_from_arg_tuples<ConstEvaluatorFactory>(
-            get_evaluator_arguments_from_options(opts),
-            opts.get<int>("value"));
+            opts.get<int>("value"),
+            get_evaluator_arguments_from_options(opts));
     }
 };
 } // namespace

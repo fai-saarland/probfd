@@ -41,23 +41,12 @@ class DFHSSolver : public MDPHeuristicSearch<Bisimulation, Fret> {
     const bool cutoff_inconsistent_;
     const bool labeling_;
 
-public:
-    template <typename... Args>
-    DFHSSolver(
-        std::string variant_name,
+    static void check_arguments(
         bool fwup,
         BacktrackingUpdateType bwup,
         bool cutoff_tip,
         bool cutoff_inconsistent,
-        bool labeling,
-        Args&&... args)
-        : MDPHeuristicSearch<Bisimulation, Fret>(std::forward<Args>(args)...)
-        , name_(std::move(variant_name))
-        , forward_updates_(fwup)
-        , backward_updates_(bwup)
-        , cutoff_tip_states_(cutoff_tip)
-        , cutoff_inconsistent_(cutoff_inconsistent)
-        , labeling_(labeling)
+        bool labeling)
     {
         using enum BacktrackingUpdateType;
 
@@ -78,6 +67,59 @@ public:
                     "backward_updates must be enabled!");
             }
         }
+    }
+
+public:
+    DFHSSolver(
+        value_t convergence_epsilon,
+        bool dual_bounds,
+        std::shared_ptr<PolicyPickerType<Bisimulation, Fret>> policy,
+        std::string variant_name,
+        bool fwup,
+        BacktrackingUpdateType bwup,
+        bool cutoff_tip,
+        bool cutoff_inconsistent,
+        bool labeling)
+        requires(!Fret)
+        : MDPHeuristicSearch<Bisimulation, Fret>(
+              convergence_epsilon,
+              dual_bounds,
+              std::move(policy))
+        , name_(std::move(variant_name))
+        , forward_updates_(fwup)
+        , backward_updates_(bwup)
+        , cutoff_tip_states_(cutoff_tip)
+        , cutoff_inconsistent_(cutoff_inconsistent)
+        , labeling_(labeling)
+    {
+        check_arguments(fwup, bwup, cutoff_tip, cutoff_inconsistent, labeling);
+    }
+
+    DFHSSolver(
+        value_t convergence_epsilon,
+        bool dual_bounds,
+        std::shared_ptr<PolicyPickerType<Bisimulation, Fret>> policy,
+        bool fret_on_policy,
+        std::string variant_name,
+        bool fwup,
+        BacktrackingUpdateType bwup,
+        bool cutoff_tip,
+        bool cutoff_inconsistent,
+        bool labeling)
+        requires Fret
+        : MDPHeuristicSearch<Bisimulation, Fret>(
+              convergence_epsilon,
+              dual_bounds,
+              std::move(policy),
+              fret_on_policy)
+        , name_(std::move(variant_name))
+        , forward_updates_(fwup)
+        , backward_updates_(bwup)
+        , cutoff_tip_states_(cutoff_tip)
+        , cutoff_inconsistent_(cutoff_inconsistent)
+        , labeling_(labeling)
+    {
+        check_arguments(fwup, bwup, cutoff_tip, cutoff_inconsistent, labeling);
     }
 
     std::string get_heuristic_search_name() const override { return name_; }
@@ -134,13 +176,13 @@ protected:
     {
         return make_shared_from_arg_tuples<MDPSolver>(
             make_shared_from_arg_tuples<DFHSSolver<Bisimulation, Fret>>(
+                get_mdp_hs_args_from_options<Bisimulation, Fret>(options),
                 "dfhs",
                 options.get<bool>("fwup"),
                 options.get<BacktrackingUpdateType>("bwup"),
                 options.get<bool>("cutoff_tip"),
                 options.get<bool>("cutoff_inconsistent"),
-                options.get<bool>("labeling"),
-                get_mdp_hs_args_from_options<Bisimulation, Fret>(options)),
+                options.get<bool>("labeling")),
             get_base_solver_args_no_algorithm_from_options(options));
     }
 };
@@ -163,13 +205,13 @@ public:
     {
         return make_shared_from_arg_tuples<MDPSolver>(
             make_shared_from_arg_tuples<DFHSSolver<Bisimulation, Fret>>(
+                get_mdp_hs_args_from_options<Bisimulation, Fret>(options),
                 "ilao",
                 false,
                 BacktrackingUpdateType::SINGLE,
                 true,
                 false,
-                false,
-                get_mdp_hs_args_from_options<Bisimulation, Fret>(options)),
+                false),
             get_base_solver_args_no_algorithm_from_options(options));
     }
 };
@@ -192,13 +234,13 @@ public:
     {
         return make_shared_from_arg_tuples<MDPSolver>(
             make_shared_from_arg_tuples<DFHSSolver<Bisimulation, Fret>>(
+                get_mdp_hs_args_from_options<Bisimulation, Fret>(options),
                 "lilao",
                 false,
                 BacktrackingUpdateType::SINGLE,
                 true,
                 false,
-                true,
-                get_mdp_hs_args_from_options<Bisimulation, Fret>(options)),
+                true),
             get_base_solver_args_no_algorithm_from_options(options));
     }
 };
@@ -221,13 +263,13 @@ public:
     {
         return make_shared_from_arg_tuples<MDPSolver>(
             make_shared_from_arg_tuples<DFHSSolver<Bisimulation, Fret>>(
+                get_mdp_hs_args_from_options<Bisimulation, Fret>(options),
                 "hdp",
                 true,
                 BacktrackingUpdateType::ON_DEMAND,
                 false,
                 true,
-                false,
-                get_mdp_hs_args_from_options<Bisimulation, Fret>(options)),
+                false),
             get_base_solver_args_no_algorithm_from_options(options));
     }
 };

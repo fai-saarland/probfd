@@ -13,9 +13,9 @@ protected:
 
 public:
     ConstEvaluator(
-        int value,
         const std::string& description,
-        utils::Verbosity verbosity);
+        utils::Verbosity verbosity,
+        int value);
     virtual void get_path_dependent_evaluators(std::set<Evaluator*>&) override
     {
     }

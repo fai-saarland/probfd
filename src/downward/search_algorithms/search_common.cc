@@ -33,21 +33,21 @@ unique_ptr<OpenList<T>> create_alternation_open_list_aux(
 {
     if (evals.size() == 1 && !preferred_evaluators) {
         return make_unique<standard_scalar_open_list::BestFirstOpenList<T>>(
-            evals[0],
-            false);
+            false,
+            evals[0]);
     } else {
         vector<unique_ptr<OpenList<T>>> sublists;
         for (const auto& eval : evals) {
             sublists.emplace_back(
                 make_unique<standard_scalar_open_list::BestFirstOpenList<T>>(
-                    eval,
-                    false));
+                    false,
+                    eval));
             if (preferred_evaluators) {
                 sublists.emplace_back(
                     make_unique<
                         standard_scalar_open_list::BestFirstOpenList<T>>(
-                        eval,
-                        true));
+                        true,
+                        eval));
             }
         }
         return make_unique<alternation_open_list::AlternationOpenList<T>>(
@@ -78,15 +78,15 @@ unique_ptr<Evaluator> create_wastar_eval(
         w_h_eval = h_eval;
     } else {
         w_h_eval = make_shared<WeightedEval>(
-            h_eval,
-            weight,
             "wastar.w_h_eval",
-            verbosity);
+            verbosity,
+            h_eval,
+            weight);
     }
     return std::make_unique<SumEval>(
-        vector<shared_ptr<Evaluator>>({std::move(g_eval), w_h_eval}),
         "wastar.eval",
-        verbosity);
+        verbosity,
+        vector<shared_ptr<Evaluator>>({std::move(g_eval), w_h_eval}));
 }
 
 template <typename T>
@@ -170,16 +170,16 @@ create_astar_open_list_and_f_eval(
 {
     shared_ptr<GEval> g = make_shared<GEval>("astar.g_eval", verbosity);
     shared_ptr<Evaluator> f = make_shared<SumEval>(
-        vector<shared_ptr<Evaluator>>({g, h_eval}),
         "astar.f_eval",
-        verbosity);
+        verbosity,
+        vector<shared_ptr<Evaluator>>({g, h_eval}));
     vector<shared_ptr<Evaluator>> evals = {f, h_eval};
 
     return {
         make_unique<
             tiebreaking_open_list::TieBreakingOpenList<StateOpenListEntry>>(
-            evals,
             false,
+            evals,
             false),
         f};
 }

@@ -42,13 +42,13 @@ class OperatorCountingHeuristicFactory
 
 public:
     OperatorCountingHeuristicFactory(
+        std::vector<std::shared_ptr<ConstraintGenerator>> constraint_generators,
+        bool use_integer_operator_counts,
+        lp::LPSolverType lp_solver,
         shared_ptr<TaskTransformation> transformation,
         bool cache_estimates,
         string description,
-        utils::Verbosity verbosity,
-        std::vector<std::shared_ptr<ConstraintGenerator>> constraint_generators,
-        bool use_integer_operator_counts,
-        lp::LPSolverType lp_solver)
+        utils::Verbosity verbosity)
         : transformation(std::move(transformation))
         , cache_estimates(cache_estimates)
         , description(std::move(description))
@@ -66,14 +66,14 @@ public:
     {
         auto transformation_result = transformation->transform(task);
         return std::make_unique<OperatorCountingHeuristic>(
-            constraint_generators,
-            use_integer_operator_counts,
-            lp_solver,
+            description,
+            verbosity,
             task,
             std::move(transformation_result),
             cache_estimates,
-            description,
-            verbosity);
+            constraint_generators,
+            use_integer_operator_counts,
+            lp_solver);
     }
 };
 
@@ -152,11 +152,11 @@ public:
     create_component(const Options& opts) const override
     {
         return make_shared_from_arg_tuples<OperatorCountingHeuristicFactory>(
-            get_heuristic_arguments_from_options(opts),
             opts.get_list<shared_ptr<ConstraintGenerator>>(
                 "constraint_generators"),
             opts.get<bool>("use_integer_operator_counts"),
-            get_lp_solver_arguments_from_options(opts));
+            get_lp_solver_arguments_from_options(opts),
+            get_heuristic_arguments_from_options(opts));
     }
 };
 } // namespace

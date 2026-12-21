@@ -43,6 +43,7 @@ public:
             get_rovner_et_al_reference());
 
         // TODO: these options could be move to the base class; see issue1022.
+        add_generator_options_to_feature(*this);
         add_option<int>(
             "max_pdb_size",
             "maximum number of states per pattern database (ignored for the "
@@ -66,7 +67,6 @@ public:
             "infinity");
         add_cegar_wildcard_option_to_feature(*this);
         add_rng_options_to_feature(*this);
-        add_generator_options_to_feature(*this);
 
         add_cegar_implementation_notes_to_feature(*this);
     }
@@ -76,12 +76,12 @@ public:
     {
         return make_shared_from_arg_tuples<
             PatternCollectionGeneratorDisjointCegar>(
+            get_generator_arguments_from_options(opts),
             opts.get<int>("max_pdb_size"),
             opts.get<int>("max_collection_size"),
             opts.get<FSeconds>("max_time"),
             get_cegar_wildcard_arguments_from_options(opts),
-            get_rng_arguments_from_options(opts),
-            get_generator_arguments_from_options(opts));
+            get_rng_arguments_from_options(opts));
     }
 };
 } // namespace

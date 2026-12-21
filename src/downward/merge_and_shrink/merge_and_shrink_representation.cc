@@ -30,8 +30,8 @@ int MergeAndShrinkRepresentation::get_domain_size() const
 }
 
 MergeAndShrinkRepresentationLeaf::MergeAndShrinkRepresentationLeaf(
-    int var_id,
-    int domain_size)
+    int domain_size,
+    int var_id)
     : MergeAndShrinkRepresentation(domain_size)
     , var_id(var_id)
     , lookup_table(domain_size)

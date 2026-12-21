@@ -36,9 +36,9 @@ protected:
 
 public:
     TieBreakingOpenList(
+        bool pref_only,
         const std::vector<std::shared_ptr<Evaluator>>& evals,
-        bool unsafe_pruning,
-        bool pref_only);
+        bool unsafe_pruning);
 
     virtual Entry remove_min() override;
     virtual bool empty() const override;
@@ -52,9 +52,9 @@ public:
 
 template <class Entry>
 TieBreakingOpenList<Entry>::TieBreakingOpenList(
+    bool pref_only,
     const std::vector<std::shared_ptr<Evaluator>>& evals,
-    bool unsafe_pruning,
-    bool pref_only)
+    bool unsafe_pruning)
     : OpenList<Entry>(pref_only)
     , size(0)
     , evaluators(evals)
@@ -170,9 +170,9 @@ public:
     create_object(const SharedAbstractTask&) override
     {
         return std::make_unique<TieBreakingOpenList<T>>(
+            pref_only,
             evals,
-            unsafe_pruning,
-            pref_only);
+            unsafe_pruning);
     }
 };
 } // namespace downward::tiebreaking_open_list

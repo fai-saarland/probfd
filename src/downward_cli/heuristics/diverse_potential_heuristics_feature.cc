@@ -45,14 +45,14 @@ class DiversePotentialMaxHeuristicFactory
 
 public:
     DiversePotentialMaxHeuristicFactory(
-        shared_ptr<TaskTransformation> transformation,
-        bool cache_estimates,
-        string description,
-        utils::Verbosity verbosity,
         int num_samples,
         int max_num_heuristics,
         double max_potential,
         lp::LPSolverType lp_solver,
+        shared_ptr<TaskTransformation> transformation,
+        bool cache_estimates,
+        string description,
+        utils::Verbosity verbosity,
         std::shared_ptr<RandomNumberGenerator> rng)
         : transformation(std::move(transformation))
         , cache_estimates(cache_estimates)
@@ -86,12 +86,12 @@ public:
         auto functions = dph.find_functions();
 
         return std::make_unique<PotentialMaxHeuristic>(
-            std::move(functions),
+            description,
+            verbosity,
             task,
             std::move(transformation_result),
             cache_estimates,
-            description,
-            verbosity);
+            std::move(functions));
     }
 };
 
@@ -120,14 +120,14 @@ public:
     create_component(const Options& opts) const override
     {
         return make_shared_from_arg_tuples<DiversePotentialMaxHeuristicFactory>(
-            opts.get<shared_ptr<TaskTransformation>>("transform"),
-            opts.get<bool>("cache_estimates"),
-            opts.get<string>("description"),
-            opts.get<Verbosity>("verbosity"),
             opts.get<int>("num_samples"),
             opts.get<int>("max_num_heuristics"),
             opts.get<double>("max_potential"),
             opts.get<lp::LPSolverType>("lpsolver"),
+            opts.get<shared_ptr<TaskTransformation>>("transform"),
+            opts.get<bool>("cache_estimates"),
+            opts.get<string>("description"),
+            opts.get<Verbosity>("verbosity"),
             get_rng_arguments_from_options(opts));
     }
 };

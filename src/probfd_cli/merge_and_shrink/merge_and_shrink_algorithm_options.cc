@@ -67,8 +67,8 @@ void add_merge_and_shrink_algorithm_options_to_feature(Feature& feature)
 tuple<
     shared_ptr<MergeStrategyFactory>,
     shared_ptr<ShrinkStrategy>,
-    shared_ptr<LabelReductionFactory>,
     shared_ptr<PruneStrategy>,
+    shared_ptr<LabelReductionFactory>,
     int,
     int,
     int,
@@ -79,10 +79,10 @@ get_merge_and_shrink_algorithm_arguments_from_options(const Options& opts)
         make_tuple(
             opts.get<shared_ptr<MergeStrategyFactory>>("merge_strategy"),
             opts.get<shared_ptr<ShrinkStrategy>>("shrink_strategy"),
+            opts.get<shared_ptr<PruneStrategy>>("prune_strategy"),
             opts.get<shared_ptr<LabelReductionFactory>>(
                 "label_reduction",
-                nullptr),
-            opts.get<shared_ptr<PruneStrategy>>("prune_strategy")),
+                nullptr)),
         get_transition_system_size_limit_arguments_from_options(opts),
         make_tuple(opts.get<downward::utils::FSeconds>("main_loop_max_time")));
 }

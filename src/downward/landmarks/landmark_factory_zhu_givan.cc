@@ -20,8 +20,8 @@ using namespace std;
 
 namespace downward::landmarks {
 LandmarkFactoryZhuGivan::LandmarkFactoryZhuGivan(
-    bool use_orders,
-    utils::Verbosity verbosity)
+    utils::Verbosity verbosity,
+    bool use_orders)
     : LandmarkFactoryRelaxation(verbosity)
     , use_orders(use_orders)
 {

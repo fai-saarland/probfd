@@ -66,18 +66,18 @@ public:
                                    : nullptr;
 
         return std::make_unique<EagerSearch>(
-            std::move(open_list),
-            true,
-            std::move(f_eval),
-            vector<shared_ptr<Evaluator>>{},
-            std::move(lazy_evaluator),
-            pruning,
             task,
             cost_type,
             bound,
             max_time,
             description,
-            verbosity);
+            verbosity,
+            std::move(open_list),
+            true,
+            std::move(f_eval),
+            vector<shared_ptr<Evaluator>>{},
+            std::move(lazy_evaluator),
+            pruning);
     }
 };
 

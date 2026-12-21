@@ -101,18 +101,18 @@ public:
             verbosity);
 
         return std::make_unique<LazySearch>(
-            std::move(open_list),
-            reopen_closed,
-            std::move(preferred),
-            randomize_successors,
-            preferred_successors_first,
-            rng,
             task,
             cost_type,
             bound,
             max_time,
             description,
-            verbosity);
+            verbosity,
+            std::move(open_list),
+            reopen_closed,
+            std::move(preferred),
+            randomize_successors,
+            preferred_successors_first,
+            rng);
     }
 };
 

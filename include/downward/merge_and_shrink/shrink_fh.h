@@ -45,9 +45,9 @@ protected:
 
 public:
     ShrinkFH(
+        std::shared_ptr<utils::RandomNumberGenerator> rng,
         HighLow shrink_f,
-        HighLow shrink_h,
-        std::shared_ptr<utils::RandomNumberGenerator> rng);
+        HighLow shrink_h);
 
     virtual bool requires_init_distances() const override
     {

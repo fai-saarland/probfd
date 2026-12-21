@@ -31,11 +31,11 @@ class ZOPDBsHeuristicFactory : public TaskDependentFactory<Evaluator> {
 
 public:
     ZOPDBsHeuristicFactory(
+        std::shared_ptr<PatternCollectionGenerator> generator,
         shared_ptr<TaskTransformation> transformation,
         bool cache_estimates,
         string description,
-        utils::Verbosity verbosity,
-        std::shared_ptr<PatternCollectionGenerator> generator)
+        utils::Verbosity verbosity)
         : transformation(std::move(transformation))
         , cache_estimates(cache_estimates)
         , description(std::move(description))
@@ -49,12 +49,12 @@ public:
         auto transformation_result = transformation->transform(task);
 
         return std::make_unique<ZeroOnePDBsHeuristic>(
-            std::move(generator),
+            description,
+            verbosity,
             task,
             std::move(transformation_result),
             cache_estimates,
-            description,
-            verbosity);
+            std::move(generator));
     }
 };
 
@@ -103,8 +103,8 @@ public:
     create_component(const Options& opts) const override
     {
         return make_shared_from_arg_tuples<ZOPDBsHeuristicFactory>(
-            get_heuristic_arguments_from_options(opts),
-            opts.get<shared_ptr<PatternCollectionGenerator>>("patterns"));
+            opts.get<shared_ptr<PatternCollectionGenerator>>("patterns"),
+            get_heuristic_arguments_from_options(opts));
     }
 };
 } // namespace

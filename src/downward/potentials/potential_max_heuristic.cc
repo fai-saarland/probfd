@@ -11,59 +11,59 @@ using namespace std;
 namespace downward::potentials {
 
 PotentialMaxHeuristic::PotentialMaxHeuristic(
-    vector<FactPotentialFunction>&& functions,
+    const string& description,
+    utils::Verbosity verbosity,
     SharedAbstractTask original_task,
     const shared_ptr<TaskTransformation>& transformation,
     bool cache_estimates,
-    const string& description,
-    utils::Verbosity verbosity)
+    vector<FactPotentialFunction>&& functions)
     : PotentialMaxHeuristic(
-          std::move(functions),
+          description,
+          verbosity,
           original_task,
           transformation->transform(original_task),
           cache_estimates,
-          description,
-          verbosity)
+          std::move(functions))
 {
 }
 
 PotentialMaxHeuristic::PotentialMaxHeuristic(
-    std::vector<FactPotentialFunction>&& functions,
+    const std::string& description,
+    utils::Verbosity verbosity,
     SharedAbstractTask original_task,
     TaskTransformationResult transformation_result,
     bool cache_estimates,
-    const std::string& description,
-    utils::Verbosity verbosity)
+    std::vector<FactPotentialFunction>&& functions)
     : PotentialMaxHeuristic(
-          std::move(functions),
+          description,
+          verbosity,
           std::move(original_task),
           std::move(transformation_result.transformed_task),
           std::move(transformation_result.state_mapping),
           std::move(transformation_result.inv_operator_mapping),
           cache_estimates,
-          description,
-          verbosity)
+          std::move(functions))
 
 {
 }
 
 PotentialMaxHeuristic::PotentialMaxHeuristic(
-    std::vector<FactPotentialFunction>&& functions,
+    const std::string& description,
+    utils::Verbosity verbosity,
     SharedAbstractTask original_task,
     SharedAbstractTask transformed_task,
     std::shared_ptr<StateMapping> state_mapping,
     std::shared_ptr<InverseOperatorMapping> inv_operator_mapping,
     bool cache_estimates,
-    const std::string& description,
-    utils::Verbosity verbosity)
+    std::vector<FactPotentialFunction>&& functions)
     : Heuristic(
+          description,
+          verbosity,
           std::move(original_task),
           std::move(transformed_task),
           std::move(state_mapping),
           std::move(inv_operator_mapping),
-          cache_estimates,
-          description,
-          verbosity)
+          cache_estimates)
     , functions(std::move(functions))
 {
 }

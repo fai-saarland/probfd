@@ -48,9 +48,9 @@ class PatternCollectionGeneratorSystematic : public PatternCollectionGenerator {
 
 public:
     PatternCollectionGeneratorSystematic(
+        utils::Verbosity verbosity,
         int pattern_max_size,
-        bool only_interesting_patterns,
-        utils::Verbosity verbosity);
+        bool only_interesting_patterns);
 };
 } // namespace downward::pdbs
 

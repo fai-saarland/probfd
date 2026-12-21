@@ -36,6 +36,7 @@ public:
         document_synopsis(
             "The landmark generation method introduced by "
             "Keyder, Richter & Helmert (ECAI 2010).");
+        add_landmark_factory_options_to_feature(*this);
 
         add_option<int>(
             "m",
@@ -49,7 +50,6 @@ public:
             "keep conjunctive landmarks",
             "true");
         add_use_orders_option_to_feature(*this);
-        add_landmark_factory_options_to_feature(*this);
 
         document_language_support(
             "conditional_effects",
@@ -60,12 +60,12 @@ public:
     create_component(const Options& opts) const override
     {
         return make_shared_from_arg_tuples<LandmarkFactoryHM>(
+            get_landmark_factory_arguments_from_options(opts),
+            opts.get<int>("m"),
             opts.get<std::shared_ptr<TaskDependentFactory<MutexInformation>>>(
                 "mutexes"),
-            opts.get<int>("m"),
             opts.get<bool>("conjunctive_landmarks"),
-            get_use_orders_arguments_from_options(opts),
-            get_landmark_factory_arguments_from_options(opts));
+            get_use_orders_arguments_from_options(opts));
     }
 };
 } // namespace

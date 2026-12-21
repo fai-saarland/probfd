@@ -31,11 +31,11 @@ class PDBHeuristicFactory : public TaskDependentFactory<Evaluator> {
 
 public:
     PDBHeuristicFactory(
+        std::shared_ptr<PatternGenerator> generator,
         shared_ptr<TaskTransformation> transformation,
         bool cache_estimates,
         string description,
-        utils::Verbosity verbosity,
-        std::shared_ptr<PatternGenerator> generator)
+        utils::Verbosity verbosity)
         : transformation(std::move(transformation))
         , cache_estimates(cache_estimates)
         , description(std::move(description))
@@ -49,12 +49,12 @@ public:
         auto transformation_result = transformation->transform(task);
 
         return std::make_unique<PDBHeuristic>(
-            std::move(generator),
+            description,
+            verbosity,
             task,
             std::move(transformation_result),
             cache_estimates,
-            description,
-            verbosity);
+            std::move(generator));
     }
 };
 
@@ -88,8 +88,8 @@ public:
     create_component(const Options& opts) const override
     {
         return make_shared_from_arg_tuples<PDBHeuristicFactory>(
-            get_heuristic_arguments_from_options(opts),
-            opts.get<shared_ptr<PatternGenerator>>("pattern"));
+            opts.get<shared_ptr<PatternGenerator>>("pattern"),
+            get_heuristic_arguments_from_options(opts));
     }
 };
 } // namespace

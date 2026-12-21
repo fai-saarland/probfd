@@ -201,11 +201,11 @@ class LandmarkFactoryHM : public LandmarkFactory {
 
 public:
     LandmarkFactoryHM(
-        std::shared_ptr<TaskDependentFactory<MutexInformation>> mutex_factory,
+        utils::Verbosity verbosity,
         int m,
+        std::shared_ptr<TaskDependentFactory<MutexInformation>> mutex_factory,
         bool conjunctive_landmarks,
-        bool use_orders,
-        utils::Verbosity verbosity);
+        bool use_orders);
 
     virtual bool supports_conditional_effects() const override;
 };

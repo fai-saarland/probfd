@@ -26,12 +26,12 @@ class PatternCollectionGeneratorDisjointCegar
 
 public:
     PatternCollectionGeneratorDisjointCegar(
+        utils::Verbosity verbosity,
         int max_pdb_size,
         int max_collection_size,
         utils::FSeconds max_time,
         bool use_wildcard_plans,
-        std::shared_ptr<utils::RandomNumberGenerator> rng,
-        utils::Verbosity verbosity);
+        std::shared_ptr<utils::RandomNumberGenerator> rng);
 };
 } // namespace downward::pdbs
 

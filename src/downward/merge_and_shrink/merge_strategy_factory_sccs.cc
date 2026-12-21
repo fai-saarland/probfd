@@ -34,9 +34,9 @@ compare_sccs_decreasing(const vector<int>& lhs, const vector<int>& rhs)
 }
 
 MergeStrategyFactorySCCs::MergeStrategyFactorySCCs(
+    utils::Verbosity verbosity,
     const OrderOfSCCs& order_of_sccs,
-    const shared_ptr<MergeSelector>& merge_selector,
-    utils::Verbosity verbosity)
+    const shared_ptr<MergeSelector>& merge_selector)
     : MergeStrategyFactory(verbosity)
     , order_of_sccs(order_of_sccs)
     , merge_selector(merge_selector)

@@ -48,6 +48,7 @@ class PatternCollectionGeneratorMultiple
 
 public:
     explicit PatternCollectionGeneratorMultiple(
+        downward::utils::Verbosity verbosity,
         int max_pdb_size,
         int max_collection_size,
         downward::utils::FSeconds pattern_generation_max_time,
@@ -57,8 +58,7 @@ public:
         bool enable_blacklist_on_stagnation,
         bool use_saturated_costs,
         std::shared_ptr<downward::utils::RandomNumberGenerator> rng,
-        std::string implementation_name,
-        downward::utils::Verbosity verbosity);
+        std::string implementation_name);
 
     PatternCollectionInformation
     generate(const SharedProbabilisticTask& task) override;

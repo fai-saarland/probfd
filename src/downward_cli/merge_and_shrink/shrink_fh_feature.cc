@@ -40,6 +40,7 @@ public:
                 "176-183",
                 "AAAI Press",
                 "2007"));
+        add_shrink_bucket_options_to_feature(*this);
 
         add_option<ShrinkFH::HighLow>(
             "shrink_f",
@@ -49,7 +50,6 @@ public:
             "shrink_h",
             "in which direction the h based shrink priority is ordered",
             "low");
-        add_shrink_bucket_options_to_feature(*this);
 
         document_note(
             "Note",
@@ -88,9 +88,9 @@ public:
     create_component(const Options& opts) const override
     {
         return make_shared_from_arg_tuples<ShrinkFH>(
+            get_shrink_bucket_arguments_from_options(opts),
             opts.get<ShrinkFH::HighLow>("shrink_f"),
-            opts.get<ShrinkFH::HighLow>("shrink_h"),
-            get_shrink_bucket_arguments_from_options(opts));
+            opts.get<ShrinkFH::HighLow>("shrink_h"));
     }
 };
 } // namespace

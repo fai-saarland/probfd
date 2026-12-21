@@ -93,9 +93,9 @@ class LandmarkFactoryRpgSasp : public LandmarkFactoryRelaxation {
 
 public:
     LandmarkFactoryRpgSasp(
+        utils::Verbosity verbosity,
         bool disjunctive_landmarks,
-        bool use_orders,
-        utils::Verbosity verbosity);
+        bool use_orders);
 
     bool supports_conditional_effects() const override;
 };

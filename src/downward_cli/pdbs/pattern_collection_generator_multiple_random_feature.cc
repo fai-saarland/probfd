@@ -34,9 +34,9 @@ public:
             "To compute a pattern in each iteration, it uses the random "
             "pattern algorithm, called 'single randomized causal graph' (sRCG) "
             "in the paper. See below for descriptions of the algorithms.");
+        add_multiple_options_to_feature(*this);
 
         add_random_pattern_bidirectional_option_to_feature(*this);
-        add_multiple_options_to_feature(*this);
 
         add_random_pattern_implementation_notes_to_feature(*this);
         add_multiple_algorithm_implementation_notes_to_feature(*this);
@@ -47,8 +47,8 @@ public:
     {
         return make_shared_from_arg_tuples<
             PatternCollectionGeneratorMultipleRandom>(
-            get_random_pattern_bidirectional_arguments_from_options(opts),
-            get_multiple_arguments_from_options(opts));
+            get_multiple_arguments_from_options(opts),
+            get_random_pattern_bidirectional_arguments_from_options(opts));
     }
 };
 } // namespace

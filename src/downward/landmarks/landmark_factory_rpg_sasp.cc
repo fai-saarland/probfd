@@ -21,9 +21,9 @@ using downward::utils::ExitCode;
 
 namespace downward::landmarks {
 LandmarkFactoryRpgSasp::LandmarkFactoryRpgSasp(
+    utils::Verbosity verbosity,
     bool disjunctive_landmarks,
-    bool use_orders,
-    utils::Verbosity verbosity)
+    bool use_orders)
     : LandmarkFactoryRelaxation(verbosity)
     , disjunctive_landmarks(disjunctive_landmarks)
     , use_orders(use_orders)

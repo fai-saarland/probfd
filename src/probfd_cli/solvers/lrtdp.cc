@@ -43,28 +43,49 @@ public:
       The verbosity is only used to warn about unsafe trial termination
       conditions within FRET.
     */
-    template <typename... Args>
     LRTDPSolver(
+        value_t convergence_epsilon,
+        bool dual_bounds,
+        std::shared_ptr<PolicyPickerType<Bisimulation, Fret>> policy,
         std::shared_ptr<Sampler> successor_sampler,
         TrialTerminationCondition trial_termination,
-        Verbosity verbosity,
-        Args&&... args)
-        : MDPHeuristicSearch<Bisimulation, Fret>(std::forward<Args>(args)...)
+        Verbosity)
+        requires(!Fret)
+        : MDPHeuristicSearch<Bisimulation, Fret>(
+              convergence_epsilon,
+              dual_bounds,
+              std::move(policy))
+        , successor_sampler_(std::move(successor_sampler))
+        , trial_termination_(trial_termination)
+    {
+    }
+
+    LRTDPSolver(
+        value_t convergence_epsilon,
+        bool dual_bounds,
+        std::shared_ptr<PolicyPickerType<Bisimulation, Fret>> policy,
+        bool fret_on_policy,
+        std::shared_ptr<Sampler> successor_sampler,
+        TrialTerminationCondition trial_termination,
+        Verbosity verbosity)
+        requires Fret
+        : MDPHeuristicSearch<Bisimulation, Fret>(
+              convergence_epsilon,
+              dual_bounds,
+              std::move(policy),
+              fret_on_policy)
         , successor_sampler_(std::move(successor_sampler))
         , trial_termination_(trial_termination)
     {
         using enum TrialTerminationCondition;
 
-        if constexpr (Fret) {
-            if (trial_termination != CONSISTENT &&
-                trial_termination != REVISITED) {
-                LogProxy log = get_log_for_verbosity(verbosity);
-                if (log.is_warning()) {
-                    log.println(
-                        "Warning: LRTDP is run within FRET with an unsafe "
-                        "trial termination condition! LRTDP's trials may "
-                        "get stuck in cycles.");
-                }
+        if (trial_termination != CONSISTENT && trial_termination != REVISITED) {
+            LogProxy log = get_log_for_verbosity(verbosity);
+            if (log.is_warning()) {
+                log.println(
+                    "Warning: LRTDP is run within FRET with an unsafe "
+                    "trial termination condition! LRTDP's trials may "
+                    "get stuck in cycles.");
             }
         }
     }
@@ -113,10 +134,10 @@ protected:
     {
         return make_shared_from_arg_tuples<MDPSolver>(
             make_shared_from_arg_tuples<LRTDPSolver<Bisimulation, Fret>>(
+                get_mdp_hs_args_from_options<Bisimulation, Fret>(options),
                 options.get<std::shared_ptr<Sampler>>("successor_sampler"),
                 options.get<TrialTerminationCondition>("trial_termination"),
-                options.get<Verbosity>("verbosity"),
-                get_mdp_hs_args_from_options<Bisimulation, Fret>(options)),
+                options.get<Verbosity>("verbosity")),
             get_base_solver_args_no_algorithm_from_options(options));
     }
 };

@@ -39,17 +39,17 @@ class PatternCollectionGeneratorDisjointCegar
 
 public:
     explicit PatternCollectionGeneratorDisjointCegar(
+        downward::utils::Verbosity verbosity,
         value_t convergence_epsilon,
-        bool use_wildcard_policies,
         bool single_goal,
         int max_pdb_size,
         int max_collection_size,
         downward::utils::FSeconds max_time,
-        std::shared_ptr<downward::utils::RandomNumberGenerator> rng,
         const std::shared_ptr<SubCollectionFinderFactory>&
             subcollection_finder_factory,
         const std::shared_ptr<cegar::FlawFindingStrategy>& flaw_strategy,
-        downward::utils::Verbosity verbosity);
+        bool use_wildcard_policies,
+        std::shared_ptr<downward::utils::RandomNumberGenerator> rng);
 
     PatternCollectionInformation
     generate(const SharedProbabilisticTask& task) override;

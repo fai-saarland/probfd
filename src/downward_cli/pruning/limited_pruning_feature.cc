@@ -35,6 +35,7 @@ public:
             "divided by the sum of all operators before pruning, considering "
             "all "
             "previous expansions.");
+        add_pruning_options_to_feature(*this);
 
         add_option<shared_ptr<downward::PruningMethod>>(
             "pruning",
@@ -49,7 +50,6 @@ public:
             "expansions_before_checking_pruning_ratio",
             "number of expansions before deciding whether to disable pruning",
             "1000");
-        add_pruning_options_to_feature(*this);
 
         document_note(
             "Example",
@@ -64,10 +64,10 @@ public:
     create_component(const Options& opts) const override
     {
         return make_shared_from_arg_tuples<LimitedPruning>(
+            get_pruning_arguments_from_options(opts),
             opts.get<shared_ptr<downward::PruningMethod>>("pruning"),
             opts.get<double>("min_required_pruning_ratio"),
-            opts.get<int>("expansions_before_checking_pruning_ratio"),
-            get_pruning_arguments_from_options(opts));
+            opts.get<int>("expansions_before_checking_pruning_ratio"));
     }
 };
 } // namespace

@@ -49,7 +49,7 @@ class FactoredMappingAtomic : public FactoredMapping {
     const int var_id;
 
 public:
-    FactoredMappingAtomic(int var_id, int domain_size);
+    FactoredMappingAtomic(int domain_size, int var_id);
 
     int get_abstract_state(const downward::State& state) const override;
     bool is_total() const override;

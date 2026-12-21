@@ -15,7 +15,7 @@ using namespace std;
 namespace downward::pdbs {
 PatternCollectionGeneratorMultipleRandom::
     PatternCollectionGeneratorMultipleRandom(
-        bool bidirectional,
+        utils::Verbosity verbosity,
         int max_pdb_size,
         int max_collection_size,
         utils::FSeconds pattern_generation_max_time,
@@ -24,8 +24,9 @@ PatternCollectionGeneratorMultipleRandom::
         double blacklist_trigger_percentage,
         bool enable_blacklist_on_stagnation,
         std::shared_ptr<utils::RandomNumberGenerator> rng,
-        utils::Verbosity verbosity)
+        bool bidirectional)
     : PatternCollectionGeneratorMultiple(
+          verbosity,
           max_pdb_size,
           max_collection_size,
           pattern_generation_max_time,
@@ -33,8 +34,7 @@ PatternCollectionGeneratorMultipleRandom::
           stagnation_limit,
           blacklist_trigger_percentage,
           enable_blacklist_on_stagnation,
-          std::move(rng),
-          verbosity)
+          std::move(rng))
     , bidirectional(bidirectional)
 {
 }

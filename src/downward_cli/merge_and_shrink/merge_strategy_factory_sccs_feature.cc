@@ -52,6 +52,7 @@ public:
             "form "
             "the final abstraction, again using the specified fallback merge "
             "strategy and the configurable order of the SCCs.");
+        add_merge_strategy_options_to_feature(*this);
 
         add_option<OrderOfSCCs>(
             "order_of_sccs",
@@ -60,16 +61,15 @@ public:
         add_option<shared_ptr<MergeSelector>>(
             "merge_selector",
             "the fallback merge strategy to use.");
-        add_merge_strategy_options_to_feature(*this);
     }
 
     shared_ptr<MergeStrategyFactory>
     create_component(const Options& opts) const override
     {
         return make_shared_from_arg_tuples<MergeStrategyFactorySCCs>(
+            get_merge_strategy_arguments_from_options(opts),
             opts.get<OrderOfSCCs>("order_of_sccs"),
-            opts.get<shared_ptr<MergeSelector>>("merge_selector"),
-            get_merge_strategy_arguments_from_options(opts));
+            opts.get<shared_ptr<MergeSelector>>("merge_selector"));
     }
 };
 } // namespace

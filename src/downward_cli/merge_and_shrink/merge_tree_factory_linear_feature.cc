@@ -49,23 +49,23 @@ public:
                 "AAAI Press",
                 "2007"));
 
+        add_merge_tree_options_to_feature(*this);
+
         add_option<std::shared_ptr<
             downward::variable_order::TaskVariableOrderFactory>>(
             "variable_order",
             "the order in which atomic transition systems are merged",
             "vorder_cg_goal_level");
-
-        add_merge_tree_options_to_feature(*this);
     }
 
     shared_ptr<MergeTreeFactory>
     create_component(const Options& opts) const override
     {
         return make_shared_from_arg_tuples<MergeTreeFactoryLinear>(
+            get_merge_tree_arguments_from_options(opts),
             opts.get<std::shared_ptr<
                 downward::variable_order::TaskVariableOrderFactory>>(
-                "variable_order"),
-            get_merge_tree_arguments_from_options(opts));
+                "variable_order"));
     }
 };
 

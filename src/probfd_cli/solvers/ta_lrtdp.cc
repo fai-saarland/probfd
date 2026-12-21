@@ -39,13 +39,17 @@ class TrapAwareLRTDPSolver : public MDPHeuristicSearchBase<false, true> {
     const bool reexpand_traps_;
 
 public:
-    template <typename... Args>
     TrapAwareLRTDPSolver(
+        value_t convergence_epsilon,
+        bool dual_bounds,
+        std::shared_ptr<PolicyPickerType<false, true>> policy,
         std::shared_ptr<QSuccessorSampler> successor_sampler,
         TrialTerminationCondition terminate_trial,
-        bool reexpand_traps,
-        Args&&... args)
-        : MDPHeuristicSearchBase<false, true>(std::forward<Args>(args)...)
+        bool reexpand_traps)
+        : MDPHeuristicSearchBase<false, true>(
+              convergence_epsilon,
+              dual_bounds,
+              std::move(policy))
         , successor_sampler_(std::move(successor_sampler))
         , stop_consistent_(terminate_trial)
         , reexpand_traps_(reexpand_traps)
@@ -101,11 +105,11 @@ protected:
     {
         return make_shared_from_arg_tuples<MDPSolver>(
             make_shared_from_arg_tuples<TrapAwareLRTDPSolver>(
+                get_mdp_hs_base_args_from_options<false, true>(options),
                 options.get<std::shared_ptr<QSuccessorSampler>>(
                     "successor_sampler"),
                 options.get<TrialTerminationCondition>("terminate_trial"),
-                options.get<bool>("reexpand_traps"),
-                get_mdp_hs_base_args_from_options<false, true>(options)),
+                options.get<bool>("reexpand_traps")),
             get_base_solver_args_no_algorithm_from_options(options));
     }
 };

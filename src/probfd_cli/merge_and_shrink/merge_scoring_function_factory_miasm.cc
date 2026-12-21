@@ -116,9 +116,9 @@ public:
     create_component(const Options& options) const override
     {
         return make_shared_from_arg_tuples<MergeScoringFunctionFactoryMIASM>(
-            options.get<bool>("use_caching"),
             options.get<shared_ptr<ShrinkStrategy>>("shrink_strategy"),
             get_transition_system_size_limit_arguments_from_options(options),
+            options.get<bool>("use_caching"),
             utils::get_log_for_verbosity(utils::Verbosity::NORMAL));
     }
 };

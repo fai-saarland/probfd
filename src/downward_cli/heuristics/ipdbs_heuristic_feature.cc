@@ -79,17 +79,17 @@ class IPDBsHeuristicFactory : public TaskDependentFactory<Evaluator> {
 
 public:
     IPDBsHeuristicFactory(
-        shared_ptr<TaskTransformation> transformation,
-        bool cache_estimates,
-        string description,
-        utils::Verbosity verbosity,
         int pdb_max_size,
         int collection_max_size,
         int num_samples,
         int min_improvement,
         FSeconds max_time,
         std::shared_ptr<downward::utils::RandomNumberGenerator> rng,
-        FSeconds max_time_dominance_pruning)
+        FSeconds max_time_dominance_pruning,
+        shared_ptr<TaskTransformation> transformation,
+        bool cache_estimates,
+        string description,
+        utils::Verbosity verbosity)
         : transformation(std::move(transformation))
         , cache_estimates(cache_estimates)
         , description(std::move(description))
@@ -114,22 +114,22 @@ public:
         auto transformation_result = transformation->transform(task);
 
         auto pgh = std::make_shared<PatternCollectionGeneratorHillclimbing>(
+            verbosity,
             pdb_max_size,
             collection_max_size,
             num_samples,
             min_improvement,
             max_time,
-            rng,
-            verbosity);
+            rng);
 
         return std::make_unique<CanonicalPDBsHeuristic>(
-            std::move(pgh),
-            max_time_dominance_pruning,
+            description,
+            verbosity,
             task,
             std::move(transformation_result),
             cache_estimates,
-            description,
-            verbosity);
+            std::move(pgh),
+            max_time_dominance_pruning);
     }
 };
 
@@ -180,14 +180,14 @@ public:
     create_component(const Options& opts) const override
     {
         return make_shared_from_arg_tuples<IPDBsHeuristicFactory>(
-            get_heuristic_arguments_from_options(opts),
             opts.get<int>("pdb_max_size"),
             opts.get<int>("collection_max_size"),
             opts.get<int>("num_samples"),
             opts.get<int>("min_improvement"),
             opts.get<FSeconds>("max_time"),
             cli::utils::get_rng_arguments_from_options(opts),
-            opts.get<FSeconds>("max_time_dominance_pruning"));
+            opts.get<FSeconds>("max_time_dominance_pruning"),
+            get_heuristic_arguments_from_options(opts));
     }
 };
 } // namespace

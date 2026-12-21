@@ -23,19 +23,19 @@ public:
     PatternGeneratorGreedyFeature()
         : TypedFeature("greedy")
     {
+        add_generator_options_to_feature(*this);
         add_option<int>(
             "max_states",
             "maximal number of abstract states in the pattern database.",
             "1000000");
-        add_generator_options_to_feature(*this);
     }
 
     shared_ptr<PatternGenerator>
     create_component(const Options& opts) const override
     {
         return make_shared_from_arg_tuples<PatternGeneratorGreedy>(
-            opts.get<int>("max_states"),
-            get_generator_arguments_from_options(opts));
+            get_generator_arguments_from_options(opts),
+            opts.get<int>("max_states"));
     }
 };
 } // namespace

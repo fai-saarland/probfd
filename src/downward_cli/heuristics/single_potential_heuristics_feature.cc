@@ -65,12 +65,12 @@ class PotentialHeuristicFactory : public TaskDependentFactory<Evaluator> {
 
 public:
     PotentialHeuristicFactory(
+        double max_potential,
+        lp::LPSolverType lp_solver,
         shared_ptr<TaskTransformation> transformation,
         bool cache_estimates,
         string description,
         utils::Verbosity verbosity,
-        double max_potential,
-        lp::LPSolverType lp_solver,
         OptimizeFor mode)
         : transformation(std::move(transformation))
         , cache_estimates(cache_estimates)
@@ -94,12 +94,12 @@ public:
             mode);
 
         return std::make_unique<PotentialHeuristic>(
-            std::move(function),
+            description,
+            verbosity,
             task,
             std::move(transformation_result),
             cache_estimates,
-            description,
-            verbosity);
+            std::move(function));
     }
 };
 
@@ -122,12 +122,12 @@ public:
     create_component(const Options& opts) const override
     {
         return make_shared<PotentialHeuristicFactory>(
+            opts.get<double>("max_potential"),
+            opts.get<lp::LPSolverType>("lpsolver"),
             opts.get<shared_ptr<TaskTransformation>>("transform"),
             opts.get<bool>("cache_estimates"),
             opts.get<string>("description"),
             opts.get<utils::Verbosity>("verbosity"),
-            opts.get<double>("max_potential"),
-            opts.get<lp::LPSolverType>("lpsolver"),
             OptimizeFor::INITIAL_STATE);
     }
 };
@@ -151,12 +151,12 @@ public:
     create_component(const Options& opts) const override
     {
         return make_shared<PotentialHeuristicFactory>(
+            opts.get<double>("max_potential"),
+            opts.get<lp::LPSolverType>("lpsolver"),
             opts.get<shared_ptr<TaskTransformation>>("transform"),
             opts.get<bool>("cache_estimates"),
             opts.get<string>("description"),
             opts.get<utils::Verbosity>("verbosity"),
-            opts.get<double>("max_potential"),
-            opts.get<lp::LPSolverType>("lpsolver"),
             OptimizeFor::ALL_STATES);
     }
 };

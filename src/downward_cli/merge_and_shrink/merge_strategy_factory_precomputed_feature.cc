@@ -35,11 +35,11 @@ public:
             "with this merge tree, i.e. all merges are performed exactly as "
             "given "
             "by the merge tree.");
+        add_merge_strategy_options_to_feature(*this);
 
         add_option<shared_ptr<MergeTreeFactory>>(
             "merge_tree",
             "The precomputed merge tree.");
-        add_merge_strategy_options_to_feature(*this);
 
         document_note(
             "Note",
@@ -56,8 +56,8 @@ public:
     create_component(const Options& opts) const override
     {
         return make_shared_from_arg_tuples<MergeStrategyFactoryPrecomputed>(
-            opts.get<shared_ptr<MergeTreeFactory>>("merge_tree"),
-            get_merge_strategy_arguments_from_options(opts));
+            get_merge_strategy_arguments_from_options(opts),
+            opts.get<shared_ptr<MergeTreeFactory>>("merge_tree"));
     }
 };
 } // namespace

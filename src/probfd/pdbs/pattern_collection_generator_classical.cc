@@ -14,9 +14,9 @@ using namespace downward;
 namespace probfd::pdbs {
 
 PatternCollectionGeneratorClassical::PatternCollectionGeneratorClassical(
+    utils::Verbosity verbosity,
     std::shared_ptr<downward::pdbs::PatternCollectionGenerator> gen,
-    std::shared_ptr<SubCollectionFinderFactory> finder_factory,
-    utils::Verbosity verbosity)
+    std::shared_ptr<SubCollectionFinderFactory> finder_factory)
     : LoggingComponent(verbosity)
     , gen_(std::move(gen))
     , finder_factory_(std::move(finder_factory))

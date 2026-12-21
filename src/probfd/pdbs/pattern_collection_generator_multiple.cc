@@ -67,6 +67,7 @@ vector<int> get_non_goal_variables(
 } // namespace
 
 PatternCollectionGeneratorMultiple::PatternCollectionGeneratorMultiple(
+    utils::Verbosity verbosity,
     int max_pdb_size,
     int max_collection_size,
     utils::FSeconds pattern_generation_max_time,
@@ -76,8 +77,7 @@ PatternCollectionGeneratorMultiple::PatternCollectionGeneratorMultiple(
     bool enable_blacklist_on_stagnation,
     bool use_saturated_costs,
     std::shared_ptr<utils::RandomNumberGenerator> rng,
-    std::string implementation_name,
-    utils::Verbosity verbosity)
+    std::string implementation_name)
     : LoggingComponent(verbosity)
     , max_pdb_size_(max_pdb_size)
     , max_collection_size_(max_collection_size)

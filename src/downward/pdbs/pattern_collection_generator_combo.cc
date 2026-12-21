@@ -18,8 +18,8 @@ using namespace std;
 
 namespace downward::pdbs {
 PatternCollectionGeneratorCombo::PatternCollectionGeneratorCombo(
-    int max_states,
-    utils::Verbosity verbosity)
+    utils::Verbosity verbosity,
+    int max_states)
     : PatternCollectionGenerator(verbosity)
     , max_states(max_states)
     , verbosity(verbosity)
@@ -37,7 +37,7 @@ PatternCollectionInformation PatternCollectionGeneratorCombo::compute_patterns(
 {
     shared_ptr<PatternCollection> patterns = make_shared<PatternCollection>();
 
-    PatternGeneratorGreedy large_pattern_generator(max_states, verbosity);
+    PatternGeneratorGreedy large_pattern_generator(verbosity, max_states);
     Pattern large_pattern =
         large_pattern_generator.generate(task).get_pattern();
     set<int> used_vars(large_pattern.begin(), large_pattern.end());

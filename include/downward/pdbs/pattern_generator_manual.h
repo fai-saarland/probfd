@@ -13,8 +13,8 @@ class PatternGeneratorManual : public PatternGenerator {
 
 public:
     PatternGeneratorManual(
-        const std::vector<int>& pattern,
-        utils::Verbosity verbosity);
+        utils::Verbosity verbosity,
+        const std::vector<int>& pattern);
 };
 } // namespace downward::pdbs
 
