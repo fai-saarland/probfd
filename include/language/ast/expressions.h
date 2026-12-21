@@ -30,6 +30,11 @@ public:
             variable_definitions,
         std::unique_ptr<Expression> nested_value);
 
+    const std::vector<std::pair<std::string, std::unique_ptr<Expression>>>&
+    get_variable_definitions() const;
+
+    const Expression& get_nested_value() const;
+
     TypedDecoratedExpressionPtr
     decorate(DecorateContext& context) const override;
 
@@ -51,6 +56,14 @@ public:
         std::vector<std::unique_ptr<Expression>>&& positional_arguments,
         std::unordered_map<std::string, std::unique_ptr<Expression>>&&
             keyword_arguments);
+
+    const Expression& get_callee() const;
+
+    const std::vector<std::unique_ptr<Expression>>&
+    get_positional_arguments() const;
+
+    const std::unordered_map<std::string, std::unique_ptr<Expression>>&
+    get_keyword_arguments() const;
 
     TypedDecoratedExpressionPtr
     decorate(DecorateContext& context) const override;
@@ -75,6 +88,8 @@ class ListExpression : public Expression {
 public:
     explicit ListExpression(
         std::vector<std::unique_ptr<Expression>>&& elements);
+
+    const std::vector<std::unique_ptr<Expression>>& get_elements() const;
 
     TypedDecoratedExpressionPtr
     decorate(DecorateContext& context) const override;
@@ -102,6 +117,8 @@ class LiteralExpression : public Expression {
 public:
     explicit LiteralExpression(Token value);
 
+    const Token& get_value() const;
+
     TypedDecoratedExpressionPtr
     decorate(DecorateContext& context) const override;
 
@@ -116,6 +133,10 @@ public:
     explicit PrefixExpression(
         Token expr_operator,
         std::unique_ptr<Expression> operand);
+
+    const Token& get_operator() const;
+
+    const Expression& get_operand() const;
 
     TypedDecoratedExpressionPtr
     decorate(DecorateContext& context) const override;

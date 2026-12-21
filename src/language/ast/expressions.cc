@@ -138,6 +138,17 @@ LetExpression::LetExpression(
 {
 }
 
+const std::vector<std::pair<std::string, std::unique_ptr<Expression>>>&
+LetExpression::get_variable_definitions() const
+{
+    return variable_definitions;
+}
+
+const Expression& LetExpression::get_nested_value() const
+{
+    return *nested_value;
+}
+
 TypedDecoratedExpressionPtr
 LetExpression::decorate(DecorateContext& context) const
 {
@@ -200,6 +211,23 @@ FunctionCallExpression::FunctionCallExpression(
     , positional_arguments(std::move(positional_arguments))
     , keyword_arguments(std::move(keyword_arguments))
 {
+}
+
+const Expression& FunctionCallExpression::get_callee() const
+{
+    return *callee;
+}
+
+const std::vector<std::unique_ptr<Expression>>&
+FunctionCallExpression::get_positional_arguments() const
+{
+    return positional_arguments;
+}
+
+const std::unordered_map<std::string, std::unique_ptr<Expression>>&
+FunctionCallExpression::get_keyword_arguments() const
+{
+    return keyword_arguments;
 }
 
 static std::unique_ptr<DecoratedExpression> decorate_and_convert(
@@ -440,6 +468,12 @@ ListExpression::ListExpression(vector<std::unique_ptr<Expression>>&& elements)
 {
 }
 
+const std::vector<std::unique_ptr<Expression>>&
+ListExpression::get_elements() const
+{
+    return elements;
+}
+
 static const plugins::Type*
 get_common_element_type(const std::vector<const plugins::Type*>& types)
 {
@@ -560,6 +594,11 @@ LiteralExpression::LiteralExpression(Token value)
 {
 }
 
+const Token& LiteralExpression::get_value() const
+{
+    return value;
+}
+
 TypedDecoratedExpressionPtr
 LiteralExpression::decorate(DecorateContext& context) const
 {
@@ -606,6 +645,16 @@ PrefixExpression::PrefixExpression(
     : expr_operator(std::move(expr_operator))
     , operand(std::move(operand))
 {
+}
+
+const Token& PrefixExpression::get_operator() const
+{
+    return expr_operator;
+}
+
+const Expression& PrefixExpression::get_operand() const
+{
+    return *operand;
 }
 
 TypedDecoratedExpressionPtr
