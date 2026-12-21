@@ -3,7 +3,13 @@
 
 #include "downward/pdbs/types.h"
 
+#include "downward/axiom_space.h"
+#include "downward/classical_operator_space.h"
+#include "downward/goal_fact_list.h"
+#include "downward/initial_state_values.h"
+#include "downward/operator_cost_function.h"
 #include "downward/state.h"
+#include "downward/variable_space.h"
 
 #include <memory>
 
