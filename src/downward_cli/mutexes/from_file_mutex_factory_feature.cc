@@ -5,8 +5,6 @@
 
 #include "downward/mutexes/from_file_mutex_factory.h"
 
-#include <filesystem>
-
 using namespace std;
 
 using namespace downward;
@@ -31,13 +29,8 @@ public:
     shared_ptr<TaskDependentFactory<MutexInformation>>
     create_component(const Options& opts, const Context& context) const override
     {
-        const auto filename = opts.get<std::string>(context, "file");
-
-        if (!std::filesystem::exists(filename)) {
-            context.error("The mutex file {} does not exist!", filename);
-        }
-
-        return make_shared_from_arg_tuples<FromFileMutexFactory>(filename);
+        return make_shared_from_arg_tuples<FromFileMutexFactory>(
+            opts.get<std::string>(context, "file"));
     }
 };
 } // namespace

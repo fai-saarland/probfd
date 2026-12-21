@@ -5,6 +5,7 @@
 
 #include "downward/utils/logging.h"
 #include "downward/utils/system.h"
+#include "downward/utils/validation.h"
 
 #include <algorithm>
 #include <set>
@@ -21,6 +22,7 @@ LandmarkFactoryMerged::LandmarkFactoryMerged(
     : LandmarkFactory(verbosity)
     , lm_factories(lm_factories)
 {
+    utils::validate_param_non_empty("lm_factories", this->lm_factories);
 }
 
 LandmarkNode*

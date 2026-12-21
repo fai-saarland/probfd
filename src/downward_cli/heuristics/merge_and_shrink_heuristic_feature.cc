@@ -8,7 +8,9 @@
 #include "downward_cli/heuristics/heuristic_options.h"
 
 #include "downward/merge_and_shrink/merge_and_shrink_heuristic.h"
+#include "downward/merge_and_shrink/utils.h"
 
+#include "downward/utils/logging.h"
 #include "downward/utils/markup.h"
 #include "downward/utils/validation.h"
 
@@ -29,8 +31,6 @@ using downward::cli::merge_and_shrink::
     add_merge_and_shrink_algorithm_options_to_feature;
 using downward::cli::merge_and_shrink::
     get_merge_and_shrink_algorithm_arguments_from_options;
-
-using downward::cli::merge_and_shrink::handle_shrink_limit_options_defaults;
 
 using namespace downward::merge_and_shrink;
 
@@ -79,18 +79,25 @@ public:
         , threshold_before_merge(threshold_before_merge)
         , main_loop_max_time(main_loop_max_time)
     {
+        utils::LogProxy log = utils::get_log_for_verbosity(verbosity);
+        handle_shrink_limit_options_defaults(
+            this->max_states,
+            this->max_states_before_merge,
+            this->threshold_before_merge,
+            log);
+
         utils::validate_param_gt(
             "max_states_before_merge",
-            max_states_before_merge,
+            this->max_states_before_merge,
             0);
 
-        if (max_states >= max_states_before_merge) {
+        if (this->max_states >= this->max_states_before_merge) {
             throw std::invalid_argument(
                 "Argument 'max_states' must be >= argument "
                 "'max_states_before_merge'");
         }
 
-        if (threshold_before_merge <= max_states_before_merge) {
+        if (this->threshold_before_merge <= this->max_states_before_merge) {
             throw std::invalid_argument(
                 "Argument 'threshold_before_merge' must be <= argument "
                 "'max_states_before_merge'");
@@ -254,23 +261,11 @@ public:
     shared_ptr<TaskDependentFactory<Evaluator>>
     create_component(const Options& opts, const Context& context) const override
     {
-        auto mns_args = get_merge_and_shrink_algorithm_arguments_from_options(
-            context,
-            opts);
-
-        int& max_states = std::get<5>(mns_args);
-        int& max_states_before_merge = std::get<6>(mns_args);
-        int& threshold = std::get<7>(mns_args);
-
-        handle_shrink_limit_options_defaults(
-            max_states,
-            max_states_before_merge,
-            threshold,
-            context);
-
         return make_shared_from_arg_tuples<MergeAndShrinkHeuristicFactory>(
             get_heuristic_arguments_from_options(context, opts),
-            mns_args);
+            get_merge_and_shrink_algorithm_arguments_from_options(
+                context,
+                opts));
     }
 };
 } // namespace

@@ -30,6 +30,7 @@
 #include <iostream>
 #include <iterator>
 #include <print>
+#include <stdexcept>
 #include <utility>
 
 using namespace downward;
@@ -379,6 +380,11 @@ PatternCollectionGeneratorHillclimbing::PatternCollectionGeneratorHillclimbing(
     utils::validate_param_geq("num_samples", num_samples_, 1);
     utils::validate_param_geq("min_improvement", min_improvement_, 1);
     utils::validate_param_geq("max_time", max_time_.count(), 1);
+
+    if (min_improvement_ > num_samples_) {
+        throw std::invalid_argument(
+            "Minimum improvement must not be higher than number of samples");
+    }
 }
 
 PatternCollectionGeneratorHillclimbing::

@@ -136,17 +136,6 @@ public:
 
     bool contains(const std::string& key) const;
 };
-
-template <typename T>
-void verify_list_non_empty(
-    const Context& context,
-    const Options& opts,
-    const std::string& key)
-{
-    if (std::vector<T> list = opts.get_list<T>(context, key); list.empty()) {
-        context.error("List argument '{}' has to be non-empty.", key);
-    }
-}
 } // namespace language::plugins
 
 #endif

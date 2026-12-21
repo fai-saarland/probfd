@@ -50,10 +50,6 @@ public:
     shared_ptr<LandmarkFactory>
     create_component(const Options& opts, const Context& context) const override
     {
-        verify_list_non_empty<shared_ptr<LandmarkFactory>>(
-            context,
-            opts,
-            "lm_factories");
         return make_shared_from_arg_tuples<LandmarkFactoryMerged>(
             opts.get_list<shared_ptr<LandmarkFactory>>(context, "lm_factories"),
             get_landmark_factory_arguments_from_options(context, opts));

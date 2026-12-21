@@ -9,6 +9,8 @@
 
 #include "probfd/algorithms/lrtdp.h"
 
+#include "downward/utils/logging.h"
+
 #include "language/plugins/raw_registry.h"
 
 #include <memory>
@@ -37,15 +39,34 @@ class LRTDPSolver : public MDPHeuristicSearch<Bisimulation, Fret> {
     const TrialTerminationCondition trial_termination_;
 
 public:
+    /*
+      The verbosity is only used to warn about unsafe trial termination
+      conditions within FRET.
+    */
     template <typename... Args>
     LRTDPSolver(
         std::shared_ptr<Sampler> successor_sampler,
         TrialTerminationCondition trial_termination,
+        Verbosity verbosity,
         Args&&... args)
         : MDPHeuristicSearch<Bisimulation, Fret>(std::forward<Args>(args)...)
         , successor_sampler_(std::move(successor_sampler))
         , trial_termination_(trial_termination)
     {
+        using enum TrialTerminationCondition;
+
+        if constexpr (Fret) {
+            if (trial_termination != CONSISTENT &&
+                trial_termination != REVISITED) {
+                LogProxy log = get_log_for_verbosity(verbosity);
+                if (log.is_warning()) {
+                    log.println(
+                        "Warning: LRTDP is run within FRET with an unsafe "
+                        "trial termination condition! LRTDP's trials may "
+                        "get stuck in cycles.");
+                }
+            }
+        }
     }
 
     std::string get_heuristic_search_name() const override { return "lrtdp"; }
@@ -91,22 +112,6 @@ protected:
     create_component(const Options& options, const Context& context)
         const override
     {
-        using enum TrialTerminationCondition;
-
-        const auto trial_termination = options.get<TrialTerminationCondition>(
-            context,
-            "trial_termination");
-
-        if constexpr (Fret) {
-            if (trial_termination != CONSISTENT &&
-                trial_termination != REVISITED) {
-                context.warn(
-                    "Warning: LRTDP is run within FRET with an unsafe "
-                    "trial termination condition! LRTDP's trials may "
-                    "get stuck in cycles.");
-            }
-        }
-
         return make_shared_from_arg_tuples<MDPSolver>(
             make_shared_from_arg_tuples<LRTDPSolver<Bisimulation, Fret>>(
                 options.get<std::shared_ptr<Sampler>>(
@@ -115,6 +120,7 @@ protected:
                 options.get<TrialTerminationCondition>(
                     context,
                     "trial_termination"),
+                options.get<Verbosity>(context, "verbosity"),
                 get_mdp_hs_args_from_options<Bisimulation, Fret>(
                     context,
                     options)),

@@ -3,6 +3,7 @@
 
 #include "downward/evaluator.h"
 #include "downward/open_list.h"
+#include "downward/utils/validation.h"
 
 #include <deque>
 #include <downward/task_dependent_factory.h>
@@ -162,6 +163,7 @@ public:
         , unsafe_pruning(unsafe_pruning)
         , pref_only(pref_only)
     {
+        utils::validate_param_non_empty("evals", this->evals);
     }
 
     std::unique_ptr<OpenList<T>>

@@ -16,6 +16,7 @@
 #include "probfd/merge_and_shrink/label_reduction.h"
 #include "probfd/merge_and_shrink/merge_and_shrink_algorithm.h"
 #include "probfd/merge_and_shrink/transition_system.h"
+#include "probfd/merge_and_shrink/utils.h"
 
 #include "probfd/task_heuristic_factory.h"
 
@@ -128,6 +129,11 @@ MergeAndShrinkHeuristicFactory::MergeAndShrinkHeuristicFactory(
     , main_loop_max_time(main_loop_max_time)
     , log_(get_log_for_verbosity(verbosity))
 {
+    handle_shrink_limit_options_defaults(
+        this->max_states,
+        this->max_states_before_merge,
+        this->shrink_threshold_before_merge,
+        log_);
 }
 
 std::unique_ptr<FDRHeuristic> MergeAndShrinkHeuristicFactory::create_object(
@@ -251,22 +257,10 @@ public:
     shared_ptr<TaskHeuristicFactory>
     create_component(const Options& opts, const Context& context) const override
     {
-        auto mns_args = get_merge_and_shrink_algorithm_arguments_from_options(
-            context,
-            opts);
-
-        int& max_states = std::get<4>(mns_args);
-        int& max_states_before_merge = std::get<5>(mns_args);
-        int& threshold = std::get<6>(mns_args);
-
-        handle_shrink_limit_options_defaults(
-            max_states,
-            max_states_before_merge,
-            threshold,
-            context);
-
         return make_shared_from_arg_tuples<MergeAndShrinkHeuristicFactory>(
-            mns_args,
+            get_merge_and_shrink_algorithm_arguments_from_options(
+                context,
+                opts),
             downward::cli::utils::get_log_arguments_from_options(
                 context,
                 opts));

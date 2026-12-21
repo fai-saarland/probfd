@@ -296,7 +296,20 @@ DecoratedFunctionCallExpression::construct(ConstructContext& context) const
         TraceBlock _(context, "Constructing argument '{}'", key);
         opts.set(key, arg.get_value().construct(context));
     }
-    return feature->construct(opts, context);
+
+    /*
+      The constructors of the constructed objects report invalid arguments by
+      throwing an exception. Report it here, within the trace block, so that
+      the error message shows the trace to this feature. Errors from nested
+      features already carry their trace.
+    */
+    try {
+        return feature->construct(opts, context);
+    } catch (const ContextError&) {
+        throw;
+    } catch (const std::exception& e) {
+        context.error("{}", e.what());
+    }
 }
 
 void DecoratedFunctionCallExpression::print(

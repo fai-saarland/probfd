@@ -80,13 +80,6 @@ public:
     shared_ptr<PatternCollectionGenerator>
     create_component(const Options& opts, const Context& context) const override
     {
-        if (opts.get<int>(context, "min_improvement") >
-            opts.get<int>(context, "num_samples")) {
-            context.error(
-                "Minimum improvement must not be higher than number "
-                "of samples");
-        }
-
         return make_shared_from_arg_tuples<
             PatternCollectionGeneratorHillclimbing>(
             get_hillclimbing_arguments_from_options(context, opts),

@@ -10,6 +10,7 @@
 #include "downward/task_dependent_factory.h"
 
 #include "downward/utils/logging.h"
+#include "downward/utils/validation.h"
 
 using namespace std;
 using namespace downward;
@@ -55,6 +56,9 @@ public:
         , continue_on_fail(continue_on_fail)
         , continue_on_solve(continue_on_solve)
     {
+        downward::utils::validate_param_non_empty(
+            "algorithm_configs",
+            this->algorithm_configs);
     }
 
     unique_ptr<SearchAlgorithm>
@@ -131,12 +135,6 @@ public:
     create_component(const Options& options, const Context& context)
         const override
     {
-        verify_list_non_empty<
-            std::shared_ptr<TaskDependentFactory<SearchAlgorithm>>>(
-            context,
-            options,
-            "algorithm_configs");
-
         return make_shared<IteratedSearchFactory>(
             options.get<OperatorCost>(context, "cost_type"),
             options.get<int>(context, "bound"),

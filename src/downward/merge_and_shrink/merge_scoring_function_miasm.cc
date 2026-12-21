@@ -5,6 +5,7 @@
 #include "downward/merge_and_shrink/merge_scoring_function_miasm_utils.h"
 #include "downward/merge_and_shrink/shrink_strategy.h"
 #include "downward/merge_and_shrink/transition_system.h"
+#include "downward/merge_and_shrink/utils.h"
 
 #include "downward/utils/logging.h"
 #include "downward/utils/validation.h"
@@ -20,7 +21,8 @@ MergeScoringFunctionMIASM::MergeScoringFunctionMIASM(
     int max_states,
     int max_states_before_merge,
     int threshold_before_merge,
-    bool use_caching)
+    bool use_caching,
+    utils::LogProxy log)
     : use_caching(use_caching)
     , shrink_strategy(move(shrink_strategy))
     , max_states(max_states)
@@ -28,22 +30,44 @@ MergeScoringFunctionMIASM::MergeScoringFunctionMIASM(
     , shrink_threshold_before_merge(threshold_before_merge)
     , silent_log(utils::get_silent_log())
 {
+    handle_shrink_limit_options_defaults(
+        this->max_states,
+        this->max_states_before_merge,
+        this->shrink_threshold_before_merge,
+        log);
+
     utils::validate_param_gt(
         "max_states_before_merge",
-        max_states_before_merge,
+        this->max_states_before_merge,
         0);
 
-    if (max_states >= max_states_before_merge) {
+    if (this->max_states >= this->max_states_before_merge) {
         throw std::invalid_argument(
             "Argument 'max_states' must be >= argument "
             "'max_states_before_merge'");
     }
 
-    if (shrink_threshold_before_merge <= max_states_before_merge) {
+    if (shrink_threshold_before_merge <= this->max_states_before_merge) {
         throw std::invalid_argument(
             "Argument 'shrink_threshold_before_merge' must be <= argument "
             "'max_states_before_merge'");
     }
+}
+
+MergeScoringFunctionMIASM::MergeScoringFunctionMIASM(
+    shared_ptr<ShrinkStrategy> shrink_strategy,
+    int max_states,
+    int max_states_before_merge,
+    int threshold_before_merge,
+    bool use_caching)
+    : MergeScoringFunctionMIASM(
+          std::move(shrink_strategy),
+          max_states,
+          max_states_before_merge,
+          threshold_before_merge,
+          use_caching,
+          utils::get_silent_log())
+{
 }
 
 vector<double> MergeScoringFunctionMIASM::compute_scores(

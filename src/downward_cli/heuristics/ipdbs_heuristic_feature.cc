@@ -18,6 +18,8 @@
 
 #include "downward/utils/markup.h"
 
+#include <stdexcept>
+
 using namespace std;
 using namespace downward;
 using namespace downward::utils;
@@ -100,6 +102,11 @@ public:
         , rng(std::move(rng))
         , max_time_dominance_pruning(max_time_dominance_pruning)
     {
+        if (min_improvement > num_samples) {
+            throw std::invalid_argument(
+                "Minimum improvement must not be higher than number "
+                "of samples");
+        }
     }
 
     unique_ptr<Evaluator> create_object(const SharedAbstractTask& task) override
@@ -172,13 +179,6 @@ public:
     shared_ptr<TaskDependentFactory<Evaluator>>
     create_component(const Options& opts, const Context& context) const override
     {
-        if (opts.get<int>(context, "min_improvement") >
-            opts.get<int>(context, "num_samples")) {
-            context.error(
-                "Minimum improvement must not be higher than number "
-                "of samples");
-        }
-
         return make_shared_from_arg_tuples<IPDBsHeuristicFactory>(
             get_heuristic_arguments_from_options(context, opts),
             opts.get<int>(context, "pdb_max_size"),

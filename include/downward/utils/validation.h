@@ -8,6 +8,7 @@
 
 #include <concepts>
 #include <format>
+#include <ranges>
 #include <stdexcept>
 #include <string_view>
 
@@ -210,6 +211,15 @@ void validate_param_non_null(std::string_view arg_name, T x)
     if (x == nullptr) {
         throw std::invalid_argument(
             std::format("Argument {} is a nullptr.", arg_name));
+    }
+}
+
+template <std::ranges::sized_range R>
+void validate_param_non_empty(std::string_view arg_name, const R& range)
+{
+    if (std::ranges::empty(range)) {
+        throw std::invalid_argument(
+            std::format("List argument '{}' has to be non-empty.", arg_name));
     }
 }
 

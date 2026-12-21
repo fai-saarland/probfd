@@ -12,6 +12,7 @@
 #include "language/plugins/raw_registry.h"
 
 #include <memory>
+#include <stdexcept>
 #include <string>
 
 using namespace downward;
@@ -58,6 +59,25 @@ public:
         , cutoff_inconsistent_(cutoff_inconsistent)
         , labeling_(labeling)
     {
+        using enum BacktrackingUpdateType;
+
+        if (!fwup) {
+            if (cutoff_inconsistent) {
+                throw std::invalid_argument(
+                    "cutoff_inconsistent requires forward updates!");
+            }
+            if (bwup == ON_DEMAND) {
+                if (cutoff_tip) {
+                    throw std::invalid_argument(
+                        "ondemand backward updates require forward updates or "
+                        "cutoff_tip=false!");
+                }
+            } else if (bwup == DISABLED && labeling) {
+                throw std::invalid_argument(
+                    "either value_iteration, forward_updates, or "
+                    "backward_updates must be enabled!");
+            }
+        }
     }
 
     std::string get_heuristic_search_name() const override { return name_; }
@@ -113,41 +133,14 @@ protected:
     create_component(const Options& options, const Context& context)
         const override
     {
-        using enum BacktrackingUpdateType;
-
-        bool forward_updates = options.get<bool>(context, "fwup");
-        auto backward_updates =
-            options.get<BacktrackingUpdateType>(context, "bwup");
-        bool cutoff_tip = options.get<bool>(context, "cutoff_tip");
-        bool cutoff_inconsistent =
-            options.get<bool>(context, "cutoff_inconsistent");
-        bool labeling = options.get<bool>(context, "labeling");
-
-        if (!forward_updates) {
-            if (cutoff_inconsistent) {
-                context.error("cutoff_inconsistent requires forward updates!");
-            }
-            if (backward_updates == ON_DEMAND) {
-                if (cutoff_tip) {
-                    context.error(
-                        "ondemand backward updates require forward updates or "
-                        "cutoff_tip=false!");
-                }
-            } else if (backward_updates == DISABLED && labeling) {
-                context.error(
-                    "either value_iteration, forward_updates, or "
-                    "backward_updates must be enabled!");
-            }
-        }
-
         return make_shared_from_arg_tuples<MDPSolver>(
             make_shared_from_arg_tuples<DFHSSolver<Bisimulation, Fret>>(
                 "dfhs",
-                forward_updates,
-                backward_updates,
-                cutoff_tip,
-                cutoff_inconsistent,
-                labeling,
+                options.get<bool>(context, "fwup"),
+                options.get<BacktrackingUpdateType>(context, "bwup"),
+                options.get<bool>(context, "cutoff_tip"),
+                options.get<bool>(context, "cutoff_inconsistent"),
+                options.get<bool>(context, "labeling"),
                 get_mdp_hs_args_from_options<Bisimulation, Fret>(
                     context,
                     options)),

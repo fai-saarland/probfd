@@ -64,10 +64,6 @@ public:
     shared_ptr<downward::TaskDependentFactory<downward::OpenList<T>>>
     create_component(const Options& opts, const Context& context) const override
     {
-        verify_list_non_empty<shared_ptr<downward::Evaluator>>(
-            context,
-            opts,
-            "evals");
         return make_shared_from_arg_tuples<TieBreakingOpenListFactory<T>>(
             opts.get_list<shared_ptr<downward::Evaluator>>(context, "evals"),
             opts.get<bool>(context, "unsafe_pruning"),

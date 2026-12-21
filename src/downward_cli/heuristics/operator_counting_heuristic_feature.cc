@@ -13,6 +13,7 @@
 
 #include "downward/task_dependent_factory.h"
 #include "downward/task_transformation.h"
+#include "downward/utils/validation.h"
 
 using namespace std;
 using namespace downward;
@@ -56,6 +57,9 @@ public:
         , use_integer_operator_counts(use_integer_operator_counts)
         , lp_solver(lp_solver)
     {
+        downward::utils::validate_param_non_empty(
+            "constraint_generators",
+            this->constraint_generators);
     }
 
     unique_ptr<Evaluator> create_object(const SharedAbstractTask& task) override
@@ -147,10 +151,6 @@ public:
     shared_ptr<TaskDependentFactory<Evaluator>>
     create_component(const Options& opts, const Context& context) const override
     {
-        verify_list_non_empty<shared_ptr<ConstraintGenerator>>(
-            context,
-            opts,
-            "constraint_generators");
         return make_shared_from_arg_tuples<OperatorCountingHeuristicFactory>(
             get_heuristic_arguments_from_options(context, opts),
             opts.get_list<shared_ptr<ConstraintGenerator>>(

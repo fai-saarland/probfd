@@ -10,6 +10,7 @@
 #include "downward/utils/logging.h"
 
 #include "downward/task_dependent_factory.h"
+#include "downward/utils/validation.h"
 
 using namespace std;
 
@@ -44,6 +45,9 @@ public:
         , verbosity(verbosity)
         , evaluator_factories(std::move(evaluator_factories))
     {
+        downward::utils::validate_param_non_empty(
+            "evals",
+            this->evaluator_factories);
     }
 
     unique_ptr<Evaluator> create_object(const SharedAbstractTask& task) override
@@ -76,7 +80,6 @@ public:
     shared_ptr<TaskDependentFactory<Evaluator>>
     create_component(const Options& opts, const Context& context) const override
     {
-        verify_list_non_empty<shared_ptr<Evaluator>>(context, opts, "evals");
         return make_shared_from_arg_tuples<MaxEvaluatorFactory>(
             get_combining_evaluator_arguments_from_options(context, opts));
     }

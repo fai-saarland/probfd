@@ -51,12 +51,6 @@ get_transition_system_size_limit_arguments_from_options(
     const language::Context& context,
     const language::plugins::Options& opts);
 
-extern void handle_shrink_limit_options_defaults(
-    int& max_states,
-    int& max_states_before_merge,
-    int& threshold_before_merge,
-    const language::Context& context);
-
 } // namespace probfd::cli::merge_and_shrink
 
 #endif

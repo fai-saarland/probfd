@@ -13,6 +13,8 @@
 
 #include "downward_cli/utils/rng_options.h"
 
+#include <stdexcept>
+
 using namespace std;
 using namespace downward;
 
@@ -45,6 +47,11 @@ public:
         , system_order(system_order)
         , rng(std::move(rng))
     {
+        if (!this->before_shrinking && !this->before_merging) {
+            throw std::invalid_argument(
+                "Please turn on at least one of the options "
+                "before_shrinking or before_merging!");
+        }
     }
 
     std::unique_ptr<LabelReduction>
@@ -157,20 +164,9 @@ public:
     create_component(const Options& options, const Context& context)
         const override
     {
-        const bool lr_before_shrinking =
-            options.get<bool>(context, "before_shrinking");
-        const bool lr_before_merging =
-            options.get<bool>(context, "before_merging");
-
-        if (!lr_before_shrinking && !lr_before_merging) {
-            context.error(
-                "Please turn on at least one of the options "
-                "before_shrinking or before_merging!");
-        }
-
         return make_shared_from_arg_tuples<DefaultLabelReductionFactory>(
-            lr_before_shrinking,
-            lr_before_merging,
+            options.get<bool>(context, "before_shrinking"),
+            options.get<bool>(context, "before_merging"),
             options.get<LabelReductionMethod>(context, "method"),
             options.get<LabelReductionSystemOrder>(context, "system_order"),
             downward::cli::utils::get_rng_arguments_from_options(

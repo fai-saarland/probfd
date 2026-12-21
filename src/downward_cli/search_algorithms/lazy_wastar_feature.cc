@@ -9,6 +9,7 @@
 
 #include "downward/evaluator.h"
 #include "downward/task_dependent_factory.h"
+#include "downward/utils/validation.h"
 
 using namespace std;
 using namespace downward;
@@ -70,6 +71,9 @@ public:
         , boost(boost)
         , w(w)
     {
+        downward::utils::validate_param_non_empty(
+            "evals",
+            this->eval_factories);
     }
 
     unique_ptr<SearchAlgorithm>
@@ -188,8 +192,6 @@ public:
     shared_ptr<TaskDependentFactory<SearchAlgorithm>>
     create_component(const Options& opts, const Context& context) const override
     {
-        verify_list_non_empty<shared_ptr<Evaluator>>(context, opts, "evals");
-
         return make_shared_from_arg_tuples<LazyWAstarSearchFactory>(
             get_search_algorithm_arguments_from_options(context, opts),
             opts.get<bool>(context, "reopen_closed"),

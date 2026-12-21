@@ -3,6 +3,7 @@
 
 #include "downward/open_list.h"
 #include "downward/task_dependent_factory.h"
+#include "downward/utils/validation.h"
 
 #include <memory>
 #include <set>
@@ -136,6 +137,7 @@ public:
         : sublists(sublists)
         , boost(boost)
     {
+        utils::validate_param_non_empty("sublists", this->sublists);
     }
 
     std::unique_ptr<OpenList<T>>

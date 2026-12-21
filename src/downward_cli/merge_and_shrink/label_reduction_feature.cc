@@ -77,13 +77,6 @@ public:
     shared_ptr<LabelReduction>
     create_component(const Options& opts, const Context& context) const override
     {
-        bool lr_before_shrinking = opts.get<bool>(context, "before_shrinking");
-        bool lr_before_merging = opts.get<bool>(context, "before_merging");
-        if (!lr_before_shrinking && !lr_before_merging) {
-            context.error(
-                "Please turn on at least one of the options "
-                "before_shrinking or before_merging!");
-        }
         return make_shared_from_arg_tuples<LabelReduction>(
             opts.get<bool>(context, "before_shrinking"),
             opts.get<bool>(context, "before_merging"),

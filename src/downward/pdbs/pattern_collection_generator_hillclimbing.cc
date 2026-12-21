@@ -24,6 +24,7 @@
 #include <cassert>
 #include <iostream>
 #include <limits>
+#include <stdexcept>
 #include <string>
 
 using namespace std;
@@ -139,6 +140,11 @@ PatternCollectionGeneratorHillclimbing::PatternCollectionGeneratorHillclimbing(
     utils::validate_param_geq("num_samples", num_samples, 1);
     utils::validate_param_geq("min_improvement", min_improvement, 1);
     utils::validate_param_non_negative("max_time", max_time.count());
+
+    if (min_improvement > num_samples) {
+        throw std::invalid_argument(
+            "Minimum improvement must not be higher than number of samples");
+    }
 }
 
 PatternCollectionGeneratorHillclimbing::

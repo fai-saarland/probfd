@@ -18,11 +18,27 @@ namespace probfd::merge_and_shrink {
 class MergeScoringFunctionFactoryMIASM : public MergeScoringFunctionFactory {
     const bool use_caching;
     const std::shared_ptr<ShrinkStrategy> shrink_strategy;
-    const int max_states;
-    const int max_states_before_merge;
-    const int shrink_threshold_before_merge;
+    int max_states;
+    int max_states_before_merge;
+    int shrink_threshold_before_merge;
 
 public:
+    /*
+      Handles the defaults of the size limits (see
+      handle_shrink_limit_options_defaults) and validates them. Warnings about
+      corrected limits are written to the given log.
+    */
+    MergeScoringFunctionFactoryMIASM(
+        bool use_caching,
+        std::shared_ptr<ShrinkStrategy> shrink_strategy,
+        int max_states,
+        int max_states_before_merge,
+        int shrink_threshold_before_merge,
+        downward::utils::LogProxy log);
+
+    /*
+      Like the constructor above, but discards the warnings.
+    */
     MergeScoringFunctionFactoryMIASM(
         bool use_caching,
         std::shared_ptr<ShrinkStrategy> shrink_strategy,
