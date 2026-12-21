@@ -149,7 +149,7 @@ public:
             opts.get<bool>("cache_estimates"),
             opts.get<string>("description"),
             opts.get<Verbosity>("verbosity"),
-            get_rng(opts.get<int>("random_seed")));
+            std::get<0>(get_rng_arguments_from_options(opts)));
     }
 };
 } // namespace
