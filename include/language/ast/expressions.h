@@ -39,6 +39,11 @@ public:
     decorate(DecorateContext& context) const override;
 
     void dump(std::string indent) const override;
+
+private:
+    void do_accept(ExpressionVisitor& visitor, void* result) const override;
+
+    void do_accept(VoidExpressionVisitor& visitor) const override;
 };
 
 class FunctionCallExpression : public Expression {
@@ -71,6 +76,10 @@ public:
     void dump(std::string indent) const override;
 
 private:
+    void do_accept(ExpressionVisitor& visitor, void* result) const override;
+
+    void do_accept(VoidExpressionVisitor& visitor) const override;
+
     void collect_keyword_arguments(
         const std::vector<plugins::ArgumentInfo>& argument_infos,
         DecorateContext& context,
@@ -95,6 +104,11 @@ public:
     decorate(DecorateContext& context) const override;
 
     void dump(std::string indent) const override;
+
+private:
+    void do_accept(ExpressionVisitor& visitor, void* result) const override;
+
+    void do_accept(VoidExpressionVisitor& visitor) const override;
 };
 
 class IdentifierExpression : public Expression {
@@ -109,6 +123,11 @@ public:
     decorate(DecorateContext& context) const override;
 
     void dump(std::string indent) const override;
+
+private:
+    void do_accept(ExpressionVisitor& visitor, void* result) const override;
+
+    void do_accept(VoidExpressionVisitor& visitor) const override;
 };
 
 class LiteralExpression : public Expression {
@@ -123,6 +142,11 @@ public:
     decorate(DecorateContext& context) const override;
 
     void dump(std::string indent) const override;
+
+private:
+    void do_accept(ExpressionVisitor& visitor, void* result) const override;
+
+    void do_accept(VoidExpressionVisitor& visitor) const override;
 };
 
 class PrefixExpression : public Expression {
@@ -142,6 +166,11 @@ public:
     decorate(DecorateContext& context) const override;
 
     void dump(std::string indent) const override;
+
+private:
+    void do_accept(ExpressionVisitor& visitor, void* result) const override;
+
+    void do_accept(VoidExpressionVisitor& visitor) const override;
 };
 
 } // namespace language::ast

@@ -27,9 +27,10 @@ create_library(
     NAME parser
     HELP "Option parsing"
     SOURCES
-    language/ast/expressions
     language/ast/declaration
     language/ast/decorated_expressions
+    language/ast/expression_visitor
+    language/ast/expressions
     language/parser/lexical_analyzer
     language/parser/syntax_analyzer
     language/token

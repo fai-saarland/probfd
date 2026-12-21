@@ -2,6 +2,7 @@
 
 #include "language/ast/declaration.h"
 #include "language/ast/decorated_expressions.h"
+#include "language/ast/expression_visitor.h"
 
 #include "language/parser/lexical_analyzer.h"
 #include "language/parser/syntax_analyzer.h"
@@ -201,6 +202,16 @@ void LetExpression::dump(string indent) const
 
     cout << indent << "IN:" << endl;
     nested_value->dump("| " + indent);
+}
+
+void LetExpression::do_accept(ExpressionVisitor& visitor, void* result) const
+{
+    visitor.visit(*this, result);
+}
+
+void LetExpression::do_accept(VoidExpressionVisitor& visitor) const
+{
+    visitor.visit_let(*this);
 }
 
 FunctionCallExpression::FunctionCallExpression(
@@ -463,6 +474,17 @@ void FunctionCallExpression::dump(string indent) const
     }
 }
 
+void FunctionCallExpression::do_accept(ExpressionVisitor& visitor, void* result)
+    const
+{
+    visitor.visit(*this, result);
+}
+
+void FunctionCallExpression::do_accept(VoidExpressionVisitor& visitor) const
+{
+    visitor.visit_function_call(*this);
+}
+
 ListExpression::ListExpression(vector<std::unique_ptr<Expression>>&& elements)
     : elements(std::move(elements))
 {
@@ -552,6 +574,16 @@ void ListExpression::dump(string indent) const
     }
 }
 
+void ListExpression::do_accept(ExpressionVisitor& visitor, void* result) const
+{
+    visitor.visit(*this, result);
+}
+
+void ListExpression::do_accept(VoidExpressionVisitor& visitor) const
+{
+    visitor.visit_list(*this);
+}
+
 IdentifierExpression::IdentifierExpression(Token identifier)
     : identifier(std::move(identifier))
 {
@@ -587,6 +619,17 @@ void IdentifierExpression::dump(std::string indent) const
 {
     cout << indent << token_type_name(identifier.type) << ": "
          << identifier.content << endl;
+}
+
+void IdentifierExpression::do_accept(ExpressionVisitor& visitor, void* result)
+    const
+{
+    visitor.visit(*this, result);
+}
+
+void IdentifierExpression::do_accept(VoidExpressionVisitor& visitor) const
+{
+    visitor.visit_identifier(*this);
 }
 
 LiteralExpression::LiteralExpression(Token value)
@@ -637,6 +680,17 @@ void LiteralExpression::dump(string indent) const
 {
     cout << indent << token_type_name(value.type) << ": " << value.content
          << endl;
+}
+
+void LiteralExpression::do_accept(ExpressionVisitor& visitor, void* result)
+    const
+{
+    visitor.visit(*this, result);
+}
+
+void LiteralExpression::do_accept(VoidExpressionVisitor& visitor) const
+{
+    visitor.visit_literal(*this);
 }
 
 PrefixExpression::PrefixExpression(
@@ -690,6 +744,16 @@ PrefixExpression::decorate(DecorateContext& context) const
 void PrefixExpression::dump(string indent) const
 {
     cout << indent << "UNARY: " << expr_operator.content << endl;
+}
+
+void PrefixExpression::do_accept(ExpressionVisitor& visitor, void* result) const
+{
+    visitor.visit(*this, result);
+}
+
+void PrefixExpression::do_accept(VoidExpressionVisitor& visitor) const
+{
+    visitor.visit_prefix(*this);
 }
 
 } // namespace language::ast
