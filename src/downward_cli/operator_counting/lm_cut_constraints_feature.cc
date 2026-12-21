@@ -15,10 +15,13 @@ using namespace language;
 using namespace language::plugins;
 
 namespace {
-class LMCutConstraintsFeature : public SharedTypedFeature<ConstraintGenerator> {
+class LMCutConstraintsFeature
+    : public SharedFunctionFeature<
+          ConstraintGenerator,
+          make_shared_from_arg_tuples<LMCutConstraints>> {
 public:
     LMCutConstraintsFeature()
-        : TypedFeature("lmcut_constraints")
+        : FunctionFeature("lmcut_constraints")
     {
         document_title("LM-cut landmark constraints");
         document_synopsis(
@@ -53,12 +56,6 @@ public:
                 "2268-2274",
                 "AAAI Press",
                 "2013"));
-    }
-
-    shared_ptr<ConstraintGenerator>
-    create_component(const Options&) const override
-    {
-        return make_shared<LMCutConstraints>();
     }
 };
 } // namespace

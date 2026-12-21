@@ -26,7 +26,7 @@ void add_merge_tree_factory_options_to_feature(Feature& feature)
         "use_random");
 }
 
-std::tuple<std::shared_ptr<MergeUpdateStrategy>>
+MergeTreeFactoryArgs
 get_merge_tree_factory_args_from_options(const Options& options)
 {
     return std::make_tuple(

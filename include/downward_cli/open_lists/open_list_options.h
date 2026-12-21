@@ -13,7 +13,9 @@ namespace downward::cli {
 extern void
 add_open_list_options_to_feature(language::plugins::Feature& feature);
 
-extern std::tuple<bool>
+using OpenListArgs = std::tuple<bool>;
+
+extern OpenListArgs
 get_open_list_arguments_from_options(const language::plugins::Options& opts);
 
 } // namespace downward::cli

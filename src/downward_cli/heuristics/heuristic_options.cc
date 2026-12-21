@@ -29,8 +29,7 @@ void add_heuristic_options_to_feature(
     add_evaluator_options_to_feature(feature, description);
 }
 
-tuple<shared_ptr<TaskTransformation>, bool, string, utils::Verbosity>
-get_heuristic_arguments_from_options(const Options& opts)
+HeuristicArgs get_heuristic_arguments_from_options(const Options& opts)
 {
     return tuple_cat(
         make_tuple(

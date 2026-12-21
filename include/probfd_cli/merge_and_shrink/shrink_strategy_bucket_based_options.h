@@ -20,8 +20,10 @@ namespace probfd::cli::merge_and_shrink {
 extern void
 add_bucket_based_shrink_options_to_feature(language::plugins::Feature& feature);
 
-extern std::tuple<std::shared_ptr<downward::utils::RandomNumberGenerator>>
-get_bucket_based_shrink_args_from_options(
+using BucketBasedShrinkArgs =
+    std::tuple<std::shared_ptr<downward::utils::RandomNumberGenerator>>;
+
+extern BucketBasedShrinkArgs get_bucket_based_shrink_args_from_options(
     const language::plugins::Options& options);
 
 } // namespace probfd::cli::merge_and_shrink

@@ -53,11 +53,22 @@ public:
     }
 };
 
+constexpr auto create_topological_vi_solver =
+    [](MDPSolverNoAlgorithmArgs mdp_solver_no_algorithm_args,
+       value_t convergence_epsilon) {
+        return make_shared_from_arg_tuples<MDPSolver>(
+            make_shared_from_arg_tuples<TopologicalVISolver>(
+                convergence_epsilon),
+            std::move(mdp_solver_no_algorithm_args));
+    };
+
 class TopologicalVISolverFeature
-    : public SharedTypedFeature<TaskSolverFactory> {
+    : public SharedFunctionFeature<
+          TaskSolverFactory,
+          create_topological_vi_solver> {
 public:
     TopologicalVISolverFeature()
-        : TypedFeature("topological_value_iteration")
+        : FunctionFeature("topological_value_iteration")
     {
         document_title("Topological Value Iteration");
         add_base_solver_options_except_algorithm_to_feature(*this);
@@ -66,16 +77,6 @@ public:
             "convergence_epsilon",
             "The tolerance for convergence checks.",
             "10e-4");
-    }
-
-protected:
-    std::shared_ptr<TaskSolverFactory>
-    create_component(const Options& options) const override
-    {
-        return make_shared_from_arg_tuples<MDPSolver>(
-            make_shared_from_arg_tuples<TopologicalVISolver>(
-                options.get<value_t>("convergence_epsilon")),
-            get_base_solver_args_no_algorithm_from_options(options));
     }
 };
 } // namespace

@@ -18,8 +18,10 @@ namespace downward::cli::merge_and_shrink {
 extern void
 add_shrink_bucket_options_to_feature(language::plugins::Feature& feature);
 
-extern std::tuple<std::shared_ptr<downward::utils::RandomNumberGenerator>>
-get_shrink_bucket_arguments_from_options(
+using ShrinkBucketArgs =
+    std::tuple<std::shared_ptr<downward::utils::RandomNumberGenerator>>;
+
+extern ShrinkBucketArgs get_shrink_bucket_arguments_from_options(
     const language::plugins::Options& opts);
 
 } // namespace downward::cli::merge_and_shrink

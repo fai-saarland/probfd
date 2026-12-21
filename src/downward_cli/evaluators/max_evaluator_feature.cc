@@ -26,6 +26,7 @@ using namespace language::plugins;
 using downward::cli::combining_evaluator ::
     add_combining_evaluator_options_to_feature;
 
+using downward::cli::combining_evaluator::CombiningEvaluatorArgs;
 using downward::cli::combining_evaluator ::
     get_combining_evaluator_arguments_from_options;
 
@@ -66,22 +67,19 @@ public:
 };
 
 class MaxEvaluatorFeature
-    : public SharedTypedFeature<TaskDependentFactory<Evaluator>> {
+    : public SharedFunctionFeature<
+          TaskDependentFactory<Evaluator>,
+          make_shared_from_arg_tuples<
+              MaxEvaluatorFactory,
+              CombiningEvaluatorArgs>> {
 public:
     MaxEvaluatorFeature()
-        : TypedFeature("max")
+        : FunctionFeature("max")
     {
         document_subcategory("evaluators_basic");
         document_title("Max evaluator");
         document_synopsis("Calculates the maximum of the sub-evaluators.");
         add_combining_evaluator_options_to_feature(*this, "max");
-    }
-
-    shared_ptr<TaskDependentFactory<Evaluator>>
-    create_component(const Options& opts) const override
-    {
-        return make_shared_from_arg_tuples<MaxEvaluatorFactory>(
-            get_combining_evaluator_arguments_from_options(opts));
     }
 };
 

@@ -29,10 +29,16 @@ using namespace language::plugins;
 
 namespace {
 class MergeStrategyFactorySCCsTreeFeature
-    : public SharedTypedFeature<MergeStrategyFactory> {
+    : public SharedFunctionFeature<
+          MergeStrategyFactory,
+          make_shared_from_arg_tuples<
+              MergeStrategyFactorySCCsTree,
+              downward::cli::utils::LogArgs,
+              MergeStrategySCCsArgs,
+              shared_ptr<MergeTreeFactory>>> {
 public:
     MergeStrategyFactorySCCsTreeFeature()
-        : TypedFeature("pmerge_sccs_tree")
+        : FunctionFeature("pmerge_sccs_tree")
     {
         document_title("Merge strategy SCCs-Tree");
         document_synopsis(
@@ -67,15 +73,6 @@ public:
             "should "
             "be used.",
             ArgumentInfo::NO_DEFAULT);
-    }
-
-    shared_ptr<MergeStrategyFactory>
-    create_component(const Options& options) const override
-    {
-        return make_shared_from_arg_tuples<MergeStrategyFactorySCCsTree>(
-            downward::cli::utils::get_log_arguments_from_options(options),
-            get_merge_strategy_sccs_args_from_options(options),
-            options.get<shared_ptr<MergeTreeFactory>>("merge_tree"));
     }
 };
 } // namespace

@@ -23,6 +23,7 @@ using namespace language::plugins;
 
 using downward::cli::add_heuristic_options_to_feature;
 using downward::cli::get_heuristic_arguments_from_options;
+using downward::cli::HeuristicArgs;
 
 namespace {
 class GoalCountHeuristicFactory : public TaskDependentFactory<Evaluator> {
@@ -57,10 +58,14 @@ public:
 };
 
 class GoalCountHeuristicFeature
-    : public SharedTypedFeature<TaskDependentFactory<Evaluator>> {
+    : public SharedFunctionFeature<
+          TaskDependentFactory<Evaluator>,
+          make_shared_from_arg_tuples<
+              GoalCountHeuristicFactory,
+              HeuristicArgs>> {
 public:
     GoalCountHeuristicFeature()
-        : TypedFeature("goalcount")
+        : FunctionFeature("goalcount")
     {
         document_title("Goal count heuristic");
 
@@ -74,13 +79,6 @@ public:
         document_property("consistent", "no");
         document_property("safe", "yes");
         document_property("preferred operators", "no");
-    }
-
-    shared_ptr<TaskDependentFactory<Evaluator>>
-    create_component(const Options& opts) const override
-    {
-        return make_shared_from_arg_tuples<GoalCountHeuristicFactory>(
-            get_heuristic_arguments_from_options(opts));
     }
 };
 } // namespace

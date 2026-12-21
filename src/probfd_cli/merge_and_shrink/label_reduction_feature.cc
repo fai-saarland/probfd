@@ -110,10 +110,19 @@ public:
     }
 };
 
-class LabelReductionFeature : public SharedTypedFeature<LabelReductionFactory> {
+class LabelReductionFeature
+    : public SharedFunctionFeature<
+          LabelReductionFactory,
+          make_shared_from_arg_tuples<
+              DefaultLabelReductionFactory,
+              bool,
+              bool,
+              LabelReductionMethod,
+              LabelReductionSystemOrder,
+              downward::cli::utils::RNGArgs>> {
 public:
     LabelReductionFeature()
-        : TypedFeature("pexact")
+        : FunctionFeature("pexact")
     {
         document_title("Exact generalized label reduction");
         document_synopsis(
@@ -158,17 +167,6 @@ public:
             "random");
         // Add random_seed option.
         downward::cli::utils::add_rng_options_to_feature(*this);
-    }
-
-    shared_ptr<LabelReductionFactory>
-    create_component(const Options& options) const override
-    {
-        return make_shared_from_arg_tuples<DefaultLabelReductionFactory>(
-            options.get<bool>("before_shrinking"),
-            options.get<bool>("before_merging"),
-            options.get<LabelReductionMethod>("method"),
-            options.get<LabelReductionSystemOrder>("system_order"),
-            downward::cli::utils::get_rng_arguments_from_options(options));
     }
 };
 

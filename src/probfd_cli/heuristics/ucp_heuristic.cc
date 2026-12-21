@@ -20,10 +20,15 @@ using namespace language::plugins;
 
 namespace {
 class UCPHeuristicFactoryFeature
-    : public SharedTypedFeature<TaskHeuristicFactory> {
+    : public SharedFunctionFeature<
+          TaskHeuristicFactory,
+          make_shared_from_arg_tuples<
+              UCPHeuristicFactory,
+              TaskDependentHeuristicArgs,
+              std::shared_ptr<PatternCollectionGenerator>>> {
 public:
     UCPHeuristicFactoryFeature()
-        : TypedFeature("ucp_heuristic")
+        : FunctionFeature("ucp_heuristic")
     {
         document_title("Uniform Cost Partitioning Heuristic");
         document_synopsis(
@@ -42,14 +47,6 @@ public:
             "classical_generator(generator=systematic(pattern_max_size=2))");
 
         add_task_dependent_heuristic_options_to_feature(*this);
-    }
-
-    std::shared_ptr<TaskHeuristicFactory>
-    create_component(const Options& opts) const override
-    {
-        return make_shared_from_arg_tuples<UCPHeuristicFactory>(
-            get_task_dependent_heuristic_arguments_from_options(opts),
-            opts.get<std::shared_ptr<PatternCollectionGenerator>>("patterns"));
     }
 };
 } // namespace

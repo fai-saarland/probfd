@@ -22,19 +22,28 @@ using namespace language::plugins;
 
 using downward::cli::add_open_list_options_to_feature;
 using downward::cli::get_open_list_arguments_from_options;
+using downward::cli::OpenListArgs;
 
 using downward::cli::utils::add_rng_options_to_feature;
 using downward::cli::utils::get_rng_arguments_from_options;
+using downward::cli::utils::RNGArgs;
 
 namespace {
 template <typename T>
 class ParetoOpenListFeature
-    : public SharedTypedFeature<
-          downward::TaskDependentFactory<downward::OpenList<T>>> {
+    : public SharedFunctionFeature<
+          downward::TaskDependentFactory<downward::OpenList<T>>,
+          make_shared_from_arg_tuples<
+              ParetoOpenListFactory<T>,
+              std::vector<shared_ptr<
+                  downward::TaskDependentFactory<downward::Evaluator>>>,
+              bool,
+              RNGArgs,
+              OpenListArgs>> {
 public:
     ParetoOpenListFeature()
         requires(std::same_as<T, downward::StateOpenListEntry>)
-        : ParetoOpenListFeature::TypedFeature("state_pareto")
+        : ParetoOpenListFeature::FunctionFeature("state_pareto")
     {
         this->document_title("Pareto state open list");
         this->document_synopsis(
@@ -58,7 +67,7 @@ public:
 
     ParetoOpenListFeature()
         requires(std::same_as<T, downward::EdgeOpenListEntry>)
-        : ParetoOpenListFeature::TypedFeature("edge_pareto")
+        : ParetoOpenListFeature::FunctionFeature("edge_pareto")
     {
         this->document_title("Pareto edge open list");
         this->document_synopsis(
@@ -78,17 +87,6 @@ public:
             "false");
         add_rng_options_to_feature(*this);
         add_open_list_options_to_feature(*this);
-    }
-
-    shared_ptr<downward::TaskDependentFactory<downward::OpenList<T>>>
-    create_component(const Options& opts) const override
-    {
-        return make_shared_from_arg_tuples<ParetoOpenListFactory<T>>(
-            opts.get_list<shared_ptr<
-                downward::TaskDependentFactory<downward::Evaluator>>>("evals"),
-            opts.get<bool>("state_uniform_selection"),
-            get_rng_arguments_from_options(opts),
-            get_open_list_arguments_from_options(opts));
     }
 };
 } // namespace

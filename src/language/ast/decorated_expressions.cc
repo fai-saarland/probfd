@@ -293,11 +293,18 @@ DecoratedFunctionCallExpression::construct(ConstructContext& context) const
 {
     TraceBlock _(context, "Constructing feature '{}'", feature->get_key());
 
-    plugins::Options opts;
+    const std::vector<plugins::ArgumentInfo>& argument_infos =
+        feature->get_arguments();
+    std::vector<std::any> values(argument_infos.size());
     for (const auto& [key, arg] : arguments) {
         TraceBlock _(context, "Constructing argument '{}'", key);
-        opts.set(key, arg.get_value().construct(context));
+        const auto it =
+            std::ranges::find(argument_infos, key, &plugins::ArgumentInfo::key);
+        assert(it != argument_infos.end());
+        values[it - argument_infos.begin()] =
+            arg.get_value().construct(context);
     }
+    const plugins::Options opts(argument_infos, std::move(values));
 
     /*
       The constructors of the constructed objects report invalid arguments by

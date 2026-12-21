@@ -17,10 +17,14 @@ using namespace language::plugins;
 
 namespace {
 class DeterminizationHeuristicFactoryFeature
-    : public SharedTypedFeature<TaskHeuristicFactory> {
+    : public SharedFunctionFeature<
+          TaskHeuristicFactory,
+          make_shared_from_arg_tuples<
+              DeterminizationCostHeuristicFactory,
+              std::shared_ptr<downward::TaskDependentFactory<Evaluator>>>> {
 public:
     DeterminizationHeuristicFactoryFeature()
-        : TypedFeature("det")
+        : FunctionFeature("det")
     {
         document_title("Determinization-based Heuristic");
         document_synopsis(
@@ -31,15 +35,6 @@ public:
         add_option<std::shared_ptr<downward::TaskDependentFactory<Evaluator>>>(
             "heuristic",
             "The classical planning heuristic.");
-    }
-
-    std::shared_ptr<TaskHeuristicFactory>
-    create_component(const Options& options) const override
-    {
-        return std::make_shared<DeterminizationCostHeuristicFactory>(
-            options.get<
-                std::shared_ptr<downward::TaskDependentFactory<Evaluator>>>(
-                "heuristic"));
     }
 };
 } // namespace

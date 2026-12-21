@@ -22,10 +22,16 @@ using namespace language;
 using namespace language::plugins;
 
 namespace {
-class ShrinkBisimulationFeature : public SharedTypedFeature<ShrinkStrategy> {
+class ShrinkBisimulationFeature
+    : public SharedFunctionFeature<
+          ShrinkStrategy,
+          make_shared_from_arg_tuples<
+              ShrinkStrategyBisimulation,
+              ShrinkStrategyBisimulation::AtLimit,
+              bool>> {
 public:
     ShrinkBisimulationFeature()
-        : TypedFeature("pshrink_bisimulation")
+        : FunctionFeature("pshrink_bisimulation")
     {
         document_title("Bismulation based shrink strategy");
         document_synopsis(
@@ -53,15 +59,6 @@ public:
             "require_goal_distances",
             "whether goal distances are required",
             "true");
-    }
-
-protected:
-    shared_ptr<ShrinkStrategy>
-    create_component(const Options& options) const override
-    {
-        return make_shared_from_arg_tuples<ShrinkStrategyBisimulation>(
-            options.get<ShrinkStrategyBisimulation::AtLimit>("at_limit"),
-            options.get<bool>("require_goal_distances"));
     }
 };
 } // namespace

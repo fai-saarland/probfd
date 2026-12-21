@@ -84,6 +84,10 @@ const vector<LanguageSupportInfo>& Feature::get_language_support() const
     return language_support;
 }
 
+void Feature::check_arguments(vector<string>&) const
+{
+}
+
 const vector<NoteInfo>& Feature::get_notes() const
 {
     return notes;

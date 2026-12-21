@@ -18,16 +18,13 @@ void add_combining_evaluator_options_to_feature(
     Feature& feature,
     const string& description)
 {
-    feature.add_list_option<shared_ptr<Evaluator>>(
+    feature.add_list_option<shared_ptr<TaskDependentFactory<Evaluator>>>(
         "evals",
         "at least one evaluator");
     add_evaluator_options_to_feature(feature, description);
 }
 
-tuple<
-    vector<shared_ptr<TaskDependentFactory<Evaluator>>>,
-    const string,
-    utils::Verbosity>
+CombiningEvaluatorArgs
 get_combining_evaluator_arguments_from_options(const Options& opts)
 {
     return tuple_cat(

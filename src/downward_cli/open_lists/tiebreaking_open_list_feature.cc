@@ -18,16 +18,22 @@ using namespace language::plugins;
 
 using downward::cli::add_open_list_options_to_feature;
 using downward::cli::get_open_list_arguments_from_options;
+using downward::cli::OpenListArgs;
 
 namespace {
 template <typename T>
 class TieBreakingOpenListFeature
-    : public SharedTypedFeature<
-          downward::TaskDependentFactory<downward::OpenList<T>>> {
+    : public SharedFunctionFeature<
+          downward::TaskDependentFactory<downward::OpenList<T>>,
+          make_shared_from_arg_tuples<
+              TieBreakingOpenListFactory<T>,
+              std::vector<shared_ptr<downward::Evaluator>>,
+              bool,
+              OpenListArgs>> {
 public:
     TieBreakingOpenListFeature()
         requires(std::same_as<T, downward::StateOpenListEntry>)
-        : TieBreakingOpenListFeature::TypedFeature("state_tiebreaking")
+        : TieBreakingOpenListFeature::FunctionFeature("state_tiebreaking")
     {
         this->document_title("Tie-breaking state open list");
         this->document_synopsis("");
@@ -45,7 +51,7 @@ public:
 
     TieBreakingOpenListFeature()
         requires(std::same_as<T, downward::EdgeOpenListEntry>)
-        : TieBreakingOpenListFeature::TypedFeature("edge_tiebreaking")
+        : TieBreakingOpenListFeature::FunctionFeature("edge_tiebreaking")
     {
         this->document_title("Tie-breaking edge open list");
         this->document_synopsis("");
@@ -59,15 +65,6 @@ public:
             "dead end",
             "true");
         add_open_list_options_to_feature(*this);
-    }
-
-    shared_ptr<downward::TaskDependentFactory<downward::OpenList<T>>>
-    create_component(const Options& opts) const override
-    {
-        return make_shared_from_arg_tuples<TieBreakingOpenListFactory<T>>(
-            opts.get_list<shared_ptr<downward::Evaluator>>("evals"),
-            opts.get<bool>("unsafe_pruning"),
-            get_open_list_arguments_from_options(opts));
     }
 };
 } // namespace

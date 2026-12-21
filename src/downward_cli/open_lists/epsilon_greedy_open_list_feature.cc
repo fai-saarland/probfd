@@ -22,19 +22,27 @@ using namespace language::plugins;
 
 using downward::cli::add_open_list_options_to_feature;
 using downward::cli::get_open_list_arguments_from_options;
+using downward::cli::OpenListArgs;
 
 using downward::cli::utils::add_rng_options_to_feature;
 using downward::cli::utils::get_rng_arguments_from_options;
+using downward::cli::utils::RNGArgs;
 
 namespace {
 template <typename T>
 class EpsilonGreedyOpenListFeature
-    : public SharedTypedFeature<
-          downward::TaskDependentFactory<downward::OpenList<T>>> {
+    : public SharedFunctionFeature<
+          downward::TaskDependentFactory<downward::OpenList<T>>,
+          make_shared_from_arg_tuples<
+              EpsilonGreedyOpenListFactory<T>,
+              shared_ptr<downward::TaskDependentFactory<downward::Evaluator>>,
+              double,
+              RNGArgs,
+              OpenListArgs>> {
 public:
     EpsilonGreedyOpenListFeature()
         requires(std::same_as<T, downward::StateOpenListEntry>)
-        : EpsilonGreedyOpenListFeature::TypedFeature("state_epsilon_greedy")
+        : EpsilonGreedyOpenListFeature::FunctionFeature("state_epsilon_greedy")
     {
         this->document_title("Epsilon-greedy state open list");
         this->document_synopsis(
@@ -70,7 +78,7 @@ public:
 
     EpsilonGreedyOpenListFeature()
         requires(std::same_as<T, downward::EdgeOpenListEntry>)
-        : EpsilonGreedyOpenListFeature::TypedFeature("edge_epsilon_greedy")
+        : EpsilonGreedyOpenListFeature::FunctionFeature("edge_epsilon_greedy")
     {
         this->document_title("Epsilon-greedy edge open list");
         this->document_synopsis(
@@ -102,17 +110,6 @@ public:
             "0.2");
         add_rng_options_to_feature(*this);
         add_open_list_options_to_feature(*this);
-    }
-
-    shared_ptr<downward::TaskDependentFactory<downward::OpenList<T>>>
-    create_component(const Options& opts) const override
-    {
-        return make_shared_from_arg_tuples<EpsilonGreedyOpenListFactory<T>>(
-            opts.get<shared_ptr<
-                downward::TaskDependentFactory<downward::Evaluator>>>("eval"),
-            opts.get<double>("epsilon"),
-            get_rng_arguments_from_options(opts),
-            get_open_list_arguments_from_options(opts));
     }
 };
 } // namespace

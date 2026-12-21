@@ -17,7 +17,9 @@ namespace downward::cli::landmarks {
 extern void
 add_landmark_factory_options_to_feature(language::plugins::Feature& feature);
 
-extern std::tuple<utils::Verbosity> get_landmark_factory_arguments_from_options(
+using LandmarkFactoryArgs = std::tuple<utils::Verbosity>;
+
+extern LandmarkFactoryArgs get_landmark_factory_arguments_from_options(
     const language::plugins::Options& opts);
 
 extern void

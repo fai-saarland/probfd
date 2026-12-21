@@ -101,10 +101,19 @@ public:
 };
 
 class EagerWAstarSearchFeature
-    : public SharedTypedFeature<TaskDependentFactory<SearchAlgorithm>> {
+    : public SharedFunctionFeature<
+          TaskDependentFactory<SearchAlgorithm>,
+          make_shared_from_arg_tuples<
+              EagerWAstarSearchFactory,
+              std::vector<shared_ptr<TaskDependentFactory<Evaluator>>>,
+              std::vector<shared_ptr<TaskDependentFactory<Evaluator>>>,
+              bool,
+              int,
+              int,
+              EagerSearchArgs>> {
 public:
     EagerWAstarSearchFeature()
-        : TypedFeature("eager_wastar")
+        : FunctionFeature("eager_wastar")
     {
         document_title("Eager weighted A* search");
         document_synopsis("");
@@ -133,19 +142,6 @@ public:
             "while A* search uses a tie-breaking open list. Consequently, "
             "\n```\n--search eager_wastar([h()], w=1)\n```\n"
             "is **not** equivalent to\n```\n--search astar(h())\n```\n");
-    }
-
-    shared_ptr<TaskDependentFactory<SearchAlgorithm>>
-    create_component(const Options& opts) const override
-    {
-        return make_shared_from_arg_tuples<EagerWAstarSearchFactory>(
-            opts.get_list<shared_ptr<TaskDependentFactory<Evaluator>>>("evals"),
-            opts.get_list<shared_ptr<TaskDependentFactory<Evaluator>>>(
-                "preferred"),
-            opts.get<bool>("reopen_closed"),
-            opts.get<int>("boost"),
-            opts.get<int>("w"),
-            get_eager_search_arguments_from_options(opts));
     }
 };
 } // namespace

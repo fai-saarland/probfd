@@ -96,10 +96,22 @@ public:
 };
 
 class DiversePotentialMaxHeuristicFeature
-    : public SharedTypedFeature<TaskDependentFactory<Evaluator>> {
+    : public SharedFunctionFeature<
+          TaskDependentFactory<Evaluator>,
+          make_shared_from_arg_tuples<
+              DiversePotentialMaxHeuristicFactory,
+              int,
+              int,
+              double,
+              lp::LPSolverType,
+              shared_ptr<TaskTransformation>,
+              bool,
+              string,
+              Verbosity,
+              RNGArgs>> {
 public:
     DiversePotentialMaxHeuristicFeature()
-        : TypedFeature("diverse_potentials")
+        : FunctionFeature("diverse_potentials")
     {
         document_subcategory("heuristics_potentials");
         document_title("Diverse potential heuristics");
@@ -114,21 +126,6 @@ public:
             *this,
             "diverse_potentials");
         add_rng_options_to_feature(*this);
-    }
-
-    shared_ptr<TaskDependentFactory<Evaluator>>
-    create_component(const Options& opts) const override
-    {
-        return make_shared_from_arg_tuples<DiversePotentialMaxHeuristicFactory>(
-            opts.get<int>("num_samples"),
-            opts.get<int>("max_num_heuristics"),
-            opts.get<double>("max_potential"),
-            opts.get<lp::LPSolverType>("lpsolver"),
-            opts.get<shared_ptr<TaskTransformation>>("transform"),
-            opts.get<bool>("cache_estimates"),
-            opts.get<string>("description"),
-            opts.get<Verbosity>("verbosity"),
-            get_rng_arguments_from_options(opts));
     }
 };
 } // namespace

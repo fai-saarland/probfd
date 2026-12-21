@@ -19,13 +19,20 @@ using downward::cli::landmarks::get_landmark_factory_arguments_from_options;
 
 using downward::cli::landmarks::add_use_orders_option_to_feature;
 using downward::cli::landmarks::get_use_orders_arguments_from_options;
+using downward::cli::landmarks::LandmarkFactoryArgs;
 
 namespace {
 class LandmarkFactoryRpgSaspFeature
-    : public SharedTypedFeature<LandmarkFactory> {
+    : public SharedFunctionFeature<
+          LandmarkFactory,
+          make_shared_from_arg_tuples<
+              LandmarkFactoryRpgSasp,
+              LandmarkFactoryArgs,
+              bool,
+              bool>> {
 public:
     LandmarkFactoryRpgSaspFeature()
-        : TypedFeature("lm_rhw")
+        : FunctionFeature("lm_rhw")
     {
         document_title("RHW Landmarks");
         document_synopsis(
@@ -40,15 +47,6 @@ public:
         add_use_orders_option_to_feature(*this);
 
         document_language_support("conditional_effects", "supported");
-    }
-
-    shared_ptr<LandmarkFactory>
-    create_component(const Options& opts) const override
-    {
-        return make_shared_from_arg_tuples<LandmarkFactoryRpgSasp>(
-            get_landmark_factory_arguments_from_options(opts),
-            opts.get<bool>("disjunctive_landmarks"),
-            get_use_orders_arguments_from_options(opts));
     }
 };
 } // namespace

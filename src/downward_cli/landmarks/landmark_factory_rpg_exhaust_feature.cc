@@ -15,15 +15,21 @@ using namespace language::plugins;
 
 using downward::cli::landmarks::add_landmark_factory_options_to_feature;
 using downward::cli::landmarks::get_landmark_factory_arguments_from_options;
+using downward::cli::landmarks::LandmarkFactoryArgs;
 
 using namespace downward::landmarks;
 
 namespace {
 class LandmarkFactoryRpgExhaustFeature
-    : public SharedTypedFeature<LandmarkFactory> {
+    : public SharedFunctionFeature<
+          LandmarkFactory,
+          make_shared_from_arg_tuples<
+              LandmarkFactoryRpgExhaust,
+              LandmarkFactoryArgs,
+              bool>> {
 public:
     LandmarkFactoryRpgExhaustFeature()
-        : TypedFeature("lm_exhaust")
+        : FunctionFeature("lm_exhaust")
     {
         document_title("Exhaustive Landmarks");
         document_synopsis(
@@ -45,14 +51,6 @@ public:
         document_language_support(
             "conditional_effects",
             "ignored, i.e. not supported");
-    }
-
-    shared_ptr<LandmarkFactory>
-    create_component(const Options& opts) const override
-    {
-        return make_shared_from_arg_tuples<LandmarkFactoryRpgExhaust>(
-            get_landmark_factory_arguments_from_options(opts),
-            opts.get<bool>("use_unary_relaxation"));
     }
 };
 } // namespace

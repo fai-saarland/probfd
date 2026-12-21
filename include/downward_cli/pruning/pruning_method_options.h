@@ -17,7 +17,9 @@ namespace downward::cli {
 
 extern void add_pruning_options_to_feature(language::plugins::Feature& feature);
 
-extern std::tuple<utils::Verbosity>
+using PruningArgs = std::tuple<utils::Verbosity>;
+
+extern PruningArgs
 get_pruning_arguments_from_options(const language::plugins::Options& opts);
 
 } // namespace downward::cli

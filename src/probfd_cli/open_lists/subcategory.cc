@@ -50,36 +50,28 @@ public:
 };
 
 template <bool Fret>
-class FifoOpenListFeature : public SharedTypedFeature<OpenList<Fret>> {
+class FifoOpenListFeature
+    : public SharedFunctionFeature<
+          OpenList<Fret>,
+          make_shared_from_arg_tuples<Wrapped<FifoOpenList, Fret>>> {
 public:
     FifoOpenListFeature()
-        : FifoOpenListFeature::TypedFeature(
+        : FifoOpenListFeature::FunctionFeature(
               add_mdp_type_to_option<false, Fret>("fifo_open_list"))
     {
-    }
-
-    [[nodiscard]]
-    std::shared_ptr<OpenList<Fret>>
-    create_component(const Options&) const override
-    {
-        return std::make_shared<Wrapped<FifoOpenList, Fret>>();
     }
 };
 
 template <bool Fret>
-class LifoOpenListFeature : public SharedTypedFeature<OpenList<Fret>> {
+class LifoOpenListFeature
+    : public SharedFunctionFeature<
+          OpenList<Fret>,
+          make_shared_from_arg_tuples<Wrapped<LifoOpenList, Fret>>> {
 public:
     LifoOpenListFeature()
-        : LifoOpenListFeature::TypedFeature(
+        : LifoOpenListFeature::FunctionFeature(
               add_mdp_type_to_option<false, Fret>("lifo_open_list"))
     {
-    }
-
-    [[nodiscard]]
-    std::shared_ptr<OpenList<Fret>>
-    create_component(const Options&) const override
-    {
-        return std::make_shared<Wrapped<LifoOpenList, Fret>>();
     }
 };
 } // namespace

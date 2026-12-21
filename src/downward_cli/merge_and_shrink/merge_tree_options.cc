@@ -23,7 +23,7 @@ void add_merge_tree_options_to_feature(plugins::Feature& feature)
         "use_random");
 }
 
-tuple<std::shared_ptr<MergeUpdateStrategy>>
+MergeTreeArgs
 get_merge_tree_arguments_from_options(const plugins::Options& opts)
 {
     return std::make_tuple(

@@ -37,6 +37,7 @@ using namespace language::plugins;
 
 using downward::cli::utils::add_rng_options_to_feature;
 using downward::cli::utils::get_rng_arguments_from_options;
+using downward::cli::utils::RNGArgs;
 
 namespace {
 template <
@@ -73,89 +74,76 @@ public:
 
 template <bool Bisimulation, bool Fret>
 class ArbitraryTieBreakerFeature
-    : public SharedTypedFeature<PolicyPicker<Bisimulation, Fret>> {
+    : public SharedFunctionFeature<
+          PolicyPicker<Bisimulation, Fret>,
+          make_shared_from_arg_tuples<
+              Wrapper<ArbitraryTiebreaker, Bisimulation, Fret>,
+              bool>> {
     using R = Wrapper<ArbitraryTiebreaker, Bisimulation, Fret>;
 
 public:
     ArbitraryTieBreakerFeature()
-        : ArbitraryTieBreakerFeature::TypedFeature(
+        : ArbitraryTieBreakerFeature::FunctionFeature(
               add_mdp_type_to_option<Bisimulation, Fret>(
                   "arbitrary_policy_tiebreaker"))
     {
         this->template add_option<bool>("stable_policy", "", "true");
     }
-
-    std::shared_ptr<PolicyPicker<Bisimulation, Fret>>
-    create_component(const Options& opts) const override
-    {
-        return std::make_shared<R>(opts.get<bool>("stable_policy"));
-    }
 };
 
-class OperatorIDTieBreakerFeature : public SharedTypedFeature<FDRPolicyPicker> {
+class OperatorIDTieBreakerFeature
+    : public SharedFunctionFeature<
+          FDRPolicyPicker,
+          make_shared_from_arg_tuples<OperatorIdTiebreaker, bool, bool>> {
 public:
     OperatorIDTieBreakerFeature()
-        : TypedFeature("operator_id_policy_tiebreaker")
+        : FunctionFeature("operator_id_policy_tiebreaker")
     {
         add_option<bool>("stable_policy", "", "true");
         add_option<bool>("prefer_smaller", "", "true");
-    }
-
-    std::shared_ptr<FDRPolicyPicker>
-    create_component(const Options& opts) const override
-    {
-        return make_shared_from_arg_tuples<OperatorIdTiebreaker>(
-            opts.get<bool>("stable_policy"),
-            opts.get<bool>("prefer_smaller"));
     }
 };
 
 template <bool Bisimulation, bool Fret>
 class RandomTieBreakerFeature
-    : public SharedTypedFeature<PolicyPicker<Bisimulation, Fret>> {
+    : public SharedFunctionFeature<
+          PolicyPicker<Bisimulation, Fret>,
+          make_shared_from_arg_tuples<
+              Wrapper<RandomTiebreaker, Bisimulation, Fret>,
+              bool,
+              RNGArgs>> {
 
     using R = Wrapper<RandomTiebreaker, Bisimulation, Fret>;
 
 public:
     RandomTieBreakerFeature()
-        : RandomTieBreakerFeature::TypedFeature(
+        : RandomTieBreakerFeature::FunctionFeature(
               add_mdp_type_to_option<Bisimulation, Fret>(
                   "random_policy_tiebreaker"))
     {
         this->template add_option<bool>("stable_policy", "", "true");
         add_rng_options_to_feature(*this);
     }
-
-    std::shared_ptr<PolicyPicker<Bisimulation, Fret>>
-    create_component(const Options& opts) const override
-    {
-        return make_shared_from_arg_tuples<R>(
-            opts.get<bool>("stable_policy"),
-            get_rng_arguments_from_options(opts));
-    }
 };
 
 template <bool Bisimulation, bool Fret>
 class ValueGapTieBreakerFeature
-    : public SharedTypedFeature<PolicyPicker<Bisimulation, Fret>> {
+    : public SharedFunctionFeature<
+          PolicyPicker<Bisimulation, Fret>,
+          make_shared_from_arg_tuples<
+              Wrapper<VDiffTiebreaker, Bisimulation, Fret>,
+              bool,
+              bool>> {
     using R = Wrapper<VDiffTiebreaker, Bisimulation, Fret>;
 
 public:
     ValueGapTieBreakerFeature()
-        : ValueGapTieBreakerFeature::TypedFeature(
+        : ValueGapTieBreakerFeature::FunctionFeature(
               add_mdp_type_to_option<Bisimulation, Fret>(
                   "value_gap_policy_tiebreaker"))
     {
         this->template add_option<bool>("stable_policy", "", "true");
         this->template add_option<bool>("prefer_large_gaps", "", "true");
-    }
-
-    std::shared_ptr<PolicyPicker<Bisimulation, Fret>>
-    create_component(const Options& opts) const override
-    {
-        return make_shared_from_arg_tuples<R>(
-            opts.get<bool>("stable_policy"),
-            opts.get<bool>("prefer_large_gaps"));
     }
 };
 } // namespace

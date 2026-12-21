@@ -20,10 +20,17 @@ using namespace language::plugins;
 
 namespace {
 class LimitedPruningFeature
-    : public SharedTypedFeature<downward::PruningMethod> {
+    : public SharedFunctionFeature<
+          downward::PruningMethod,
+          make_shared_from_arg_tuples<
+              LimitedPruning,
+              PruningArgs,
+              shared_ptr<downward::PruningMethod>,
+              double,
+              int>> {
 public:
     LimitedPruningFeature()
-        : TypedFeature("limited_pruning")
+        : FunctionFeature("limited_pruning")
     {
         document_title("Limited pruning");
         document_synopsis(
@@ -58,16 +65,6 @@ public:
             "min_required_pruning_ratio=0.2,expansions_before_checking_pruning_"
             "ratio=1000)\n}}}\n"
             "in an eager search such as astar.");
-    }
-
-    shared_ptr<downward::PruningMethod>
-    create_component(const Options& opts) const override
-    {
-        return make_shared_from_arg_tuples<LimitedPruning>(
-            get_pruning_arguments_from_options(opts),
-            opts.get<shared_ptr<downward::PruningMethod>>("pruning"),
-            opts.get<double>("min_required_pruning_ratio"),
-            opts.get<int>("expansions_before_checking_pruning_ratio"));
     }
 };
 } // namespace

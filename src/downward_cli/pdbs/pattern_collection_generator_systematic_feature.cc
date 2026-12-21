@@ -20,10 +20,16 @@ using namespace language::plugins;
 
 namespace {
 class PatternCollectionGeneratorSystematicFeature
-    : public SharedTypedFeature<PatternCollectionGenerator> {
+    : public SharedFunctionFeature<
+          PatternCollectionGenerator,
+          make_shared_from_arg_tuples<
+              PatternCollectionGeneratorSystematic,
+              GeneratorArgs,
+              int,
+              bool>> {
 public:
     PatternCollectionGeneratorSystematicFeature()
-        : TypedFeature("systematic")
+        : FunctionFeature("systematic")
     {
         document_title("Systematically generated patterns");
         document_synopsis(
@@ -52,16 +58,6 @@ public:
             "Only consider the union of two disjoint patterns if the union has "
             "more information than the individual patterns.",
             "true");
-    }
-
-    shared_ptr<PatternCollectionGenerator>
-    create_component(const Options& opts) const override
-    {
-        return make_shared_from_arg_tuples<
-            PatternCollectionGeneratorSystematic>(
-            get_generator_arguments_from_options(opts),
-            opts.get<int>("pattern_max_size"),
-            opts.get<bool>("only_interesting_patterns"));
     }
 };
 } // namespace

@@ -42,23 +42,18 @@ public:
 };
 
 class GEvaluatorFeature
-    : public SharedTypedFeature<TaskDependentFactory<Evaluator>> {
+    : public SharedFunctionFeature<
+          TaskDependentFactory<Evaluator>,
+          make_shared_from_arg_tuples<GEvaluatorFactory, EvaluatorArgs>> {
 public:
     GEvaluatorFeature()
-        : TypedFeature("g")
+        : FunctionFeature("g")
     {
         document_subcategory("evaluators_basic");
         document_title("g-value evaluator");
         document_synopsis(
             "Returns the g-value (path cost) of the search node.");
         add_evaluator_options_to_feature(*this, "g");
-    }
-
-    shared_ptr<TaskDependentFactory<Evaluator>>
-    create_component(const Options& opts) const override
-    {
-        return make_shared_from_arg_tuples<GEvaluatorFactory>(
-            get_evaluator_arguments_from_options(opts));
     }
 };
 

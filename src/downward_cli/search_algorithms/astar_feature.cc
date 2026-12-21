@@ -81,11 +81,24 @@ public:
     }
 };
 
+constexpr auto create_a_star_search =
+    [](shared_ptr<TaskDependentFactory<Evaluator>> eval,
+       std::optional<shared_ptr<TaskDependentFactory<Evaluator>>>
+           lazy_evaluator,
+       EagerSearchArgs eager_search_args) {
+        return make_shared_from_arg_tuples<AStarFactory>(
+            std::move(eval),
+            lazy_evaluator.value_or(nullptr),
+            std::move(eager_search_args));
+    };
+
 class AStarSearchFeature
-    : public SharedTypedFeature<TaskDependentFactory<SearchAlgorithm>> {
+    : public SharedFunctionFeature<
+          TaskDependentFactory<SearchAlgorithm>,
+          create_a_star_search> {
 public:
     AStarSearchFeature()
-        : TypedFeature("astar")
+        : FunctionFeature("astar")
     {
         document_title("A* search (eager)");
         document_synopsis(
@@ -120,17 +133,6 @@ public:
             "               reopen_closed=true, f_eval=sum([g(), h]))\n"
             "```\n",
             true);
-    }
-
-    shared_ptr<TaskDependentFactory<SearchAlgorithm>>
-    create_component(const Options& opts) const override
-    {
-        return make_shared_from_arg_tuples<AStarFactory>(
-            opts.get<shared_ptr<TaskDependentFactory<Evaluator>>>("eval"),
-            opts.get<shared_ptr<TaskDependentFactory<Evaluator>>>(
-                "lazy_evaluator",
-                nullptr),
-            get_eager_search_arguments_from_options(opts));
     }
 };
 } // namespace

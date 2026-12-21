@@ -25,9 +25,11 @@ using namespace language::plugins;
 
 using downward::cli::add_heuristic_options_to_feature;
 using downward::cli::get_heuristic_arguments_from_options;
+using downward::cli::HeuristicArgs;
 
 using downward::cli::lp::add_lp_solver_option_to_feature;
 using downward::cli::lp::get_lp_solver_arguments_from_options;
+using downward::cli::lp::LPSolverArgs;
 
 namespace {
 class OperatorCountingHeuristicFactory
@@ -78,10 +80,17 @@ public:
 };
 
 class OperatorCountingHeuristicFeature
-    : public SharedTypedFeature<TaskDependentFactory<Evaluator>> {
+    : public SharedFunctionFeature<
+          TaskDependentFactory<Evaluator>,
+          make_shared_from_arg_tuples<
+              OperatorCountingHeuristicFactory,
+              std::vector<shared_ptr<ConstraintGenerator>>,
+              bool,
+              LPSolverArgs,
+              HeuristicArgs>> {
 public:
     OperatorCountingHeuristicFeature()
-        : TypedFeature("operatorcounting")
+        : FunctionFeature("operatorcounting")
     {
         document_title("Operator-counting heuristic");
         document_synopsis(
@@ -146,17 +155,6 @@ public:
         document_property("safe", "yes");
         // TODO: prefer operators that are non-zero in the solution.
         document_property("preferred operators", "no");
-    }
-
-    shared_ptr<TaskDependentFactory<Evaluator>>
-    create_component(const Options& opts) const override
-    {
-        return make_shared_from_arg_tuples<OperatorCountingHeuristicFactory>(
-            opts.get_list<shared_ptr<ConstraintGenerator>>(
-                "constraint_generators"),
-            opts.get<bool>("use_integer_operator_counts"),
-            get_lp_solver_arguments_from_options(opts),
-            get_heuristic_arguments_from_options(opts));
     }
 };
 } // namespace

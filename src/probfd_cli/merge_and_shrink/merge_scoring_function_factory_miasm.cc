@@ -23,11 +23,24 @@ using namespace language;
 using namespace language::plugins;
 
 namespace {
+constexpr auto create_merge_scoring_function_miasm =
+    [](shared_ptr<ShrinkStrategy> shrink_strategy,
+       TransitionSystemSizeLimitArgs transition_system_size_limit_args,
+       bool use_caching) {
+        return make_shared_from_arg_tuples<MergeScoringFunctionFactoryMIASM>(
+            std::move(shrink_strategy),
+            std::move(transition_system_size_limit_args),
+            use_caching,
+            utils::get_log_for_verbosity(utils::Verbosity::NORMAL));
+    };
+
 class MergeScoringFunctionMIASMFeature
-    : public SharedTypedFeature<MergeScoringFunctionFactory> {
+    : public SharedFunctionFeature<
+          MergeScoringFunctionFactory,
+          create_merge_scoring_function_miasm> {
 public:
     MergeScoringFunctionMIASMFeature()
-        : TypedFeature("psf_miasm")
+        : FunctionFeature("psf_miasm")
     {
         document_title("MIASM");
         document_synopsis(
@@ -110,16 +123,6 @@ public:
             "over merge-and-shrink iterations. If caching is enabled, only the "
             "scores for the new merge candidates need to be computed.",
             "true");
-    }
-
-    shared_ptr<MergeScoringFunctionFactory>
-    create_component(const Options& options) const override
-    {
-        return make_shared_from_arg_tuples<MergeScoringFunctionFactoryMIASM>(
-            options.get<shared_ptr<ShrinkStrategy>>("shrink_strategy"),
-            get_transition_system_size_limit_arguments_from_options(options),
-            options.get<bool>("use_caching"),
-            utils::get_log_for_verbosity(utils::Verbosity::NORMAL));
     }
 };
 } // namespace

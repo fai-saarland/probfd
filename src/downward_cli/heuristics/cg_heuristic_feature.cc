@@ -23,6 +23,7 @@ using namespace language::plugins;
 
 using downward::cli::add_heuristic_options_to_feature;
 using downward::cli::get_heuristic_arguments_from_options;
+using downward::cli::HeuristicArgs;
 
 namespace {
 class CGHeuristicFactory : public TaskDependentFactory<Evaluator> {
@@ -62,10 +63,12 @@ public:
 };
 
 class CGHeuristicFeature
-    : public SharedTypedFeature<TaskDependentFactory<Evaluator>> {
+    : public SharedFunctionFeature<
+          TaskDependentFactory<Evaluator>,
+          make_shared_from_arg_tuples<CGHeuristicFactory, int, HeuristicArgs>> {
 public:
     CGHeuristicFeature()
-        : TypedFeature("cg")
+        : FunctionFeature("cg")
     {
         document_title("Causal graph heuristic");
 
@@ -88,14 +91,6 @@ public:
         document_property("consistent", "no");
         document_property("safe", "no");
         document_property("preferred operators", "yes");
-    }
-
-    shared_ptr<TaskDependentFactory<Evaluator>>
-    create_component(const Options& opts) const override
-    {
-        return make_shared_from_arg_tuples<CGHeuristicFactory>(
-            opts.get<int>("max_cache_size"),
-            get_heuristic_arguments_from_options(opts));
     }
 };
 } // namespace

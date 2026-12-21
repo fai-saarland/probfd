@@ -96,10 +96,17 @@ public:
 };
 
 class EagerGreedySearchFeature
-    : public SharedTypedFeature<TaskDependentFactory<SearchAlgorithm>> {
+    : public SharedFunctionFeature<
+          TaskDependentFactory<SearchAlgorithm>,
+          make_shared_from_arg_tuples<
+              EagerGreedySearchFactory,
+              std::vector<shared_ptr<TaskDependentFactory<Evaluator>>>,
+              std::vector<shared_ptr<TaskDependentFactory<Evaluator>>>,
+              int,
+              EagerSearchArgs>> {
 public:
     EagerGreedySearchFeature()
-        : TypedFeature("eager_greedy")
+        : FunctionFeature("eager_greedy")
     {
         document_title("Greedy search (eager)");
         document_synopsis("");
@@ -156,17 +163,6 @@ public:
             "is equivalent to\n"
             "```\n--search eager(single(eval1))\n```\n",
             true);
-    }
-
-    shared_ptr<TaskDependentFactory<SearchAlgorithm>>
-    create_component(const Options& opts) const override
-    {
-        return make_shared_from_arg_tuples<EagerGreedySearchFactory>(
-            opts.get_list<shared_ptr<TaskDependentFactory<Evaluator>>>("evals"),
-            opts.get_list<shared_ptr<TaskDependentFactory<Evaluator>>>(
-                "preferred"),
-            opts.get<int>("boost"),
-            get_eager_search_arguments_from_options(opts));
     }
 };
 } // namespace

@@ -103,11 +103,30 @@ public:
     }
 };
 
+constexpr auto create_initial_state_potential_heuristic =
+    [](double max_potential,
+       lp::LPSolverType lpsolver,
+       shared_ptr<TaskTransformation> transform,
+       bool cache_estimates,
+       string description,
+       utils::Verbosity verbosity) {
+        return make_shared<PotentialHeuristicFactory>(
+            max_potential,
+            lpsolver,
+            std::move(transform),
+            cache_estimates,
+            std::move(description),
+            verbosity,
+            OptimizeFor::INITIAL_STATE);
+    };
+
 class InitialStatePotentialHeuristicFeature
-    : public SharedTypedFeature<TaskDependentFactory<Evaluator>> {
+    : public SharedFunctionFeature<
+          TaskDependentFactory<Evaluator>,
+          create_initial_state_potential_heuristic> {
 public:
     InitialStatePotentialHeuristicFeature()
-        : TypedFeature("initial_state_potential")
+        : FunctionFeature("initial_state_potential")
     {
         document_subcategory("heuristics_potentials");
         document_title("Potential heuristic optimized for initial state");
@@ -117,26 +136,32 @@ public:
             *this,
             "initial_state_potential");
     }
-
-    shared_ptr<TaskDependentFactory<Evaluator>>
-    create_component(const Options& opts) const override
-    {
-        return make_shared<PotentialHeuristicFactory>(
-            opts.get<double>("max_potential"),
-            opts.get<lp::LPSolverType>("lpsolver"),
-            opts.get<shared_ptr<TaskTransformation>>("transform"),
-            opts.get<bool>("cache_estimates"),
-            opts.get<string>("description"),
-            opts.get<utils::Verbosity>("verbosity"),
-            OptimizeFor::INITIAL_STATE);
-    }
 };
 
+constexpr auto create_all_states_potential_heuristic =
+    [](double max_potential,
+       lp::LPSolverType lpsolver,
+       shared_ptr<TaskTransformation> transform,
+       bool cache_estimates,
+       string description,
+       utils::Verbosity verbosity) {
+        return make_shared<PotentialHeuristicFactory>(
+            max_potential,
+            lpsolver,
+            std::move(transform),
+            cache_estimates,
+            std::move(description),
+            verbosity,
+            OptimizeFor::ALL_STATES);
+    };
+
 class AllStatesPotentialHeuristicFeature
-    : public SharedTypedFeature<TaskDependentFactory<Evaluator>> {
+    : public SharedFunctionFeature<
+          TaskDependentFactory<Evaluator>,
+          create_all_states_potential_heuristic> {
 public:
     AllStatesPotentialHeuristicFeature()
-        : TypedFeature("all_states_potential")
+        : FunctionFeature("all_states_potential")
     {
         document_subcategory("heuristics_potentials");
         document_title("Potential heuristic optimized for all states");
@@ -145,19 +170,6 @@ public:
         add_admissible_potentials_options_to_feature(
             *this,
             "all_states_potential");
-    }
-
-    shared_ptr<TaskDependentFactory<Evaluator>>
-    create_component(const Options& opts) const override
-    {
-        return make_shared<PotentialHeuristicFactory>(
-            opts.get<double>("max_potential"),
-            opts.get<lp::LPSolverType>("lpsolver"),
-            opts.get<shared_ptr<TaskTransformation>>("transform"),
-            opts.get<bool>("cache_estimates"),
-            opts.get<string>("description"),
-            opts.get<utils::Verbosity>("verbosity"),
-            OptimizeFor::ALL_STATES);
     }
 };
 } // namespace

@@ -24,6 +24,7 @@ using namespace language;
 using namespace language::plugins;
 
 using downward::cli::pdbs::add_generator_options_to_feature;
+using downward::cli::pdbs::GeneratorArgs;
 using downward::cli::pdbs::get_generator_arguments_from_options;
 
 using downward::cli::add_heuristic_options_to_feature;
@@ -61,10 +62,15 @@ std::string paper_references()
 }
 
 class PatternCollectionGeneratorHillclimbingFeature
-    : public SharedTypedFeature<PatternCollectionGenerator> {
+    : public SharedFunctionFeature<
+          PatternCollectionGenerator,
+          make_shared_from_arg_tuples<
+              PatternCollectionGeneratorHillclimbing,
+              GeneratorArgs,
+              HillclimbingArgs>> {
 public:
     PatternCollectionGeneratorHillclimbingFeature()
-        : TypedFeature("hillclimbing")
+        : FunctionFeature("hillclimbing")
     {
         document_title("Hill climbing");
         document_synopsis(
@@ -75,15 +81,6 @@ public:
             paper_references());
         add_generator_options_to_feature(*this);
         add_hillclimbing_options_to_feature(*this);
-    }
-
-    shared_ptr<PatternCollectionGenerator>
-    create_component(const Options& opts) const override
-    {
-        return make_shared_from_arg_tuples<
-            PatternCollectionGeneratorHillclimbing>(
-            get_generator_arguments_from_options(opts),
-            get_hillclimbing_arguments_from_options(opts));
     }
 };
 } // namespace

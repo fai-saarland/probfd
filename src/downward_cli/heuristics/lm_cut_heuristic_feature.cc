@@ -22,6 +22,7 @@ using namespace language::plugins;
 
 using downward::cli::add_heuristic_options_to_feature;
 using downward::cli::get_heuristic_arguments_from_options;
+using downward::cli::HeuristicArgs;
 
 namespace {
 class LMCutHeuristicFactory : public TaskDependentFactory<Evaluator> {
@@ -56,10 +57,12 @@ public:
 };
 
 class LandmarkCutHeuristicFeature
-    : public SharedTypedFeature<TaskDependentFactory<Evaluator>> {
+    : public SharedFunctionFeature<
+          TaskDependentFactory<Evaluator>,
+          make_shared_from_arg_tuples<LMCutHeuristicFactory, HeuristicArgs>> {
 public:
     LandmarkCutHeuristicFeature()
-        : TypedFeature("lmcut")
+        : FunctionFeature("lmcut")
     {
         document_title("Landmark-cut heuristic");
 
@@ -73,13 +76,6 @@ public:
         document_property("consistent", "no");
         document_property("safe", "yes");
         document_property("preferred operators", "no");
-    }
-
-    shared_ptr<TaskDependentFactory<Evaluator>>
-    create_component(const Options& opts) const override
-    {
-        return make_shared_from_arg_tuples<LMCutHeuristicFactory>(
-            get_heuristic_arguments_from_options(opts));
     }
 };
 } // namespace

@@ -51,13 +51,7 @@ void add_admissible_potentials_options_to_feature(
     add_heuristic_options_to_feature(feature, description);
 }
 
-tuple<
-    double,
-    downward::lp::LPSolverType,
-    shared_ptr<TaskTransformation>,
-    bool,
-    string,
-    utils::Verbosity>
+AdmissiblePotentialArgs
 get_admissible_potential_arguments_from_options(const plugins::Options& opts)
 {
     return tuple_cat(

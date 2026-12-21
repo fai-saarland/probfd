@@ -15,12 +15,17 @@ using namespace language::plugins;
 namespace {
 template <typename T>
 class AlternationOpenListFeature
-    : public SharedTypedFeature<
-          downward::TaskDependentFactory<downward::OpenList<T>>> {
+    : public SharedFunctionFeature<
+          downward::TaskDependentFactory<downward::OpenList<T>>,
+          make_shared_from_arg_tuples<
+              AlternationOpenListFactory<T>,
+              std::vector<shared_ptr<
+                  downward::TaskDependentFactory<downward::OpenList<T>>>>,
+              int>> {
 public:
     AlternationOpenListFeature()
         requires(std::same_as<T, downward::StateOpenListEntry>)
-        : AlternationOpenListFeature::TypedFeature("state_alt")
+        : AlternationOpenListFeature::FunctionFeature("state_alt")
     {
         this->document_title("Alternation state open list");
         this->document_synopsis("alternates between several open lists.");
@@ -38,7 +43,7 @@ public:
 
     AlternationOpenListFeature()
         requires(std::same_as<T, downward::EdgeOpenListEntry>)
-        : AlternationOpenListFeature::TypedFeature("edge_alt")
+        : AlternationOpenListFeature::FunctionFeature("edge_alt")
     {
         this->document_title("Alternation edge open list");
         this->document_synopsis("alternates between several open lists.");
@@ -52,16 +57,6 @@ public:
             "boost value for contained open lists that are restricted "
             "to preferred successors",
             "0");
-    }
-
-    shared_ptr<downward::TaskDependentFactory<downward::OpenList<T>>>
-    create_component(const Options& opts) const override
-    {
-        return make_shared_from_arg_tuples<AlternationOpenListFactory<T>>(
-            opts.get_list<shared_ptr<
-                downward::TaskDependentFactory<downward::OpenList<T>>>>(
-                "sublists"),
-            opts.get<int>("boost"));
     }
 };
 } // namespace

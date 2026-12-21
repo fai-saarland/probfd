@@ -35,6 +35,7 @@ using namespace language::plugins;
 
 using downward::cli::utils::add_rng_options_to_feature;
 using downward::cli::utils::get_rng_arguments_from_options;
+using downward::cli::utils::RNGArgs;
 
 namespace {
 template <template <typename> typename S, bool Fret>
@@ -59,123 +60,99 @@ public:
 
 template <bool Fret>
 class ArbitrarySuccessorSamplerFeature
-    : public SharedTypedFeature<SuccessorSampler<Fret>> {
+    : public SharedFunctionFeature<
+          SuccessorSampler<Fret>,
+          make_shared_from_arg_tuples<
+              Wrapper<ArbitrarySuccessorSampler, Fret>>> {
 public:
     ArbitrarySuccessorSamplerFeature()
-        : ArbitrarySuccessorSamplerFeature::TypedFeature(
+        : ArbitrarySuccessorSamplerFeature::FunctionFeature(
               add_mdp_type_to_option<false, Fret>(
                   "arbitrary_successor_sampler"))
     {
-    }
-
-    [[nodiscard]]
-    std::shared_ptr<SuccessorSampler<Fret>>
-    create_component(const Options&) const override
-    {
-        return std::make_shared<Wrapper<ArbitrarySuccessorSampler, Fret>>();
     }
 };
 
 template <bool Fret>
 class MostLikelySuccessorSamplerFeature
-    : public SharedTypedFeature<SuccessorSampler<Fret>> {
+    : public SharedFunctionFeature<
+          SuccessorSampler<Fret>,
+          make_shared_from_arg_tuples<
+              Wrapper<MostLikelySuccessorSampler, Fret>>> {
 public:
     MostLikelySuccessorSamplerFeature()
-        : MostLikelySuccessorSamplerFeature::TypedFeature(
+        : MostLikelySuccessorSamplerFeature::FunctionFeature(
               add_mdp_type_to_option<false, Fret>(
                   "most_likely_successor_Sampler"))
     {
-    }
-
-    [[nodiscard]]
-    std::shared_ptr<SuccessorSampler<Fret>>
-    create_component(const Options&) const override
-    {
-        return std::make_shared<Wrapper<MostLikelySuccessorSampler, Fret>>();
     }
 };
 
 template <bool Fret>
 class UniformSuccessorSamplerFeature
-    : public SharedTypedFeature<SuccessorSampler<Fret>> {
+    : public SharedFunctionFeature<
+          SuccessorSampler<Fret>,
+          make_shared_from_arg_tuples<
+              Wrapper<UniformSuccessorSampler, Fret>,
+              RNGArgs>> {
 public:
     UniformSuccessorSamplerFeature()
-        : UniformSuccessorSamplerFeature::TypedFeature(
+        : UniformSuccessorSamplerFeature::FunctionFeature(
               add_mdp_type_to_option<false, Fret>(
                   "uniform_random_successor_sampler"))
     {
         add_rng_options_to_feature(*this);
     }
-
-    std::shared_ptr<SuccessorSampler<Fret>>
-    create_component(const Options& opts) const override
-    {
-        return make_shared_from_arg_tuples<
-            Wrapper<UniformSuccessorSampler, Fret>>(
-            get_rng_arguments_from_options(opts));
-    }
 };
 
 template <bool Fret>
 class RandomSuccessorSamplerFeature
-    : public SharedTypedFeature<SuccessorSampler<Fret>> {
+    : public SharedFunctionFeature<
+          SuccessorSampler<Fret>,
+          make_shared_from_arg_tuples<
+              Wrapper<RandomSuccessorSampler, Fret>,
+              RNGArgs>> {
 public:
     RandomSuccessorSamplerFeature()
-        : RandomSuccessorSamplerFeature::TypedFeature(
+        : RandomSuccessorSamplerFeature::FunctionFeature(
               add_mdp_type_to_option<false, Fret>("random_successor_sampler"))
     {
         add_rng_options_to_feature(*this);
-    }
-
-    std::shared_ptr<SuccessorSampler<Fret>>
-    create_component(const Options& opts) const override
-    {
-        return make_shared_from_arg_tuples<
-            Wrapper<RandomSuccessorSampler, Fret>>(
-            get_rng_arguments_from_options(opts));
     }
 };
 
 template <bool Fret>
 class VBiasedSuccessorSamplerFeature
-    : public SharedTypedFeature<SuccessorSampler<Fret>> {
+    : public SharedFunctionFeature<
+          SuccessorSampler<Fret>,
+          make_shared_from_arg_tuples<
+              Wrapper<VBiasedSuccessorSampler, Fret>,
+              RNGArgs>> {
 public:
     VBiasedSuccessorSamplerFeature()
-        : VBiasedSuccessorSamplerFeature::TypedFeature(
+        : VBiasedSuccessorSamplerFeature::FunctionFeature(
               add_mdp_type_to_option<false, Fret>("vbiased_successor_sampler"))
     {
         add_rng_options_to_feature(*this);
-    }
-
-    std::shared_ptr<SuccessorSampler<Fret>>
-    create_component(const Options& opts) const override
-    {
-        return make_shared_from_arg_tuples<
-            Wrapper<VBiasedSuccessorSampler, Fret>>(
-            get_rng_arguments_from_options(opts));
     }
 };
 
 template <bool Fret>
 class VDiffSuccessorSamplerFeature
-    : public SharedTypedFeature<SuccessorSampler<Fret>> {
+    : public SharedFunctionFeature<
+          SuccessorSampler<Fret>,
+          make_shared_from_arg_tuples<
+              Wrapper<VDiffSuccessorSampler, Fret>,
+              RNGArgs,
+              bool>> {
 public:
     VDiffSuccessorSamplerFeature()
-        : VDiffSuccessorSamplerFeature::TypedFeature(
+        : VDiffSuccessorSamplerFeature::FunctionFeature(
               add_mdp_type_to_option<false, Fret>(
                   "value_gap_successor_sampler"))
     {
         add_rng_options_to_feature(*this);
         this->template add_option<bool>("prefer_large_gaps", "", "true");
-    }
-
-    std::shared_ptr<SuccessorSampler<Fret>>
-    create_component(const Options& opts) const override
-    {
-        return make_shared_from_arg_tuples<
-            Wrapper<VDiffSuccessorSampler, Fret>>(
-            get_rng_arguments_from_options(opts),
-            opts.get<bool>("prefer_large_gaps"));
     }
 };
 } // namespace

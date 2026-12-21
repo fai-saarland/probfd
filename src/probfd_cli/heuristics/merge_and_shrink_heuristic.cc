@@ -261,25 +261,37 @@ void MergeAndShrinkHeuristicFactory::dump_options(utils::LogProxy log) const
     }
 }
 
+constexpr auto create_merge_and_shrink_heuristic =
+    [](shared_ptr<MergeStrategyFactory> merge_strategy,
+       shared_ptr<ShrinkStrategy> shrink_strategy,
+       shared_ptr<PruneStrategy> prune_strategy,
+       optional<shared_ptr<LabelReductionFactory>> label_reduction,
+       TransitionSystemSizeLimitArgs size_limit_args,
+       downward::utils::FSeconds main_loop_max_time,
+       downward::cli::utils::LogArgs log_args) {
+        return make_shared_from_arg_tuples<MergeAndShrinkHeuristicFactory>(
+            std::move(merge_strategy),
+            std::move(shrink_strategy),
+            std::move(prune_strategy),
+            label_reduction.value_or(nullptr),
+            std::move(size_limit_args),
+            main_loop_max_time,
+            std::move(log_args));
+    };
+
 class MergeAndShrinkHeuristicFactoryFeature final
-    : public SharedTypedFeature<TaskHeuristicFactory> {
+    : public SharedFunctionFeature<
+          TaskHeuristicFactory,
+          create_merge_and_shrink_heuristic> {
 public:
     MergeAndShrinkHeuristicFactoryFeature()
-        : TypedFeature("pa_merge_and_shrink")
+        : FunctionFeature("pa_merge_and_shrink")
     {
         document_title("Merge-and-shrink heuristic");
         document_synopsis("TODO add a description");
 
         add_merge_and_shrink_algorithm_options_to_feature(*this);
         downward::cli::utils::add_log_options_to_feature(*this);
-    }
-
-    shared_ptr<TaskHeuristicFactory>
-    create_component(const Options& opts) const override
-    {
-        return make_shared_from_arg_tuples<MergeAndShrinkHeuristicFactory>(
-            get_merge_and_shrink_algorithm_arguments_from_options(opts),
-            downward::cli::utils::get_log_arguments_from_options(opts));
     }
 };
 } // namespace

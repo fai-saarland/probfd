@@ -21,10 +21,16 @@ using namespace language::plugins;
 
 namespace {
 class ProbabilityAwarePDBHeuristicFactoryFeature
-    : public SharedTypedFeature<TaskHeuristicFactory> {
+    : public SharedFunctionFeature<
+          TaskHeuristicFactory,
+          make_shared_from_arg_tuples<
+              ProbabilityAwarePDBHeuristicFactory,
+              std::shared_ptr<PatternCollectionGenerator>,
+              utils::FSeconds,
+              downward::cli::utils::LogArgs>> {
 public:
     ProbabilityAwarePDBHeuristicFactoryFeature()
-        : TypedFeature("ppdbs")
+        : FunctionFeature("ppdbs")
     {
         document_title("Probability-aware Pattern database heuristic");
         document_synopsis(
@@ -45,15 +51,6 @@ public:
             "classical_generator(generator=systematic(pattern_max_size=2))");
         add_option<double>("max_time_dominance_pruning", "", "0.0");
         downward::cli::utils::add_log_options_to_feature(*this);
-    }
-
-    std::shared_ptr<TaskHeuristicFactory>
-    create_component(const Options& opts) const override
-    {
-        return make_shared_from_arg_tuples<ProbabilityAwarePDBHeuristicFactory>(
-            opts.get<std::shared_ptr<PatternCollectionGenerator>>("patterns"),
-            opts.get<utils::FSeconds>("max_time_dominance_pruning"),
-            downward::cli::utils::get_log_arguments_from_options(opts));
     }
 };
 } // namespace

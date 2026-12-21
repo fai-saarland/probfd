@@ -15,24 +15,19 @@ using namespace probfd::cartesian_abstractions;
 
 namespace {
 class AdaptiveFlawGeneratorFactoryFeature
-    : public SharedTypedFeature<FlawGeneratorFactory> {
+    : public SharedFunctionFeature<
+          FlawGeneratorFactory,
+          make_shared_from_arg_tuples<
+              AdaptiveFlawGeneratorFactory,
+              std::vector<std::shared_ptr<FlawGeneratorFactory>>>> {
 public:
     AdaptiveFlawGeneratorFactoryFeature()
-        : TypedFeature("flaws_adaptive")
+        : FunctionFeature("flaws_adaptive")
     {
         add_list_option<std::shared_ptr<FlawGeneratorFactory>>(
             "generators",
             "The linear hierarchy of flaw generators.",
             "[flaws_astar(), flaws_ilao()]");
-    }
-
-protected:
-    std::shared_ptr<FlawGeneratorFactory>
-    create_component(const Options& options) const override
-    {
-        return std::make_shared<AdaptiveFlawGeneratorFactory>(
-            options.get_list<std::shared_ptr<FlawGeneratorFactory>>(
-                "generators"));
     }
 };
 } // namespace

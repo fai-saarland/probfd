@@ -20,6 +20,7 @@ using namespace language;
 using namespace language::plugins;
 
 using downward::cli::add_cost_type_options_to_feature;
+using downward::cli::CostTypeArgs;
 using downward::cli::get_cost_type_arguments_from_options;
 
 namespace {
@@ -48,22 +49,19 @@ public:
 };
 
 class CostAdaptedTaskTransformationFeature
-    : public SharedTypedFeature<TaskTransformation> {
+    : public SharedFunctionFeature<
+          TaskTransformation,
+          make_shared_from_arg_tuples<
+              CostAdaptedTaskTransformation,
+              CostTypeArgs>> {
 public:
     CostAdaptedTaskTransformationFeature()
-        : TypedFeature("adapt_costs")
+        : FunctionFeature("adapt_costs")
     {
         document_title("Cost-adapted task");
         document_synopsis("A cost-adapting transformation of the root task.");
 
         add_cost_type_options_to_feature(*this);
-    }
-
-    virtual shared_ptr<TaskTransformation>
-    create_component(const Options& opts) const override
-    {
-        return make_shared_from_arg_tuples<CostAdaptedTaskTransformation>(
-            get_cost_type_arguments_from_options(opts));
     }
 };
 } // namespace

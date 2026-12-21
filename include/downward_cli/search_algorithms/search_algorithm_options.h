@@ -30,30 +30,33 @@ namespace downward::cli {
 extern void
 add_search_pruning_options_to_feature(language::plugins::Feature& feature);
 
-extern std::tuple<std::shared_ptr<PruningMethod>>
-get_search_pruning_arguments_from_options(
+using SearchPruningArgs = std::tuple<std::shared_ptr<PruningMethod>>;
+
+extern SearchPruningArgs get_search_pruning_arguments_from_options(
     const language::plugins::Options& opts);
 
 extern void add_search_algorithm_options_to_feature(
     language::plugins::Feature& feature,
     const std::string& description);
 
-extern std::tuple<
+using SearchAlgorithmArgs = std::tuple<
     OperatorCost,
     int,
     downward::utils::FSeconds,
     std::string,
-    utils::Verbosity>
-get_search_algorithm_arguments_from_options(
+    utils::Verbosity>;
+
+extern SearchAlgorithmArgs get_search_algorithm_arguments_from_options(
     const language::plugins::Options& opts);
 
 extern void
 add_successors_order_options_to_feature(language::plugins::Feature& feature);
 
-extern std::
-    tuple<bool, bool, std::shared_ptr<downward::utils::RandomNumberGenerator>>
-    get_successors_order_arguments_from_options(
-        const language::plugins::Options& opts);
+using SuccessorsOrderArgs = std::
+    tuple<bool, bool, std::shared_ptr<downward::utils::RandomNumberGenerator>>;
+
+extern SuccessorsOrderArgs get_successors_order_arguments_from_options(
+    const language::plugins::Options& opts);
 
 } // namespace downward::cli
 

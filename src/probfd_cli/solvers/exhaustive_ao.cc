@@ -65,12 +65,27 @@ public:
 };
 
 template <bool Bisimulation>
-class ExhaustiveAOSolverFeature : public SharedTypedFeature<TaskSolverFactory> {
+constexpr auto create_exhaustive_ao_solver =
+    [](std::shared_ptr<OpenList<ActionType<Bisimulation, false>>> open_list,
+       MDPSolverNoAlgorithmArgs mdp_solver_no_algorithm_args,
+       MDPHeuristicSearchArgs<Bisimulation, false> mdp_heuristic_search_args) {
+        return make_shared_from_arg_tuples<MDPSolver>(
+            make_shared_from_arg_tuples<ExhaustiveAOSolver<Bisimulation>>(
+                std::move(mdp_heuristic_search_args),
+                std::move(open_list)),
+            std::move(mdp_solver_no_algorithm_args));
+    };
+
+template <bool Bisimulation>
+class ExhaustiveAOSolverFeature
+    : public SharedFunctionFeature<
+          TaskSolverFactory,
+          create_exhaustive_ao_solver<Bisimulation>> {
     using OpenListType = OpenList<ActionType<Bisimulation, false>>;
 
 public:
     ExhaustiveAOSolverFeature()
-        : TypedFeature(
+        : ExhaustiveAOSolverFeature::FunctionFeature(
               add_wrapper_algo_suffix<Bisimulation, false>("exhaustive_ao"))
     {
         this->document_title("Exhaustive AO* algorithm");
@@ -82,17 +97,6 @@ public:
 
         add_base_solver_options_except_algorithm_to_feature(*this);
         add_mdp_hs_options_to_feature<Bisimulation, false>(*this);
-    }
-
-protected:
-    std::shared_ptr<TaskSolverFactory>
-    create_component(const Options& options) const override
-    {
-        return make_shared_from_arg_tuples<MDPSolver>(
-            make_shared_from_arg_tuples<ExhaustiveAOSolver<Bisimulation>>(
-                get_mdp_hs_args_from_options<Bisimulation, false>(options),
-                options.get<std::shared_ptr<OpenListType>>("open_list")),
-            get_base_solver_args_no_algorithm_from_options(options));
     }
 };
 } // namespace

@@ -22,6 +22,7 @@ using namespace language::plugins;
 
 using downward::cli::add_heuristic_options_to_feature;
 using downward::cli::get_heuristic_arguments_from_options;
+using downward::cli::HeuristicArgs;
 
 namespace {
 class ContextEnhancedAdditiveHeuristicFactory
@@ -57,10 +58,14 @@ public:
 };
 
 class ContextEnhancedAdditiveHeuristicFeature
-    : public SharedTypedFeature<TaskDependentFactory<Evaluator>> {
+    : public SharedFunctionFeature<
+          TaskDependentFactory<Evaluator>,
+          make_shared_from_arg_tuples<
+              ContextEnhancedAdditiveHeuristicFactory,
+              HeuristicArgs>> {
 public:
     ContextEnhancedAdditiveHeuristicFeature()
-        : TypedFeature("cea")
+        : FunctionFeature("cea")
     {
         document_title("Context-enhanced additive heuristic");
 
@@ -78,14 +83,6 @@ public:
         document_property("consistent", "no");
         document_property("safe", "no");
         document_property("preferred operators", "yes");
-    }
-
-    shared_ptr<TaskDependentFactory<Evaluator>>
-    create_component(const Options& opts) const override
-    {
-        return make_shared_from_arg_tuples<
-            ContextEnhancedAdditiveHeuristicFactory>(
-            get_heuristic_arguments_from_options(opts));
     }
 };
 } // namespace

@@ -18,10 +18,15 @@ using namespace language::plugins;
 
 namespace {
 class PatternCollectionGeneratorManualFeature
-    : public SharedTypedFeature<PatternCollectionGenerator> {
+    : public SharedFunctionFeature<
+          PatternCollectionGenerator,
+          make_shared_from_arg_tuples<
+              PatternCollectionGeneratorManual,
+              GeneratorArgs,
+              std::vector<Pattern>>> {
 public:
     PatternCollectionGeneratorManualFeature()
-        : TypedFeature("manual_patterns")
+        : FunctionFeature("manual_patterns")
     {
         add_generator_options_to_feature(*this);
         add_list_option<Pattern>(
@@ -29,14 +34,6 @@ public:
             "list of patterns (which are lists of variable numbers of the "
             "planning "
             "task).");
-    }
-
-    shared_ptr<PatternCollectionGenerator>
-    create_component(const Options& opts) const override
-    {
-        return make_shared_from_arg_tuples<PatternCollectionGeneratorManual>(
-            get_generator_arguments_from_options(opts),
-            opts.get_list<Pattern>("patterns"));
     }
 };
 } // namespace

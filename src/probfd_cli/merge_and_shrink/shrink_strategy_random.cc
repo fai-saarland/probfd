@@ -19,24 +19,21 @@ using namespace language;
 using namespace language::plugins;
 
 namespace {
-class ShrinkRandomFeature : public SharedTypedFeature<ShrinkStrategy> {
+class ShrinkRandomFeature
+    : public SharedFunctionFeature<
+          ShrinkStrategy,
+          make_shared_from_arg_tuples<
+              ShrinkStrategyRandom,
+              BucketBasedShrinkArgs>> {
 public:
     ShrinkRandomFeature()
-        : TypedFeature("pshrink_random")
+        : FunctionFeature("pshrink_random")
     {
         document_title("Random Shrink Strategy");
         document_synopsis(
             "This strategy picks states to shrink uniformly at random.");
 
         add_bucket_based_shrink_options_to_feature(*this);
-    }
-
-protected:
-    shared_ptr<ShrinkStrategy>
-    create_component(const Options& options) const override
-    {
-        return make_shared_from_arg_tuples<ShrinkStrategyRandom>(
-            get_bucket_based_shrink_args_from_options(options));
     }
 };
 } // namespace

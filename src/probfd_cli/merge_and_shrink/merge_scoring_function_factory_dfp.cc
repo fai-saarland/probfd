@@ -19,10 +19,12 @@ using namespace language::plugins;
 
 namespace {
 class MergeScoringFunctionDFPFeature
-    : public SharedTypedFeature<MergeScoringFunctionFactory> {
+    : public SharedFunctionFeature<
+          MergeScoringFunctionFactory,
+          make_shared_from_arg_tuples<MergeScoringFunctionFactoryDFP>> {
 public:
     MergeScoringFunctionDFPFeature()
-        : TypedFeature("pdfp")
+        : FunctionFeature("pdfp")
     {
         document_title("DFP scoring");
         document_synopsis(
@@ -60,12 +62,6 @@ public:
             "greedy=false),label_reduction=exact(before_shrinking=true,"
             "before_merging=false),max_states=50000,threshold_before_merge=1)"
             "\n}}}");
-    }
-
-    shared_ptr<MergeScoringFunctionFactory>
-    create_component(const Options&) const override
-    {
-        return make_shared<MergeScoringFunctionFactoryDFP>();
     }
 };
 } // namespace

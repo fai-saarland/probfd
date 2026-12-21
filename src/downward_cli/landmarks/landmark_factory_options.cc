@@ -23,7 +23,7 @@ void add_landmark_factory_options_to_feature(Feature& feature)
     add_log_options_to_feature(feature);
 }
 
-tuple<Verbosity>
+LandmarkFactoryArgs
 get_landmark_factory_arguments_from_options(const Options& opts)
 {
     return get_log_arguments_from_options(opts);

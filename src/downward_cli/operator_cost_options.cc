@@ -21,7 +21,7 @@ void add_cost_type_options_to_feature(Feature& feature)
         "normal");
 }
 
-tuple<OperatorCost> get_cost_type_arguments_from_options(const Options& opts)
+CostTypeArgs get_cost_type_arguments_from_options(const Options& opts)
 {
     return make_tuple(opts.get<OperatorCost>("cost_type"));
 }

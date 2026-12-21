@@ -90,11 +90,36 @@ public:
     }
 };
 
+constexpr auto create_trap_aware_dfhs_solver =
+    [](std::shared_ptr<QOpenList> open_list,
+       bool fwup,
+       BacktrackingUpdateType bwup,
+       bool cutoff_tip,
+       bool cutoff_inconsistent,
+       bool labeling,
+       bool reexpand_traps,
+       MDPSolverNoAlgorithmArgs mdp_solver_no_algorithm_args,
+       MDPHeuristicSearchBaseArgs<false, true> mdp_heuristic_search_base_args) {
+        return make_shared_from_arg_tuples<MDPSolver>(
+            make_shared_from_arg_tuples<TrapAwareDFHSSolver>(
+                std::move(mdp_heuristic_search_base_args),
+                std::move(open_list),
+                fwup,
+                bwup,
+                cutoff_tip,
+                cutoff_inconsistent,
+                labeling,
+                reexpand_traps),
+            std::move(mdp_solver_no_algorithm_args));
+    };
+
 class TrapAwareDFHSSolverFeature
-    : public SharedTypedFeature<TaskSolverFactory> {
+    : public SharedFunctionFeature<
+          TaskSolverFactory,
+          create_trap_aware_dfhs_solver> {
 public:
     TrapAwareDFHSSolverFeature()
-        : TypedFeature("tadfhs")
+        : FunctionFeature("tadfhs")
     {
         document_title("Trap-aware depth-first heuristic search family");
         document_synopsis(
@@ -132,30 +157,33 @@ public:
         add_base_solver_options_except_algorithm_to_feature(*this);
         add_mdp_hs_base_options_to_feature<false, true>(*this);
     }
-
-protected:
-    std::shared_ptr<TaskSolverFactory>
-    create_component(const Options& options) const override
-    {
-        return make_shared_from_arg_tuples<MDPSolver>(
-            make_shared_from_arg_tuples<TrapAwareDFHSSolver>(
-                get_mdp_hs_base_args_from_options<false, true>(options),
-                options.get<std::shared_ptr<QOpenList>>("open_list"),
-                options.get<bool>("fwup"),
-                options.get<BacktrackingUpdateType>("bwup"),
-                options.get<bool>("cutoff_tip"),
-                options.get<bool>("cutoff_inconsistent"),
-                options.get<bool>("labeling"),
-                options.get<bool>("reexpand_traps")),
-            get_base_solver_args_no_algorithm_from_options(options));
-    }
 };
 
+constexpr auto create_trap_aware_ilao_solver =
+    [](std::shared_ptr<QOpenList> open_list,
+       bool reexpand_traps,
+       MDPSolverNoAlgorithmArgs mdp_solver_no_algorithm_args,
+       MDPHeuristicSearchBaseArgs<false, true> mdp_heuristic_search_base_args) {
+        return make_shared_from_arg_tuples<MDPSolver>(
+            make_shared_from_arg_tuples<TrapAwareDFHSSolver>(
+                std::move(mdp_heuristic_search_base_args),
+                std::move(open_list),
+                false,
+                BacktrackingUpdateType::SINGLE,
+                true,
+                false,
+                false,
+                reexpand_traps),
+            std::move(mdp_solver_no_algorithm_args));
+    };
+
 class TrapAwareILAOSolverFeature
-    : public SharedTypedFeature<TaskSolverFactory> {
+    : public SharedFunctionFeature<
+          TaskSolverFactory,
+          create_trap_aware_ilao_solver> {
 public:
     TrapAwareILAOSolverFeature()
-        : TypedFeature("tailao")
+        : FunctionFeature("tailao")
     {
         document_title(
             "iLAO* variant of trap-aware depth-first heuristic search");
@@ -173,30 +201,33 @@ public:
         add_base_solver_options_except_algorithm_to_feature(*this);
         add_mdp_hs_base_options_to_feature<false, true>(*this);
     }
+};
 
-    std::shared_ptr<TaskSolverFactory>
-    create_component(const Options& options) const override
-    {
-        // opts_copy.set<std::string>("name", "ilao");
+constexpr auto create_trap_aware_lilao_solver =
+    [](std::shared_ptr<QOpenList> open_list,
+       bool reexpand_traps,
+       MDPSolverNoAlgorithmArgs mdp_solver_no_algorithm_args,
+       MDPHeuristicSearchBaseArgs<false, true> mdp_heuristic_search_base_args) {
         return make_shared_from_arg_tuples<MDPSolver>(
             make_shared_from_arg_tuples<TrapAwareDFHSSolver>(
-                get_mdp_hs_base_args_from_options<false, true>(options),
-                options.get<std::shared_ptr<QOpenList>>("open_list"),
+                std::move(mdp_heuristic_search_base_args),
+                std::move(open_list),
                 false,
                 BacktrackingUpdateType::SINGLE,
                 true,
                 false,
-                false,
-                options.get<bool>("reexpand_traps")),
-            get_base_solver_args_no_algorithm_from_options(options));
-    }
-};
+                true,
+                reexpand_traps),
+            std::move(mdp_solver_no_algorithm_args));
+    };
 
 class TrapAwareLILAOSolverFeature
-    : public SharedTypedFeature<TaskSolverFactory> {
+    : public SharedFunctionFeature<
+          TaskSolverFactory,
+          create_trap_aware_lilao_solver> {
 public:
     TrapAwareLILAOSolverFeature()
-        : TypedFeature("talilao")
+        : FunctionFeature("talilao")
     {
         document_title(
             "Labelled iLAO* variant of trap-aware depth-first "
@@ -215,31 +246,33 @@ public:
         add_base_solver_options_except_algorithm_to_feature(*this);
         add_mdp_hs_base_options_to_feature<false, true>(*this);
     }
-
-    std::shared_ptr<TaskSolverFactory>
-    create_component(const Options& options) const override
-    {
-        // opts_copy.set<std::string>("name", "lilao");
-        // opts_copy.set<bool>("labeling", true);
-
-        return make_shared_from_arg_tuples<MDPSolver>(
-            make_shared_from_arg_tuples<TrapAwareDFHSSolver>(
-                get_mdp_hs_base_args_from_options<false, true>(options),
-                options.get<std::shared_ptr<QOpenList>>("open_list"),
-                false,
-                BacktrackingUpdateType::SINGLE,
-                true,
-                false,
-                true,
-                options.get<bool>("reexpand_traps")),
-            get_base_solver_args_no_algorithm_from_options(options));
-    }
 };
 
-class TrapAwareHDPSolverFeature : public SharedTypedFeature<TaskSolverFactory> {
+constexpr auto create_trap_aware_hdp_solver =
+    [](std::shared_ptr<QOpenList> open_list,
+       bool reexpand_traps,
+       MDPSolverNoAlgorithmArgs mdp_solver_no_algorithm_args,
+       MDPHeuristicSearchBaseArgs<false, true> mdp_heuristic_search_base_args) {
+        return make_shared_from_arg_tuples<MDPSolver>(
+            make_shared_from_arg_tuples<TrapAwareDFHSSolver>(
+                std::move(mdp_heuristic_search_base_args),
+                std::move(open_list),
+                true,
+                BacktrackingUpdateType::ON_DEMAND,
+                false,
+                true,
+                false,
+                reexpand_traps),
+            std::move(mdp_solver_no_algorithm_args));
+    };
+
+class TrapAwareHDPSolverFeature
+    : public SharedFunctionFeature<
+          TaskSolverFactory,
+          create_trap_aware_hdp_solver> {
 public:
     TrapAwareHDPSolverFeature()
-        : TypedFeature("tahdp")
+        : FunctionFeature("tahdp")
     {
         document_title(
             "HDP variant of trap-aware depth-first heuristic search");
@@ -256,24 +289,6 @@ public:
 
         add_base_solver_options_except_algorithm_to_feature(*this);
         add_mdp_hs_base_options_to_feature<false, true>(*this);
-    }
-
-    std::shared_ptr<TaskSolverFactory>
-    create_component(const Options& options) const override
-    {
-        // opts_copy.set<std::string>("name", "hdp");
-        // opts_copy.set<bool>("labeling", true);
-        return make_shared_from_arg_tuples<MDPSolver>(
-            make_shared_from_arg_tuples<TrapAwareDFHSSolver>(
-                get_mdp_hs_base_args_from_options<false, true>(options),
-                options.get<std::shared_ptr<QOpenList>>("open_list"),
-                true,
-                BacktrackingUpdateType::ON_DEMAND,
-                false,
-                true,
-                false,
-                options.get<bool>("reexpand_traps")),
-            get_base_solver_args_no_algorithm_from_options(options));
     }
 };
 } // namespace

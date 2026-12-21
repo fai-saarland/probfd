@@ -60,10 +60,14 @@ public:
 };
 
 class DefaultTaskStateSpaceFactoryFeature
-    : public SharedTypedFeature<TaskStateSpaceFactory> {
+    : public SharedFunctionFeature<
+          TaskStateSpaceFactory,
+          make_shared_from_arg_tuples<
+              DefaultTaskStateSpaceFactory,
+              std::vector<std::shared_ptr<Evaluator>>>> {
 public:
     DefaultTaskStateSpaceFactoryFeature()
-        : TypedFeature("default_state_space")
+        : FunctionFeature("default_state_space")
     {
         document_synopsis("Default task state space implementation.");
         add_list_option<std::shared_ptr<Evaluator>>(
@@ -73,21 +77,17 @@ public:
             "new transitions during the search.",
             "[]");
     }
-
-    std::shared_ptr<TaskStateSpaceFactory>
-    create_component(const Options& opts) const override
-    {
-        return make_shared_from_arg_tuples<DefaultTaskStateSpaceFactory>(
-            opts.get_list<std::shared_ptr<Evaluator>>(
-                "path_dependent_evaluators"));
-    }
 };
 
 class CachingTaskStateSpaceFactoryFeature
-    : public SharedTypedFeature<TaskStateSpaceFactory> {
+    : public SharedFunctionFeature<
+          TaskStateSpaceFactory,
+          make_shared_from_arg_tuples<
+              CachingTaskStateSpaceFactory,
+              std::vector<std::shared_ptr<Evaluator>>>> {
 public:
     CachingTaskStateSpaceFactoryFeature()
-        : TypedFeature("caching_state_space")
+        : FunctionFeature("caching_state_space")
     {
         document_synopsis(
             "Task state space implementation with transition cache.");
@@ -97,14 +97,6 @@ public:
             "of "
             "new transitions during the search.",
             "[]");
-    }
-
-    std::shared_ptr<TaskStateSpaceFactory>
-    create_component(const Options& opts) const override
-    {
-        return make_shared_from_arg_tuples<CachingTaskStateSpaceFactory>(
-            opts.get_list<std::shared_ptr<Evaluator>>(
-                "path_dependent_evaluators"));
     }
 };
 } // namespace

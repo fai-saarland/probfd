@@ -111,11 +111,35 @@ public:
     }
 };
 
+constexpr auto create_sample_based_potential_max_heuristic =
+    [](int num_heuristics,
+       int num_samples,
+       double max_potential,
+       downward::lp::LPSolverType lpsolver,
+       shared_ptr<TaskTransformation> transform,
+       bool cache_estimates,
+       string description,
+       Verbosity verbosity,
+       RNGArgs rng_args) {
+        return make_shared<PotentialMaxHeuristicFactory>(
+            num_heuristics,
+            num_samples,
+            max_potential,
+            lpsolver,
+            std::move(transform),
+            cache_estimates,
+            std::move(description),
+            verbosity,
+            std::get<0>(std::move(rng_args)));
+    };
+
 class SampleBasedPotentialMaxHeuristicFeature
-    : public SharedTypedFeature<TaskDependentFactory<Evaluator>> {
+    : public SharedFunctionFeature<
+          TaskDependentFactory<Evaluator>,
+          create_sample_based_potential_max_heuristic> {
 public:
     SampleBasedPotentialMaxHeuristicFeature()
-        : TypedFeature("sample_based_potentials")
+        : FunctionFeature("sample_based_potentials")
     {
         document_subcategory("heuristics_potentials");
         document_title("Sample-based potential heuristics");
@@ -135,21 +159,6 @@ public:
             *this,
             "sample_based_potentials");
         add_rng_options_to_feature(*this);
-    }
-
-    shared_ptr<TaskDependentFactory<Evaluator>>
-    create_component(const Options& opts) const override
-    {
-        return make_shared<PotentialMaxHeuristicFactory>(
-            opts.get<int>("num_heuristics"),
-            opts.get<int>("num_samples"),
-            opts.get<double>("max_potential"),
-            opts.get<downward::lp::LPSolverType>("lpsolver"),
-            opts.get<shared_ptr<TaskTransformation>>("transform"),
-            opts.get<bool>("cache_estimates"),
-            opts.get<string>("description"),
-            opts.get<Verbosity>("verbosity"),
-            std::get<0>(get_rng_arguments_from_options(opts)));
     }
 };
 } // namespace

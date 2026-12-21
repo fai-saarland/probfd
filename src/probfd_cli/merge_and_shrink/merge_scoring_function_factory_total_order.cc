@@ -23,10 +23,17 @@ using namespace language::plugins;
 
 namespace {
 class MergeScoringFunctionTotalOrderFeature
-    : public SharedTypedFeature<MergeScoringFunctionFactory> {
+    : public SharedFunctionFeature<
+          MergeScoringFunctionFactory,
+          make_shared_from_arg_tuples<
+              MergeScoringFunctionFactoryTotalOrder,
+              AtomicTSOrder,
+              ProductTSOrder,
+              bool,
+              downward::cli::utils::RNGArgs>> {
 public:
     MergeScoringFunctionTotalOrderFeature()
-        : TypedFeature("ptotal_order")
+        : FunctionFeature("ptotal_order")
     {
         document_title("Total order");
         document_synopsis(
@@ -74,17 +81,6 @@ public:
             "false");
 
         downward::cli::utils::add_rng_options_to_feature(*this);
-    }
-
-    shared_ptr<MergeScoringFunctionFactory>
-    create_component(const Options& options) const override
-    {
-        return make_shared_from_arg_tuples<
-            MergeScoringFunctionFactoryTotalOrder>(
-            options.get<AtomicTSOrder>("atomic_ts_order"),
-            options.get<ProductTSOrder>("product_ts_order"),
-            options.get<bool>("atomic_before_product"),
-            downward::cli::utils::get_rng_arguments_from_options(options));
     }
 };
 } // namespace

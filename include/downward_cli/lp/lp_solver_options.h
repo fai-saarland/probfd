@@ -16,7 +16,9 @@ namespace downward::cli::lp {
 
 void add_lp_solver_option_to_feature(language::plugins::Feature& feature);
 
-std::tuple<downward::lp::LPSolverType>
+using LPSolverArgs = std::tuple<downward::lp::LPSolverType>;
+
+extern LPSolverArgs
 get_lp_solver_arguments_from_options(const language::plugins::Options& opts);
 
 } // namespace downward::cli::lp

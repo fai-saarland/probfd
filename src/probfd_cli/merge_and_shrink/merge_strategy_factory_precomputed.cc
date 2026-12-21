@@ -22,10 +22,15 @@ using namespace probfd::cli::merge_and_shrink;
 
 namespace {
 class MergeStrategyFactoryPrecomputedFeature
-    : public SharedTypedFeature<MergeStrategyFactory> {
+    : public SharedFunctionFeature<
+          MergeStrategyFactory,
+          make_shared_from_arg_tuples<
+              MergeStrategyFactoryPrecomputed,
+              MergeStrategyArgs,
+              shared_ptr<MergeTreeFactory>>> {
 public:
     MergeStrategyFactoryPrecomputedFeature()
-        : TypedFeature("pmerge_precomputed")
+        : FunctionFeature("pmerge_precomputed")
     {
         document_title("Precomputed merge strategy");
         document_synopsis(
@@ -53,15 +58,6 @@ public:
             "merge_strategy=merge_precomputed(merge_tree=linear(<variable_"
             "order>))"
             "\n}}}");
-    }
-
-protected:
-    shared_ptr<MergeStrategyFactory>
-    create_component(const Options& options) const override
-    {
-        return make_shared_from_arg_tuples<MergeStrategyFactoryPrecomputed>(
-            get_merge_strategy_args_from_options(options),
-            options.get<shared_ptr<MergeTreeFactory>>("merge_tree"));
     }
 };
 } // namespace

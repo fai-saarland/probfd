@@ -64,15 +64,7 @@ void add_merge_and_shrink_algorithm_options_to_feature(Feature& feature)
         "infinity");
 }
 
-tuple<
-    shared_ptr<MergeStrategyFactory>,
-    shared_ptr<ShrinkStrategy>,
-    shared_ptr<PruneStrategy>,
-    shared_ptr<LabelReductionFactory>,
-    int,
-    int,
-    int,
-    downward::utils::FSeconds>
+MergeAndShrinkAlgorithmArgs
 get_merge_and_shrink_algorithm_arguments_from_options(const Options& opts)
 {
     return tuple_cat(
@@ -106,7 +98,7 @@ void add_transition_system_size_limit_options_to_feature(Feature& feature)
         "-1");
 }
 
-tuple<int, int, int>
+TransitionSystemSizeLimitArgs
 get_transition_system_size_limit_arguments_from_options(const Options& opts)
 {
     return make_tuple(

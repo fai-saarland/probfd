@@ -23,9 +23,11 @@ using namespace language::plugins;
 
 using downward::cli::landmarks::add_landmark_heuristic_options_to_feature;
 using downward::cli::landmarks::get_landmark_heuristic_arguments_from_options;
+using downward::cli::landmarks::LandmarkHeuristicArgs;
 
 using downward::cli::lp::add_lp_solver_option_to_feature;
 using downward::cli::lp::get_lp_solver_arguments_from_options;
+using downward::cli::lp::LPSolverArgs;
 
 namespace {
 class LandmarkCostPartitioningHeuristicFactory
@@ -93,10 +95,17 @@ public:
 };
 
 class LandmarkCostPartitioningHeuristicFeature
-    : public SharedTypedFeature<TaskDependentFactory<Evaluator>> {
+    : public SharedFunctionFeature<
+          TaskDependentFactory<Evaluator>,
+          make_shared_from_arg_tuples<
+              LandmarkCostPartitioningHeuristicFactory,
+              LandmarkHeuristicArgs,
+              CostPartitioningMethod,
+              bool,
+              LPSolverArgs>> {
 public:
     LandmarkCostPartitioningHeuristicFeature()
-        : TypedFeature("landmark_cost_partitioning")
+        : FunctionFeature("landmark_cost_partitioning")
     {
         document_title("Landmark cost partitioning heuristic");
         document_synopsis(
@@ -178,17 +187,6 @@ public:
             "consistent",
             "no; see document note about consistency");
         document_property("safe", "yes");
-    }
-
-    shared_ptr<TaskDependentFactory<Evaluator>>
-    create_component(const Options& opts) const override
-    {
-        return make_shared_from_arg_tuples<
-            LandmarkCostPartitioningHeuristicFactory>(
-            get_landmark_heuristic_arguments_from_options(opts),
-            opts.get<CostPartitioningMethod>("cost_partitioning"),
-            opts.get<bool>("alm"),
-            get_lp_solver_arguments_from_options(opts));
     }
 };
 } // namespace

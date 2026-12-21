@@ -17,7 +17,9 @@ namespace downward::cli {
 extern void
 add_cost_type_options_to_feature(language::plugins::Feature& feature);
 
-extern std::tuple<OperatorCost>
+using CostTypeArgs = std::tuple<OperatorCost>;
+
+extern CostTypeArgs
 get_cost_type_arguments_from_options(const language::plugins::Options& opts);
 
 } // namespace downward::cli

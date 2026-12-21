@@ -35,7 +35,7 @@ void add_search_pruning_options_to_feature(plugins::Feature& feature)
         "null()");
 }
 
-tuple<shared_ptr<PruningMethod>>
+SearchPruningArgs
 get_search_pruning_arguments_from_options(const plugins::Options& opts)
 {
     return make_tuple(opts.get<shared_ptr<PruningMethod>>("pruning"));
@@ -70,12 +70,7 @@ void add_search_algorithm_options_to_feature(
     utils::add_log_options_to_feature(feature);
 }
 
-tuple<
-    OperatorCost,
-    int,
-    downward::utils::FSeconds,
-    string,
-    downward::utils::Verbosity>
+SearchAlgorithmArgs
 get_search_algorithm_arguments_from_options(const plugins::Options& opts)
 {
     return tuple_cat(
@@ -109,7 +104,7 @@ void add_successors_order_options_to_feature(plugins::Feature& feature)
     utils::add_rng_options_to_feature(feature);
 }
 
-tuple<bool, bool, std::shared_ptr<downward::utils::RandomNumberGenerator>>
+SuccessorsOrderArgs
 get_successors_order_arguments_from_options(const plugins::Options& opts)
 {
     return tuple_cat(

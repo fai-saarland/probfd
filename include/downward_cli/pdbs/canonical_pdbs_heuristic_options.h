@@ -14,7 +14,9 @@ namespace downward::cli::pdbs {
 
 void add_canonical_pdbs_options_to_feature(language::plugins::Feature& feature);
 
-std::tuple<utils::FSeconds> get_canonical_pdbs_arguments_from_options(
+using CanonicalPDBsArgs = std::tuple<utils::FSeconds>;
+
+extern CanonicalPDBsArgs get_canonical_pdbs_arguments_from_options(
     const language::plugins::Options& opts);
 
 } // namespace downward::cli::pdbs

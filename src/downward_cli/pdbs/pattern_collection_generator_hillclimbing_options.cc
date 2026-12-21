@@ -107,14 +107,7 @@ void add_hillclimbing_options_to_feature(Feature& feature)
     add_rng_options_to_feature(feature);
 }
 
-tuple<
-    int,
-    int,
-    int,
-    int,
-    FSeconds,
-    std::shared_ptr<downward::utils::RandomNumberGenerator>>
-get_hillclimbing_arguments_from_options(const Options& opts)
+HillclimbingArgs get_hillclimbing_arguments_from_options(const Options& opts)
 {
     return tuple_cat(
         make_tuple(

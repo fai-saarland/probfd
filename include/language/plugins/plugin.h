@@ -8,9 +8,16 @@
 #include "language/tuples.h"
 
 #include <any>
+#include <array>
+#include <chrono>
+#include <cstddef>
+#include <format>
+#include <optional>
 #include <string>
+#include <tuple>
 #include <type_traits>
 #include <typeindex>
+#include <utility>
 #include <vector>
 
 namespace language::plugins {
@@ -34,6 +41,12 @@ public:
     Feature(const Feature&) = delete;
 
     virtual std::any construct(const Options& opts) const = 0;
+
+    /*
+      Reports an error if the declared arguments do not fit the arguments
+      used to construct the component.
+    */
+    virtual void check_arguments(std::vector<std::string>& errors) const;
 
     /* Add option with default value. Use def_val=ArgumentInfo::NO_DEFAULT for
        optional parameters without default values. */
@@ -91,6 +104,170 @@ public:
 
 template <typename ReturnType>
 using SharedTypedFeature = TypedFeature<std::shared_ptr<ReturnType>>;
+
+namespace detail {
+// The type under which an argument of type T is declared, see add_option.
+template <typename T>
+struct DeclaredType {
+    using type = T;
+};
+
+template <>
+struct DeclaredType<std::chrono::duration<double>> {
+    using type = double;
+};
+
+template <typename T>
+struct DeclaredType<std::vector<T>> {
+    using type = std::vector<typename DeclaredType<T>::type>;
+};
+
+/*
+  Reads a function parameter of type T from the options, starting at the given
+  argument index. A parameter of type T reads one argument. A parameter of
+  type std::optional<T> reads one optional argument and is std::nullopt if the
+  argument has no value. A parameter of type std::tuple<T...> reads its
+  elements from consecutive arguments.
+*/
+template <typename T>
+struct ParameterReader {
+    static constexpr std::size_t width = 1;
+
+    static T read(const Options& options, std::size_t index)
+    {
+        return options.get<T>(index);
+    }
+
+    static void collect(std::vector<const Type*>& types)
+    {
+        types.push_back(&TypeRegistry::instance()
+                             ->get_type<typename DeclaredType<T>::type>());
+    }
+};
+
+template <typename T>
+struct ParameterReader<std::optional<T>> {
+    static constexpr std::size_t width = 1;
+
+    static std::optional<T> read(const Options& options, std::size_t index)
+    {
+        return options.get_optional<T>(index);
+    }
+
+    static void collect(std::vector<const Type*>& types)
+    {
+        types.push_back(&TypeRegistry::instance()
+                             ->get_type<typename DeclaredType<T>::type>());
+    }
+};
+
+template <typename... T>
+struct ParameterReader<std::tuple<T...>> {
+    static constexpr std::size_t width = (ParameterReader<T>::width + ... + 0);
+
+    static std::tuple<T...> read(const Options& options, std::size_t index)
+    {
+        static constexpr std::array<std::size_t, sizeof...(T)> offsets = [] {
+            std::array<std::size_t, sizeof...(T)> result{};
+            // Unused if the tuple is empty.
+            [[maybe_unused]]
+            std::size_t i = 0;
+            [[maybe_unused]]
+            std::size_t offset = 0;
+            ((result[i++] = offset, offset += ParameterReader<T>::width), ...);
+            return result;
+        }();
+
+        // The braced initialization reads the arguments from left to right.
+        return [&]<std::size_t... I>(std::index_sequence<I...>) {
+            return std::tuple<T...>{
+                ParameterReader<T>::read(options, index + offsets[I])...};
+        }(std::index_sequence_for<T...>{});
+    }
+
+    static void collect(std::vector<const Type*>& types)
+    {
+        (ParameterReader<T>::collect(types), ...);
+    }
+};
+
+template <typename F>
+struct FunctionSignature;
+
+template <typename R, typename... P>
+struct FunctionSignature<R (*)(P...)> {
+    using Parameters = std::tuple<std::remove_cvref_t<P>...>;
+};
+
+template <typename R, typename C, typename... P>
+struct FunctionSignature<R (C::*)(P...) const> {
+    using Parameters = std::tuple<std::remove_cvref_t<P>...>;
+};
+
+template <typename F>
+    requires requires { &F::operator(); }
+struct FunctionSignature<F> : FunctionSignature<decltype(&F::operator())> {};
+} // namespace detail
+
+/*
+  A feature that creates its component by calling F, which is a function
+  pointer or a lambda without captures. The parameters of F are read from the
+  arguments of the feature in their declared order, see
+  detail::ParameterReader.
+*/
+template <typename ReturnType, auto F>
+class FunctionFeature : public TypedFeature<ReturnType> {
+    using Parameters =
+        typename detail::FunctionSignature<decltype(F)>::Parameters;
+    using Reader = detail::ParameterReader<Parameters>;
+
+public:
+    explicit FunctionFeature(const std::string& key)
+        : TypedFeature<ReturnType>(key)
+    {
+    }
+
+    ReturnType create_component(const Options& options) const final
+    {
+        return std::apply(F, Reader::read(options, 0));
+    }
+
+    void check_arguments(std::vector<std::string>& errors) const override
+    {
+        std::vector<const Type*> parameters;
+        Reader::collect(parameters);
+
+        const std::vector<ArgumentInfo>& arguments = this->get_arguments();
+        if (parameters.size() != arguments.size()) {
+            errors.push_back(
+                std::format(
+                    "The feature '{}' declares {} arguments, but creates its "
+                    "component from {} arguments.",
+                    this->get_key(),
+                    arguments.size(),
+                    parameters.size()));
+            return;
+        }
+
+        for (std::size_t i = 0; i != arguments.size(); ++i) {
+            const ArgumentInfo& argument = arguments[i];
+            const Type& parameter = *parameters[i];
+            if (!(parameter == argument.type)) {
+                errors.push_back(
+                    std::format(
+                        "The argument '{}' of the feature '{}' is declared "
+                        "with type {}, but read with type {}.",
+                        argument.key,
+                        this->get_key(),
+                        argument.type.name(),
+                        parameter.name()));
+            }
+        }
+    }
+};
+
+template <typename ReturnType, auto F>
+using SharedFunctionFeature = FunctionFeature<std::shared_ptr<ReturnType>, F>;
 
 /*
   Expects constructor arguments of T. Consecutive arguments may be

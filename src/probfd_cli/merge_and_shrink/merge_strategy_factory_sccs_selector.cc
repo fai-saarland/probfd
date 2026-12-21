@@ -29,10 +29,16 @@ using namespace language::plugins;
 
 namespace {
 class MergeStrategyFactorySCCsSelectorFeature
-    : public SharedTypedFeature<MergeStrategyFactory> {
+    : public SharedFunctionFeature<
+          MergeStrategyFactory,
+          make_shared_from_arg_tuples<
+              MergeStrategyFactorySCCsSelector,
+              downward::cli::utils::LogArgs,
+              MergeStrategySCCsArgs,
+              shared_ptr<MergeSelectorFactory>>> {
 public:
     MergeStrategyFactorySCCsSelectorFeature()
-        : TypedFeature("pmerge_sccs_selector")
+        : FunctionFeature("pmerge_sccs_selector")
     {
         document_title("Merge strategy SCCs-Selector");
         document_synopsis(
@@ -66,15 +72,6 @@ public:
             "the fallback merge strategy to use if a stateless strategy should "
             "be used.",
             ArgumentInfo::NO_DEFAULT);
-    }
-
-    shared_ptr<MergeStrategyFactory>
-    create_component(const Options& options) const override
-    {
-        return make_shared_from_arg_tuples<MergeStrategyFactorySCCsSelector>(
-            downward::cli::utils::get_log_arguments_from_options(options),
-            get_merge_strategy_sccs_args_from_options(options),
-            options.get<shared_ptr<MergeSelectorFactory>>("merge_selector"));
     }
 };
 } // namespace

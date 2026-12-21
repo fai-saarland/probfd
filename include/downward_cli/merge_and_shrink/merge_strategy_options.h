@@ -17,7 +17,9 @@ namespace downward::cli::merge_and_shrink {
 extern void
 add_merge_strategy_options_to_feature(language::plugins::Feature& feature);
 
-extern std::tuple<utils::Verbosity> get_merge_strategy_arguments_from_options(
+using MergeStrategyArgs = std::tuple<utils::Verbosity>;
+
+extern MergeStrategyArgs get_merge_strategy_arguments_from_options(
     const language::plugins::Options& opts);
 
 } // namespace downward::cli::merge_and_shrink

@@ -29,14 +29,15 @@ void add_admissible_potentials_options_to_feature(
     language::plugins::Feature& feature,
     const std::string& description);
 
-std::tuple<
+using AdmissiblePotentialArgs = std::tuple<
     double,
     lp::LPSolverType,
     std::shared_ptr<TaskTransformation>,
     bool,
     std::string,
-    utils::Verbosity>
-get_admissible_potential_arguments_from_options(
+    utils::Verbosity>;
+
+extern AdmissiblePotentialArgs get_admissible_potential_arguments_from_options(
     const language::plugins::Options& opts);
 
 } // namespace downward::cli::potentials

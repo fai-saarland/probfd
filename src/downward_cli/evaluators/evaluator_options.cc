@@ -24,8 +24,7 @@ void add_evaluator_options_to_feature(
     utils::add_log_options_to_feature(feature);
 }
 
-tuple<string, downward::utils::Verbosity>
-get_evaluator_arguments_from_options(const Options& opts)
+EvaluatorArgs get_evaluator_arguments_from_options(const Options& opts)
 {
     return tuple_cat(
         make_tuple(opts.get<string>("description")),

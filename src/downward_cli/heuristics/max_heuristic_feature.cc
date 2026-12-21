@@ -20,6 +20,7 @@ using namespace language::plugins;
 
 using downward::cli::add_heuristic_options_to_feature;
 using downward::cli::get_heuristic_arguments_from_options;
+using downward::cli::HeuristicArgs;
 
 namespace {
 class HMaxHeuristicFactory : public TaskDependentFactory<Evaluator> {
@@ -54,10 +55,12 @@ public:
 };
 
 class HSPMaxHeuristicFeature
-    : public SharedTypedFeature<TaskDependentFactory<Evaluator>> {
+    : public SharedFunctionFeature<
+          TaskDependentFactory<Evaluator>,
+          make_shared_from_arg_tuples<HMaxHeuristicFactory, HeuristicArgs>> {
 public:
     HSPMaxHeuristicFeature()
-        : TypedFeature("hmax")
+        : FunctionFeature("hmax")
     {
         document_title("Max heuristic");
 
@@ -75,13 +78,6 @@ public:
         document_property("consistent", "yes for tasks without axioms");
         document_property("safe", "yes for tasks without axioms");
         document_property("preferred operators", "no");
-    }
-
-    shared_ptr<TaskDependentFactory<Evaluator>>
-    create_component(const Options& opts) const override
-    {
-        return make_shared_from_arg_tuples<HMaxHeuristicFactory>(
-            get_heuristic_arguments_from_options(opts));
     }
 };
 } // namespace

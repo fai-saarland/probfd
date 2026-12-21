@@ -21,6 +21,7 @@ using namespace language::plugins;
 
 using downward::cli::add_search_algorithm_options_to_feature;
 using downward::cli::get_search_algorithm_arguments_from_options;
+using downward::cli::SearchAlgorithmArgs;
 
 namespace {
 class EnforcedHillClimbingSearchFactory
@@ -78,10 +79,17 @@ public:
 };
 
 class EnforcedHillClimbingSearchFeature
-    : public SharedTypedFeature<TaskDependentFactory<SearchAlgorithm>> {
+    : public SharedFunctionFeature<
+          TaskDependentFactory<SearchAlgorithm>,
+          make_shared_from_arg_tuples<
+              EnforcedHillClimbingSearchFactory,
+              shared_ptr<TaskDependentFactory<Evaluator>>,
+              PreferredUsage,
+              std::vector<shared_ptr<TaskDependentFactory<Evaluator>>>,
+              SearchAlgorithmArgs>> {
 public:
     EnforcedHillClimbingSearchFeature()
-        : TypedFeature("ehc")
+        : FunctionFeature("ehc")
     {
         document_title("Lazy enforced hill-climbing");
         document_synopsis("");
@@ -98,17 +106,6 @@ public:
             "use preferred operators of these evaluators",
             "[]");
         add_search_algorithm_options_to_feature(*this, "ehc");
-    }
-
-    shared_ptr<TaskDependentFactory<SearchAlgorithm>>
-    create_component(const Options& opts) const override
-    {
-        return make_shared_from_arg_tuples<EnforcedHillClimbingSearchFactory>(
-            opts.get<shared_ptr<TaskDependentFactory<Evaluator>>>("h"),
-            opts.get<PreferredUsage>("preferred_usage"),
-            opts.get_list<shared_ptr<TaskDependentFactory<Evaluator>>>(
-                "preferred"),
-            get_search_algorithm_arguments_from_options(opts));
     }
 };
 } // namespace

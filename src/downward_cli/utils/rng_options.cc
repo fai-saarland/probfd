@@ -15,39 +15,29 @@ namespace downward::cli::utils {
 namespace {
 
 class SeededRNGFeature
-    : public plugins::SharedTypedFeature<
-          downward::utils::RandomNumberGenerator> {
+    : public plugins::SharedFunctionFeature<
+          downward::utils::RandomNumberGenerator,
+          plugins::make_shared_from_arg_tuples<
+              downward::utils::RandomNumberGenerator,
+              int>> {
 public:
     SeededRNGFeature()
-        : TypedFeature("seeded_rng")
+        : FunctionFeature("seeded_rng")
     {
         add_option<int>(
             "random_seed",
             "the random seed with which the rng is initialized");
     }
-
-    shared_ptr<downward::utils::RandomNumberGenerator>
-    create_component(const plugins::Options& opts) const override
-    {
-        return plugins::make_shared_from_arg_tuples<
-            downward::utils::RandomNumberGenerator>(
-            opts.get<int>("random_seed"));
-    }
 };
 
 class DefaultRNGFeature
-    : public plugins::SharedTypedFeature<
-          downward::utils::RandomNumberGenerator> {
+    : public plugins::SharedFunctionFeature<
+          downward::utils::RandomNumberGenerator,
+          downward::utils::get_default_rng> {
 public:
     DefaultRNGFeature()
-        : TypedFeature("default_rng")
+        : FunctionFeature("default_rng")
     {
-    }
-
-    shared_ptr<downward::utils::RandomNumberGenerator>
-    create_component(const plugins::Options&) const override
-    {
-        return downward::utils::get_default_rng();
     }
 };
 
@@ -61,8 +51,7 @@ void add_rng_options_to_feature(plugins::Feature& feature)
         "default_rng()");
 }
 
-tuple<std::shared_ptr<downward::utils::RandomNumberGenerator>>
-get_rng_arguments_from_options(const plugins::Options& opts)
+RNGArgs get_rng_arguments_from_options(const plugins::Options& opts)
 {
     return make_tuple(
         opts.get<shared_ptr<downward::utils::RandomNumberGenerator>>("rng"));

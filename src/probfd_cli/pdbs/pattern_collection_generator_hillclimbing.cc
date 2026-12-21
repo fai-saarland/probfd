@@ -22,13 +22,27 @@ using namespace language::plugins;
 
 using downward::cli::utils::add_rng_options_to_feature;
 using downward::cli::utils::get_rng_arguments_from_options;
+using downward::cli::utils::RNGArgs;
 
 namespace {
 class PatternCollectionGeneratorHillclimbingFeature
-    : public SharedTypedFeature<PatternCollectionGenerator> {
+    : public SharedFunctionFeature<
+          PatternCollectionGenerator,
+          make_shared_from_arg_tuples<
+              PatternCollectionGeneratorHillclimbing,
+              PatternCollectionGeneratorArgs,
+              std::shared_ptr<PatternCollectionGenerator>,
+              std::shared_ptr<SubCollectionFinderFactory>,
+              int,
+              int,
+              int,
+              int,
+              int,
+              utils::FSeconds,
+              RNGArgs>> {
 public:
     PatternCollectionGeneratorHillclimbingFeature()
-        : TypedFeature("hillclimbing_probabilistic")
+        : FunctionFeature("hillclimbing_probabilistic")
     {
         add_pattern_collection_generator_options_to_feature(*this);
         add_option<std::shared_ptr<PatternCollectionGenerator>>(
@@ -74,25 +88,6 @@ public:
             "infinity");
 
         add_rng_options_to_feature(*this);
-    }
-
-    std::shared_ptr<PatternCollectionGenerator>
-    create_component(const Options& opts) const override
-    {
-        return make_shared_from_arg_tuples<
-            PatternCollectionGeneratorHillclimbing>(
-            get_pattern_collection_generator_arguments_from_options(opts),
-            opts.get<std::shared_ptr<PatternCollectionGenerator>>(
-                "initial_generator"),
-            opts.get<std::shared_ptr<SubCollectionFinderFactory>>(
-                "subcollection_finder_factory"),
-            opts.get<int>("pdb_max_size"),
-            opts.get<int>("collection_max_size"),
-            opts.get<int>("search_space_max_size"),
-            opts.get<int>("num_samples"),
-            opts.get<int>("min_improvement"),
-            opts.get<utils::FSeconds>("max_time"),
-            get_rng_arguments_from_options(opts));
     }
 };
 } // namespace

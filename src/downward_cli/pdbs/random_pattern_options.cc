@@ -50,7 +50,8 @@ void add_random_pattern_bidirectional_option_to_feature(
         "true");
 }
 
-tuple<bool> get_random_pattern_bidirectional_arguments_from_options(
+RandomPatternBidirectionalArgs
+get_random_pattern_bidirectional_arguments_from_options(
     const plugins::Options& opts)
 {
     return make_tuple(opts.get<bool>("bidirectional"));

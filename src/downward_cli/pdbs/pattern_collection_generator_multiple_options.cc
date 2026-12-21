@@ -102,16 +102,7 @@ void add_multiple_options_to_feature(plugins::Feature& feature)
     add_rng_options_to_feature(feature);
 }
 
-tuple<
-    downward::utils::Verbosity,
-    int,
-    int,
-    downward::utils::FSeconds,
-    downward::utils::FSeconds,
-    downward::utils::FSeconds,
-    double,
-    bool,
-    std::shared_ptr<downward::utils::RandomNumberGenerator>>
+PatternCollectionGeneratorMultipleArgs
 get_multiple_arguments_from_options(const plugins::Options& opts)
 {
     return tuple_cat(

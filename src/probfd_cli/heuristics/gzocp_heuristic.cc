@@ -25,10 +25,16 @@ using downward::cli::utils::get_rng_arguments_from_options;
 
 namespace {
 class GZOCPHeuristicFactoryFeature
-    : public SharedTypedFeature<TaskHeuristicFactory> {
+    : public SharedFunctionFeature<
+          TaskHeuristicFactory,
+          make_shared_from_arg_tuples<
+              GZOCPHeuristicFactory,
+              std::shared_ptr<PatternCollectionGenerator>,
+              std::shared_ptr<PatternCollectionSorterFactory>,
+              TaskDependentHeuristicArgs>> {
 public:
     GZOCPHeuristicFactoryFeature()
-        : TypedFeature("gzocp_heuristic")
+        : FunctionFeature("gzocp_heuristic")
     {
         document_title("Greedy Zero-One Operator Cost Partitioning Heuristic");
         document_synopsis(
@@ -48,15 +54,6 @@ public:
             "pattern_collection_sorter_random()");
 
         add_task_dependent_heuristic_options_to_feature(*this);
-    }
-
-    std::shared_ptr<TaskHeuristicFactory>
-    create_component(const Options& opts) const override
-    {
-        return make_shared_from_arg_tuples<GZOCPHeuristicFactory>(
-            opts.get<std::shared_ptr<PatternCollectionGenerator>>("patterns"),
-            opts.get<std::shared_ptr<PatternCollectionSorterFactory>>("order"),
-            get_task_dependent_heuristic_arguments_from_options(opts));
     }
 };
 } // namespace

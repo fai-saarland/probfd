@@ -21,10 +21,15 @@ using namespace probfd::cli::merge_and_shrink;
 
 namespace {
 class MergeStrategyFactoryStatelessFeature
-    : public SharedTypedFeature<MergeStrategyFactory> {
+    : public SharedFunctionFeature<
+          MergeStrategyFactory,
+          make_shared_from_arg_tuples<
+              MergeStrategyFactoryStateless,
+              MergeStrategyArgs,
+              shared_ptr<MergeSelectorFactory>>> {
 public:
     MergeStrategyFactoryStatelessFeature()
-        : TypedFeature("pmerge_stateless")
+        : FunctionFeature("pmerge_stateless")
     {
         document_title("Stateless merge strategy");
         document_synopsis(
@@ -58,15 +63,6 @@ public:
             "scoring_functions=[sf_miasm(<shrinking_options>),total_order(<"
             "order_option>)]"
             "\n}}}");
-    }
-
-protected:
-    shared_ptr<MergeStrategyFactory>
-    create_component(const Options& options) const override
-    {
-        return make_shared_from_arg_tuples<MergeStrategyFactoryStateless>(
-            get_merge_strategy_args_from_options(options),
-            options.get<shared_ptr<MergeSelectorFactory>>("merge_selector"));
     }
 };
 } // namespace

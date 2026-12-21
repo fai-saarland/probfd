@@ -21,10 +21,13 @@ using namespace downward;
 using namespace downward::stubborn_sets_ec;
 
 namespace {
-class StubbornSetsECFeature : public SharedTypedFeature<PruningMethod> {
+class StubbornSetsECFeature
+    : public SharedFunctionFeature<
+          PruningMethod,
+          make_shared_from_arg_tuples<StubbornSetsEC, PruningArgs>> {
 public:
     StubbornSetsECFeature()
-        : TypedFeature("stubborn_sets_ec")
+        : FunctionFeature("stubborn_sets_ec")
     {
         document_title("StubbornSetsEC");
         document_synopsis(
@@ -55,13 +58,6 @@ public:
                 "AAAI Press",
                 "2013"));
         add_pruning_options_to_feature(*this);
-    }
-
-    shared_ptr<PruningMethod>
-    create_component(const Options& opts) const override
-    {
-        return make_shared_from_arg_tuples<StubbornSetsEC>(
-            get_pruning_arguments_from_options(opts));
     }
 };
 } // namespace

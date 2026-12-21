@@ -23,6 +23,8 @@ using downward::cli::add_successors_order_options_to_feature;
 
 using downward::cli::get_search_algorithm_arguments_from_options;
 using downward::cli::get_successors_order_arguments_from_options;
+using downward::cli::SearchAlgorithmArgs;
+using downward::cli::SuccessorsOrderArgs;
 
 namespace {
 constexpr auto DEFAULT_LAZY_BOOST = "1000";
@@ -44,19 +46,19 @@ class LazyWAstarSearchFactory : public TaskDependentFactory<SearchAlgorithm> {
 
 public:
     explicit LazyWAstarSearchFactory(
+        vector<shared_ptr<TaskDependentFactory<Evaluator>>> eval_factories,
+        vector<shared_ptr<TaskDependentFactory<Evaluator>>> preferred_factories,
+        bool reopen_closed,
+        int boost,
+        int w,
+        bool randomize_successors,
+        bool preferred_successors_first,
+        std::shared_ptr<downward::utils::RandomNumberGenerator> rng,
         OperatorCost cost_type,
         int bound,
         utils::FSeconds max_time,
         const std::string& description,
-        utils::Verbosity verbosity,
-        bool reopen_closed,
-        bool randomize_successors,
-        bool preferred_successors_first,
-        std::shared_ptr<downward::utils::RandomNumberGenerator> rng,
-        vector<shared_ptr<TaskDependentFactory<Evaluator>>> eval_factories,
-        vector<shared_ptr<TaskDependentFactory<Evaluator>>> preferred_factories,
-        int boost,
-        int w)
+        utils::Verbosity verbosity)
         : cost_type(cost_type)
         , bound(bound)
         , max_time(max_time)
@@ -117,10 +119,20 @@ public:
 };
 
 class LazyWAstarSearchFeature
-    : public SharedTypedFeature<TaskDependentFactory<SearchAlgorithm>> {
+    : public SharedFunctionFeature<
+          TaskDependentFactory<SearchAlgorithm>,
+          make_shared_from_arg_tuples<
+              LazyWAstarSearchFactory,
+              std::vector<shared_ptr<TaskDependentFactory<Evaluator>>>,
+              std::vector<shared_ptr<TaskDependentFactory<Evaluator>>>,
+              bool,
+              int,
+              int,
+              SuccessorsOrderArgs,
+              SearchAlgorithmArgs>> {
 public:
     LazyWAstarSearchFeature()
-        : TypedFeature("lazy_wastar")
+        : FunctionFeature("lazy_wastar")
     {
         document_title("(Weighted) A* search (lazy)");
         document_synopsis(
@@ -187,20 +199,6 @@ public:
             "```\n--search lazy(single(sum([g(), weight(eval1, 2)])), "
             "reopen_closed=true)\n```\n",
             true);
-    }
-
-    shared_ptr<TaskDependentFactory<SearchAlgorithm>>
-    create_component(const Options& opts) const override
-    {
-        return make_shared_from_arg_tuples<LazyWAstarSearchFactory>(
-            get_search_algorithm_arguments_from_options(opts),
-            opts.get<bool>("reopen_closed"),
-            get_successors_order_arguments_from_options(opts),
-            opts.get_list<shared_ptr<TaskDependentFactory<Evaluator>>>("evals"),
-            opts.get_list<shared_ptr<TaskDependentFactory<Evaluator>>>(
-                "preferred"),
-            opts.get<int>("boost"),
-            opts.get<int>("w"));
     }
 };
 } // namespace

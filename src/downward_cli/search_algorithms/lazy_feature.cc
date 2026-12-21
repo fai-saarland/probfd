@@ -21,6 +21,8 @@ using downward::cli::add_search_algorithm_options_to_feature;
 using downward::cli::add_successors_order_options_to_feature;
 using downward::cli::get_search_algorithm_arguments_from_options;
 using downward::cli::get_successors_order_arguments_from_options;
+using downward::cli::SearchAlgorithmArgs;
+using downward::cli::SuccessorsOrderArgs;
 
 namespace {
 class LazySearchFactory : public TaskDependentFactory<SearchAlgorithm> {
@@ -38,17 +40,17 @@ class LazySearchFactory : public TaskDependentFactory<SearchAlgorithm> {
 
 public:
     explicit LazySearchFactory(
-        OperatorCost cost_type,
-        int bound,
-        utils::FSeconds max_time,
-        const std::string& description,
-        utils::Verbosity verbosity,
         shared_ptr<TaskDependentFactory<EdgeOpenList>> open_list_factory,
         bool reopen_closed,
         vector<shared_ptr<TaskDependentFactory<Evaluator>>> preferred_factories,
         bool randomize_successors,
         bool preferred_successors_first,
-        std::shared_ptr<downward::utils::RandomNumberGenerator> rng)
+        std::shared_ptr<downward::utils::RandomNumberGenerator> rng,
+        OperatorCost cost_type,
+        int bound,
+        utils::FSeconds max_time,
+        const std::string& description,
+        utils::Verbosity verbosity)
         : cost_type(cost_type)
         , bound(bound)
         , max_time(max_time)
@@ -89,10 +91,18 @@ public:
 };
 
 class LazySearchFeature
-    : public SharedTypedFeature<TaskDependentFactory<SearchAlgorithm>> {
+    : public SharedFunctionFeature<
+          TaskDependentFactory<SearchAlgorithm>,
+          make_shared_from_arg_tuples<
+              LazySearchFactory,
+              shared_ptr<TaskDependentFactory<EdgeOpenList>>,
+              bool,
+              std::vector<shared_ptr<TaskDependentFactory<Evaluator>>>,
+              SuccessorsOrderArgs,
+              SearchAlgorithmArgs>> {
 public:
     LazySearchFeature()
-        : TypedFeature("lazy")
+        : FunctionFeature("lazy")
     {
         document_title("Lazy best-first search");
         document_synopsis("");
@@ -107,18 +117,6 @@ public:
             "[]");
         add_successors_order_options_to_feature(*this);
         add_search_algorithm_options_to_feature(*this, "lazy");
-    }
-
-    shared_ptr<TaskDependentFactory<SearchAlgorithm>>
-    create_component(const Options& opts) const override
-    {
-        return make_shared_from_arg_tuples<LazySearchFactory>(
-            get_search_algorithm_arguments_from_options(opts),
-            opts.get<shared_ptr<TaskDependentFactory<EdgeOpenList>>>("open"),
-            opts.get<bool>("reopen_closed"),
-            opts.get_list<shared_ptr<TaskDependentFactory<Evaluator>>>(
-                "preferred"),
-            get_successors_order_arguments_from_options(opts));
     }
 };
 } // namespace

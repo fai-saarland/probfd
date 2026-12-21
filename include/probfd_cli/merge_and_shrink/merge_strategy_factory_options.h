@@ -16,7 +16,9 @@ namespace probfd::cli::merge_and_shrink {
 extern void
 add_merge_strategy_options_to_feature(language::plugins::Feature& feature);
 
-extern std::tuple<downward::utils::Verbosity>
+using MergeStrategyArgs = std::tuple<downward::utils::Verbosity>;
+
+extern MergeStrategyArgs
 get_merge_strategy_args_from_options(const language::plugins::Options& options);
 
 } // namespace probfd::cli::merge_and_shrink

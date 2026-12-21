@@ -29,13 +29,15 @@ extern void add_eager_search_options_to_feature(
     language::plugins::Feature& feature,
     const std::string& description);
 
-extern std::tuple<
+using EagerSearchArgs = std::tuple<
     std::shared_ptr<PruningMethod>,
     OperatorCost,
     int,
     downward::utils::FSeconds,
     std::string,
-    utils::Verbosity>
+    utils::Verbosity>;
+
+extern EagerSearchArgs
 get_eager_search_arguments_from_options(const language::plugins::Options& opts);
 
 } // namespace downward::cli::eager_search

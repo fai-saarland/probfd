@@ -21,10 +21,15 @@ using namespace language::plugins;
 
 namespace {
 class PatternCollectionGeneratorMultipleCegarFeature
-    : public SharedTypedFeature<PatternCollectionGenerator> {
+    : public SharedFunctionFeature<
+          PatternCollectionGenerator,
+          make_shared_from_arg_tuples<
+              PatternCollectionGeneratorMultipleCegar,
+              PatternCollectionGeneratorMultipleArgs,
+              CEGARWildcardArgs>> {
 public:
     PatternCollectionGeneratorMultipleCegarFeature()
-        : TypedFeature("multiple_cegar")
+        : FunctionFeature("multiple_cegar")
     {
         document_title("Multiple CEGAR");
         document_synopsis(
@@ -43,15 +48,6 @@ public:
 
         add_cegar_implementation_notes_to_feature(*this);
         add_multiple_algorithm_implementation_notes_to_feature(*this);
-    }
-
-    shared_ptr<PatternCollectionGenerator>
-    create_component(const Options& opts) const override
-    {
-        return make_shared_from_arg_tuples<
-            PatternCollectionGeneratorMultipleCegar>(
-            get_multiple_arguments_from_options(opts),
-            get_cegar_wildcard_arguments_from_options(opts));
     }
 };
 } // namespace

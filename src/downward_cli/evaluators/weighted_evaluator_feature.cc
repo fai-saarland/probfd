@@ -20,6 +20,7 @@ using namespace language;
 using namespace language::plugins;
 
 using downward::cli::add_evaluator_options_to_feature;
+using downward::cli::EvaluatorArgs;
 using downward::cli::get_evaluator_arguments_from_options;
 
 namespace {
@@ -55,10 +56,16 @@ public:
 };
 
 class WeightedEvaluatorFeature
-    : public SharedTypedFeature<TaskDependentFactory<Evaluator>> {
+    : public SharedFunctionFeature<
+          TaskDependentFactory<Evaluator>,
+          make_shared_from_arg_tuples<
+              WeightedEvaluatorFactory,
+              shared_ptr<TaskDependentFactory<Evaluator>>,
+              int,
+              EvaluatorArgs>> {
 public:
     WeightedEvaluatorFeature()
-        : TypedFeature("weight")
+        : FunctionFeature("weight")
     {
         document_subcategory("evaluators_basic");
         document_title("Weighted evaluator");
@@ -70,15 +77,6 @@ public:
             "evaluator");
         add_option<int>("weight", "weight");
         add_evaluator_options_to_feature(*this, "weight");
-    }
-
-    shared_ptr<TaskDependentFactory<Evaluator>>
-    create_component(const Options& opts) const override
-    {
-        return make_shared_from_arg_tuples<WeightedEvaluatorFactory>(
-            opts.get<shared_ptr<TaskDependentFactory<Evaluator>>>("eval"),
-            opts.get<int>("weight"),
-            get_evaluator_arguments_from_options(opts));
     }
 };
 

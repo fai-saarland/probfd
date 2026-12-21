@@ -20,6 +20,7 @@ using namespace language::plugins;
 
 using downward::cli::add_heuristic_options_to_feature;
 using downward::cli::get_heuristic_arguments_from_options;
+using downward::cli::HeuristicArgs;
 
 namespace {
 class ZOPDBsHeuristicFactory : public TaskDependentFactory<Evaluator> {
@@ -59,10 +60,15 @@ public:
 };
 
 class ZeroOnePDBsHeuristicFeature
-    : public SharedTypedFeature<TaskDependentFactory<Evaluator>> {
+    : public SharedFunctionFeature<
+          TaskDependentFactory<Evaluator>,
+          make_shared_from_arg_tuples<
+              ZOPDBsHeuristicFactory,
+              shared_ptr<PatternCollectionGenerator>,
+              HeuristicArgs>> {
 public:
     ZeroOnePDBsHeuristicFeature()
-        : TypedFeature("zopdbs")
+        : FunctionFeature("zopdbs")
     {
         document_subcategory("heuristics_pdb");
         document_title("Zero-One PDB");
@@ -97,14 +103,6 @@ public:
         document_property("consistent", "yes");
         document_property("safe", "yes");
         document_property("preferred operators", "no");
-    }
-
-    shared_ptr<TaskDependentFactory<Evaluator>>
-    create_component(const Options& opts) const override
-    {
-        return make_shared_from_arg_tuples<ZOPDBsHeuristicFactory>(
-            opts.get<shared_ptr<PatternCollectionGenerator>>("patterns"),
-            get_heuristic_arguments_from_options(opts));
     }
 };
 } // namespace

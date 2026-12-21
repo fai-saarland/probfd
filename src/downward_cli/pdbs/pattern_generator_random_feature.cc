@@ -22,13 +22,22 @@ using namespace language::plugins;
 
 using downward::cli::utils::add_rng_options_to_feature;
 using downward::cli::utils::get_rng_arguments_from_options;
+using downward::cli::utils::RNGArgs;
 
 namespace {
 class PatternGeneratorRandomFeature
-    : public SharedTypedFeature<PatternGenerator> {
+    : public SharedFunctionFeature<
+          PatternGenerator,
+          make_shared_from_arg_tuples<
+              PatternGeneratorRandom,
+              GeneratorArgs,
+              int,
+              downward::utils::FSeconds,
+              RandomPatternBidirectionalArgs,
+              RNGArgs>> {
 public:
     PatternGeneratorRandomFeature()
-        : TypedFeature("random_pattern")
+        : FunctionFeature("random_pattern")
     {
         document_title("Random Pattern");
         document_synopsis(
@@ -55,17 +64,6 @@ public:
         add_rng_options_to_feature(*this);
 
         add_random_pattern_implementation_notes_to_feature(*this);
-    }
-
-    shared_ptr<PatternGenerator>
-    create_component(const Options& opts) const override
-    {
-        return make_shared_from_arg_tuples<PatternGeneratorRandom>(
-            get_generator_arguments_from_options(opts),
-            opts.get<int>("max_pdb_size"),
-            opts.get<downward::utils::FSeconds>("max_time"),
-            get_random_pattern_bidirectional_arguments_from_options(opts),
-            get_rng_arguments_from_options(opts));
     }
 };
 

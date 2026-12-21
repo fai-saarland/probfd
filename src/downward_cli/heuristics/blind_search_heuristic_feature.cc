@@ -22,6 +22,7 @@ using namespace language::plugins;
 
 using downward::cli::add_heuristic_options_to_feature;
 using downward::cli::get_heuristic_arguments_from_options;
+using downward::cli::HeuristicArgs;
 
 namespace {
 class BlindSearchHeuristicFactory : public TaskDependentFactory<Evaluator> {
@@ -56,10 +57,14 @@ public:
 };
 
 class BlindSearchHeuristicFeature
-    : public SharedTypedFeature<TaskDependentFactory<Evaluator>> {
+    : public SharedFunctionFeature<
+          TaskDependentFactory<Evaluator>,
+          make_shared_from_arg_tuples<
+              BlindSearchHeuristicFactory,
+              HeuristicArgs>> {
 public:
     BlindSearchHeuristicFeature()
-        : TypedFeature("blind")
+        : FunctionFeature("blind")
     {
         document_title("Blind heuristic");
         document_synopsis(
@@ -76,13 +81,6 @@ public:
         document_property("consistent", "yes");
         document_property("safe", "yes");
         document_property("preferred operators", "no");
-    }
-
-    shared_ptr<TaskDependentFactory<Evaluator>>
-    create_component(const Options& opts) const override
-    {
-        return make_shared_from_arg_tuples<BlindSearchHeuristicFactory>(
-            get_heuristic_arguments_from_options(opts));
     }
 };
 } // namespace

@@ -62,16 +62,7 @@ void add_landmark_heuristic_options_to_feature(
         "yes (if enabled; see ``pref`` option)");
 }
 
-tuple<
-    shared_ptr<LandmarkFactory>,
-    bool,
-    bool,
-    bool,
-    bool,
-    shared_ptr<TaskTransformation>,
-    bool,
-    string,
-    utils::Verbosity>
+LandmarkHeuristicArgs
 get_landmark_heuristic_arguments_from_options(const plugins::Options& opts)
 {
     return tuple_cat(

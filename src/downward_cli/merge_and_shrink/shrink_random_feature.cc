@@ -16,24 +16,21 @@ using namespace language::plugins;
 
 using downward::cli::merge_and_shrink::add_shrink_bucket_options_to_feature;
 using downward::cli::merge_and_shrink::get_shrink_bucket_arguments_from_options;
+using downward::cli::merge_and_shrink::ShrinkBucketArgs;
 
 namespace {
-class ShrinkRandomFeature : public SharedTypedFeature<ShrinkStrategy> {
+class ShrinkRandomFeature
+    : public SharedFunctionFeature<
+          ShrinkStrategy,
+          make_shared_from_arg_tuples<ShrinkRandom, ShrinkBucketArgs>> {
 public:
     ShrinkRandomFeature()
-        : TypedFeature("shrink_random")
+        : FunctionFeature("shrink_random")
     {
         document_title("Random");
         document_synopsis("");
 
         add_shrink_bucket_options_to_feature(*this);
-    }
-
-    shared_ptr<ShrinkStrategy>
-    create_component(const Options& opts) const override
-    {
-        return make_shared_from_arg_tuples<ShrinkRandom>(
-            get_shrink_bucket_arguments_from_options(opts));
     }
 };
 } // namespace

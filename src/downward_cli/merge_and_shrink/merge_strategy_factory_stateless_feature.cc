@@ -17,13 +17,19 @@ using namespace language::plugins;
 using downward::cli::merge_and_shrink::add_merge_strategy_options_to_feature;
 using downward::cli::merge_and_shrink::
     get_merge_strategy_arguments_from_options;
+using downward::cli::merge_and_shrink::MergeStrategyArgs;
 
 namespace {
 class MergeStrategyFactoryStatelessFeature
-    : public SharedTypedFeature<MergeStrategyFactory> {
+    : public SharedFunctionFeature<
+          MergeStrategyFactory,
+          make_shared_from_arg_tuples<
+              MergeStrategyFactoryStateless,
+              MergeStrategyArgs,
+              shared_ptr<MergeSelector>>> {
 public:
     MergeStrategyFactoryStatelessFeature()
-        : TypedFeature("merge_stateless")
+        : FunctionFeature("merge_stateless")
     {
         document_title("Stateless merge strategy");
         document_synopsis(
@@ -56,14 +62,6 @@ public:
             "scoring_functions=[sf_miasm(<shrinking_options>),total_order(<"
             "order_option>)]"
             "\n}}}");
-    }
-
-    shared_ptr<MergeStrategyFactory>
-    create_component(const Options& opts) const override
-    {
-        return make_shared_from_arg_tuples<MergeStrategyFactoryStateless>(
-            get_merge_strategy_arguments_from_options(opts),
-            opts.get<shared_ptr<MergeSelector>>("merge_selector"));
     }
 };
 } // namespace

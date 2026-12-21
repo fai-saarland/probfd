@@ -22,6 +22,7 @@ using namespace language::plugins;
 
 using downward::cli::add_heuristic_options_to_feature;
 using downward::cli::get_heuristic_arguments_from_options;
+using downward::cli::HeuristicArgs;
 
 namespace {
 class FFHeuristicFactory : public TaskDependentFactory<Evaluator> {
@@ -56,10 +57,12 @@ public:
 };
 
 class FFHeuristicFeature
-    : public SharedTypedFeature<TaskDependentFactory<Evaluator>> {
+    : public SharedFunctionFeature<
+          TaskDependentFactory<Evaluator>,
+          make_shared_from_arg_tuples<FFHeuristicFactory, HeuristicArgs>> {
 public:
     FFHeuristicFeature()
-        : TypedFeature("ff")
+        : FunctionFeature("ff")
     {
         document_title("FF heuristic");
 
@@ -77,13 +80,6 @@ public:
         document_property("consistent", "no");
         document_property("safe", "yes for tasks without axioms");
         document_property("preferred operators", "yes");
-    }
-
-    shared_ptr<TaskDependentFactory<Evaluator>>
-    create_component(const Options& opts) const override
-    {
-        return make_shared_from_arg_tuples<FFHeuristicFactory>(
-            get_heuristic_arguments_from_options(opts));
     }
 };
 } // namespace

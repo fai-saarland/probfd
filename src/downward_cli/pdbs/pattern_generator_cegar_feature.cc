@@ -24,13 +24,22 @@ using namespace language::plugins;
 
 using downward::cli::utils::add_rng_options_to_feature;
 using downward::cli::utils::get_rng_arguments_from_options;
+using downward::cli::utils::RNGArgs;
 
 namespace {
 class PatternGeneratorCEGARFeature
-    : public SharedTypedFeature<PatternGenerator> {
+    : public SharedFunctionFeature<
+          PatternGenerator,
+          make_shared_from_arg_tuples<
+              PatternGeneratorCEGAR,
+              GeneratorArgs,
+              int,
+              FSeconds,
+              CEGARWildcardArgs,
+              RNGArgs>> {
 public:
     PatternGeneratorCEGARFeature()
-        : TypedFeature("cegar_pattern")
+        : FunctionFeature("cegar_pattern")
     {
         document_title("CEGAR");
         document_synopsis(
@@ -56,17 +65,6 @@ public:
         add_rng_options_to_feature(*this);
 
         add_cegar_implementation_notes_to_feature(*this);
-    }
-
-    shared_ptr<PatternGenerator>
-    create_component(const Options& opts) const override
-    {
-        return make_shared_from_arg_tuples<PatternGeneratorCEGAR>(
-            get_generator_arguments_from_options(opts),
-            opts.get<int>("max_pdb_size"),
-            opts.get<FSeconds>("max_time"),
-            get_cegar_wildcard_arguments_from_options(opts),
-            get_rng_arguments_from_options(opts));
     }
 };
 } // namespace

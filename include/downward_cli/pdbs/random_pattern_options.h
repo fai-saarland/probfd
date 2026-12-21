@@ -16,7 +16,10 @@ extern void add_random_pattern_implementation_notes_to_feature(
 extern void add_random_pattern_bidirectional_option_to_feature(
     language::plugins::Feature& feature);
 
-extern std::tuple<bool> get_random_pattern_bidirectional_arguments_from_options(
+using RandomPatternBidirectionalArgs = std::tuple<bool>;
+
+extern RandomPatternBidirectionalArgs
+get_random_pattern_bidirectional_arguments_from_options(
     const language::plugins::Options& opts);
 
 } // namespace downward::cli::pdbs

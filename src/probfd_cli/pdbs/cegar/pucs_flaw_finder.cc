@@ -14,24 +14,19 @@ using namespace language;
 using namespace language::plugins;
 
 namespace {
-class PUCSFlawFinderFeature : public SharedTypedFeature<FlawFindingStrategy> {
+class PUCSFlawFinderFeature
+    : public SharedFunctionFeature<
+          FlawFindingStrategy,
+          make_shared_from_arg_tuples<PUCSFlawFinder, int>> {
 public:
     PUCSFlawFinderFeature()
-        : TypedFeature("pucs_flaw_finder")
+        : FunctionFeature("pucs_flaw_finder")
     {
         add_option<int>(
             "max_search_states",
             "Maximal number of generated states after which the flaw search is "
             "aborted.",
             "20M");
-    }
-
-protected:
-    std::shared_ptr<FlawFindingStrategy>
-    create_component(const Options& options) const override
-    {
-        return std::make_shared<PUCSFlawFinder>(
-            options.get<int>("max_search_states"));
     }
 };
 } // namespace

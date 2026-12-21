@@ -24,12 +24,22 @@ using downward::cli::landmarks::get_use_orders_arguments_from_options;
 
 using downward::cli::landmarks::add_landmark_factory_options_to_feature;
 using downward::cli::landmarks::get_landmark_factory_arguments_from_options;
+using downward::cli::landmarks::LandmarkFactoryArgs;
 
 namespace {
-class LandmarkFactoryHMFeature : public SharedTypedFeature<LandmarkFactory> {
+class LandmarkFactoryHMFeature
+    : public SharedFunctionFeature<
+          LandmarkFactory,
+          make_shared_from_arg_tuples<
+              LandmarkFactoryHM,
+              LandmarkFactoryArgs,
+              int,
+              std::shared_ptr<TaskDependentFactory<MutexInformation>>,
+              bool,
+              bool>> {
 public:
     LandmarkFactoryHMFeature()
-        : TypedFeature("lm_hm")
+        : FunctionFeature("lm_hm")
     {
         // document_group("");
         document_title("h^m Landmarks");
@@ -54,18 +64,6 @@ public:
         document_language_support(
             "conditional_effects",
             "ignored, i.e. not supported");
-    }
-
-    shared_ptr<LandmarkFactory>
-    create_component(const Options& opts) const override
-    {
-        return make_shared_from_arg_tuples<LandmarkFactoryHM>(
-            get_landmark_factory_arguments_from_options(opts),
-            opts.get<int>("m"),
-            opts.get<std::shared_ptr<TaskDependentFactory<MutexInformation>>>(
-                "mutexes"),
-            opts.get<bool>("conjunctive_landmarks"),
-            get_use_orders_arguments_from_options(opts));
     }
 };
 } // namespace

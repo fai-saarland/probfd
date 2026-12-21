@@ -22,7 +22,7 @@ void add_canonical_pdbs_options_to_feature(plugins::Feature& feature)
         "infinity");
 }
 
-tuple<utils::FSeconds>
+CanonicalPDBsArgs
 get_canonical_pdbs_arguments_from_options(const plugins::Options& opts)
 {
     return make_tuple(

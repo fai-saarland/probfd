@@ -84,11 +84,27 @@ public:
     }
 };
 
+constexpr auto create_eager_search =
+    [](shared_ptr<TaskDependentFactory<StateOpenList>> open,
+       bool reopen_closed,
+       std::optional<shared_ptr<TaskDependentFactory<Evaluator>>> f_eval,
+       std::vector<shared_ptr<TaskDependentFactory<Evaluator>>> preferred,
+       EagerSearchArgs eager_search_args) {
+        return make_shared_from_arg_tuples<EagerSearchFactory>(
+            std::move(open),
+            reopen_closed,
+            f_eval.value_or(nullptr),
+            std::move(preferred),
+            std::move(eager_search_args));
+    };
+
 class EagerSearchFeature
-    : public SharedTypedFeature<TaskDependentFactory<SearchAlgorithm>> {
+    : public SharedFunctionFeature<
+          TaskDependentFactory<SearchAlgorithm>,
+          create_eager_search> {
 public:
     EagerSearchFeature()
-        : TypedFeature("eager")
+        : FunctionFeature("eager")
     {
         document_title("Eager best-first search");
         document_synopsis("");
@@ -108,20 +124,6 @@ public:
             "use preferred operators of these evaluators",
             "[]");
         add_eager_search_options_to_feature(*this, "eager");
-    }
-
-    shared_ptr<TaskDependentFactory<SearchAlgorithm>>
-    create_component(const Options& opts) const override
-    {
-        return make_shared_from_arg_tuples<EagerSearchFactory>(
-            opts.get<shared_ptr<TaskDependentFactory<StateOpenList>>>("open"),
-            opts.get<bool>("reopen_closed"),
-            opts.get<shared_ptr<TaskDependentFactory<Evaluator>>>(
-                "f_eval",
-                nullptr),
-            opts.get_list<shared_ptr<TaskDependentFactory<Evaluator>>>(
-                "preferred"),
-            get_eager_search_arguments_from_options(opts));
     }
 };
 } // namespace

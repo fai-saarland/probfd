@@ -20,9 +20,10 @@ namespace probfd::cli::merge_and_shrink {
 extern void
 add_merge_tree_factory_options_to_feature(language::plugins::Feature& feature);
 
-extern std::tuple<
-    std::shared_ptr<downward::merge_and_shrink::MergeUpdateStrategy>>
-get_merge_tree_factory_args_from_options(
+using MergeTreeFactoryArgs = std::tuple<
+    std::shared_ptr<downward::merge_and_shrink::MergeUpdateStrategy>>;
+
+extern MergeTreeFactoryArgs get_merge_tree_factory_args_from_options(
     const language::plugins::Options& options);
 
 } // namespace probfd::cli::merge_and_shrink

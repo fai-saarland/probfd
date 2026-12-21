@@ -23,16 +23,24 @@ using namespace language::plugins;
 
 using downward::cli::merge_and_shrink::add_merge_tree_options_to_feature;
 using downward::cli::merge_and_shrink::get_merge_tree_arguments_from_options;
+using downward::cli::merge_and_shrink::MergeTreeArgs;
 
 using downward::cli::utils::add_rng_options_to_feature;
 using downward::cli::utils::get_rng_arguments_from_options;
+using downward::cli::utils::RNGArgs;
 
 namespace {
 class MergeTreeFactoryLinearFeature
-    : public SharedTypedFeature<MergeTreeFactory> {
+    : public SharedFunctionFeature<
+          MergeTreeFactory,
+          make_shared_from_arg_tuples<
+              MergeTreeFactoryLinear,
+              MergeTreeArgs,
+              std::shared_ptr<
+                  downward::variable_order::TaskVariableOrderFactory>>> {
 public:
     MergeTreeFactoryLinearFeature()
-        : TypedFeature("linear")
+        : FunctionFeature("linear")
     {
         document_title("Linear merge trees");
         document_synopsis(
@@ -57,86 +65,70 @@ public:
             "the order in which atomic transition systems are merged",
             "vorder_cg_goal_level");
     }
-
-    shared_ptr<MergeTreeFactory>
-    create_component(const Options& opts) const override
-    {
-        return make_shared_from_arg_tuples<MergeTreeFactoryLinear>(
-            get_merge_tree_arguments_from_options(opts),
-            opts.get<std::shared_ptr<
-                downward::variable_order::TaskVariableOrderFactory>>(
-                "variable_order"));
-    }
 };
 
 class TaskVariableOrderFactoryLevelFeature
-    : public SharedTypedFeature<
-          downward::variable_order::TaskVariableOrderFactory> {
+    : public SharedFunctionFeature<
+          downward::variable_order::TaskVariableOrderFactory,
+          downward::variable_order::create_variable_order_level_factory> {
 public:
     TaskVariableOrderFactoryLevelFeature()
-        : TypedFeature("vorder_level")
+        : FunctionFeature("vorder_level")
     {
         document_title("Level variable order");
         document_synopsis(
             "Variables are ordered according to their level in the causal "
             "graph.");
     }
+};
 
-    shared_ptr<downward::variable_order::TaskVariableOrderFactory>
-    create_component(const Options&) const override
-    {
-        return downward::variable_order::create_variable_order_level_factory();
-    }
+constexpr auto create_task_variable_order_factory_reverse_level = []() {
+    return downward::variable_order::
+        create_variable_order_reverse_level_factory();
 };
 
 class TaskVariableOrderFactoryReverseLevelFeature
-    : public SharedTypedFeature<
-          downward::variable_order::TaskVariableOrderFactory> {
+    : public SharedFunctionFeature<
+          downward::variable_order::TaskVariableOrderFactory,
+          create_task_variable_order_factory_reverse_level> {
 public:
     TaskVariableOrderFactoryReverseLevelFeature()
-        : TypedFeature("vorder_reverse_level")
+        : FunctionFeature("vorder_reverse_level")
     {
         document_title("Reverse-level variable order");
         document_synopsis(
             "Variables are ordered reverse to their level in the causal "
             "graph.");
     }
-
-    shared_ptr<downward::variable_order::TaskVariableOrderFactory>
-    create_component(const Options&) const override
-    {
-        return downward::variable_order::
-            create_variable_order_reverse_level_factory();
-    }
 };
 
 class TaskVariableOrderFactoryRandomFeature
-    : public SharedTypedFeature<
-          downward::variable_order::TaskVariableOrderFactory> {
+    : public SharedFunctionFeature<
+          downward::variable_order::TaskVariableOrderFactory,
+          downward::variable_order::create_variable_order_random_factory> {
 public:
     TaskVariableOrderFactoryRandomFeature()
-        : TypedFeature("vorder_random")
+        : FunctionFeature("vorder_random")
     {
         document_title("Random variable order");
         document_synopsis("Variables are ordered randomly.");
 
         add_rng_options_to_feature(*this);
     }
+};
 
-    shared_ptr<downward::variable_order::TaskVariableOrderFactory>
-    create_component(const Options& opts) const override
-    {
-        return downward::variable_order::create_variable_order_random_factory(
-            get<0>(get_rng_arguments_from_options(opts)));
-    }
+constexpr auto create_task_variable_order_factory_cg_goal_level = []() {
+    return downward::variable_order::
+        create_variable_order_cg_goal_level_factory();
 };
 
 class TaskVariableOrderFactoryCGGoalLevelFeature
-    : public SharedTypedFeature<
-          downward::variable_order::TaskVariableOrderFactory> {
+    : public SharedFunctionFeature<
+          downward::variable_order::TaskVariableOrderFactory,
+          create_task_variable_order_factory_cg_goal_level> {
 public:
     TaskVariableOrderFactoryCGGoalLevelFeature()
-        : TypedFeature("vorder_cg_goal_level")
+        : FunctionFeature("vorder_cg_goal_level")
     {
         document_title("CG-Goal-Level variable order");
         document_synopsis(
@@ -144,21 +136,20 @@ public:
             "previously added variable, second if their goal value is defined "
             "and third according to their level in the causal graph.");
     }
+};
 
-    shared_ptr<downward::variable_order::TaskVariableOrderFactory>
-    create_component(const Options&) const override
-    {
-        return downward::variable_order::
-            create_variable_order_cg_goal_level_factory();
-    }
+constexpr auto create_task_variable_order_factory_goal_cg_level = []() {
+    return downward::variable_order::
+        create_variable_order_goal_cg_level_factory();
 };
 
 class TaskVariableOrderFactoryGoalCGLevelFeature
-    : public SharedTypedFeature<
-          downward::variable_order::TaskVariableOrderFactory> {
+    : public SharedFunctionFeature<
+          downward::variable_order::TaskVariableOrderFactory,
+          create_task_variable_order_factory_goal_cg_level> {
 public:
     TaskVariableOrderFactoryGoalCGLevelFeature()
-        : TypedFeature("vorder_goal_cg_level")
+        : FunctionFeature("vorder_goal_cg_level")
     {
         document_title("Goal-CG-Level variable order");
         document_synopsis(
@@ -166,21 +157,22 @@ public:
             "second if they have an arc to a previously added variable, and "
             "third according to their level in the causal graph.");
     }
-
-    shared_ptr<downward::variable_order::TaskVariableOrderFactory>
-    create_component(const Options&) const override
-    {
-        return downward::variable_order::
-            create_variable_order_goal_cg_level_factory();
-    }
 };
 
+constexpr auto create_task_variable_order_factory_goal_cg_random =
+    [](RNGArgs rng_args) {
+        return downward::variable_order::
+            create_variable_order_cg_goal_random_factory(
+                get<0>(std::move(rng_args)));
+    };
+
 class TaskVariableOrderFactoryGoalCGRandomFeature
-    : public SharedTypedFeature<
-          downward::variable_order::TaskVariableOrderFactory> {
+    : public SharedFunctionFeature<
+          downward::variable_order::TaskVariableOrderFactory,
+          create_task_variable_order_factory_goal_cg_random> {
 public:
     TaskVariableOrderFactoryGoalCGRandomFeature()
-        : TypedFeature("vorder_cg_goal_random")
+        : FunctionFeature("vorder_cg_goal_random")
     {
         document_title("CG-Goal-Random variable order");
         document_synopsis(
@@ -189,14 +181,6 @@ public:
             "and third randomly.");
 
         add_rng_options_to_feature(*this);
-    }
-
-    shared_ptr<downward::variable_order::TaskVariableOrderFactory>
-    create_component(const Options& opts) const override
-    {
-        return downward::variable_order::
-            create_variable_order_cg_goal_random_factory(
-                get<0>(get_rng_arguments_from_options(opts)));
     }
 };
 

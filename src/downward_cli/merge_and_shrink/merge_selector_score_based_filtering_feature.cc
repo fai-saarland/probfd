@@ -14,10 +14,14 @@ using namespace language::plugins;
 
 namespace {
 class MergeSelectorScoreBasedFilteringFeature
-    : public SharedTypedFeature<MergeSelector> {
+    : public SharedFunctionFeature<
+          MergeSelector,
+          make_shared_from_arg_tuples<
+              MergeSelectorScoreBasedFiltering,
+              std::vector<shared_ptr<MergeScoringFunction>>>> {
 public:
     MergeSelectorScoreBasedFilteringFeature()
-        : TypedFeature("score_based_filtering")
+        : FunctionFeature("score_based_filtering")
     {
         document_title("Score based filtering merge selector");
         document_synopsis(
@@ -31,14 +35,6 @@ public:
             "scoring_functions",
             "The list of scoring functions used to compute scores for "
             "candidates.");
-    }
-
-    shared_ptr<MergeSelector>
-    create_component(const Options& opts) const override
-    {
-        return make_shared<MergeSelectorScoreBasedFiltering>(
-            opts.get_list<shared_ptr<MergeScoringFunction>>(
-                "scoring_functions"));
     }
 };
 } // namespace

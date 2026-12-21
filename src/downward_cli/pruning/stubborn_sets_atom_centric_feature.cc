@@ -21,10 +21,16 @@ using namespace language::plugins;
 
 namespace {
 class StubbornSetsAtomCentricFeature
-    : public SharedTypedFeature<downward::PruningMethod> {
+    : public SharedFunctionFeature<
+          downward::PruningMethod,
+          make_shared_from_arg_tuples<
+              StubbornSetsAtomCentric,
+              PruningArgs,
+              bool,
+              AtomSelectionStrategy>> {
 public:
     StubbornSetsAtomCentricFeature()
-        : TypedFeature("atom_centric_stubborn_sets")
+        : FunctionFeature("atom_centric_stubborn_sets")
     {
         document_title("Atom-centric stubborn sets");
         document_synopsis(
@@ -63,15 +69,6 @@ public:
             "the goal atoms. All strategies use the fast_downward strategy for "
             "breaking ties.",
             "quick_skip");
-    }
-
-    shared_ptr<downward::PruningMethod>
-    create_component(const Options& opts) const override
-    {
-        return make_shared_from_arg_tuples<StubbornSetsAtomCentric>(
-            get_pruning_arguments_from_options(opts),
-            opts.get<bool>("use_sibling_shortcut"),
-            opts.get<AtomSelectionStrategy>("atom_selection_strategy"));
     }
 };
 } // namespace

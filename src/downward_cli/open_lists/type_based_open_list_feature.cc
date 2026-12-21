@@ -23,16 +23,21 @@ using downward::cli::get_open_list_arguments_from_options;
 
 using downward::cli::utils::add_rng_options_to_feature;
 using downward::cli::utils::get_rng_arguments_from_options;
+using downward::cli::utils::RNGArgs;
 
 namespace {
 template <typename T>
 class TypeBasedOpenListFeature
-    : public SharedTypedFeature<
-          downward::TaskDependentFactory<downward::OpenList<T>>> {
+    : public SharedFunctionFeature<
+          downward::TaskDependentFactory<downward::OpenList<T>>,
+          make_shared_from_arg_tuples<
+              TypeBasedOpenListFactory<T>,
+              std::vector<shared_ptr<downward::Evaluator>>,
+              RNGArgs>> {
 public:
     TypeBasedOpenListFeature()
         requires(std::same_as<T, downward::StateOpenListEntry>)
-        : TypeBasedOpenListFeature::TypedFeature("state_type_based")
+        : TypeBasedOpenListFeature::FunctionFeature("state_type_based")
     {
         this->document_title("Type-based state open list");
         this->document_synopsis(
@@ -62,7 +67,7 @@ public:
 
     TypeBasedOpenListFeature()
         requires(std::same_as<T, downward::EdgeOpenListEntry>)
-        : TypeBasedOpenListFeature::TypedFeature("edge_type_based")
+        : TypeBasedOpenListFeature::FunctionFeature("edge_type_based")
     {
         this->document_title("Type-based edge open list");
         this->document_synopsis(
@@ -88,14 +93,6 @@ public:
             "evaluators",
             "Evaluators used to determine the bucket for each entry.");
         add_rng_options_to_feature(*this);
-    }
-
-    shared_ptr<downward::TaskDependentFactory<downward::OpenList<T>>>
-    create_component(const Options& opts) const override
-    {
-        return make_shared_from_arg_tuples<TypeBasedOpenListFactory<T>>(
-            opts.get_list<shared_ptr<downward::Evaluator>>("evaluators"),
-            get_rng_arguments_from_options(opts));
     }
 };
 } // namespace

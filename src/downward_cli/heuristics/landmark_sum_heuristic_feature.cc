@@ -22,6 +22,7 @@ using namespace language::plugins;
 
 using downward::cli::landmarks::add_landmark_heuristic_options_to_feature;
 using downward::cli::landmarks::get_landmark_heuristic_arguments_from_options;
+using downward::cli::landmarks::LandmarkHeuristicArgs;
 
 namespace {
 class LandmarkSumHeuristicFactory : public TaskDependentFactory<Evaluator> {
@@ -76,10 +77,14 @@ public:
 };
 
 class LandmarkSumHeuristicFeature
-    : public SharedTypedFeature<TaskDependentFactory<Evaluator>> {
+    : public SharedFunctionFeature<
+          TaskDependentFactory<Evaluator>,
+          make_shared_from_arg_tuples<
+              LandmarkSumHeuristicFactory,
+              LandmarkHeuristicArgs>> {
 public:
     LandmarkSumHeuristicFeature()
-        : TypedFeature("landmark_sum")
+        : FunctionFeature("landmark_sum")
     {
         document_title("Landmark sum heuristic");
         document_synopsis(
@@ -164,13 +169,6 @@ public:
             "yes except on tasks with axioms or on tasks with "
             "conditional effects when using a LandmarkFactory "
             "not supporting them");
-    }
-
-    shared_ptr<TaskDependentFactory<Evaluator>>
-    create_component(const Options& opts) const override
-    {
-        return make_shared_from_arg_tuples<LandmarkSumHeuristicFactory>(
-            get_landmark_heuristic_arguments_from_options(opts));
     }
 };
 } // namespace

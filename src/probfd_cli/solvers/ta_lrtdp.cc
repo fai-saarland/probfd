@@ -72,11 +72,28 @@ public:
     }
 };
 
+constexpr auto create_trap_aware_lrtdp_solver =
+    [](std::shared_ptr<QSuccessorSampler> successor_sampler,
+       TrialTerminationCondition terminate_trial,
+       bool reexpand_traps,
+       MDPSolverNoAlgorithmArgs mdp_solver_no_algorithm_args,
+       MDPHeuristicSearchBaseArgs<false, true> mdp_heuristic_search_base_args) {
+        return make_shared_from_arg_tuples<MDPSolver>(
+            make_shared_from_arg_tuples<TrapAwareLRTDPSolver>(
+                std::move(mdp_heuristic_search_base_args),
+                std::move(successor_sampler),
+                terminate_trial,
+                reexpand_traps),
+            std::move(mdp_solver_no_algorithm_args));
+    };
+
 class TrapAwareLRTDPSolverFeature
-    : public SharedTypedFeature<TaskSolverFactory> {
+    : public SharedFunctionFeature<
+          TaskSolverFactory,
+          create_trap_aware_lrtdp_solver> {
 public:
     TrapAwareLRTDPSolverFeature()
-        : TypedFeature("talrtdp")
+        : FunctionFeature("talrtdp")
     {
         document_title("Trap-aware LRTDP");
         document_synopsis(
@@ -97,20 +114,6 @@ public:
 
         add_base_solver_options_except_algorithm_to_feature(*this);
         add_mdp_hs_base_options_to_feature<false, true>(*this);
-    }
-
-protected:
-    std::shared_ptr<TaskSolverFactory>
-    create_component(const Options& options) const override
-    {
-        return make_shared_from_arg_tuples<MDPSolver>(
-            make_shared_from_arg_tuples<TrapAwareLRTDPSolver>(
-                get_mdp_hs_base_args_from_options<false, true>(options),
-                options.get<std::shared_ptr<QSuccessorSampler>>(
-                    "successor_sampler"),
-                options.get<TrialTerminationCondition>("terminate_trial"),
-                options.get<bool>("reexpand_traps")),
-            get_base_solver_args_no_algorithm_from_options(options));
     }
 };
 } // namespace

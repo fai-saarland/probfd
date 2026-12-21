@@ -22,12 +22,22 @@ using namespace language::plugins;
 
 using downward::cli::utils::add_rng_options_to_feature;
 using downward::cli::utils::get_rng_arguments_from_options;
+using downward::cli::utils::RNGArgs;
 
 namespace {
-class LabelReductionFeature : public SharedTypedFeature<LabelReduction> {
+class LabelReductionFeature
+    : public SharedFunctionFeature<
+          LabelReduction,
+          make_shared_from_arg_tuples<
+              LabelReduction,
+              bool,
+              bool,
+              LabelReductionMethod,
+              LabelReductionSystemOrder,
+              RNGArgs>> {
 public:
     LabelReductionFeature()
-        : TypedFeature("exact")
+        : FunctionFeature("exact")
     {
         document_title("Exact generalized label reduction");
         document_synopsis(
@@ -72,17 +82,6 @@ public:
             "random");
         // Add random_seed option.
         add_rng_options_to_feature(*this);
-    }
-
-    shared_ptr<LabelReduction>
-    create_component(const Options& opts) const override
-    {
-        return make_shared_from_arg_tuples<LabelReduction>(
-            opts.get<bool>("before_shrinking"),
-            opts.get<bool>("before_merging"),
-            opts.get<LabelReductionMethod>("method"),
-            opts.get<LabelReductionSystemOrder>("system_order"),
-            get_rng_arguments_from_options(opts));
     }
 };
 } // namespace

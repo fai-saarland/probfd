@@ -20,6 +20,7 @@ using namespace language;
 using namespace language::plugins;
 
 using downward::cli::add_evaluator_options_to_feature;
+using downward::cli::EvaluatorArgs;
 using downward::cli::get_evaluator_arguments_from_options;
 
 namespace {
@@ -42,23 +43,18 @@ public:
 };
 
 class PrefEvaluatorFeature
-    : public SharedTypedFeature<TaskDependentFactory<Evaluator>> {
+    : public SharedFunctionFeature<
+          TaskDependentFactory<Evaluator>,
+          make_shared_from_arg_tuples<PrefEvaluatorFactory, EvaluatorArgs>> {
 public:
     PrefEvaluatorFeature()
-        : TypedFeature("pref")
+        : FunctionFeature("pref")
     {
         document_subcategory("evaluators_basic");
         document_title("Preference evaluator");
         document_synopsis("Returns 0 if preferred is true and 1 otherwise.");
 
         add_evaluator_options_to_feature(*this, "pref");
-    }
-
-    shared_ptr<TaskDependentFactory<Evaluator>>
-    create_component(const Options& opts) const override
-    {
-        return make_shared_from_arg_tuples<PrefEvaluatorFactory>(
-            get_evaluator_arguments_from_options(opts));
     }
 };
 

@@ -26,11 +26,13 @@ using namespace language::plugins;
 
 using downward::cli::add_heuristic_options_to_feature;
 using downward::cli::get_heuristic_arguments_from_options;
+using downward::cli::HeuristicArgs;
 
 using downward::cli::merge_and_shrink::
     add_merge_and_shrink_algorithm_options_to_feature;
 using downward::cli::merge_and_shrink::
     get_merge_and_shrink_algorithm_arguments_from_options;
+using downward::cli::merge_and_shrink::TransitionSystemSizeLimitArgs;
 
 using namespace downward::merge_and_shrink;
 
@@ -125,11 +127,33 @@ public:
     }
 };
 
+constexpr auto create_merge_and_shrink_heuristic =
+    [](shared_ptr<MergeStrategyFactory> merge_strategy,
+       shared_ptr<ShrinkStrategy> shrink_strategy,
+       optional<shared_ptr<LabelReduction>> label_reduction,
+       bool prune_unreachable_states,
+       bool prune_irrelevant_states,
+       TransitionSystemSizeLimitArgs size_limit_args,
+       utils::FSeconds main_loop_max_time,
+       HeuristicArgs heuristic_args) {
+        return make_shared_from_arg_tuples<MergeAndShrinkHeuristicFactory>(
+            std::move(merge_strategy),
+            std::move(shrink_strategy),
+            label_reduction.value_or(nullptr),
+            prune_unreachable_states,
+            prune_irrelevant_states,
+            std::move(size_limit_args),
+            main_loop_max_time,
+            std::move(heuristic_args));
+    };
+
 class MergeAndShrinkHeuristicFeature
-    : public SharedTypedFeature<TaskDependentFactory<Evaluator>> {
+    : public SharedFunctionFeature<
+          TaskDependentFactory<Evaluator>,
+          create_merge_and_shrink_heuristic> {
 public:
     MergeAndShrinkHeuristicFeature()
-        : TypedFeature("merge_and_shrink")
+        : FunctionFeature("merge_and_shrink")
     {
         document_title("Merge-and-shrink heuristic");
         document_synopsis(
@@ -256,14 +280,6 @@ public:
         document_property("consistent", "yes (but see note)");
         document_property("safe", "yes");
         document_property("preferred operators", "no");
-    }
-
-    shared_ptr<TaskDependentFactory<Evaluator>>
-    create_component(const Options& opts) const override
-    {
-        return make_shared_from_arg_tuples<MergeAndShrinkHeuristicFactory>(
-            get_merge_and_shrink_algorithm_arguments_from_options(opts),
-            get_heuristic_arguments_from_options(opts));
     }
 };
 } // namespace

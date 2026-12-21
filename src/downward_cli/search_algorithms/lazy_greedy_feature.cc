@@ -21,6 +21,8 @@ using downward::cli::add_search_algorithm_options_to_feature;
 using downward::cli::add_successors_order_options_to_feature;
 using downward::cli::get_search_algorithm_arguments_from_options;
 using downward::cli::get_successors_order_arguments_from_options;
+using downward::cli::SearchAlgorithmArgs;
+using downward::cli::SuccessorsOrderArgs;
 
 namespace {
 constexpr auto DEFAULT_LAZY_BOOST = "1000";
@@ -41,18 +43,18 @@ class LazyGreedySearchFactory : public TaskDependentFactory<SearchAlgorithm> {
 
 public:
     explicit LazyGreedySearchFactory(
+        vector<shared_ptr<TaskDependentFactory<Evaluator>>> eval_factories,
+        int boost,
+        bool reopen_closed,
+        vector<shared_ptr<TaskDependentFactory<Evaluator>>> preferred_factories,
+        bool randomize_successors,
+        bool preferred_successors_first,
+        std::shared_ptr<downward::utils::RandomNumberGenerator> rng,
         OperatorCost cost_type,
         int bound,
         utils::FSeconds max_time,
         const std::string& description,
-        utils::Verbosity verbosity,
-        bool reopen_closed,
-        bool randomize_successors,
-        bool preferred_successors_first,
-        std::shared_ptr<downward::utils::RandomNumberGenerator> rng,
-        vector<shared_ptr<TaskDependentFactory<Evaluator>>> eval_factories,
-        vector<shared_ptr<TaskDependentFactory<Evaluator>>> preferred_factories,
-        int boost)
+        utils::Verbosity verbosity)
         : cost_type(cost_type)
         , bound(bound)
         , max_time(max_time)
@@ -107,10 +109,19 @@ public:
 };
 
 class LazyGreedySearchFeature
-    : public SharedTypedFeature<TaskDependentFactory<SearchAlgorithm>> {
+    : public SharedFunctionFeature<
+          TaskDependentFactory<SearchAlgorithm>,
+          make_shared_from_arg_tuples<
+              LazyGreedySearchFactory,
+              std::vector<shared_ptr<TaskDependentFactory<Evaluator>>>,
+              int,
+              bool,
+              std::vector<shared_ptr<TaskDependentFactory<Evaluator>>>,
+              SuccessorsOrderArgs,
+              SearchAlgorithmArgs>> {
 public:
     LazyGreedySearchFeature()
-        : TypedFeature("lazy_greedy")
+        : FunctionFeature("lazy_greedy")
     {
         document_title("Greedy search (lazy)");
         document_synopsis("");
@@ -171,19 +182,6 @@ public:
             "is equivalent to\n"
             "```\n--search lazy(single(eval1))\n```\n",
             true);
-    }
-
-    shared_ptr<TaskDependentFactory<SearchAlgorithm>>
-    create_component(const Options& opts) const override
-    {
-        return make_shared_from_arg_tuples<LazyGreedySearchFactory>(
-            get_search_algorithm_arguments_from_options(opts),
-            opts.get<bool>("reopen_closed"),
-            get_successors_order_arguments_from_options(opts),
-            opts.get_list<shared_ptr<TaskDependentFactory<Evaluator>>>("evals"),
-            opts.get_list<shared_ptr<TaskDependentFactory<Evaluator>>>(
-                "preferred"),
-            opts.get<int>("boost"));
     }
 };
 } // namespace

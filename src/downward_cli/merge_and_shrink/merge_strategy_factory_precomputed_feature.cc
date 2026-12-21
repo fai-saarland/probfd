@@ -17,13 +17,19 @@ using namespace language::plugins;
 using downward::cli::merge_and_shrink::add_merge_strategy_options_to_feature;
 using downward::cli::merge_and_shrink::
     get_merge_strategy_arguments_from_options;
+using downward::cli::merge_and_shrink::MergeStrategyArgs;
 
 namespace {
 class MergeStrategyFactoryPrecomputedFeature
-    : public SharedTypedFeature<MergeStrategyFactory> {
+    : public SharedFunctionFeature<
+          MergeStrategyFactory,
+          make_shared_from_arg_tuples<
+              MergeStrategyFactoryPrecomputed,
+              MergeStrategyArgs,
+              shared_ptr<MergeTreeFactory>>> {
 public:
     MergeStrategyFactoryPrecomputedFeature()
-        : TypedFeature("merge_precomputed")
+        : FunctionFeature("merge_precomputed")
     {
         document_title("Precomputed merge strategy");
         document_synopsis(
@@ -50,14 +56,6 @@ public:
             "merge_strategy=merge_precomputed(merge_tree=linear(<variable_"
             "order>))"
             "\n}}}");
-    }
-
-    shared_ptr<MergeStrategyFactory>
-    create_component(const Options& opts) const override
-    {
-        return make_shared_from_arg_tuples<MergeStrategyFactoryPrecomputed>(
-            get_merge_strategy_arguments_from_options(opts),
-            opts.get<shared_ptr<MergeTreeFactory>>("merge_tree"));
     }
 };
 } // namespace

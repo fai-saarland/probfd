@@ -36,51 +36,44 @@ void add_fact_order_option(Feature& feature)
     add_rng_options_to_feature(feature);
 }
 
-tuple<FactOrder, std::shared_ptr<downward::utils::RandomNumberGenerator>>
-get_fact_order_arguments_from_options(const Options& opts)
-{
-    return tuple_cat(
-        make_tuple(opts.get<FactOrder>("order")),
-        get_rng_arguments_from_options(opts));
-}
+using FactOrderArgs =
+    tuple<FactOrder, std::shared_ptr<downward::utils::RandomNumberGenerator>>;
 
-class TaskDuplicatorFeature : public SharedTypedFeature<SubtaskGenerator> {
+class TaskDuplicatorFeature
+    : public SharedFunctionFeature<
+          SubtaskGenerator,
+          make_shared_from_arg_tuples<TaskDuplicator, int>> {
 public:
     TaskDuplicatorFeature()
-        : TypedFeature("original")
+        : FunctionFeature("original")
     {
         add_option<int>("copies", "number of task copies", "1");
     }
-
-    shared_ptr<SubtaskGenerator>
-    create_component(const Options& opts) const override
-    {
-        return make_shared_from_arg_tuples<TaskDuplicator>(
-            opts.get<int>("copies"));
-    }
 };
 
-class GoalDecompositionFeature : public SharedTypedFeature<SubtaskGenerator> {
+class GoalDecompositionFeature
+    : public SharedFunctionFeature<
+          SubtaskGenerator,
+          make_shared_from_arg_tuples<GoalDecomposition, FactOrderArgs>> {
 public:
     GoalDecompositionFeature()
-        : TypedFeature("goals")
+        : FunctionFeature("goals")
     {
         add_fact_order_option(*this);
-    }
-
-    shared_ptr<SubtaskGenerator>
-    create_component(const Options& opts) const override
-    {
-        return make_shared_from_arg_tuples<GoalDecomposition>(
-            get_fact_order_arguments_from_options(opts));
     }
 };
 
 class LandmarkDecompositionFeature
-    : public SharedTypedFeature<SubtaskGenerator> {
+    : public SharedFunctionFeature<
+          SubtaskGenerator,
+          make_shared_from_arg_tuples<
+              LandmarkDecomposition,
+              std::shared_ptr<TaskDependentFactory<MutexInformation>>,
+              FactOrderArgs,
+              bool>> {
 public:
     LandmarkDecompositionFeature()
-        : TypedFeature("landmarks")
+        : FunctionFeature("landmarks")
     {
         add_option<std::shared_ptr<TaskDependentFactory<MutexInformation>>>(
             "mutexes",
@@ -91,16 +84,6 @@ public:
             "combine_facts",
             "combine landmark facts with domain abstraction",
             "true");
-    }
-
-    shared_ptr<SubtaskGenerator>
-    create_component(const Options& opts) const override
-    {
-        return make_shared_from_arg_tuples<LandmarkDecomposition>(
-            opts.get<std::shared_ptr<TaskDependentFactory<MutexInformation>>>(
-                "mutexes"),
-            get_fact_order_arguments_from_options(opts),
-            opts.get<bool>("combine_facts"));
     }
 };
 } // namespace

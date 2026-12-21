@@ -19,13 +19,20 @@ using namespace language;
 using namespace language::plugins;
 
 using downward::cli::utils::get_log_arguments_from_options;
+using downward::cli::utils::LogArgs;
 
 namespace {
 class PatternCollectionGeneratorClassicalFeature
-    : public SharedTypedFeature<PatternCollectionGenerator> {
+    : public SharedFunctionFeature<
+          PatternCollectionGenerator,
+          make_shared_from_arg_tuples<
+              PatternCollectionGeneratorClassical,
+              LogArgs,
+              std::shared_ptr<::pdbs::PatternCollectionGenerator>,
+              std::shared_ptr<SubCollectionFinderFactory>>> {
 public:
     PatternCollectionGeneratorClassicalFeature()
-        : TypedFeature("classical_generator")
+        : FunctionFeature("classical_generator")
     {
         document_title("Classical Pattern Generation Adapter");
         document_synopsis(
@@ -45,17 +52,6 @@ public:
             "subcollection_finder_factory",
             "The subcollection finder factory.",
             "finder_trivial_factory()");
-    }
-
-    std::shared_ptr<PatternCollectionGenerator>
-    create_component(const Options& opts) const override
-    {
-        return make_shared_from_arg_tuples<PatternCollectionGeneratorClassical>(
-            get_log_arguments_from_options(opts),
-            opts.get<std::shared_ptr<::pdbs::PatternCollectionGenerator>>(
-                "generator"),
-            opts.get<std::shared_ptr<SubCollectionFinderFactory>>(
-                "subcollection_finder_factory"));
     }
 };
 } // namespace

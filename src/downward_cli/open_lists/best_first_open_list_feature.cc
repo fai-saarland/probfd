@@ -20,16 +20,21 @@ using namespace language::plugins;
 
 using downward::cli::add_open_list_options_to_feature;
 using downward::cli::get_open_list_arguments_from_options;
+using downward::cli::OpenListArgs;
 
 namespace {
 template <typename T>
 class BestFirstOpenListFeature
-    : public SharedTypedFeature<
-          downward::TaskDependentFactory<downward::OpenList<T>>> {
+    : public SharedFunctionFeature<
+          downward::TaskDependentFactory<downward::OpenList<T>>,
+          make_shared_from_arg_tuples<
+              BestFirstOpenListFactory<T>,
+              shared_ptr<downward::TaskDependentFactory<downward::Evaluator>>,
+              OpenListArgs>> {
 public:
     BestFirstOpenListFeature()
         requires(std::same_as<T, downward::StateOpenListEntry>)
-        : BestFirstOpenListFeature::TypedFeature("state_single")
+        : BestFirstOpenListFeature::FunctionFeature("state_single")
     {
         this->document_title("Best-first state open list");
         this->document_synopsis(
@@ -55,7 +60,7 @@ public:
 
     BestFirstOpenListFeature()
         requires(std::same_as<T, downward::EdgeOpenListEntry>)
-        : BestFirstOpenListFeature::TypedFeature("edge_single")
+        : BestFirstOpenListFeature::FunctionFeature("edge_single")
     {
         this->document_title("Best-first edge open list");
         this->document_synopsis(
@@ -77,15 +82,6 @@ public:
             "time. Therefore, inserting and removing an entry from the open "
             "list "
             "takes time O(log(n)), where n is the number of buckets.");
-    }
-
-    shared_ptr<downward::TaskDependentFactory<downward::OpenList<T>>>
-    create_component(const Options& opts) const override
-    {
-        return make_shared_from_arg_tuples<BestFirstOpenListFactory<T>>(
-            opts.get<shared_ptr<
-                downward::TaskDependentFactory<downward::Evaluator>>>("eval"),
-            get_open_list_arguments_from_options(opts));
     }
 };
 } // namespace

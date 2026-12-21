@@ -16,7 +16,9 @@ add_cegar_implementation_notes_to_feature(language::plugins::Feature& feature);
 extern void
 add_cegar_wildcard_option_to_feature(language::plugins::Feature& feature);
 
-std::tuple<bool> get_cegar_wildcard_arguments_from_options(
+using CEGARWildcardArgs = std::tuple<bool>;
+
+extern CEGARWildcardArgs get_cegar_wildcard_arguments_from_options(
     const language::plugins::Options& opts);
 
 } // namespace downward::cli::pdbs

@@ -20,7 +20,10 @@ namespace downward::cli::utils {
 // Add random_seed option to feature.
 extern void add_rng_options_to_feature(language::plugins::Feature& feature);
 
-extern std::tuple<std::shared_ptr<downward::utils::RandomNumberGenerator>>
+using RNGArgs =
+    std::tuple<std::shared_ptr<downward::utils::RandomNumberGenerator>>;
+
+extern RNGArgs
 get_rng_arguments_from_options(const language::plugins::Options& opts);
 
 void add_rng_category(language::plugins::RawRegistry& raw_registry);

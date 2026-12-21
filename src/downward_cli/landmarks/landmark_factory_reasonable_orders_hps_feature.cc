@@ -22,13 +22,20 @@ using namespace language::plugins;
 
 using downward::cli::landmarks::add_landmark_factory_options_to_feature;
 using downward::cli::landmarks::get_landmark_factory_arguments_from_options;
+using downward::cli::landmarks::LandmarkFactoryArgs;
 
 namespace {
 class LandmarkFactoryReasonableOrdersHPSFeature
-    : public SharedTypedFeature<LandmarkFactory> {
+    : public SharedFunctionFeature<
+          LandmarkFactory,
+          make_shared_from_arg_tuples<
+              LandmarkFactoryReasonableOrdersHPS,
+              LandmarkFactoryArgs,
+              shared_ptr<LandmarkFactory>,
+              std::shared_ptr<TaskDependentFactory<MutexInformation>>>> {
 public:
     LandmarkFactoryReasonableOrdersHPSFeature()
-        : TypedFeature("lm_reasonable_orders_hps")
+        : FunctionFeature("lm_reasonable_orders_hps")
     {
         document_title("HPS Orders");
         document_synopsis(
@@ -64,16 +71,6 @@ public:
         document_language_support(
             "conditional_effects",
             "supported if subcomponent supports them");
-    }
-
-    shared_ptr<LandmarkFactory>
-    create_component(const Options& opts) const override
-    {
-        return make_shared_from_arg_tuples<LandmarkFactoryReasonableOrdersHPS>(
-            get_landmark_factory_arguments_from_options(opts),
-            opts.get<shared_ptr<LandmarkFactory>>("lm_factory"),
-            opts.get<std::shared_ptr<TaskDependentFactory<MutexInformation>>>(
-                "mutexes"));
     }
 };
 } // namespace

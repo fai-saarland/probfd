@@ -20,13 +20,20 @@ using namespace language::plugins;
 using downward::cli::merge_and_shrink::add_merge_strategy_options_to_feature;
 using downward::cli::merge_and_shrink::
     get_merge_strategy_arguments_from_options;
+using downward::cli::merge_and_shrink::MergeStrategyArgs;
 
 namespace {
 class MergeStrategyFactorySCCsFeature
-    : public SharedTypedFeature<MergeStrategyFactory> {
+    : public SharedFunctionFeature<
+          MergeStrategyFactory,
+          make_shared_from_arg_tuples<
+              MergeStrategyFactorySCCs,
+              MergeStrategyArgs,
+              OrderOfSCCs,
+              shared_ptr<MergeSelector>>> {
 public:
     MergeStrategyFactorySCCsFeature()
-        : TypedFeature("merge_sccs")
+        : FunctionFeature("merge_sccs")
     {
         document_title("Merge strategy SSCs");
         document_synopsis(
@@ -61,15 +68,6 @@ public:
         add_option<shared_ptr<MergeSelector>>(
             "merge_selector",
             "the fallback merge strategy to use.");
-    }
-
-    shared_ptr<MergeStrategyFactory>
-    create_component(const Options& opts) const override
-    {
-        return make_shared_from_arg_tuples<MergeStrategyFactorySCCs>(
-            get_merge_strategy_arguments_from_options(opts),
-            opts.get<OrderOfSCCs>("order_of_sccs"),
-            opts.get<shared_ptr<MergeSelector>>("merge_selector"));
     }
 };
 } // namespace

@@ -36,16 +36,16 @@ class IteratedSearchFactory : public TaskDependentFactory<SearchAlgorithm> {
 
 public:
     explicit IteratedSearchFactory(
-        OperatorCost cost_type,
-        int bound,
-        utils::FSeconds max_time,
-        utils::Verbosity verbosity,
         std::vector<std::shared_ptr<TaskDependentFactory<SearchAlgorithm>>>
             algorithm_configs,
         bool pass_bound,
         bool repeat_last,
         bool continue_on_fail,
-        bool continue_on_solve)
+        bool continue_on_solve,
+        OperatorCost cost_type,
+        int bound,
+        utils::FSeconds max_time,
+        utils::Verbosity verbosity)
         : cost_type(cost_type)
         , bound(bound)
         , max_time(max_time)
@@ -78,11 +78,38 @@ public:
     }
 };
 
+// The description is not used.
+constexpr auto create_iterated_search =
+    [](vector<shared_ptr<TaskDependentFactory<SearchAlgorithm>>>
+           algorithm_configs,
+       bool pass_bound,
+       bool repeat_last,
+       bool continue_on_fail,
+       bool continue_on_solve,
+       OperatorCost cost_type,
+       int bound,
+       utils::FSeconds max_time,
+       string,
+       utils::Verbosity verbosity) {
+        return make_shared<IteratedSearchFactory>(
+            std::move(algorithm_configs),
+            pass_bound,
+            repeat_last,
+            continue_on_fail,
+            continue_on_solve,
+            cost_type,
+            bound,
+            max_time,
+            verbosity);
+    };
+
 class IteratedSearchFeature
-    : public SharedTypedFeature<TaskDependentFactory<SearchAlgorithm>> {
+    : public SharedFunctionFeature<
+          TaskDependentFactory<SearchAlgorithm>,
+          create_iterated_search> {
 public:
     IteratedSearchFeature()
-        : TypedFeature("iterated")
+        : FunctionFeature("iterated")
     {
         document_title("Iterated search");
         document_synopsis("");
@@ -129,23 +156,6 @@ public:
             "lazy_wastar([h],w=5), lazy_wastar([h],w=3), lazy_wastar([h],w=2), "
             "lazy_wastar([h],w=1)]))\"\n"
             "```");
-    }
-
-    shared_ptr<TaskDependentFactory<SearchAlgorithm>>
-    create_component(const Options& options) const override
-    {
-        return make_shared<IteratedSearchFactory>(
-            options.get<OperatorCost>("cost_type"),
-            options.get<int>("bound"),
-            options.get<utils::FSeconds>("max_time"),
-            options.get<utils::Verbosity>("verbosity"),
-            options.get_list<
-                std::shared_ptr<TaskDependentFactory<SearchAlgorithm>>>(
-                "algorithm_configs"),
-            options.get<bool>("pass_bound"),
-            options.get<bool>("repeat_last"),
-            options.get<bool>("continue_on_fail"),
-            options.get<bool>("continue_on_solve"));
     }
 };
 } // namespace

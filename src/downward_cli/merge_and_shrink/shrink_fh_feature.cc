@@ -19,12 +19,20 @@ using namespace language::plugins;
 
 using downward::cli::merge_and_shrink::add_shrink_bucket_options_to_feature;
 using downward::cli::merge_and_shrink::get_shrink_bucket_arguments_from_options;
+using downward::cli::merge_and_shrink::ShrinkBucketArgs;
 
 namespace {
-class ShrinkFHFeature : public SharedTypedFeature<ShrinkStrategy> {
+class ShrinkFHFeature
+    : public SharedFunctionFeature<
+          ShrinkStrategy,
+          make_shared_from_arg_tuples<
+              ShrinkFH,
+              ShrinkBucketArgs,
+              ShrinkFH::HighLow,
+              ShrinkFH::HighLow>> {
 public:
     ShrinkFHFeature()
-        : TypedFeature("shrink_fh")
+        : FunctionFeature("shrink_fh")
     {
         document_title("f-preserving shrink strategy");
         document_synopsis(
@@ -82,15 +90,6 @@ public:
             "map-based "
             "approach for partitioning states rather than the more efficient "
             "vector-based approach.");
-    }
-
-    shared_ptr<ShrinkStrategy>
-    create_component(const Options& opts) const override
-    {
-        return make_shared_from_arg_tuples<ShrinkFH>(
-            get_shrink_bucket_arguments_from_options(opts),
-            opts.get<ShrinkFH::HighLow>("shrink_f"),
-            opts.get<ShrinkFH::HighLow>("shrink_h"));
     }
 };
 } // namespace

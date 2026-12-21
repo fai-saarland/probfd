@@ -15,22 +15,17 @@ using namespace language::plugins;
 
 namespace {
 class FromFileMutexFactoryFeature
-    : public SharedTypedFeature<TaskDependentFactory<MutexInformation>> {
+    : public SharedFunctionFeature<
+          TaskDependentFactory<MutexInformation>,
+          make_shared_from_arg_tuples<FromFileMutexFactory, std::string>> {
 public:
     FromFileMutexFactoryFeature()
-        : TypedFeature("mutexes_from_file")
+        : FunctionFeature("mutexes_from_file")
     {
         document_title("Mutexes from a mutex file");
         document_synopsis("Produces pre-computed mutexes as read from a file.");
 
         add_option<std::string>("file", "The mutex file");
-    }
-
-    shared_ptr<TaskDependentFactory<MutexInformation>>
-    create_component(const Options& opts) const override
-    {
-        return make_shared_from_arg_tuples<FromFileMutexFactory>(
-            opts.get<std::string>("file"));
     }
 };
 } // namespace

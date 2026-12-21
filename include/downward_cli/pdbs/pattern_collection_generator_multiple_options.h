@@ -23,7 +23,7 @@ extern void add_multiple_algorithm_implementation_notes_to_feature(
 extern void
 add_multiple_options_to_feature(language::plugins::Feature& feature);
 
-extern std::tuple<
+using PatternCollectionGeneratorMultipleArgs = std::tuple<
     utils::Verbosity,
     int,
     int,
@@ -32,7 +32,9 @@ extern std::tuple<
     utils::FSeconds,
     double,
     bool,
-    std::shared_ptr<downward::utils::RandomNumberGenerator>>
+    std::shared_ptr<downward::utils::RandomNumberGenerator>>;
+
+extern PatternCollectionGeneratorMultipleArgs
 get_multiple_arguments_from_options(const language::plugins::Options& opts);
 
 } // namespace downward::cli::pdbs

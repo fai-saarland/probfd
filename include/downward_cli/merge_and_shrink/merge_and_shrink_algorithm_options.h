@@ -22,7 +22,7 @@ namespace downward::cli::merge_and_shrink {
 extern void add_merge_and_shrink_algorithm_options_to_feature(
     language::plugins::Feature& feature);
 
-std::tuple<
+using MergeAndShrinkAlgorithmArgs = std::tuple<
     std::shared_ptr<downward::merge_and_shrink::MergeStrategyFactory>,
     std::shared_ptr<downward::merge_and_shrink::ShrinkStrategy>,
     std::shared_ptr<downward::merge_and_shrink::LabelReduction>,
@@ -31,14 +31,18 @@ std::tuple<
     int,
     int,
     int,
-    downward::utils::FSeconds>
+    downward::utils::FSeconds>;
+
+extern MergeAndShrinkAlgorithmArgs
 get_merge_and_shrink_algorithm_arguments_from_options(
     const language::plugins::Options& opts);
 
 extern void add_transition_system_size_limit_options_to_feature(
     language::plugins::Feature& feature);
 
-std::tuple<int, int, int>
+using TransitionSystemSizeLimitArgs = std::tuple<int, int, int>;
+
+extern TransitionSystemSizeLimitArgs
 get_transition_system_size_limit_arguments_from_options(
     const language::plugins::Options& opts);
 

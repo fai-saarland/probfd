@@ -30,14 +30,7 @@ void add_eager_search_options_to_feature(
     add_search_algorithm_options_to_feature(feature, description);
 }
 
-tuple<
-    shared_ptr<PruningMethod>,
-    OperatorCost,
-    int,
-    downward::utils::FSeconds,
-    string,
-    utils::Verbosity>
-get_eager_search_arguments_from_options(const Options& opts)
+EagerSearchArgs get_eager_search_arguments_from_options(const Options& opts)
 {
     return tuple_cat(
         get_search_pruning_arguments_from_options(opts),

@@ -13,24 +13,19 @@ using namespace language;
 using namespace language::plugins;
 
 namespace {
-class BFSFlawFinderFeature : public SharedTypedFeature<FlawFindingStrategy> {
+class BFSFlawFinderFeature
+    : public SharedFunctionFeature<
+          FlawFindingStrategy,
+          make_shared_from_arg_tuples<BFSFlawFinder, int>> {
 public:
     BFSFlawFinderFeature()
-        : TypedFeature("bfs_flaw_finder")
+        : FunctionFeature("bfs_flaw_finder")
     {
         add_option<int>(
             "max_search_states",
             "Maximal number of generated states after which the flaw search is "
             "aborted.",
             "20M");
-    }
-
-protected:
-    std::shared_ptr<FlawFindingStrategy>
-    create_component(const Options& options) const override
-    {
-        return std::make_shared<BFSFlawFinder>(
-            options.get<int>("max_search_states"));
     }
 };
 } // namespace

@@ -21,10 +21,21 @@ using namespace language::plugins;
 
 namespace {
 class AdditiveCartesianHeuristicFactoryFeature
-    : public SharedTypedFeature<TaskHeuristicFactory> {
+    : public SharedFunctionFeature<
+          TaskHeuristicFactory,
+          make_shared_from_arg_tuples<
+              AdditiveCartesianHeuristicFactory,
+              std::vector<std::shared_ptr<SubtaskGenerator>>,
+              std::shared_ptr<FlawGeneratorFactory>,
+              std::shared_ptr<SplitSelectorFactory>,
+              int,
+              int,
+              utils::FSeconds,
+              bool,
+              downward::cli::utils::LogArgs>> {
 public:
     AdditiveCartesianHeuristicFactoryFeature()
-        : TypedFeature("pcegar")
+        : FunctionFeature("pcegar")
     {
         document_title("Additive Cartesian CEGAR heuristic");
 
@@ -69,22 +80,6 @@ public:
             "allow negative costs in cost partitioning",
             "true");
         downward::cli::utils::add_log_options_to_feature(*this);
-    }
-
-    std::shared_ptr<TaskHeuristicFactory>
-    create_component(const Options& opts) const override
-    {
-        return make_shared_from_arg_tuples<AdditiveCartesianHeuristicFactory>(
-            opts.get_list<std::shared_ptr<SubtaskGenerator>>("subtasks"),
-            opts.get<std::shared_ptr<FlawGeneratorFactory>>(
-                "flaw_generator_factory"),
-            opts.get<std::shared_ptr<SplitSelectorFactory>>(
-                "split_selector_factory"),
-            opts.get<int>("max_states"),
-            opts.get<int>("max_transitions"),
-            opts.get<utils::FSeconds>("max_time"),
-            opts.get<bool>("use_general_costs"),
-            downward::cli::utils::get_log_arguments_from_options(opts));
     }
 };
 } // namespace

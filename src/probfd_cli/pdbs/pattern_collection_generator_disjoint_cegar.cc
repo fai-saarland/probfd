@@ -30,6 +30,7 @@ using downward::cli::utils::get_log_arguments_from_options;
 
 using downward::cli::utils::add_rng_options_to_feature;
 using downward::cli::utils::get_rng_arguments_from_options;
+using downward::cli::utils::RNGArgs;
 
 using namespace probfd::cli::pdbs;
 
@@ -70,10 +71,23 @@ void add_pattern_collection_generator_cegar_options_to_feature(Feature& feature)
 }
 
 class PatternCollectionGeneratorDisjointCEGARFeature
-    : public SharedTypedFeature<PatternCollectionGenerator> {
+    : public SharedFunctionFeature<
+          PatternCollectionGenerator,
+          make_shared_from_arg_tuples<
+              PatternCollectionGeneratorDisjointCegar,
+              PatternCollectionGeneratorArgs,
+              value_t,
+              bool,
+              int,
+              int,
+              utils::FSeconds,
+              std::shared_ptr<SubCollectionFinderFactory>,
+              std::shared_ptr<FlawFindingStrategy>,
+              CEGARArgs,
+              RNGArgs>> {
 public:
     PatternCollectionGeneratorDisjointCEGARFeature()
-        : TypedFeature("ppdbs_disjoint_cegar")
+        : FunctionFeature("ppdbs_disjoint_cegar")
     {
         add_pattern_collection_generator_options_to_feature(*this);
         add_option<value_t>(
@@ -83,24 +97,6 @@ public:
 
         add_pattern_collection_generator_cegar_options_to_feature(*this);
         add_rng_options_to_feature(*this);
-    }
-
-    shared_ptr<PatternCollectionGenerator>
-    create_component(const Options& opts) const override
-    {
-        return make_shared_from_arg_tuples<
-            PatternCollectionGeneratorDisjointCegar>(
-            get_pattern_collection_generator_arguments_from_options(opts),
-            opts.get<value_t>("convergence_epsilon"),
-            opts.get<bool>("single_goal"),
-            opts.get<int>("max_pdb_size"),
-            opts.get<int>("max_collection_size"),
-            opts.get<utils::FSeconds>("max_time"),
-            opts.get<std::shared_ptr<SubCollectionFinderFactory>>(
-                "subcollection_finder_factory"),
-            opts.get<std::shared_ptr<FlawFindingStrategy>>("flaw_strategy"),
-            get_cegar_wildcard_arguments_from_options(opts),
-            get_rng_arguments_from_options(opts));
     }
 };
 } // namespace

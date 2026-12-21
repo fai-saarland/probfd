@@ -12,19 +12,16 @@ using namespace language;
 using namespace language::plugins;
 
 namespace {
-class PruneStrategySolvableFeature : public SharedTypedFeature<PruneStrategy> {
+class PruneStrategySolvableFeature
+    : public SharedFunctionFeature<
+          PruneStrategy,
+          make_shared_from_arg_tuples<PruneStrategySolvable>> {
 public:
     PruneStrategySolvableFeature()
-        : TypedFeature("prune_solvable")
+        : FunctionFeature("prune_solvable")
     {
         document_title("Solvable states prune strategy");
         document_synopsis("This prune strategy keeps only solvable states.");
-    }
-
-    std::shared_ptr<PruneStrategy>
-    create_component(const Options&) const override
-    {
-        return std::make_shared<PruneStrategySolvable>();
     }
 };
 } // namespace

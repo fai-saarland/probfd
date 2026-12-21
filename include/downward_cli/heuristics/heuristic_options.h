@@ -24,11 +24,13 @@ extern void add_heuristic_options_to_feature(
     language::plugins::Feature& feature,
     const std::string& description);
 
-extern std::tuple<
+using HeuristicArgs = std::tuple<
     std::shared_ptr<TaskTransformation>,
     bool,
     std::string,
-    utils::Verbosity>
+    utils::Verbosity>;
+
+extern HeuristicArgs
 get_heuristic_arguments_from_options(const language::plugins::Options& opts);
 
 } // namespace downward::cli

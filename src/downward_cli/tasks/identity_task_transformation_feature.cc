@@ -13,18 +13,13 @@ using namespace language::plugins;
 
 namespace {
 class IdentityTaskTransformationFeature
-    : public SharedTypedFeature<TaskTransformation> {
+    : public SharedFunctionFeature<
+          TaskTransformation,
+          make_shared_from_arg_tuples<IdentityTaskTransformation>> {
 public:
     IdentityTaskTransformationFeature()
-        : TypedFeature("no_transform")
+        : FunctionFeature("no_transform")
     {
-    }
-
-    [[nodiscard]]
-    shared_ptr<TaskTransformation>
-    create_component(const Options&) const override
-    {
-        return std::make_shared<IdentityTaskTransformation>();
     }
 };
 } // namespace

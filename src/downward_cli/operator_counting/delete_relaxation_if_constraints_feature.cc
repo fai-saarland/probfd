@@ -18,10 +18,15 @@ using namespace language::plugins;
 
 namespace {
 class DeleteRelaxationIFConstraintsFeature
-    : public SharedTypedFeature<ConstraintGenerator> {
+    : public SharedFunctionFeature<
+          ConstraintGenerator,
+          make_shared_from_arg_tuples<
+              DeleteRelaxationIFConstraints,
+              bool,
+              bool>> {
 public:
     DeleteRelaxationIFConstraintsFeature()
-        : TypedFeature("delete_relaxation_if_constraints")
+        : FunctionFeature("delete_relaxation_if_constraints")
     {
         document_title("Delete relaxation constraints");
         document_synopsis(
@@ -81,14 +86,6 @@ public:
             "For best performance we recommend using the alternative "
             "formulation by Rankooh and Rintanen, accessible through the "
             "option {{{delete_relaxation_rr_constraints}}}.\n");
-    }
-
-    shared_ptr<ConstraintGenerator>
-    create_component(const Options& opts) const override
-    {
-        return make_shared<DeleteRelaxationIFConstraints>(
-            opts.get<bool>("use_time_vars"),
-            opts.get<bool>("use_integer_vars"));
     }
 };
 } // namespace

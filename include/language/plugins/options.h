@@ -1,13 +1,16 @@
 #ifndef LANGUAGE_PLUGINS_OPTIONS_H
 #define LANGUAGE_PLUGINS_OPTIONS_H
 
+#include "language/plugins/plugin_info.h"
+
 #include <any>
 #include <chrono>
+#include <cstddef>
 #include <format>
+#include <optional>
 #include <stdexcept>
 #include <string>
 #include <typeinfo>
-#include <unordered_map>
 #include <vector>
 
 namespace language::plugins {
@@ -76,31 +79,36 @@ struct OptionsAnyCaster<std::vector<T>> {
     }
 };
 
-// Wrapper for unordered_map<string, std::any>.
+/*
+  The arguments of a feature call, in the order in which the feature declares
+  its arguments. An optional argument without a value is an empty std::any.
+*/
 class Options {
-    std::unordered_map<std::string, std::any> storage;
+    const std::vector<ArgumentInfo>& arguments;
+    std::vector<std::any> values;
 
 public:
-    Options() = default;
+    Options(
+        const std::vector<ArgumentInfo>& arguments,
+        std::vector<std::any> values);
 
     Options(const Options& other) = delete;
     Options& operator=(const Options& other) = delete;
 
-    template <typename T>
-    void set(const std::string& key, T value)
-    {
-        storage[key] = value;
-    }
+    std::size_t size() const;
+
+    bool contains(std::size_t index) const;
 
     /*
-      Throws std::out_of_range if there is no value for the key, and
+      Throws std::out_of_range if there is no value for the argument, and
       std::invalid_argument if the value does not have type T.
     */
     template <typename T>
-    T get(const std::string& key) const
+    T get(std::size_t index) const
     {
-        const auto it = storage.find(key);
-        if (it == storage.end()) {
+        const std::any& value = values.at(index);
+        const std::string& key = arguments[index].key;
+        if (!value.has_value()) {
             throw std::out_of_range(
                 std::format(
                     "Attempt to retrieve non-existing object '{}' (type: {})",
@@ -108,7 +116,7 @@ public:
                     typeid(T).name()));
         }
         try {
-            T result = OptionsAnyCaster<T>::cast(it->second);
+            T result = OptionsAnyCaster<T>::cast(value);
             return result;
         } catch (const std::bad_any_cast&) {
             throw std::invalid_argument(
@@ -117,14 +125,35 @@ public:
                     "{} is not of type {} but of type {}",
                     key,
                     typeid(T).name(),
-                    it->second.type().name()));
+                    value.type().name()));
         }
+    }
+
+    template <typename T>
+    std::optional<T> get_optional(std::size_t index) const
+    {
+        if (!contains(index)) return std::nullopt;
+        return get<T>(index);
+    }
+
+    template <typename T>
+    T get(const std::string& key) const
+    {
+        const std::optional<std::size_t> index = find_index(key);
+        if (!index) {
+            throw std::out_of_range(
+                std::format(
+                    "Attempt to retrieve non-existing object '{}' (type: {})",
+                    key,
+                    typeid(T).name()));
+        }
+        return get<T>(*index);
     }
 
     template <typename T>
     T get(const std::string& key, const T& default_value) const
     {
-        if (storage.contains(key))
+        if (contains(key))
             return get<T>(key);
         else
             return default_value;
@@ -137,6 +166,9 @@ public:
     }
 
     bool contains(const std::string& key) const;
+
+private:
+    std::optional<std::size_t> find_index(const std::string& key) const;
 };
 } // namespace language::plugins
 

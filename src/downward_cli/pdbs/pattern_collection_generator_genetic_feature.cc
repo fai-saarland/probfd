@@ -22,17 +22,29 @@ using namespace language;
 using namespace language::plugins;
 
 using downward::cli::pdbs::add_generator_options_to_feature;
+using downward::cli::pdbs::GeneratorArgs;
 using downward::cli::pdbs::get_generator_arguments_from_options;
 
 using downward::cli::utils::add_rng_options_to_feature;
 using downward::cli::utils::get_rng_arguments_from_options;
+using downward::cli::utils::RNGArgs;
 
 namespace {
 class PatternCollectionGeneratorGeneticFeature
-    : public SharedTypedFeature<PatternCollectionGenerator> {
+    : public SharedFunctionFeature<
+          PatternCollectionGenerator,
+          make_shared_from_arg_tuples<
+              PatternCollectionGeneratorGenetic,
+              GeneratorArgs,
+              int,
+              int,
+              int,
+              double,
+              bool,
+              RNGArgs>> {
 public:
     PatternCollectionGeneratorGeneticFeature()
-        : TypedFeature("genetic")
+        : FunctionFeature("genetic")
     {
         document_title("Genetic Algorithm Patterns");
         document_synopsis(
@@ -133,19 +145,6 @@ public:
         document_language_support("action costs", "supported");
         document_language_support("conditional effects", "not supported");
         document_language_support("axioms", "not supported");
-    }
-
-    shared_ptr<PatternCollectionGenerator>
-    create_component(const Options& opts) const override
-    {
-        return make_shared_from_arg_tuples<PatternCollectionGeneratorGenetic>(
-            get_generator_arguments_from_options(opts),
-            opts.get<int>("pdb_max_size"),
-            opts.get<int>("num_collections"),
-            opts.get<int>("num_episodes"),
-            opts.get<double>("mutation_probability"),
-            opts.get<bool>("disjoint"),
-            get_rng_arguments_from_options(opts));
     }
 };
 } // namespace

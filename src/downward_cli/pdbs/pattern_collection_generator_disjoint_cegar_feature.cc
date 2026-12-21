@@ -21,17 +21,28 @@ using namespace language;
 using namespace language::plugins;
 
 using downward::cli::pdbs::add_generator_options_to_feature;
+using downward::cli::pdbs::GeneratorArgs;
 using downward::cli::pdbs::get_generator_arguments_from_options;
 
 using downward::cli::utils::add_rng_options_to_feature;
 using downward::cli::utils::get_rng_arguments_from_options;
+using downward::cli::utils::RNGArgs;
 
 namespace {
 class PatternCollectionGeneratorDisjointCegarFeature
-    : public SharedTypedFeature<PatternCollectionGenerator> {
+    : public SharedFunctionFeature<
+          PatternCollectionGenerator,
+          make_shared_from_arg_tuples<
+              PatternCollectionGeneratorDisjointCegar,
+              GeneratorArgs,
+              int,
+              int,
+              FSeconds,
+              CEGARWildcardArgs,
+              RNGArgs>> {
 public:
     PatternCollectionGeneratorDisjointCegarFeature()
-        : TypedFeature("disjoint_cegar")
+        : FunctionFeature("disjoint_cegar")
     {
         document_title("Disjoint CEGAR");
         document_synopsis(
@@ -69,19 +80,6 @@ public:
         add_rng_options_to_feature(*this);
 
         add_cegar_implementation_notes_to_feature(*this);
-    }
-
-    shared_ptr<PatternCollectionGenerator>
-    create_component(const Options& opts) const override
-    {
-        return make_shared_from_arg_tuples<
-            PatternCollectionGeneratorDisjointCegar>(
-            get_generator_arguments_from_options(opts),
-            opts.get<int>("max_pdb_size"),
-            opts.get<int>("max_collection_size"),
-            opts.get<FSeconds>("max_time"),
-            get_cegar_wildcard_arguments_from_options(opts),
-            get_rng_arguments_from_options(opts));
     }
 };
 } // namespace

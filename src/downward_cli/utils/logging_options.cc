@@ -21,7 +21,7 @@ void add_log_options_to_feature(Feature& feature)
         "normal");
 }
 
-tuple<Verbosity> get_log_arguments_from_options(const Options& opts)
+LogArgs get_log_arguments_from_options(const Options& opts)
 {
     return make_tuple<Verbosity>(opts.get<Verbosity>("verbosity"));
 }

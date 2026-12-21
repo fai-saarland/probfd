@@ -21,6 +21,7 @@ using namespace language;
 using namespace language::plugins;
 
 using downward::cli::add_evaluator_options_to_feature;
+using downward::cli::EvaluatorArgs;
 using downward::cli::get_evaluator_arguments_from_options;
 
 namespace {
@@ -48,10 +49,15 @@ public:
 };
 
 class ConstEvaluatorFeature
-    : public SharedTypedFeature<TaskDependentFactory<Evaluator>> {
+    : public SharedFunctionFeature<
+          TaskDependentFactory<Evaluator>,
+          make_shared_from_arg_tuples<
+              ConstEvaluatorFactory,
+              int,
+              EvaluatorArgs>> {
 public:
     ConstEvaluatorFeature()
-        : TypedFeature("const")
+        : FunctionFeature("const")
     {
         document_subcategory("evaluators_basic");
         document_title("Constant evaluator");
@@ -59,14 +65,6 @@ public:
 
         add_option<int>("value", "the constant value", "1");
         add_evaluator_options_to_feature(*this, "const");
-    }
-
-    shared_ptr<TaskDependentFactory<Evaluator>>
-    create_component(const Options& opts) const override
-    {
-        return make_shared_from_arg_tuples<ConstEvaluatorFactory>(
-            opts.get<int>("value"),
-            get_evaluator_arguments_from_options(opts));
     }
 };
 } // namespace

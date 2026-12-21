@@ -19,7 +19,9 @@ extern void add_evaluator_options_to_feature(
     language::plugins::Feature& feature,
     const std::string& description);
 
-extern std::tuple<std::string, utils::Verbosity>
+using EvaluatorArgs = std::tuple<std::string, utils::Verbosity>;
+
+extern EvaluatorArgs
 get_evaluator_arguments_from_options(const language::plugins::Options& opts);
 
 } // namespace downward::cli

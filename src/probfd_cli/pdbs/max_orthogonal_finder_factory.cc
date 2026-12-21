@@ -15,32 +15,25 @@ using namespace language::plugins;
 
 namespace {
 class AdditiveMaxOrthogonalityFinderFactoryFeature
-    : public SharedTypedFeature<SubCollectionFinderFactory> {
+    : public SharedFunctionFeature<
+          SubCollectionFinderFactory,
+          make_shared_from_arg_tuples<AdditiveMaxOrthogonalityFinderFactory>> {
 public:
     AdditiveMaxOrthogonalityFinderFactoryFeature()
-        : TypedFeature("additive_max_orthogonality_factory")
+        : FunctionFeature("additive_max_orthogonality_factory")
     {
-    }
-
-    std::shared_ptr<SubCollectionFinderFactory>
-    create_component(const Options&) const override
-    {
-        return std::make_shared<AdditiveMaxOrthogonalityFinderFactory>();
     }
 };
 
 class MultiplicativeMaxOrthogonalityFinderFactoryFeature
-    : public SharedTypedFeature<SubCollectionFinderFactory> {
+    : public SharedFunctionFeature<
+          SubCollectionFinderFactory,
+          make_shared_from_arg_tuples<
+              MultiplicativeMaxOrthogonalityFinderFactory>> {
 public:
     MultiplicativeMaxOrthogonalityFinderFactoryFeature()
-        : TypedFeature("multiplicative_max_orthogonality_factory")
+        : FunctionFeature("multiplicative_max_orthogonality_factory")
     {
-    }
-
-    std::shared_ptr<SubCollectionFinderFactory>
-    create_component(const Options&) const override
-    {
-        return std::make_shared<MultiplicativeMaxOrthogonalityFinderFactory>();
     }
 };
 } // namespace

@@ -18,10 +18,15 @@ using namespace language::plugins;
 
 namespace {
 class DeleteRelaxationRRConstraintsFeature
-    : public SharedTypedFeature<ConstraintGenerator> {
+    : public SharedFunctionFeature<
+          ConstraintGenerator,
+          make_shared_from_arg_tuples<
+              DeleteRelaxationRRConstraints,
+              AcyclicityType,
+              bool>> {
 public:
     DeleteRelaxationRRConstraintsFeature()
-        : TypedFeature("delete_relaxation_rr_constraints")
+        : FunctionFeature("delete_relaxation_rr_constraints")
     {
         document_title(
             "Delete relaxation constraints from Rankooh and Rintanen");
@@ -80,14 +85,6 @@ public:
             "recommend using this formulation as it can generally be solved "
             "more efficiently, in particular in case of the h^+^ "
             "configuration, and some relaxations offer tighter bounds.\n");
-    }
-
-    std::shared_ptr<ConstraintGenerator>
-    create_component(const Options& opts) const override
-    {
-        return std::make_shared<DeleteRelaxationRRConstraints>(
-            opts.get<AcyclicityType>("acyclicity_type"),
-            opts.get<bool>("use_integer_vars"));
     }
 };
 } // namespace

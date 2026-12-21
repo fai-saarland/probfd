@@ -18,21 +18,17 @@ using namespace language::plugins;
 namespace {
 
 class PatternCollectionSorterRandomFactoryFeature
-    : public SharedTypedFeature<PatternCollectionSorterFactory> {
+    : public SharedFunctionFeature<
+          PatternCollectionSorterFactory,
+          make_shared_from_arg_tuples<
+              PatternCollectionSorterRandomFactory,
+              downward::cli::utils::RNGArgs>> {
 public:
     PatternCollectionSorterRandomFactoryFeature()
-        : TypedFeature("pattern_collection_sorter_random")
+        : FunctionFeature("pattern_collection_sorter_random")
     {
         document_title("Random Pattern Collection Sorter");
         downward::cli::utils::add_rng_options_to_feature(*this);
-    }
-
-    std::shared_ptr<PatternCollectionSorterFactory>
-    create_component(const Options& opts) const override
-    {
-        return make_shared_from_arg_tuples<
-            PatternCollectionSorterRandomFactory>(
-            downward::cli::utils::get_rng_arguments_from_options(opts));
     }
 };
 } // namespace

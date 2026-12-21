@@ -103,13 +103,35 @@ public:
     }
 };
 
+// The solver and LRTDP both use the verbosity.
 template <bool Bisimulation, bool Fret>
-class LRTDPSolverFeature : public SharedTypedFeature<TaskSolverFactory> {
+constexpr auto create_lrtdp_solver =
+    [](MDPSolverNoAlgorithmArgs mdp_solver_args,
+       MDPHeuristicSearchArgs<Bisimulation, Fret> mdp_hs_args,
+       std::shared_ptr<SuccessorSampler<ActionType<Bisimulation, Fret>>>
+           successor_sampler,
+       TrialTerminationCondition trial_termination) {
+        const Verbosity verbosity = std::get<Verbosity>(mdp_solver_args);
+        return make_shared_from_arg_tuples<MDPSolver>(
+            make_shared_from_arg_tuples<LRTDPSolver<Bisimulation, Fret>>(
+                std::move(mdp_hs_args),
+                std::move(successor_sampler),
+                trial_termination,
+                verbosity),
+            std::move(mdp_solver_args));
+    };
+
+template <bool Bisimulation, bool Fret>
+class LRTDPSolverFeature
+    : public SharedFunctionFeature<
+          TaskSolverFactory,
+          create_lrtdp_solver<Bisimulation, Fret>> {
     using Sampler = SuccessorSampler<ActionType<Bisimulation, Fret>>;
 
 public:
     LRTDPSolverFeature()
-        : TypedFeature(add_wrapper_algo_suffix<Bisimulation, Fret>("lrtdp"))
+        : LRTDPSolverFeature::FunctionFeature(
+              add_wrapper_algo_suffix<Bisimulation, Fret>("lrtdp"))
     {
         this->document_title("Labelled Real-Time Dynamic Programming");
 
@@ -126,19 +148,6 @@ public:
             "trial_termination",
             "",
             "terminal");
-    }
-
-protected:
-    std::shared_ptr<TaskSolverFactory>
-    create_component(const Options& options) const override
-    {
-        return make_shared_from_arg_tuples<MDPSolver>(
-            make_shared_from_arg_tuples<LRTDPSolver<Bisimulation, Fret>>(
-                get_mdp_hs_args_from_options<Bisimulation, Fret>(options),
-                options.get<std::shared_ptr<Sampler>>("successor_sampler"),
-                options.get<TrialTerminationCondition>("trial_termination"),
-                options.get<Verbosity>("verbosity")),
-            get_base_solver_args_no_algorithm_from_options(options));
     }
 };
 } // namespace

@@ -15,28 +15,26 @@ using namespace language;
 using namespace language::plugins;
 
 using downward::cli::pdbs::add_generator_options_to_feature;
+using downward::cli::pdbs::GeneratorArgs;
 using downward::cli::pdbs::get_generator_arguments_from_options;
 
 namespace {
 class PatternCollectionGeneratorComboFeature
-    : public SharedTypedFeature<PatternCollectionGenerator> {
+    : public SharedFunctionFeature<
+          PatternCollectionGenerator,
+          make_shared_from_arg_tuples<
+              PatternCollectionGeneratorCombo,
+              GeneratorArgs,
+              int>> {
 public:
     PatternCollectionGeneratorComboFeature()
-        : TypedFeature("combo")
+        : FunctionFeature("combo")
     {
         add_generator_options_to_feature(*this);
         add_option<int>(
             "max_states",
             "maximum abstraction size for combo strategy",
             "1000000");
-    }
-
-    shared_ptr<PatternCollectionGenerator>
-    create_component(const Options& opts) const override
-    {
-        return make_shared_from_arg_tuples<PatternCollectionGeneratorCombo>(
-            get_generator_arguments_from_options(opts),
-            opts.get<int>("max_states"));
     }
 };
 } // namespace

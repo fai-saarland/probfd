@@ -139,10 +139,35 @@ public:
 };
 
 template <bool Bisimulation, bool Fret>
-class DFHSSolverFeature : public SharedTypedFeature<TaskSolverFactory> {
+constexpr auto create_dfhs_solver =
+    [](bool labeling,
+       bool fwup,
+       BacktrackingUpdateType bwup,
+       bool cutoff_inconsistent,
+       bool,
+       bool cutoff_tip,
+       MDPSolverNoAlgorithmArgs mdp_solver_no_algorithm_args,
+       MDPHeuristicSearchArgs<Bisimulation, Fret> mdp_heuristic_search_args) {
+        return make_shared_from_arg_tuples<MDPSolver>(
+            make_shared_from_arg_tuples<DFHSSolver<Bisimulation, Fret>>(
+                std::move(mdp_heuristic_search_args),
+                "dfhs",
+                fwup,
+                bwup,
+                cutoff_tip,
+                cutoff_inconsistent,
+                labeling),
+            std::move(mdp_solver_no_algorithm_args));
+    };
+
+template <bool Bisimulation, bool Fret>
+class DFHSSolverFeature
+    : public SharedFunctionFeature<
+          TaskSolverFactory,
+          create_dfhs_solver<Bisimulation, Fret>> {
 public:
     DFHSSolverFeature()
-        : DFHSSolverFeature::TypedFeature(
+        : DFHSSolverFeature::FunctionFeature(
               add_wrapper_algo_suffix<Bisimulation, Fret>("dfhs"))
     {
         this->document_title("Depth-first heuristic search family");
@@ -169,29 +194,32 @@ public:
         add_base_solver_options_except_algorithm_to_feature(*this);
         add_mdp_hs_options_to_feature<Bisimulation, Fret>(*this);
     }
-
-protected:
-    std::shared_ptr<TaskSolverFactory>
-    create_component(const Options& options) const override
-    {
-        return make_shared_from_arg_tuples<MDPSolver>(
-            make_shared_from_arg_tuples<DFHSSolver<Bisimulation, Fret>>(
-                get_mdp_hs_args_from_options<Bisimulation, Fret>(options),
-                "dfhs",
-                options.get<bool>("fwup"),
-                options.get<BacktrackingUpdateType>("bwup"),
-                options.get<bool>("cutoff_tip"),
-                options.get<bool>("cutoff_inconsistent"),
-                options.get<bool>("labeling")),
-            get_base_solver_args_no_algorithm_from_options(options));
-    }
 };
 
 template <bool Bisimulation, bool Fret>
-class ILAOSolverFeature : public SharedTypedFeature<TaskSolverFactory> {
+constexpr auto create_ilao_solver =
+    [](MDPSolverNoAlgorithmArgs mdp_solver_no_algorithm_args,
+       MDPHeuristicSearchArgs<Bisimulation, Fret> mdp_heuristic_search_args) {
+        return make_shared_from_arg_tuples<MDPSolver>(
+            make_shared_from_arg_tuples<DFHSSolver<Bisimulation, Fret>>(
+                std::move(mdp_heuristic_search_args),
+                "ilao",
+                false,
+                BacktrackingUpdateType::SINGLE,
+                true,
+                false,
+                false),
+            std::move(mdp_solver_no_algorithm_args));
+    };
+
+template <bool Bisimulation, bool Fret>
+class ILAOSolverFeature
+    : public SharedFunctionFeature<
+          TaskSolverFactory,
+          create_ilao_solver<Bisimulation, Fret>> {
 public:
     ILAOSolverFeature()
-        : ILAOSolverFeature::TypedFeature(
+        : ILAOSolverFeature::FunctionFeature(
               add_wrapper_algo_suffix<Bisimulation, Fret>("ilao"))
     {
         this->document_title("iLAO* variant of depth-first heuristic search");
@@ -199,28 +227,32 @@ public:
         add_base_solver_options_except_algorithm_to_feature(*this);
         add_mdp_hs_options_to_feature<Bisimulation, Fret>(*this);
     }
+};
 
-    std::shared_ptr<TaskSolverFactory>
-    create_component(const Options& options) const override
-    {
+template <bool Bisimulation, bool Fret>
+constexpr auto create_lilao_solver =
+    [](MDPSolverNoAlgorithmArgs mdp_solver_no_algorithm_args,
+       MDPHeuristicSearchArgs<Bisimulation, Fret> mdp_heuristic_search_args) {
         return make_shared_from_arg_tuples<MDPSolver>(
             make_shared_from_arg_tuples<DFHSSolver<Bisimulation, Fret>>(
-                get_mdp_hs_args_from_options<Bisimulation, Fret>(options),
-                "ilao",
+                std::move(mdp_heuristic_search_args),
+                "lilao",
                 false,
                 BacktrackingUpdateType::SINGLE,
                 true,
                 false,
-                false),
-            get_base_solver_args_no_algorithm_from_options(options));
-    }
-};
+                true),
+            std::move(mdp_solver_no_algorithm_args));
+    };
 
 template <bool Bisimulation, bool Fret>
-class LILAOSolverFeature : public SharedTypedFeature<TaskSolverFactory> {
+class LILAOSolverFeature
+    : public SharedFunctionFeature<
+          TaskSolverFactory,
+          create_lilao_solver<Bisimulation, Fret>> {
 public:
     LILAOSolverFeature()
-        : LILAOSolverFeature::TypedFeature(
+        : LILAOSolverFeature::FunctionFeature(
               add_wrapper_algo_suffix<Bisimulation, Fret>("lilao"))
     {
         this->document_title("Labelled variant of iLAO*");
@@ -228,49 +260,38 @@ public:
         add_base_solver_options_except_algorithm_to_feature(*this);
         add_mdp_hs_options_to_feature<Bisimulation, Fret>(*this);
     }
-
-    std::shared_ptr<TaskSolverFactory>
-    create_component(const Options& options) const override
-    {
-        return make_shared_from_arg_tuples<MDPSolver>(
-            make_shared_from_arg_tuples<DFHSSolver<Bisimulation, Fret>>(
-                get_mdp_hs_args_from_options<Bisimulation, Fret>(options),
-                "lilao",
-                false,
-                BacktrackingUpdateType::SINGLE,
-                true,
-                false,
-                true),
-            get_base_solver_args_no_algorithm_from_options(options));
-    }
 };
 
 template <bool Bisimulation, bool Fret>
-class HDPSolverFeature : public SharedTypedFeature<TaskSolverFactory> {
-public:
-    HDPSolverFeature()
-        : HDPSolverFeature::TypedFeature(
-              add_wrapper_algo_suffix<Bisimulation, Fret>("hdp"))
-    {
-        this->document_title("HDP variant of depth-first heuristic search");
-
-        add_base_solver_options_except_algorithm_to_feature(*this);
-        add_mdp_hs_options_to_feature<Bisimulation, Fret>(*this);
-    }
-
-    std::shared_ptr<TaskSolverFactory>
-    create_component(const Options& options) const override
-    {
+constexpr auto create_hdp_solver =
+    [](MDPSolverNoAlgorithmArgs mdp_solver_no_algorithm_args,
+       MDPHeuristicSearchArgs<Bisimulation, Fret> mdp_heuristic_search_args) {
         return make_shared_from_arg_tuples<MDPSolver>(
             make_shared_from_arg_tuples<DFHSSolver<Bisimulation, Fret>>(
-                get_mdp_hs_args_from_options<Bisimulation, Fret>(options),
+                std::move(mdp_heuristic_search_args),
                 "hdp",
                 true,
                 BacktrackingUpdateType::ON_DEMAND,
                 false,
                 true,
                 false),
-            get_base_solver_args_no_algorithm_from_options(options));
+            std::move(mdp_solver_no_algorithm_args));
+    };
+
+template <bool Bisimulation, bool Fret>
+class HDPSolverFeature
+    : public SharedFunctionFeature<
+          TaskSolverFactory,
+          create_hdp_solver<Bisimulation, Fret>> {
+public:
+    HDPSolverFeature()
+        : HDPSolverFeature::FunctionFeature(
+              add_wrapper_algo_suffix<Bisimulation, Fret>("hdp"))
+    {
+        this->document_title("HDP variant of depth-first heuristic search");
+
+        add_base_solver_options_except_algorithm_to_feature(*this);
+        add_mdp_hs_options_to_feature<Bisimulation, Fret>(*this);
     }
 };
 } // namespace

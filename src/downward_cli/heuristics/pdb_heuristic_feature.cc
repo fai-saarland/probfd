@@ -20,6 +20,7 @@ using namespace language::plugins;
 
 using downward::cli::add_heuristic_options_to_feature;
 using downward::cli::get_heuristic_arguments_from_options;
+using downward::cli::HeuristicArgs;
 
 namespace {
 class PDBHeuristicFactory : public TaskDependentFactory<Evaluator> {
@@ -59,10 +60,15 @@ public:
 };
 
 class PDBHeuristicFeature
-    : public SharedTypedFeature<TaskDependentFactory<Evaluator>> {
+    : public SharedFunctionFeature<
+          TaskDependentFactory<Evaluator>,
+          make_shared_from_arg_tuples<
+              PDBHeuristicFactory,
+              shared_ptr<PatternGenerator>,
+              HeuristicArgs>> {
 public:
     PDBHeuristicFeature()
-        : TypedFeature("pdb")
+        : FunctionFeature("pdb")
     {
         document_subcategory("heuristics_pdb");
         document_title("Pattern database heuristic");
@@ -82,14 +88,6 @@ public:
         document_property("consistent", "yes");
         document_property("safe", "yes");
         document_property("preferred operators", "no");
-    }
-
-    shared_ptr<TaskDependentFactory<Evaluator>>
-    create_component(const Options& opts) const override
-    {
-        return make_shared_from_arg_tuples<PDBHeuristicFactory>(
-            opts.get<shared_ptr<PatternGenerator>>("pattern"),
-            get_heuristic_arguments_from_options(opts));
     }
 };
 } // namespace

@@ -19,13 +19,21 @@ using namespace language::plugins;
 
 using downward::cli::utils::add_rng_options_to_feature;
 using downward::cli::utils::get_rng_arguments_from_options;
+using downward::cli::utils::RNGArgs;
 
 namespace {
 class MergeScoringFunctionTotalOrderFeature
-    : public SharedTypedFeature<MergeScoringFunction> {
+    : public SharedFunctionFeature<
+          MergeScoringFunction,
+          make_shared_from_arg_tuples<
+              MergeScoringFunctionTotalOrder,
+              AtomicTSOrder,
+              ProductTSOrder,
+              bool,
+              RNGArgs>> {
 public:
     MergeScoringFunctionTotalOrderFeature()
-        : TypedFeature("total_order")
+        : FunctionFeature("total_order")
     {
         document_title("Total order");
         document_synopsis(
@@ -73,16 +81,6 @@ public:
             "false");
 
         add_rng_options_to_feature(*this);
-    }
-
-    shared_ptr<MergeScoringFunction>
-    create_component(const Options& opts) const override
-    {
-        return make_shared_from_arg_tuples<MergeScoringFunctionTotalOrder>(
-            opts.get<AtomicTSOrder>("atomic_ts_order"),
-            opts.get<ProductTSOrder>("product_ts_order"),
-            opts.get<bool>("atomic_before_product"),
-            get_rng_arguments_from_options(opts));
     }
 };
 } // namespace

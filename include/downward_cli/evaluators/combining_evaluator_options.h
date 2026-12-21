@@ -26,11 +26,12 @@ extern void add_combining_evaluator_options_to_feature(
     language::plugins::Feature& feature,
     const std::string& description);
 
-extern std::tuple<
+using CombiningEvaluatorArgs = std::tuple<
     std::vector<std::shared_ptr<TaskDependentFactory<Evaluator>>>,
-    const std::string,
-    utils::Verbosity>
-get_combining_evaluator_arguments_from_options(
+    std::string,
+    utils::Verbosity>;
+
+extern CombiningEvaluatorArgs get_combining_evaluator_arguments_from_options(
     const language::plugins::Options& opts);
 
 } // namespace downward::cli::combining_evaluator

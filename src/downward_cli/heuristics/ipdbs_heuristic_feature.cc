@@ -32,6 +32,7 @@ using namespace downward::cli::pdbs;
 
 using downward::cli::add_heuristic_options_to_feature;
 using downward::cli::get_heuristic_arguments_from_options;
+using downward::cli::HeuristicArgs;
 
 namespace {
 std::string paper_references()
@@ -133,10 +134,22 @@ public:
     }
 };
 
-class IPDBFeature : public SharedTypedFeature<TaskDependentFactory<Evaluator>> {
+class IPDBFeature
+    : public SharedFunctionFeature<
+          TaskDependentFactory<Evaluator>,
+          make_shared_from_arg_tuples<
+              IPDBsHeuristicFactory,
+              int,
+              int,
+              int,
+              int,
+              FSeconds,
+              cli::utils::RNGArgs,
+              FSeconds,
+              HeuristicArgs>> {
 public:
     IPDBFeature()
-        : TypedFeature("ipdb")
+        : FunctionFeature("ipdb")
     {
         document_subcategory("heuristics_pdb");
         document_title("iPDB");
@@ -174,20 +187,6 @@ public:
         document_property("consistent", "yes");
         document_property("safe", "yes");
         document_property("preferred operators", "no");
-    }
-
-    shared_ptr<TaskDependentFactory<Evaluator>>
-    create_component(const Options& opts) const override
-    {
-        return make_shared_from_arg_tuples<IPDBsHeuristicFactory>(
-            opts.get<int>("pdb_max_size"),
-            opts.get<int>("collection_max_size"),
-            opts.get<int>("num_samples"),
-            opts.get<int>("min_improvement"),
-            opts.get<FSeconds>("max_time"),
-            cli::utils::get_rng_arguments_from_options(opts),
-            opts.get<FSeconds>("max_time_dominance_pruning"),
-            get_heuristic_arguments_from_options(opts));
     }
 };
 } // namespace
