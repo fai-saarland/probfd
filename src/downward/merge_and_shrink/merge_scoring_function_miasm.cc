@@ -41,13 +41,13 @@ MergeScoringFunctionMIASM::MergeScoringFunctionMIASM(
         this->max_states_before_merge,
         0);
 
-    if (this->max_states >= this->max_states_before_merge) {
+    if (this->max_states < this->max_states_before_merge) {
         throw std::invalid_argument(
             "Argument 'max_states' must be >= argument "
             "'max_states_before_merge'");
     }
 
-    if (shrink_threshold_before_merge <= this->max_states_before_merge) {
+    if (shrink_threshold_before_merge > this->max_states_before_merge) {
         throw std::invalid_argument(
             "Argument 'shrink_threshold_before_merge' must be <= argument "
             "'max_states_before_merge'");
