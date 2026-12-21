@@ -2,9 +2,10 @@
 
 #include "register_definitions.h"
 
-#include "language/ast/abstract_syntax_tree.h"
 #include "language/ast/declaration.h"
-#include "language/ast/decorated_abstract_syntax_tree.h"
+#include "language/ast/decorated_expressions.h"
+#include "language/ast/expression_decorator.h"
+#include "language/ast/expressions.h"
 
 #include "language/parser/lexical_analyzer.h"
 #include "language/parser/syntax_analyzer.h"
@@ -137,7 +138,7 @@ static auto construct_solver(const argparse::ArgumentParser& parser)
 
     // Type check
     std::unique_ptr<DecoratedExpression> decorated =
-        parsed->decorate(raw_registry);
+        decorate(*parsed, raw_registry);
 
     // Remove unused definitions if enabled
     if (parser.get<bool>("--ignore-unused-definitions")) {

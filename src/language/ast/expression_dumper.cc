@@ -1,0 +1,94 @@
+#include "language/ast/expression_dumper.h"
+
+#include "language/ast/expressions.h"
+
+#include "language/token.h"
+
+#include <format>
+#include <iostream>
+#include <utility>
+
+namespace language::ast {
+
+ExpressionDumper::ExpressionDumper(std::string indent)
+    : indent(std::move(indent))
+{
+}
+
+void ExpressionDumper::visit_let(const LetExpression& expression)
+{
+    std::cout << indent << "LET:";
+
+    const std::string nested_indent = std::format("| {}", indent);
+
+    for (const auto& [variable_name, variable_definition] :
+         expression.get_variable_definitions()) {
+        std::cout << variable_name << " = " << std::endl;
+        dump(*variable_definition, nested_indent);
+    }
+
+    std::cout << nested_indent << "IN:" << std::endl;
+    dump(expression.get_nested_value(), std::format("| {}", nested_indent));
+}
+
+void ExpressionDumper::visit_function_call(
+    const FunctionCallExpression& expression)
+{
+    std::cout << indent << "FUNC:" << std::endl;
+    dump(expression.get_callee(), std::format("| {}", indent));
+
+    const std::string nested_indent = std::format("| {}", indent);
+
+    std::cout << nested_indent << "POSITIONAL ARGS:" << std::endl;
+    for (const auto& argument : expression.get_positional_arguments()) {
+        dump(*argument, std::format("| {}", nested_indent));
+    }
+
+    std::cout << nested_indent << "KEYWORD ARGS:" << std::endl;
+    for (const auto& [keyword, argument] : expression.get_keyword_arguments()) {
+        std::cout << nested_indent << keyword << " = " << std::endl;
+        dump(*argument, std::format("| {}", nested_indent));
+    }
+}
+
+void ExpressionDumper::visit_list(const ListExpression& expression)
+{
+    std::cout << indent << "LIST:" << std::endl;
+
+    const std::string nested_indent = std::format("| {}", indent);
+
+    for (const auto& element : expression.get_elements()) {
+        dump(*element, nested_indent);
+    }
+}
+
+void ExpressionDumper::visit_identifier(const IdentifierExpression& expression)
+{
+    const Token& identifier = expression.get_identifier();
+    std::cout << indent << token_type_name(identifier.type) << ": "
+              << identifier.content << std::endl;
+}
+
+void ExpressionDumper::visit_literal(const LiteralExpression& expression)
+{
+    const Token& value = expression.get_value();
+    std::cout << indent << token_type_name(value.type) << ": " << value.content
+              << std::endl;
+}
+
+void ExpressionDumper::visit_prefix(const PrefixExpression& expression)
+{
+    std::cout << indent << "UNARY: " << expression.get_operator().content
+              << std::endl;
+}
+
+void ExpressionDumper::dump(
+    const Expression& expression,
+    std::string nested_indent)
+{
+    std::swap(indent, nested_indent);
+    (*this)(expression);
+    std::swap(indent, nested_indent);
+}
+
+} // namespace language::ast

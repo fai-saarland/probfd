@@ -1,29 +1,34 @@
-#include "language/ast/abstract_syntax_tree.h"
+#include "language/ast/expression_decorator.h"
 
 #include "language/ast/declaration.h"
-#include "language/ast/decorated_abstract_syntax_tree.h"
+#include "language/ast/decorated_expressions.h"
+#include "language/ast/expression_visitor.h"
+#include "language/ast/expressions.h"
 
 #include "language/parser/lexical_analyzer.h"
 #include "language/parser/syntax_analyzer.h"
 
 #include "language/plugins/plugin.h"
+#include "language/plugins/raw_registry.h"
 #include "language/plugins/registry.h"
 #include "language/plugins/types.h"
 
+#include "language/context.h"
+#include "language/token.h"
 #include "language/token_stream.h"
 
 #include <cassert>
 #include <deque>
-#include <iostream>
+#include <list>
 #include <ranges>
+#include <string>
 #include <unordered_map>
+#include <utility>
 #include <vector>
 
 using namespace std;
 
 namespace language::ast {
-
-struct VariableDefinition;
 
 namespace {
 struct TypedDefinition {
@@ -53,7 +58,6 @@ public:
         return nullptr;
     }
 };
-} // namespace
 
 class DecorateContext : public Context {
     const plugins::Registry registry;
@@ -103,8 +107,71 @@ public:
     }
 };
 
+struct TypedDecoratedExpressionPtr {
+    std::unique_ptr<DecoratedExpression> expression;
+    const plugins::Type* type;
+};
+
+/*
+  Decorates an expression and returns the decorated expression together with
+  its type.
+*/
+class ExpressionDecorator
+    : public ReturningExpressionVisitor<
+          ExpressionDecorator,
+          TypedDecoratedExpressionPtr> {
+    using CollectedArguments =
+        std::unordered_map<std::string, FunctionArgument>;
+
+    DecorateContext& context;
+
+public:
+    explicit ExpressionDecorator(DecorateContext& context);
+
+    TypedDecoratedExpressionPtr visit_let(const LetExpression& expression);
+
+    TypedDecoratedExpressionPtr
+    visit_function_call(const FunctionCallExpression& expression);
+
+    TypedDecoratedExpressionPtr visit_list(const ListExpression& expression);
+
+    TypedDecoratedExpressionPtr
+    visit_identifier(const IdentifierExpression& expression) const;
+
+    TypedDecoratedExpressionPtr
+    visit_literal(const LiteralExpression& expression) const;
+
+    TypedDecoratedExpressionPtr
+    visit_prefix(const PrefixExpression& expression);
+
+private:
+    std::unique_ptr<DecoratedExpression> decorate_and_convert(
+        const Expression& expression,
+        const plugins::Type& target_type);
+
+    bool collect_argument(
+        const Expression& arg,
+        const plugins::ArgumentInfo& arg_info,
+        CollectedArguments& arguments,
+        bool is_default);
+
+    void collect_keyword_arguments(
+        const FunctionCallExpression& expression,
+        const vector<plugins::ArgumentInfo>& argument_infos,
+        CollectedArguments& arguments);
+
+    void collect_positional_arguments(
+        const FunctionCallExpression& expression,
+        const vector<plugins::ArgumentInfo>& argument_infos,
+        CollectedArguments& arguments);
+
+    void collect_default_values(
+        const vector<plugins::ArgumentInfo>& argument_infos,
+        CollectedArguments& arguments);
+};
+
 template <typename T, typename K>
-static vector<T> get_keys(const unordered_map<T, K>& map)
+vector<T> get_keys(const unordered_map<T, K>& map)
 {
     vector<T> keys;
     keys.reserve(map.size());
@@ -114,33 +181,40 @@ static vector<T> get_keys(const unordered_map<T, K>& map)
     return keys;
 }
 
-static std::unique_ptr<Expression>
+std::unique_ptr<Expression>
 parse_expression(const string& definition, DecorateContext&)
 {
     TokenStream tokens = parser::split_tokens(definition);
     return parser::parse(tokens);
 }
 
-std::unique_ptr<DecoratedExpression>
-Expression::decorate(const plugins::RawRegistry& raw_registry) const
+const plugins::Type*
+get_common_element_type(const std::vector<const plugins::Type*>& types)
 {
-    DecorateContext context(raw_registry);
-    TraceBlock block(context, "Start semantic analysis");
-    return decorate(context).expression;
+    const plugins::Type* common_element_type = nullptr;
+    for (const plugins::Type* element_type : types) {
+        if (!common_element_type ||
+            (!element_type->can_convert_into(*common_element_type) &&
+             common_element_type->can_convert_into(*element_type))) {
+            common_element_type = element_type;
+        } else if (!element_type->can_convert_into(*common_element_type)) {
+            return nullptr;
+        }
+    }
+    return common_element_type;
 }
+} // namespace
 
-LetExpression::LetExpression(
-    std::vector<std::pair<std::string, std::unique_ptr<Expression>>>
-        variable_definitions,
-    std::unique_ptr<Expression> nested_value)
-    : variable_definitions(std::move(variable_definitions))
-    , nested_value(std::move(nested_value))
+ExpressionDecorator::ExpressionDecorator(DecorateContext& context)
+    : context(context)
 {
 }
 
 TypedDecoratedExpressionPtr
-LetExpression::decorate(DecorateContext& context) const
+ExpressionDecorator::visit_let(const LetExpression& expression)
 {
+    const auto& variable_definitions = expression.get_variable_definitions();
+
     TraceBlock _(
         context,
         "Checking Let: {:n}",
@@ -153,10 +227,10 @@ LetExpression::decorate(DecorateContext& context) const
     for (const auto& [variable_name, variable_definition] :
          variable_definitions) {
         TraceBlock _(context, "Check variable definition");
-        auto [expression, type] = variable_definition->decorate(context);
+        auto [decorated_expression, type] = (*this)(*variable_definition);
         auto& definition = decorated_variable_definitions.emplace_back(
             variable_name,
-            std::move(expression));
+            std::move(decorated_expression));
 
         context.add_variable(variable_name, *type, definition);
     }
@@ -165,7 +239,7 @@ LetExpression::decorate(DecorateContext& context) const
 
     {
         TraceBlock _(context, "Check nested expression.");
-        decorated_nested_value = nested_value->decorate(context);
+        decorated_nested_value = (*this)(expression.get_nested_value());
     }
 
     context.leave_scope();
@@ -176,38 +250,11 @@ LetExpression::decorate(DecorateContext& context) const
             .type = decorated_nested_value.type};
 }
 
-void LetExpression::dump(string indent) const
-{
-    cout << indent << "LET:";
-
-    indent = "| " + indent;
-
-    for (const auto& [variable_name, variable_definition] :
-         variable_definitions) {
-        cout << variable_name << " = " << endl;
-        variable_definition->dump(indent);
-    }
-
-    cout << indent << "IN:" << endl;
-    nested_value->dump("| " + indent);
-}
-
-FunctionCallExpression::FunctionCallExpression(
-    std::unique_ptr<Expression> callee,
-    vector<std::unique_ptr<Expression>>&& positional_arguments,
-    unordered_map<string, std::unique_ptr<Expression>>&& keyword_arguments)
-    : callee(std::move(callee))
-    , positional_arguments(std::move(positional_arguments))
-    , keyword_arguments(std::move(keyword_arguments))
-{
-}
-
-static std::unique_ptr<DecoratedExpression> decorate_and_convert(
+std::unique_ptr<DecoratedExpression> ExpressionDecorator::decorate_and_convert(
     const Expression& expression,
-    const plugins::Type& target_type,
-    DecorateContext& context)
+    const plugins::Type& target_type)
 {
-    auto [decorated_expression, type] = expression.decorate(context);
+    auto [decorated_expression, type] = (*this)(expression);
 
     if (*type != target_type) {
         TraceBlock block(context, "Adding casting expression");
@@ -227,11 +274,10 @@ static std::unique_ptr<DecoratedExpression> decorate_and_convert(
     return std::move(decorated_expression);
 }
 
-static bool collect_argument(
+bool ExpressionDecorator::collect_argument(
     const Expression& arg,
     const plugins::ArgumentInfo& arg_info,
-    DecorateContext& context,
-    std::unordered_map<std::string, FunctionArgument>& arguments,
+    CollectedArguments& arguments,
     bool is_default)
 {
     string key = arg_info.key;
@@ -240,7 +286,7 @@ static bool collect_argument(
     }
 
     std::unique_ptr<DecoratedExpression> decorated_arg =
-        decorate_and_convert(arg, arg_info.type, context);
+        decorate_and_convert(arg, arg_info.type);
 
     arguments.emplace(
         std::piecewise_construct,
@@ -250,10 +296,10 @@ static bool collect_argument(
     return true;
 }
 
-void FunctionCallExpression::collect_keyword_arguments(
+void ExpressionDecorator::collect_keyword_arguments(
+    const FunctionCallExpression& expression,
     const vector<plugins::ArgumentInfo>& argument_infos,
-    DecorateContext& context,
-    CollectedArguments& arguments) const
+    CollectedArguments& arguments)
 {
     unordered_map<string, plugins::ArgumentInfo> argument_infos_by_key;
     for (const plugins::ArgumentInfo& arg_info : argument_infos) {
@@ -261,7 +307,7 @@ void FunctionCallExpression::collect_keyword_arguments(
         argument_infos_by_key.insert({arg_info.key, arg_info});
     }
 
-    for (const auto& [key, arg] : keyword_arguments) {
+    for (const auto& [key, arg] : expression.get_keyword_arguments()) {
         TraceBlock block(context, "Checking the keyword argument '{}'.", key);
         if (!argument_infos_by_key.contains(key)) {
             vector<string> valid_keys = get_keys<string>(argument_infos_by_key);
@@ -273,8 +319,7 @@ void FunctionCallExpression::collect_keyword_arguments(
                 valid_keys);
         }
         const plugins::ArgumentInfo& arg_info = argument_infos_by_key.at(key);
-        const bool success =
-            collect_argument(*arg, arg_info, context, arguments, false);
+        const bool success = collect_argument(*arg, arg_info, arguments, false);
         if (!success) {
             throw ContextError(
                 "Multiple keyword definitions using the same key '{}'."
@@ -286,11 +331,14 @@ void FunctionCallExpression::collect_keyword_arguments(
 }
 
 /* This function has to be called *AFTER* collect_keyword_arguments. */
-void FunctionCallExpression::collect_positional_arguments(
+void ExpressionDecorator::collect_positional_arguments(
+    const FunctionCallExpression& expression,
     const vector<plugins::ArgumentInfo>& argument_infos,
-    DecorateContext& context,
-    CollectedArguments& arguments) const
+    CollectedArguments& arguments)
 {
+    const auto& positional_arguments = expression.get_positional_arguments();
+    const auto& keyword_arguments = expression.get_keyword_arguments();
+
     // Check if too many arguments are specified for the plugin
     const std::size_t num_pos_args = positional_arguments.size();
     const std::size_t num_kwargs = keyword_arguments.size();
@@ -322,7 +370,7 @@ void FunctionCallExpression::collect_positional_arguments(
     }
 
     for (std::size_t i = 0; i < num_pos_args; ++i) {
-        Expression& arg = *positional_arguments[i];
+        const Expression& arg = *positional_arguments[i];
         const plugins::ArgumentInfo& arg_info = argument_infos[i];
         TraceBlock block(
             context,
@@ -330,8 +378,7 @@ void FunctionCallExpression::collect_positional_arguments(
             i + 1,
             arg_info.key);
 
-        const bool success =
-            collect_argument(arg, arg_info, context, arguments, false);
+        const bool success = collect_argument(arg, arg_info, arguments, false);
 
         if (!success) {
             context.error(
@@ -344,10 +391,9 @@ void FunctionCallExpression::collect_positional_arguments(
 }
 
 /* This function has to be called *AFTER* collect_positional_arguments. */
-static void collect_default_values(
+void ExpressionDecorator::collect_default_values(
     const vector<plugins::ArgumentInfo>& argument_infos,
-    DecorateContext& context,
-    std::unordered_map<std::string, FunctionArgument>& arguments)
+    CollectedArguments& arguments)
 {
     for (const plugins::ArgumentInfo& arg_info : argument_infos) {
         const string& key = arg_info.key;
@@ -364,7 +410,7 @@ static void collect_default_values(
                     arg = parse_expression(arg_info.default_value, context);
                 }
                 const bool success =
-                    collect_argument(*arg, arg_info, context, arguments, true);
+                    collect_argument(*arg, arg_info, arguments, true);
                 if (!success) {
                     context.error(
                         "Default argument for '{}' set although "
@@ -378,19 +424,19 @@ static void collect_default_values(
     }
 }
 
-TypedDecoratedExpressionPtr
-FunctionCallExpression::decorate(DecorateContext& context) const
+TypedDecoratedExpressionPtr ExpressionDecorator::visit_function_call(
+    const FunctionCallExpression& expression)
 {
     TraceBlock block(context, "Checking Function Call");
 
-    const IdentifierExpression* expression =
-        dynamic_cast<IdentifierExpression*>(callee.get());
+    const auto* callee =
+        dynamic_cast<const IdentifierExpression*>(&expression.get_callee());
 
-    if (!expression) {
+    if (!callee) {
         context.error("Callee is not a variable!");
     }
 
-    const std::string& name = expression->get_identifier().content;
+    const std::string& name = callee->get_identifier().content;
 
     const plugins::Registry& registry = context.get_registry();
     if (!registry.has_feature(name)) {
@@ -402,9 +448,9 @@ FunctionCallExpression::decorate(DecorateContext& context) const
         feature->get_arguments();
 
     CollectedArguments arguments_by_key;
-    collect_keyword_arguments(argument_infos, context, arguments_by_key);
-    collect_positional_arguments(argument_infos, context, arguments_by_key);
-    collect_default_values(argument_infos, context, arguments_by_key);
+    collect_keyword_arguments(expression, argument_infos, arguments_by_key);
+    collect_positional_arguments(expression, argument_infos, arguments_by_key);
+    collect_default_values(argument_infos, arguments_by_key);
 
     vector<std::pair<std::string, FunctionArgument>> arguments;
     arguments.reserve(arguments_by_key.size());
@@ -419,46 +465,11 @@ FunctionCallExpression::decorate(DecorateContext& context) const
             .type = &feature->get_type()};
 }
 
-void FunctionCallExpression::dump(string indent) const
-{
-    cout << indent << "FUNC:" << endl;
-    callee->dump("| " + indent);
-    indent = "| " + indent;
-    cout << indent << "POSITIONAL ARGS:" << endl;
-    for (const std::unique_ptr<Expression>& expression : positional_arguments) {
-        expression->dump("| " + indent);
-    }
-    cout << indent << "KEYWORD ARGS:" << endl;
-    for (const auto& [fst, snd] : keyword_arguments) {
-        cout << indent << fst << " = " << endl;
-        snd->dump("| " + indent);
-    }
-}
-
-ListExpression::ListExpression(vector<std::unique_ptr<Expression>>&& elements)
-    : elements(std::move(elements))
-{
-}
-
-static const plugins::Type*
-get_common_element_type(const std::vector<const plugins::Type*>& types)
-{
-    const plugins::Type* common_element_type = nullptr;
-    for (const plugins::Type* element_type : types) {
-        if (!common_element_type ||
-            (!element_type->can_convert_into(*common_element_type) &&
-             common_element_type->can_convert_into(*element_type))) {
-            common_element_type = element_type;
-        } else if (!element_type->can_convert_into(*common_element_type)) {
-            return nullptr;
-        }
-    }
-    return common_element_type;
-}
-
 TypedDecoratedExpressionPtr
-ListExpression::decorate(DecorateContext& context) const
+ExpressionDecorator::visit_list(const ListExpression& expression)
 {
+    const auto& elements = expression.get_elements();
+
     TraceBlock block(context, "Checking list");
     vector<std::unique_ptr<DecoratedExpression>> decorated_elements;
     vector<const plugins::Type*> types;
@@ -471,8 +482,8 @@ ListExpression::decorate(DecorateContext& context) const
 
     for (size_t i = 0; i < elements.size(); i++) {
         TraceBlock _(context, "Checking {}. element", i);
-        auto [expression, type] = elements[i]->decorate(context);
-        decorated_elements.push_back(std::move(expression));
+        auto [decorated_expression, type] = (*this)(*elements[i]);
+        decorated_elements.push_back(std::move(decorated_expression));
         types.push_back(type);
     }
 
@@ -509,28 +520,11 @@ ListExpression::decorate(DecorateContext& context) const
                 *common_element_type)};
 }
 
-void ListExpression::dump(string indent) const
+TypedDecoratedExpressionPtr ExpressionDecorator::visit_identifier(
+    const IdentifierExpression& expression) const
 {
-    cout << indent << "LIST:" << endl;
-    indent = "| " + indent;
-    for (const std::unique_ptr<Expression>& expression : elements) {
-        expression->dump(indent);
-    }
-}
+    const Token& identifier = expression.get_identifier();
 
-IdentifierExpression::IdentifierExpression(Token identifier)
-    : identifier(std::move(identifier))
-{
-}
-
-const Token& IdentifierExpression::get_identifier() const
-{
-    return identifier;
-}
-
-TypedDecoratedExpressionPtr
-IdentifierExpression::decorate(DecorateContext& context) const
-{
     TraceBlock block(context, "Checking Identifier: {}", identifier.content);
     if (const auto* td = context.get_typed_definition(identifier.content)) {
         if (identifier.type != TokenType::IDENTIFIER) {
@@ -549,20 +543,11 @@ IdentifierExpression::decorate(DecorateContext& context) const
             .type = &plugins::TypeRegistry::SYMBOL_TYPE};
 }
 
-void IdentifierExpression::dump(std::string indent) const
-{
-    cout << indent << token_type_name(identifier.type) << ": "
-         << identifier.content << endl;
-}
-
-LiteralExpression::LiteralExpression(Token value)
-    : value(std::move(value))
-{
-}
-
 TypedDecoratedExpressionPtr
-LiteralExpression::decorate(DecorateContext& context) const
+ExpressionDecorator::visit_literal(const LiteralExpression& expression) const
 {
+    const Token& value = expression.get_value();
+
     TraceBlock block(context, "Checking Literal: {}", value.content);
 
     switch (value.type) {
@@ -594,29 +579,17 @@ LiteralExpression::decorate(DecorateContext& context) const
     }
 }
 
-void LiteralExpression::dump(string indent) const
-{
-    cout << indent << token_type_name(value.type) << ": " << value.content
-         << endl;
-}
-
-PrefixExpression::PrefixExpression(
-    Token expr_operator,
-    std::unique_ptr<Expression> operand)
-    : expr_operator(std::move(expr_operator))
-    , operand(std::move(operand))
-{
-}
-
 TypedDecoratedExpressionPtr
-PrefixExpression::decorate(DecorateContext& context) const
+ExpressionDecorator::visit_prefix(const PrefixExpression& expression)
 {
+    const Token& expr_operator = expression.get_operator();
+
     TraceBlock block(
         context,
         "Checking Prefix Expression: {}",
         expr_operator.content);
 
-    auto [expression, type] = operand->decorate(context);
+    auto [decorated_expression, type] = (*this)(expression.get_operand());
 
     switch (expr_operator.type) {
     case TokenType::PLUS:
@@ -629,7 +602,7 @@ PrefixExpression::decorate(DecorateContext& context) const
 
         return {.expression = std::make_unique<DecoratedUnaryExpression>(
                     expr_operator,
-                    std::move(expression)),
+                    std::move(decorated_expression)),
                 .type = &plugins::TypeRegistry::instance()->get_type<int>()};
     default:
         throw ContextError(
@@ -638,9 +611,12 @@ PrefixExpression::decorate(DecorateContext& context) const
     }
 }
 
-void PrefixExpression::dump(string indent) const
+std::unique_ptr<DecoratedExpression>
+decorate(const Expression& expression, const plugins::RawRegistry& raw_registry)
 {
-    cout << indent << "UNARY: " << expr_operator.content << endl;
+    DecorateContext context(raw_registry);
+    TraceBlock block(context, "Start semantic analysis");
+    return ExpressionDecorator(context)(expression).expression;
 }
 
-} // namespace language::parser
+} // namespace language::ast

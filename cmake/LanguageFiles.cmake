@@ -27,9 +27,12 @@ create_library(
     NAME parser
     HELP "Option parsing"
     SOURCES
-    language/ast/abstract_syntax_tree
     language/ast/declaration
-    language/ast/decorated_abstract_syntax_tree
+    language/ast/decorated_expressions
+    language/ast/expression_decorator
+    language/ast/expression_dumper
+    language/ast/expression_visitor
+    language/ast/expressions
     language/parser/lexical_analyzer
     language/parser/syntax_analyzer
     language/token

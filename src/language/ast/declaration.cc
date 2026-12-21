@@ -1,6 +1,6 @@
 #include "language/ast/declaration.h"
 
-#include "language/ast/decorated_abstract_syntax_tree.h"
+#include "language/ast/decorated_expressions.h"
 
 #include <functional>
 
@@ -63,4 +63,4 @@ void swap(VariableDefinition& lhs, VariableDefinition& rhs) noexcept
     }
 }
 
-} // namespace language::parser
+} // namespace language::ast

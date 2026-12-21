@@ -1,10 +1,7 @@
-#ifndef LANGUAGE_AST_ABSTRACT_SYNTAX_TREE_H
-#define LANGUAGE_AST_ABSTRACT_SYNTAX_TREE_H
+#ifndef LANGUAGE_AST_EXPRESSIONS_H
+#define LANGUAGE_AST_EXPRESSIONS_H
 
-#include "language/ast/decorated_abstract_syntax_tree.h"
 #include "language/ast/expression.h"
-
-#include "language/plugins/raw_registry.h"
 
 #include "language/token.h"
 
@@ -12,10 +9,6 @@
 #include <string>
 #include <unordered_map>
 #include <vector>
-
-namespace language::plugins {
-struct ArgumentInfo;
-} // namespace language::plugins
 
 namespace language::ast {
 
@@ -30,10 +23,15 @@ public:
             variable_definitions,
         std::unique_ptr<Expression> nested_value);
 
-    TypedDecoratedExpressionPtr
-    decorate(DecorateContext& context) const override;
+    const std::vector<std::pair<std::string, std::unique_ptr<Expression>>>&
+    get_variable_definitions() const;
 
-    void dump(std::string indent) const override;
+    const Expression& get_nested_value() const;
+
+private:
+    void do_accept(ExpressionVisitor& visitor, void* result) const override;
+
+    void do_accept(VoidExpressionVisitor& visitor) const override;
 };
 
 class FunctionCallExpression : public Expression {
@@ -42,9 +40,6 @@ class FunctionCallExpression : public Expression {
     std::unordered_map<std::string, std::unique_ptr<Expression>>
         keyword_arguments;
 
-    using CollectedArguments =
-        std::unordered_map<std::string, FunctionArgument>;
-
 public:
     FunctionCallExpression(
         std::unique_ptr<Expression> callee,
@@ -52,21 +47,18 @@ public:
         std::unordered_map<std::string, std::unique_ptr<Expression>>&&
             keyword_arguments);
 
-    TypedDecoratedExpressionPtr
-    decorate(DecorateContext& context) const override;
+    const Expression& get_callee() const;
 
-    void dump(std::string indent) const override;
+    const std::vector<std::unique_ptr<Expression>>&
+    get_positional_arguments() const;
+
+    const std::unordered_map<std::string, std::unique_ptr<Expression>>&
+    get_keyword_arguments() const;
 
 private:
-    void collect_keyword_arguments(
-        const std::vector<plugins::ArgumentInfo>& argument_infos,
-        DecorateContext& context,
-        CollectedArguments& arguments) const;
+    void do_accept(ExpressionVisitor& visitor, void* result) const override;
 
-    void collect_positional_arguments(
-        const std::vector<plugins::ArgumentInfo>& argument_infos,
-        DecorateContext& context,
-        CollectedArguments& arguments) const;
+    void do_accept(VoidExpressionVisitor& visitor) const override;
 };
 
 class ListExpression : public Expression {
@@ -76,10 +68,12 @@ public:
     explicit ListExpression(
         std::vector<std::unique_ptr<Expression>>&& elements);
 
-    TypedDecoratedExpressionPtr
-    decorate(DecorateContext& context) const override;
+    const std::vector<std::unique_ptr<Expression>>& get_elements() const;
 
-    void dump(std::string indent) const override;
+private:
+    void do_accept(ExpressionVisitor& visitor, void* result) const override;
+
+    void do_accept(VoidExpressionVisitor& visitor) const override;
 };
 
 class IdentifierExpression : public Expression {
@@ -90,10 +84,10 @@ public:
 
     const Token& get_identifier() const;
 
-    TypedDecoratedExpressionPtr
-    decorate(DecorateContext& context) const override;
+private:
+    void do_accept(ExpressionVisitor& visitor, void* result) const override;
 
-    void dump(std::string indent) const override;
+    void do_accept(VoidExpressionVisitor& visitor) const override;
 };
 
 class LiteralExpression : public Expression {
@@ -102,10 +96,12 @@ class LiteralExpression : public Expression {
 public:
     explicit LiteralExpression(Token value);
 
-    TypedDecoratedExpressionPtr
-    decorate(DecorateContext& context) const override;
+    const Token& get_value() const;
 
-    void dump(std::string indent) const override;
+private:
+    void do_accept(ExpressionVisitor& visitor, void* result) const override;
+
+    void do_accept(VoidExpressionVisitor& visitor) const override;
 };
 
 class PrefixExpression : public Expression {
@@ -117,11 +113,15 @@ public:
         Token expr_operator,
         std::unique_ptr<Expression> operand);
 
-    TypedDecoratedExpressionPtr
-    decorate(DecorateContext& context) const override;
+    const Token& get_operator() const;
 
-    void dump(std::string indent) const override;
+    const Expression& get_operand() const;
+
+private:
+    void do_accept(ExpressionVisitor& visitor, void* result) const override;
+
+    void do_accept(VoidExpressionVisitor& visitor) const override;
 };
 
-} // namespace language::parser
+} // namespace language::ast
 #endif

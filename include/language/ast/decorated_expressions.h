@@ -1,5 +1,5 @@
-#ifndef LANGUAGE_AST_DECORATED_ABSTRACT_SYNTAX_TREE_H
-#define LANGUAGE_AST_DECORATED_ABSTRACT_SYNTAX_TREE_H
+#ifndef LANGUAGE_AST_DECORATED_EXPRESSIONS_H
+#define LANGUAGE_AST_DECORATED_EXPRESSIONS_H
 
 #include "language/ast/decorated_expression.h"
 
@@ -222,5 +222,5 @@ public:
     DecoratedExpression* compress() override;
 };
 
-} // namespace language::parser
+} // namespace language::ast
 #endif

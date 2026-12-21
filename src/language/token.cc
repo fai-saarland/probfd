@@ -43,4 +43,4 @@ ostream& operator<<(ostream& out, const Token& token)
     return out;
 }
 
-} // namespace language::parser
+} // namespace language

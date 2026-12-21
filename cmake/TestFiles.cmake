@@ -23,6 +23,18 @@ create_library(
 )
 
 create_library(
+    NAME lexer_tests
+    HELP "Enables lexer tests"
+    SOURCES
+        tests/lexer_tests
+    DEPENDS
+        GTest::gtest
+        parser
+        plugins
+    TARGET probfd_tests
+)
+
+create_library(
     NAME test_utils
     SOURCES
         tests/tasks/blocksworld

@@ -1,4 +1,4 @@
-#include "language/ast/decorated_abstract_syntax_tree.h"
+#include "language/ast/decorated_expressions.h"
 
 #include "language/ast/declaration.h"
 
@@ -729,4 +729,4 @@ void DecoratedConvertExpression::print(
     value->print(out, indent, print_default_args);
 }
 
-} // namespace language::parser
+} // namespace language::ast
