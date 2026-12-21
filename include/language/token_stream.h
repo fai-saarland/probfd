@@ -35,6 +35,6 @@ public:
     std::string str(int from, int to) const;
 };
 
-} // namespace language::parser
+} // namespace language
 
 #endif

@@ -123,5 +123,5 @@ public:
     void dump(std::string indent) const override;
 };
 
-} // namespace language::parser
+} // namespace language::ast
 #endif

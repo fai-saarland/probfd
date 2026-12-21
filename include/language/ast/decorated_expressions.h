@@ -222,5 +222,5 @@ public:
     DecoratedExpression* compress() override;
 };
 
-} // namespace language::parser
+} // namespace language::ast
 #endif

@@ -9,7 +9,7 @@
 namespace language::ast {
 class ConstructContext;
 struct VariableDefinition;
-} // namespace language::parser
+} // namespace language::ast
 
 namespace language::ast {
 
@@ -44,5 +44,5 @@ public:
 std::unique_ptr<DecoratedExpression>
 compress(std::unique_ptr<DecoratedExpression> expr);
 
-} // namespace language::parser
+} // namespace language::ast
 #endif

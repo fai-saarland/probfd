@@ -643,4 +643,4 @@ void PrefixExpression::dump(string indent) const
     cout << indent << "UNARY: " << expr_operator.content << endl;
 }
 
-} // namespace language::parser
+} // namespace language::ast

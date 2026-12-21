@@ -63,4 +63,4 @@ void swap(VariableDefinition& lhs, VariableDefinition& rhs) noexcept
     }
 }
 
-} // namespace language::parser
+} // namespace language::ast

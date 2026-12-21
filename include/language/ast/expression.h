@@ -35,5 +35,5 @@ public:
     virtual void dump(std::string indent) const = 0;
 };
 
-} // namespace language::parser
+} // namespace language::ast
 #endif

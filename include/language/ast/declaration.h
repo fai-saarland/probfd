@@ -9,7 +9,7 @@
 namespace language::ast {
 class DecoratedExpression;
 class DecoratedLocalIdentifierExpression;
-} // namespace language::parser
+} // namespace language::ast
 
 namespace language::ast {
 
@@ -37,5 +37,5 @@ struct VariableDefinition : public Declaration {
     friend void swap(VariableDefinition& lhs, VariableDefinition& rhs) noexcept;
 };
 
-} // namespace language::parser
+} // namespace language::ast
 #endif
