@@ -37,135 +37,60 @@ using SharedPlanningTask = std::tuple<
     std::shared_ptr<GoalFactList>,
     std::shared_ptr<InitialStateValues>>;
 
-inline const VariableSpace& get_variables(const PlanningTaskTuple& task)
-{
-    return get<VariableSpace&>(task);
-}
+const VariableSpace& get_variables(const PlanningTaskTuple& task);
 
-inline VariableSpace& get_variables(PlanningTaskTuple& task)
-{
-    return get<VariableSpace&>(task);
-}
+VariableSpace& get_variables(PlanningTaskTuple& task);
 
-inline const VariableSpace& get_variables(const UniquePlanningTask& task)
-{
-    return *get_unique<VariableSpace>(task);
-}
+const VariableSpace& get_variables(const UniquePlanningTask& task);
 
-inline const VariableSpace& get_variables(const SharedPlanningTask& task)
-{
-    return *get_shared<VariableSpace>(task);
-}
+const VariableSpace& get_variables(const SharedPlanningTask& task);
 
-inline const std::shared_ptr<VariableSpace>&
-get_shared_variables(const SharedPlanningTask& task)
-{
-    return get_shared<VariableSpace>(task);
-}
+const std::shared_ptr<VariableSpace>&
+get_shared_variables(const SharedPlanningTask& task);
 
-inline const AxiomSpace& get_axioms(const PlanningTaskTuple& task)
-{
-    return get<AxiomSpace&>(task);
-}
+const AxiomSpace& get_axioms(const PlanningTaskTuple& task);
 
-inline AxiomSpace& get_axioms(PlanningTaskTuple& task)
-{
-    return get<AxiomSpace&>(task);
-}
+AxiomSpace& get_axioms(PlanningTaskTuple& task);
 
-inline const AxiomSpace& get_axioms(const UniquePlanningTask& task)
-{
-    return *get_unique<AxiomSpace>(task);
-}
+const AxiomSpace& get_axioms(const UniquePlanningTask& task);
 
-inline const AxiomSpace& get_axioms(const SharedPlanningTask& task)
-{
-    return *get_shared<AxiomSpace>(task);
-}
+const AxiomSpace& get_axioms(const SharedPlanningTask& task);
 
-inline const std::shared_ptr<AxiomSpace>&
-get_shared_axioms(const SharedPlanningTask& task)
-{
-    return get_shared<AxiomSpace>(task);
-}
+const std::shared_ptr<AxiomSpace>&
+get_shared_axioms(const SharedPlanningTask& task);
 
-inline const OperatorSpace& get_operators(const PlanningTaskTuple& task)
-{
-    return get<OperatorSpace&>(task);
-}
+const OperatorSpace& get_operators(const PlanningTaskTuple& task);
 
-inline OperatorSpace& get_operators(PlanningTaskTuple& task)
-{
-    return get<OperatorSpace&>(task);
-}
+OperatorSpace& get_operators(PlanningTaskTuple& task);
 
-inline const OperatorSpace& get_operators(const UniquePlanningTask& task)
-{
-    return *get_unique<OperatorSpace>(task);
-}
+const OperatorSpace& get_operators(const UniquePlanningTask& task);
 
-inline const OperatorSpace& get_operators(const SharedPlanningTask& task)
-{
-    return *get_shared<OperatorSpace>(task);
-}
+const OperatorSpace& get_operators(const SharedPlanningTask& task);
 
-inline const std::shared_ptr<OperatorSpace>&
-get_shared_operators(const SharedPlanningTask& task)
-{
-    return get_shared<OperatorSpace>(task);
-}
+const std::shared_ptr<OperatorSpace>&
+get_shared_operators(const SharedPlanningTask& task);
 
-inline const InitialStateValues& get_init(const PlanningTaskTuple& task)
-{
-    return get<InitialStateValues&>(task);
-}
+const InitialStateValues& get_init(const PlanningTaskTuple& task);
 
-inline InitialStateValues& get_init(PlanningTaskTuple& task)
-{
-    return get<InitialStateValues&>(task);
-}
+InitialStateValues& get_init(PlanningTaskTuple& task);
 
-inline const InitialStateValues& get_init(const UniquePlanningTask& task)
-{
-    return *get_unique<InitialStateValues>(task);
-}
+const InitialStateValues& get_init(const UniquePlanningTask& task);
 
-inline const InitialStateValues& get_init(const SharedPlanningTask& task)
-{
-    return *get_shared<InitialStateValues>(task);
-}
+const InitialStateValues& get_init(const SharedPlanningTask& task);
 
-inline const std::shared_ptr<InitialStateValues>&
-get_shared_init(const SharedPlanningTask& task)
-{
-    return get_shared<InitialStateValues>(task);
-}
+const std::shared_ptr<InitialStateValues>&
+get_shared_init(const SharedPlanningTask& task);
 
-inline const GoalFactList& get_goal(const PlanningTaskTuple& task)
-{
-    return get<GoalFactList&>(task);
-}
+const GoalFactList& get_goal(const PlanningTaskTuple& task);
 
-inline GoalFactList& get_goal(PlanningTaskTuple& task)
-{
-    return get<GoalFactList&>(task);
-}
+GoalFactList& get_goal(PlanningTaskTuple& task);
 
-inline const GoalFactList& get_goal(const UniquePlanningTask& task)
-{
-    return *get_unique<GoalFactList>(task);
-}
+const GoalFactList& get_goal(const UniquePlanningTask& task);
 
-inline const GoalFactList& get_goal(const SharedPlanningTask& task)
-{
-    return *get_shared<GoalFactList>(task);
-}
+const GoalFactList& get_goal(const SharedPlanningTask& task);
 
-inline const std::shared_ptr<GoalFactList>&
-get_shared_goal(const SharedPlanningTask& task)
-{
-    return get_shared<GoalFactList>(task);
-}
+const std::shared_ptr<GoalFactList>&
+get_shared_goal(const SharedPlanningTask& task);
 
 } // namespace downward
 
