@@ -5,7 +5,6 @@
 
 #include "language/token.h"
 
-#include <any>
 #include <list>
 #include <memory>
 #include <string>
@@ -34,7 +33,7 @@ public:
     void
     prune_unused_definitions(std::vector<VariableDefinition>& defs) override;
 
-    std::any construct(ConstructContext& context) const override;
+    void emit(bytecode::Emitter& emitter) const override;
 
     void print(std::ostream& out, std::size_t indent, bool print_default_args)
         const override;
@@ -68,7 +67,7 @@ public:
         const std::shared_ptr<const plugins::Feature>& feature,
         std::vector<std::pair<std::string, FunctionArgument>>&& arguments);
 
-    std::any construct(ConstructContext& context) const override;
+    void emit(bytecode::Emitter& emitter) const override;
 
     void print(std::ostream& out, std::size_t indent, bool print_default_args)
         const override;
@@ -85,7 +84,7 @@ public:
     explicit DecoratedListExpression(
         std::vector<std::unique_ptr<DecoratedExpression>>&& elements);
 
-    std::any construct(ConstructContext& context) const override;
+    void emit(bytecode::Emitter& emitter) const override;
 
     void print(std::ostream& out, std::size_t indent, bool print_default_args)
         const override;
@@ -110,7 +109,7 @@ public:
         Token token,
         std::unique_ptr<DecoratedExpression> operand);
 
-    std::any construct(ConstructContext& context) const override;
+    void emit(bytecode::Emitter& emitter) const override;
 
     void print(std::ostream& out, std::size_t indent, bool print_default_args)
         const override;
@@ -131,7 +130,7 @@ public:
     explicit DecoratedLocalIdentifierExpression(
         VariableDefinition& declaration);
 
-    std::any construct(ConstructContext& context) const override;
+    void emit(bytecode::Emitter& emitter) const override;
 
     void print(std::ostream& out, std::size_t indent, bool print_default_args)
         const override;
@@ -147,7 +146,7 @@ class DecoratedBoolLiteralExpression : public DecoratedExpression {
 public:
     explicit DecoratedBoolLiteralExpression(bool value);
 
-    std::any construct(ConstructContext& context) const override;
+    void emit(bytecode::Emitter& emitter) const override;
 
     void print(std::ostream& out, std::size_t indent, bool print_default_args)
         const override;
@@ -159,7 +158,7 @@ class DecoratedStringLiteralExpression : public DecoratedExpression {
 public:
     explicit DecoratedStringLiteralExpression(std::string value);
 
-    std::any construct(ConstructContext& context) const override;
+    void emit(bytecode::Emitter& emitter) const override;
 
     void print(std::ostream& out, std::size_t indent, bool print_default_args)
         const override;
@@ -171,7 +170,7 @@ class DecoratedIntLiteralExpression : public DecoratedExpression {
 public:
     explicit DecoratedIntLiteralExpression(std::string value);
 
-    std::any construct(ConstructContext& context) const override;
+    void emit(bytecode::Emitter& emitter) const override;
 
     void print(std::ostream& out, std::size_t indent, bool print_default_args)
         const override;
@@ -183,7 +182,7 @@ class DecoratedFloatLiteralExpression : public DecoratedExpression {
 public:
     explicit DecoratedFloatLiteralExpression(std::string value);
 
-    std::any construct(ConstructContext& context) const override;
+    void emit(bytecode::Emitter& emitter) const override;
 
     void print(std::ostream& out, std::size_t indent, bool print_default_args)
         const override;
@@ -195,7 +194,7 @@ class DecoratedSymbolExpression : public DecoratedExpression {
 public:
     explicit DecoratedSymbolExpression(std::string value);
 
-    std::any construct(ConstructContext& context) const override;
+    void emit(bytecode::Emitter& emitter) const override;
 
     void print(std::ostream& out, std::size_t indent, bool print_default_args)
         const override;
@@ -212,7 +211,7 @@ public:
         const plugins::Type& from_type,
         const plugins::Type& to_type);
 
-    std::any construct(ConstructContext& context) const override;
+    void emit(bytecode::Emitter& emitter) const override;
 
     void print(std::ostream& out, std::size_t indent, bool print_default_args)
         const override;

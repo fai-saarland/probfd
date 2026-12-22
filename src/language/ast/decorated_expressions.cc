@@ -2,14 +2,14 @@
 
 #include "language/ast/declaration.h"
 
+#include "language/bytecode/emitter.h"
+
 #include "language/context.h"
 
-#include "language/plugins/options.h"
 #include "language/plugins/plugin.h"
 #include "language/plugins/types.h"
 
 #include <algorithm>
-#include <any>
 #include <cassert>
 #include <functional>
 #include <iostream>
@@ -75,50 +75,11 @@ bool is_product_within_limits(
 
 namespace language::ast {
 
-class ConstructContext : public Context {
-    std::vector<std::any> variables;
-
-public:
-    void push_variable(std::any value);
-    void pop_variable();
-
-    std::any get_variable(std::size_t index) const;
-
-    std::size_t get_stack_offset() const;
-};
-
-void ConstructContext::push_variable(std::any value)
-{
-    variables.emplace_back(std::move(value));
-}
-
-void ConstructContext::pop_variable()
-{
-    variables.pop_back();
-}
-
-std::any ConstructContext::get_variable(std::size_t index) const
-{
-    return variables[index];
-}
-
-std::size_t ConstructContext::get_stack_offset() const
-{
-    return variables.size();
-}
-
 std::vector<VariableDefinition> DecoratedExpression::prune_unused_definitions()
 {
     std::vector<VariableDefinition> defs;
     prune_unused_definitions(defs);
     return defs;
-}
-
-std::any DecoratedExpression::construct() const
-{
-    ConstructContext context;
-    TraceBlock _(context, "Constructing parsed object");
-    return construct(context);
 }
 
 std::unique_ptr<DecoratedExpression>
@@ -205,30 +166,27 @@ DecoratedExpression* DecoratedLetExpression::compress()
     return this;
 }
 
-std::any DecoratedLetExpression::construct(ConstructContext& context) const
+void DecoratedLetExpression::emit(bytecode::Emitter& emitter) const
 {
-    TraceBlock _(context, "Constructing let-expression");
+    TraceBlock _(emitter, "Constructing let-expression");
     for (const auto& declaration : decorated_variable_definitions) {
         TraceBlock _(
-            context,
+            emitter,
             "Constructing variable '{}'",
             declaration.identifier);
-        declaration.stack_index = context.get_stack_offset();
-        context.push_variable(
-            declaration.variable_expression->construct(context));
+        declaration.variable_expression->emit(emitter);
+        emitter.emit_store_local(declaration);
     }
 
-    std::any result;
     {
-        TraceBlock _(context, "Constructing nested value");
-        result = nested_value->construct(context);
+        TraceBlock _(emitter, "Constructing nested value");
+        nested_value->emit(emitter);
     }
 
-    for (std::size_t i = 0; i != decorated_variable_definitions.size(); ++i) {
-        context.pop_variable();
+    for (const auto& declaration :
+         std::views::reverse(decorated_variable_definitions)) {
+        emitter.emit_clear_local(declaration);
     }
-
-    return result;
 }
 
 void DecoratedLetExpression::print(
@@ -288,37 +246,24 @@ DecoratedExpression* DecoratedFunctionCallExpression::compress()
     return this;
 }
 
-std::any
-DecoratedFunctionCallExpression::construct(ConstructContext& context) const
+void DecoratedFunctionCallExpression::emit(bytecode::Emitter& emitter) const
 {
-    TraceBlock _(context, "Constructing feature '{}'", feature->get_key());
+    TraceBlock _(emitter, "Constructing feature '{}'", feature->get_key());
 
     const std::vector<plugins::ArgumentInfo>& argument_infos =
         feature->get_arguments();
-    std::vector<std::any> values(argument_infos.size());
+    std::vector<std::size_t> argument_positions;
+    argument_positions.reserve(arguments.size());
     for (const auto& [key, arg] : arguments) {
-        TraceBlock _(context, "Constructing argument '{}'", key);
+        TraceBlock _(emitter, "Constructing argument '{}'", key);
         const auto it =
             std::ranges::find(argument_infos, key, &plugins::ArgumentInfo::key);
         assert(it != argument_infos.end());
-        values[it - argument_infos.begin()] =
-            arg.get_value().construct(context);
+        argument_positions.push_back(it - argument_infos.begin());
+        arg.get_value().emit(emitter);
     }
-    const plugins::Options opts(argument_infos, std::move(values));
 
-    /*
-      The constructors of the constructed objects report invalid arguments by
-      throwing an exception. Report it here, within the trace block, so that
-      the error message shows the trace to this feature. Errors from nested
-      features already carry their trace.
-    */
-    try {
-        return feature->construct(opts);
-    } catch (const ContextError&) {
-        throw;
-    } catch (const std::exception& e) {
-        context.error("{}", e.what());
-    }
+    emitter.emit_call(feature, std::move(argument_positions));
 }
 
 void DecoratedFunctionCallExpression::print(
@@ -380,17 +325,16 @@ DecoratedExpression* DecoratedListExpression::compress()
     return this;
 }
 
-std::any DecoratedListExpression::construct(ConstructContext& context) const
+void DecoratedListExpression::emit(bytecode::Emitter& emitter) const
 {
-    TraceBlock _(context, "Constructing list");
-    vector<std::any> result;
+    TraceBlock _(emitter, "Constructing list");
     int i = 0;
     for (const std::unique_ptr<DecoratedExpression>& element : elements) {
-        TraceBlock _(context, "Constructing element {}", i);
-        result.push_back(element->construct(context));
+        TraceBlock _(emitter, "Constructing element {}", i);
+        element->emit(emitter);
         ++i;
     }
-    return result;
+    emitter.emit_make_list(elements.size());
 }
 
 void DecoratedListExpression::print(
@@ -437,14 +381,16 @@ DecoratedExpression* DecoratedUnaryExpression::compress()
     return this;
 }
 
-std::any DecoratedUnaryExpression::construct(ConstructContext& context) const
+void DecoratedUnaryExpression::emit(bytecode::Emitter& emitter) const
 {
-    std::any operand_value = operand->construct(context);
+    operand->emit(emitter);
 
     switch (token.type) {
-    case TokenType::PLUS: return std::any_cast<int>(operand_value);
-    case TokenType::MINUS: return -std::any_cast<int>(operand_value);
-    default: context.error("Unknown unary expression operand: {}", token);
+    case TokenType::PLUS:
+        // The operand is an int, which the unary plus leaves unchanged.
+        break;
+    case TokenType::MINUS: emitter.emit_negate(); break;
+    default: emitter.error("Unknown unary expression operand: {}", token);
     }
 }
 
@@ -478,11 +424,10 @@ DecoratedExpression* DecoratedLocalIdentifierExpression::compress()
     return this;
 }
 
-std::any
-DecoratedLocalIdentifierExpression::construct(ConstructContext& context) const
+void DecoratedLocalIdentifierExpression::emit(bytecode::Emitter& emitter) const
 {
-    TraceBlock _(context, "Looking up variable '{}'", declaration->identifier);
-    return context.get_variable(declaration->stack_index);
+    TraceBlock _(emitter, "Looking up variable '{}'", declaration->identifier);
+    emitter.emit_load_local(*declaration);
 }
 
 void DecoratedLocalIdentifierExpression::print(
@@ -502,11 +447,10 @@ DecoratedBoolLiteralExpression::DecoratedBoolLiteralExpression(bool value)
 {
 }
 
-std::any
-DecoratedBoolLiteralExpression::construct(ConstructContext& context) const
+void DecoratedBoolLiteralExpression::emit(bytecode::Emitter& emitter) const
 {
-    TraceBlock _(context, "Constructing bool value from '{}'", value);
-    return value;
+    TraceBlock _(emitter, "Constructing bool value from '{}'", value);
+    emitter.emit_constant(value);
 }
 
 void DecoratedBoolLiteralExpression::print(
@@ -523,12 +467,11 @@ DecoratedStringLiteralExpression::DecoratedStringLiteralExpression(string value)
 {
 }
 
-std::any
-DecoratedStringLiteralExpression::construct(ConstructContext& context) const
+void DecoratedStringLiteralExpression::emit(bytecode::Emitter& emitter) const
 {
-    TraceBlock _(context, "Constructing string value from '{}'", value);
+    TraceBlock _(emitter, "Constructing string value from '{}'", value);
     if (!(value.starts_with('"') && value.ends_with('"'))) {
-        context.error(
+        emitter.error(
             "String literal value is not enclosed in quotation marks"
             " (this should have been caught before constructing this "
             "Expression).");
@@ -556,7 +499,7 @@ DecoratedStringLiteralExpression::construct(ConstructContext& context) const
             result += c;
         }
     }
-    return result;
+    emitter.emit_constant(std::move(result));
 }
 
 void DecoratedStringLiteralExpression::print(
@@ -572,12 +515,11 @@ DecoratedIntLiteralExpression::DecoratedIntLiteralExpression(string value)
 {
 }
 
-std::any
-DecoratedIntLiteralExpression::construct(ConstructContext& context) const
+void DecoratedIntLiteralExpression::emit(bytecode::Emitter& emitter) const
 {
-    TraceBlock _(context, "Constructing int value from '{}'", value);
+    TraceBlock _(emitter, "Constructing int value from '{}'", value);
     if (value.empty()) {
-        context.error(
+        emitter.error(
             "Empty value in int constant '{}'"
             " (this should have been caught before constructing this "
             "Expression).",
@@ -585,7 +527,8 @@ DecoratedIntLiteralExpression::construct(ConstructContext& context) const
     }
 
     if (value == "infinity") {
-        return numeric_limits<int>::max();
+        emitter.emit_constant(numeric_limits<int>::max());
+        return;
     }
 
     char suffix = value.back();
@@ -600,7 +543,7 @@ DecoratedIntLiteralExpression::construct(ConstructContext& context) const
         } else if (suffix == 'g' || suffix == 'G') {
             factor = 1'000'000'000;
         } else {
-            context.error(
+            emitter.error(
                 "Invalid suffix in int constant '{}'"
                 " (this should have been caught before constructing this "
                 "Expression).",
@@ -613,7 +556,7 @@ DecoratedIntLiteralExpression::construct(ConstructContext& context) const
     int x;
     stream >> noskipws >> x;
     if (stream.fail() || !stream.eof()) {
-        context.error(
+        emitter.error(
             "Could not parse int constant '{}'"
             " (this should have been caught before constructing this "
             "Expression).",
@@ -624,11 +567,11 @@ DecoratedIntLiteralExpression::construct(ConstructContext& context) const
     // Reserve highest value for "infinity".
     constexpr int max_int = numeric_limits<int>::max() - 1;
     if (!is_product_within_limits(x, factor, min_int, max_int)) {
-        context.error(
+        emitter.error(
             "Absolute value of integer constant too large: '{}'",
             value);
     }
-    return x * factor;
+    emitter.emit_constant(x * factor);
 }
 
 void DecoratedIntLiteralExpression::print(
@@ -645,25 +588,25 @@ DecoratedFloatLiteralExpression::DecoratedFloatLiteralExpression(string value)
 {
 }
 
-std::any
-DecoratedFloatLiteralExpression::construct(ConstructContext& context) const
+void DecoratedFloatLiteralExpression::emit(bytecode::Emitter& emitter) const
 {
-    TraceBlock _(context, "Constructing float value from '{}'", value);
+    TraceBlock _(emitter, "Constructing float value from '{}'", value);
     if (value == "infinity") {
-        return numeric_limits<double>::infinity();
+        emitter.emit_constant(numeric_limits<double>::infinity());
+        return;
     }
 
     istringstream stream(value);
     double x;
     stream >> noskipws >> x;
     if (stream.fail() || !stream.eof()) {
-        context.error(
+        emitter.error(
             "Could not parse double constant '{}"
             " (this should have been caught before constructing this "
             "Expression).",
             value);
     }
-    return x;
+    emitter.emit_constant(x);
 }
 
 void DecoratedFloatLiteralExpression::print(
@@ -680,9 +623,9 @@ DecoratedSymbolExpression::DecoratedSymbolExpression(string value)
 {
 }
 
-std::any DecoratedSymbolExpression::construct(ConstructContext&) const
+void DecoratedSymbolExpression::emit(bytecode::Emitter& emitter) const
 {
-    return std::any(value);
+    emitter.emit_constant(value);
 }
 
 void DecoratedSymbolExpression::print(
@@ -718,29 +661,24 @@ DecoratedExpression* DecoratedConvertExpression::compress()
     return this;
 }
 
-std::any DecoratedConvertExpression::construct(ConstructContext& context) const
+void DecoratedConvertExpression::emit(bytecode::Emitter& emitter) const
 {
-    TraceBlock _(context, "Constructing value that requires conversion");
-    std::any constructed_value;
+    TraceBlock _(emitter, "Constructing value that requires conversion");
     {
         TraceBlock _(
-            context,
+            emitter,
             "Constructing value of type '{}'",
             from_type.name());
-        constructed_value = value->construct(context);
+        value->emit(emitter);
     }
-    std::any converted_value;
     {
         TraceBlock _(
-            context,
+            emitter,
             "Converting constructed value from '{}' to '{}'",
             from_type.name(),
             to_type.name());
-
-        converted_value =
-            plugins::convert(constructed_value, from_type, to_type, context);
+        emitter.emit_convert(from_type, to_type);
     }
-    return converted_value;
 }
 
 void DecoratedConvertExpression::print(

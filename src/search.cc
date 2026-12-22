@@ -7,6 +7,10 @@
 #include "language/ast/expression_decorator.h"
 #include "language/ast/expressions.h"
 
+#include "language/bytecode/emitter.h"
+#include "language/bytecode/program.h"
+#include "language/bytecode/virtual_machine.h"
+
 #include "language/parser/lexical_analyzer.h"
 #include "language/parser/syntax_analyzer.h"
 
@@ -108,7 +112,9 @@ construct_solver(const DecoratedExpression& decorated)
     decorated.print(std::cout, 4, false);
     std::println(std::cout);
 
-    std::any constructed = decorated.construct();
+    const language::bytecode::Program program =
+        language::bytecode::compile(decorated);
+    std::any constructed = language::bytecode::execute(program);
 
     try {
         return std::any_cast<shared_ptr<TaskSolverFactory>>(constructed);

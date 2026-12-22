@@ -33,6 +33,9 @@ create_library(
     language/ast/expression_dumper
     language/ast/expression_visitor
     language/ast/expressions
+    language/bytecode/emitter
+    language/bytecode/program
+    language/bytecode/virtual_machine
     language/parser/lexical_analyzer
     language/parser/syntax_analyzer
     language/token
