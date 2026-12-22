@@ -6,6 +6,7 @@
 
 #include "language/context.h"
 
+#include "language/plugins/function_value.h"
 #include "language/plugins/plugin.h"
 #include "language/plugins/types.h"
 
@@ -298,6 +299,104 @@ void DecoratedFunctionCallExpression::print(
     }
 
     std::print(out, ")");
+}
+
+DecoratedIndirectFunctionCallExpression::
+    DecoratedIndirectFunctionCallExpression(
+        std::unique_ptr<DecoratedExpression> callee,
+        vector<std::unique_ptr<DecoratedExpression>>&& arguments)
+    : callee(std::move(callee))
+    , arguments(std::move(arguments))
+{
+}
+
+void DecoratedIndirectFunctionCallExpression::remove_variable_usages()
+{
+    callee->remove_variable_usages();
+    for (const auto& argument : arguments) {
+        argument->remove_variable_usages();
+    }
+}
+
+DecoratedExpression* DecoratedIndirectFunctionCallExpression::compress()
+{
+    if (auto* p = callee->compress(); p != callee.get()) {
+        callee.reset(p);
+    }
+
+    for (auto& argument : arguments) {
+        if (auto* p = argument->compress(); p != argument.get()) {
+            argument.reset(p);
+        }
+    }
+
+    return this;
+}
+
+void DecoratedIndirectFunctionCallExpression::emit(
+    bytecode::Emitter& emitter) const
+{
+    TraceBlock _(emitter, "Calling function value");
+
+    {
+        TraceBlock _(emitter, "Constructing callee");
+        callee->emit(emitter);
+    }
+
+    for (std::size_t i = 0; i != arguments.size(); ++i) {
+        TraceBlock _(emitter, "Constructing argument {}", i + 1);
+        arguments[i]->emit(emitter);
+    }
+
+    emitter.emit_call_indirect(arguments.size());
+}
+
+void DecoratedIndirectFunctionCallExpression::print(
+    std::ostream& out,
+    std::size_t indent,
+    bool print_default_args) const
+{
+    callee->print(out, indent, print_default_args);
+    std::print(out, "(");
+
+    if (!arguments.empty()) {
+        arguments.front()->print(out, 0, print_default_args);
+
+        for (const auto& argument : arguments | std::views::drop(1)) {
+            std::print(out, ", ");
+            argument->print(out, 0, print_default_args);
+        }
+    }
+
+    std::print(out, ")");
+}
+
+DecoratedFeatureExpression::DecoratedFeatureExpression(
+    std::shared_ptr<const plugins::Feature> feature)
+    : feature(std::move(feature))
+{
+}
+
+void DecoratedFeatureExpression::emit(bytecode::Emitter& emitter) const
+{
+    TraceBlock _(
+        emitter,
+        "Constructing function value '{}'",
+        feature->get_key());
+    emitter.emit_constant(
+        plugins::FunctionValue{feature->get_vm_function(), feature->get_key()});
+}
+
+void DecoratedFeatureExpression::print(
+    std::ostream& out,
+    std::size_t indent,
+    bool) const
+{
+    std::print(
+        out,
+        "{:>{}}",
+        feature->get_key(),
+        indent + feature->get_key().size());
 }
 
 DecoratedListExpression::DecoratedListExpression(

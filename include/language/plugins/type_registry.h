@@ -53,6 +53,12 @@ class TypeRegistry {
         SemanticHash,
         SemanticEqual>
         registered_list_types;
+    std::unordered_map<
+        const Type*,
+        std::unique_ptr<FunctionType>,
+        SemanticHash,
+        SemanticEqual>
+        registered_function_types;
 
 public:
     static BasicType NO_TYPE;
@@ -76,6 +82,10 @@ public:
 
     const ListType& create_list_type(const Type& element_type);
 
+    const FunctionType& create_function_type(
+        std::vector<const Type*> parameter_types,
+        const Type& result_type);
+
     /*
       Returns the type of the C++ type T. The only supported arithmetic types
       are bool, int and double, and NO_TYPE is returned for the others. All
@@ -84,6 +94,9 @@ public:
     */
     template <typename T>
     const Type& get_type();
+
+    // The registered type of the C++ type, or NO_TYPE if there is none.
+    const Type& find_type(std::type_index type) const;
 
     static TypeRegistry* instance()
     {
@@ -94,8 +107,6 @@ public:
 private:
     template <typename T>
     void insert_basic_type();
-
-    const Type& find_type(std::type_index type) const;
 
     Type& get_or_create_enum_type(std::type_index type);
 

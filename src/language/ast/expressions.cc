@@ -43,18 +43,11 @@ void LetExpression::do_accept(VoidExpressionVisitor& visitor) const
 }
 
 FunctionCallExpression::FunctionCallExpression(
-    std::unique_ptr<Expression> callee,
     vector<std::unique_ptr<Expression>>&& positional_arguments,
     unordered_map<string, std::unique_ptr<Expression>>&& keyword_arguments)
-    : callee(std::move(callee))
-    , positional_arguments(std::move(positional_arguments))
+    : positional_arguments(std::move(positional_arguments))
     , keyword_arguments(std::move(keyword_arguments))
 {
-}
-
-const Expression& FunctionCallExpression::get_callee() const
-{
-    return *callee;
 }
 
 const std::vector<std::unique_ptr<Expression>>&
@@ -69,15 +62,62 @@ FunctionCallExpression::get_keyword_arguments() const
     return keyword_arguments;
 }
 
-void FunctionCallExpression::do_accept(ExpressionVisitor& visitor, void* result)
-    const
+DirectFunctionCallExpression::DirectFunctionCallExpression(
+    Token callee,
+    vector<std::unique_ptr<Expression>>&& positional_arguments,
+    unordered_map<string, std::unique_ptr<Expression>>&& keyword_arguments)
+    : FunctionCallExpression(
+          std::move(positional_arguments),
+          std::move(keyword_arguments))
+    , callee(std::move(callee))
+{
+}
+
+const Token& DirectFunctionCallExpression::get_callee() const
+{
+    return callee;
+}
+
+void DirectFunctionCallExpression::do_accept(
+    ExpressionVisitor& visitor,
+    void* result) const
 {
     visitor.visit(*this, result);
 }
 
-void FunctionCallExpression::do_accept(VoidExpressionVisitor& visitor) const
+void DirectFunctionCallExpression::do_accept(
+    VoidExpressionVisitor& visitor) const
 {
-    visitor.visit_function_call(*this);
+    visitor.visit_direct_function_call(*this);
+}
+
+IndirectFunctionCallExpression::IndirectFunctionCallExpression(
+    std::unique_ptr<Expression> callee,
+    vector<std::unique_ptr<Expression>>&& positional_arguments,
+    unordered_map<string, std::unique_ptr<Expression>>&& keyword_arguments)
+    : FunctionCallExpression(
+          std::move(positional_arguments),
+          std::move(keyword_arguments))
+    , callee(std::move(callee))
+{
+}
+
+const Expression& IndirectFunctionCallExpression::get_callee() const
+{
+    return *callee;
+}
+
+void IndirectFunctionCallExpression::do_accept(
+    ExpressionVisitor& visitor,
+    void* result) const
+{
+    visitor.visit(*this, result);
+}
+
+void IndirectFunctionCallExpression::do_accept(
+    VoidExpressionVisitor& visitor) const
+{
+    visitor.visit_indirect_function_call(*this);
 }
 
 ListExpression::ListExpression(vector<std::unique_ptr<Expression>>&& elements)

@@ -4,12 +4,15 @@
 #include "language/plugins/plugin.h"
 #include "language/plugins/registry.h"
 
+#include <algorithm>
 #include <chrono>
 #include <cstdlib>
+#include <format>
 #include <memory>
 #include <ranges>
 #include <regex>
 #include <sstream>
+#include <string_view>
 #include <typeindex>
 
 #if __has_include(<cxxabi.h>)
@@ -64,6 +67,11 @@ bool Type::is_enum_type() const
 }
 
 bool Type::is_symbol_type() const
+{
+    return false;
+}
+
+bool Type::is_function_type() const
 {
     return false;
 }
@@ -272,11 +280,9 @@ string EnumType::name() const
 
 size_t EnumType::get_hash() const
 {
-    size_t hash_value = 0;
-    for (const string& value : values) {
-        hash_value ^= hash<string>()(value);
-    }
-    return hash_value;
+    // The values are defined after the type is created, so they must not
+    // change the hash.
+    return hash<type_index>()(typeid(EnumType)) ^ hash<type_index>()(type);
 }
 
 bool SymbolType::operator==(const Type& other) const
@@ -302,6 +308,59 @@ string SymbolType::name() const
 size_t SymbolType::get_hash() const
 {
     return hash<type_index>()(typeid(SymbolType));
+}
+
+FunctionType::FunctionType(
+    vector<const Type*> parameter_types,
+    const Type& result_type)
+    : parameter_types(std::move(parameter_types))
+    , result_type(result_type)
+{
+}
+
+bool FunctionType::operator==(const Type& other) const
+{
+    const auto other_ptr = dynamic_cast<const FunctionType*>(&other);
+    return other_ptr != nullptr && result_type == other_ptr->result_type &&
+           ranges::equal(
+               parameter_types,
+               other_ptr->parameter_types,
+               [](const Type* t1, const Type* t2) { return *t1 == *t2; });
+}
+
+bool FunctionType::is_function_type() const
+{
+    return true;
+}
+
+string FunctionType::name() const
+{
+    return std::format(
+        "({:s}) -> {}",
+        parameter_types | views::transform([](const Type* type) {
+            return type->name();
+        }) | views::join_with(string_view(", ")),
+        result_type.name());
+}
+
+size_t FunctionType::get_hash() const
+{
+    size_t hash_value =
+        hash<type_index>()(typeid(FunctionType)) ^ result_type.get_hash();
+    for (const Type* type : parameter_types) {
+        hash_value = hash_value * 31 + type->get_hash();
+    }
+    return hash_value;
+}
+
+const vector<const Type*>& FunctionType::get_parameter_types() const
+{
+    return parameter_types;
+}
+
+const Type& FunctionType::get_result_type() const
+{
+    return result_type;
 }
 
 std::any convert(

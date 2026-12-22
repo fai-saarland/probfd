@@ -275,7 +275,17 @@ std::unique_ptr<Expression> function_call_parselet(
 
     tokens.pop(context, TokenType::CLOSING_PARENTHESIS);
 
-    return std::make_unique<FunctionCallExpression>(
+    // A call of an identifier is a direct call, see
+    // DirectFunctionCallExpression.
+    if (const auto* identifier =
+            dynamic_cast<const IdentifierExpression*>(left.get())) {
+        return std::make_unique<DirectFunctionCallExpression>(
+            identifier->get_identifier(),
+            std::move(positional_arguments),
+            std::move(keyword_arguments));
+    }
+
+    return std::make_unique<IndirectFunctionCallExpression>(
         std::move(left),
         std::move(positional_arguments),
         std::move(keyword_arguments));

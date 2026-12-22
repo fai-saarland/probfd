@@ -3,8 +3,9 @@
 using namespace std;
 
 namespace language::plugins {
-Feature::Feature(const Type& type, const string& key)
+Feature::Feature(const Type& type, const string& key, VmFunction vm_function)
     : type(type)
+    , vm_function(vm_function)
     , key(key)
 {
 }
@@ -42,6 +43,11 @@ void Feature::document_note(
     bool long_text)
 {
     notes.emplace_back(name, note, long_text);
+}
+
+VmFunction Feature::get_vm_function() const
+{
+    return vm_function;
 }
 
 const Type& Feature::get_type() const

@@ -47,6 +47,18 @@ create_library(
 )
 
 create_library(
+    NAME function_call_tests
+    HELP "Enables function call tests"
+    SOURCES
+        tests/function_call_tests
+    DEPENDS
+        GTest::gtest
+        plugins
+        parser
+    TARGET probfd_tests
+)
+
+create_library(
     NAME function_feature_tests
     HELP "Enables function feature tests"
     SOURCES

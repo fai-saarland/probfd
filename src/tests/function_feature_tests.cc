@@ -161,6 +161,32 @@ TEST(FunctionFeatureTests, test_wrong_value_type_throws)
     EXPECT_THROW(feature.create_component(options), std::invalid_argument);
 }
 
+TEST(FunctionFeatureTests, test_vm_function_reads_arguments_in_order)
+{
+    EncodeFeature feature;
+    std::vector<std::any> values{std::any(1),
+                                 std::any(2),
+                                 std::any(3),
+                                 std::any(4)};
+
+    const std::any result = feature.get_vm_function()(values);
+
+    EXPECT_EQ(std::any_cast<int>(result), 1234);
+}
+
+TEST(FunctionFeatureTests, test_vm_function_reads_missing_optional_argument)
+{
+    EncodeFeature feature;
+    std::vector<std::any> values{std::any(1),
+                                 std::any(2),
+                                 std::any(),
+                                 std::any(4)};
+
+    const std::any result = feature.get_vm_function()(values);
+
+    EXPECT_EQ(std::any_cast<int>(result), 1294);
+}
+
 TEST(TypeRegistryTests, test_undocumented_types_are_feature_types)
 {
     TypeRegistry& registry = *TypeRegistry::instance();

@@ -79,6 +79,11 @@ void Emitter::emit_call(
     emit(OpCode::CALL, index);
 }
 
+void Emitter::emit_call_indirect(std::size_t num_arguments)
+{
+    emit(OpCode::CALL_INDIRECT, num_arguments);
+}
+
 Program Emitter::release_program()
 {
     assert(num_live_locals == 0);

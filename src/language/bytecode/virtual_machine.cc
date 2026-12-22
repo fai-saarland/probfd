@@ -4,13 +4,16 @@
 
 #include "language/context.h"
 
+#include "language/plugins/function_value.h"
 #include "language/plugins/options.h"
 #include "language/plugins/plugin.h"
 #include "language/plugins/types.h"
 
 #include <cassert>
 #include <exception>
+#include <format>
 #include <iterator>
+#include <span>
 #include <string>
 #include <utility>
 #include <vector>
@@ -100,6 +103,7 @@ private:
             break;
         case OpCode::CONVERT: convert(instruction, operand); break;
         case OpCode::CALL: call(instruction, operand); break;
+        case OpCode::CALL_INDIRECT: call_indirect(instruction, operand); break;
         }
     }
 
@@ -146,19 +150,58 @@ private:
 
         stack.erase(first, stack.end());
 
-        const plugins::Options opts(argument_infos, std::move(values));
+        construct(*call.feature, std::move(values), get_trace(instruction));
+    }
 
-        /*
-          The constructors of the constructed objects report invalid arguments
-          by throwing an exception. Report it with the trace of the call, so
-          that the error message shows the trace to this feature.
-        */
+    void call_indirect(std::size_t instruction, std::size_t num_arguments)
+    {
+        assert(stack.size() >= num_arguments + 1);
+        const auto first = std::prev(stack.end(), num_arguments);
+        const auto callee = std::prev(first);
+
+        const auto& function =
+            std::any_cast<const plugins::FunctionValue&>(*callee);
+
+        // The feature is only known now, so its block is added to the trace
+        // of the instruction.
+        std::vector<std::string> trace = get_trace(instruction);
+        trace.push_back(std::format("Constructing feature '{}'", function.key));
+
+        // The function moves the arguments out of the stack.
+        std::any result = report_errors(trace, [&] {
+            return function.function(std::span<std::any>(first, stack.end()));
+        });
+
+        stack.erase(callee, stack.end());
+        stack.push_back(std::move(result));
+    }
+
+    void construct(
+        const plugins::Feature& feature,
+        std::vector<std::any> values,
+        const std::vector<std::string>& trace)
+    {
+        const plugins::Options opts(feature.get_arguments(), std::move(values));
+        stack.push_back(
+            report_errors(trace, [&] { return feature.construct(opts); }));
+    }
+
+    /*
+      Returns the component that construct_component constructs. The
+      constructors of the components report invalid arguments by throwing an
+      exception. Report it with the trace of the call, so that the error
+      message shows the trace to the feature.
+    */
+    template <typename F>
+    std::any
+    report_errors(const std::vector<std::string>& trace, F construct_component)
+    {
         try {
-            stack.push_back(call.feature->construct(opts));
+            return construct_component();
         } catch (const ContextError&) {
             throw;
         } catch (const std::exception& e) {
-            context.set_trace(get_trace(instruction));
+            context.set_trace(trace);
             context.error("{}", e.what());
         }
     }

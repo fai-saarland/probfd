@@ -186,6 +186,28 @@ Features RawRegistry::collect_features(
     return features;
 }
 
+void RawRegistry::validate_enum_values(
+    const Features& features,
+    vector<string>& errors) const
+{
+    // A bare identifier names a feature or an enum value, so they must not
+    // have the same names.
+    for (const auto& information : enum_information) {
+        for (const string& value : information->get_enum_info() | views::keys) {
+            if (features.contains(value)) {
+                errors.push_back(
+                    std::format(
+                        "The value '{}' of the enum '{}' has the same name as "
+                        "a feature.",
+                        value,
+                        TypeRegistry::instance()
+                            ->find_type(information->get_type())
+                            .name()));
+            }
+        }
+    }
+}
+
 Registry RawRegistry::construct_registry() const
 {
     vector<string> errors;
@@ -194,6 +216,7 @@ Registry RawRegistry::construct_registry() const
     SubcategoryPlugins subcategory_plugins =
         collect_subcategory_plugins(errors);
     Features features = collect_features(subcategory_plugins, errors);
+    validate_enum_values(features, errors);
 
     if (!errors.empty()) {
         ranges::sort(errors);

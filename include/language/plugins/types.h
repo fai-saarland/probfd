@@ -32,6 +32,8 @@ public:
 
     virtual bool is_symbol_type() const;
 
+    virtual bool is_function_type() const;
+
     virtual bool can_convert_into(const Type& other) const;
 
     virtual std::string name() const = 0;
@@ -158,6 +160,34 @@ public:
     std::string name() const override;
 
     size_t get_hash() const override;
+};
+
+/*
+  The type of the function values, given by the types of the parameters and the
+  type of the result. As in C++, the names and the default values of the
+  parameters are not part of the type. A function type only converts into an
+  equal function type.
+*/
+class FunctionType : public Type {
+    std::vector<const Type*> parameter_types;
+    const Type& result_type;
+
+public:
+    FunctionType(
+        std::vector<const Type*> parameter_types,
+        const Type& result_type);
+
+    bool operator==(const Type& other) const override;
+
+    bool is_function_type() const override;
+
+    std::string name() const override;
+
+    size_t get_hash() const override;
+
+    const std::vector<const Type*>& get_parameter_types() const;
+
+    const Type& get_result_type() const;
 };
 
 extern std::any convert(

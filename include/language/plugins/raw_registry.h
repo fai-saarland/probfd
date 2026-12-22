@@ -43,6 +43,9 @@ class RawRegistry {
     Features collect_features(
         const SubcategoryPlugins& subcategory_plugins,
         std::vector<std::string>& errors) const;
+    void validate_enum_values(
+        const Features& features,
+        std::vector<std::string>& errors) const;
 
 public:
     template <std::derived_from<SubcategoryPlugin> T>

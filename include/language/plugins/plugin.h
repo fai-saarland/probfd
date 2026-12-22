@@ -2,6 +2,7 @@
 #define LANGUAGE_PLUGINS_PLUGIN_H
 
 #include "language/plugins/argument.h"
+#include "language/plugins/function_value.h"
 #include "language/plugins/options.h"
 #include "language/plugins/plugin_info.h"
 #include "language/plugins/type_registry.h"
@@ -10,10 +11,12 @@
 
 #include <any>
 #include <array>
+#include <cassert>
 #include <chrono>
 #include <cstddef>
 #include <format>
 #include <optional>
+#include <span>
 #include <string>
 #include <tuple>
 #include <type_traits>
@@ -26,6 +29,9 @@ class Feature {
     const Type& type;
     std::vector<ArgumentInfo> arguments;
 
+    // The function that constructs the feature from all of its arguments.
+    VmFunction vm_function;
+
     std::string key;
     std::string title;
     std::string synopsis;
@@ -35,7 +41,7 @@ class Feature {
     std::vector<NoteInfo> notes;
 
 public:
-    Feature(const Type& type, const std::string& key);
+    Feature(const Type& type, const std::string& key, VmFunction vm_function);
 
     virtual ~Feature() = default;
 
@@ -57,6 +63,8 @@ public:
         bool long_text = false);
 
     const Type& get_type() const;
+
+    VmFunction get_vm_function() const;
     std::string get_key() const;
     std::string get_title() const;
     std::string get_synopsis() const;
@@ -77,8 +85,11 @@ protected:
 template <typename ReturnType>
 class TypedFeature : public Feature {
 public:
-    explicit TypedFeature(const std::string& key)
-        : Feature(TypeRegistry::instance()->get_type<ReturnType>(), key)
+    TypedFeature(const std::string& key, VmFunction vm_function)
+        : Feature(
+              TypeRegistry::instance()->get_type<ReturnType>(),
+              key,
+              vm_function)
     {
     }
 
@@ -117,19 +128,49 @@ struct ParameterInfo {
 };
 
 /*
-  Reads a function parameter of type T from the options, starting at the given
-  argument index. A parameter of type T reads one argument. A parameter of
-  type std::optional<T> reads one optional argument and is std::nullopt if the
-  argument has no value. A parameter of type std::tuple<T...> reads its
-  elements from consecutive arguments.
+  The arguments of a VM function, read like the Options. An optional argument
+  without a value is an empty std::any. The values are moved out when read.
+*/
+class VmFunctionArguments {
+    std::span<std::any> values;
+
+public:
+    explicit VmFunctionArguments(std::span<std::any> values)
+        : values(values)
+    {
+    }
+
+    template <typename T>
+    T get(std::size_t index) const
+    {
+        std::any value = std::move(values[index]);
+        return OptionsAnyCaster<T>::cast(value);
+    }
+
+    template <typename T>
+    std::optional<T> get_optional(std::size_t index) const
+    {
+        if (!values[index].has_value()) return std::nullopt;
+        return get<T>(index);
+    }
+};
+
+/*
+  Reads a function parameter of type T from the arguments, which are Options or
+  VmFunctionArguments, starting at the given argument index. A parameter of
+  type T reads one argument. A parameter of type std::optional<T> reads one
+  optional argument and is std::nullopt if the argument has no value. A
+  parameter of type std::tuple<T...> reads its elements from consecutive
+  arguments.
 */
 template <typename T>
 struct ParameterReader {
     static constexpr std::size_t width = 1;
 
-    static T read(const Options& options, std::size_t index)
+    template <typename Arguments>
+    static T read(const Arguments& arguments, std::size_t index)
     {
-        return options.get<T>(index);
+        return arguments.template get<T>(index);
     }
 
     static void collect(std::vector<ParameterInfo>& infos)
@@ -145,9 +186,10 @@ template <typename T>
 struct ParameterReader<std::optional<T>> {
     static constexpr std::size_t width = 1;
 
-    static std::optional<T> read(const Options& options, std::size_t index)
+    template <typename Arguments>
+    static std::optional<T> read(const Arguments& arguments, std::size_t index)
     {
-        return options.get_optional<T>(index);
+        return arguments.template get_optional<T>(index);
     }
 
     static void collect(std::vector<ParameterInfo>& infos)
@@ -163,7 +205,8 @@ template <typename... T>
 struct ParameterReader<std::tuple<T...>> {
     static constexpr std::size_t width = (ParameterReader<T>::width + ... + 0);
 
-    static std::tuple<T...> read(const Options& options, std::size_t index)
+    template <typename Arguments>
+    static std::tuple<T...> read(const Arguments& arguments, std::size_t index)
     {
         static constexpr std::array<std::size_t, sizeof...(T)> offsets = [] {
             std::array<std::size_t, sizeof...(T)> result{};
@@ -179,7 +222,7 @@ struct ParameterReader<std::tuple<T...>> {
         // The braced initialization reads the arguments from left to right.
         return [&]<std::size_t... I>(std::index_sequence<I...>) {
             return std::tuple<T...>{
-                ParameterReader<T>::read(options, index + offsets[I])...};
+                ParameterReader<T>::read(arguments, index + offsets[I])...};
         }(std::index_sequence_for<T...>{});
     }
 
@@ -260,7 +303,7 @@ public:
     */
     template <detail::ArgumentDeclaration... D>
     explicit FunctionFeature(const std::string& key, D... declarations)
-        : TypedFeature<ReturnType>(key)
+        : TypedFeature<ReturnType>(key, &construct_from_arguments)
     {
         constexpr std::size_t declared =
             (detail::argument_declaration_width<D> + ... + 0);
@@ -292,6 +335,16 @@ public:
     ReturnType create_component(const Options& options) const final
     {
         return std::apply(F, Reader::read(options, 0));
+    }
+
+private:
+    static std::any construct_from_arguments(std::span<std::any> arguments)
+    {
+        assert(arguments.size() == Reader::width);
+        ReturnType component = std::apply(
+            F,
+            Reader::read(detail::VmFunctionArguments(arguments), 0));
+        return component;
     }
 };
 

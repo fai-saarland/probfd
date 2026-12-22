@@ -77,6 +77,46 @@ public:
     DecoratedExpression* compress() override;
 };
 
+/*
+  The call of a function value, whose arguments are given for all parameters
+  of its function type, in their order.
+*/
+class DecoratedIndirectFunctionCallExpression : public DecoratedExpression {
+    std::unique_ptr<DecoratedExpression> callee;
+    std::vector<std::unique_ptr<DecoratedExpression>> arguments;
+
+public:
+    DecoratedIndirectFunctionCallExpression(
+        std::unique_ptr<DecoratedExpression> callee,
+        std::vector<std::unique_ptr<DecoratedExpression>>&& arguments);
+
+    void emit(bytecode::Emitter& emitter) const override;
+
+    void print(std::ostream& out, std::size_t indent, bool print_default_args)
+        const override;
+
+    void remove_variable_usages() override;
+
+    DecoratedExpression* compress() override;
+};
+
+/*
+  The name of a feature used as a value, which is the function value that
+  constructs the feature.
+*/
+class DecoratedFeatureExpression : public DecoratedExpression {
+    std::shared_ptr<const plugins::Feature> feature;
+
+public:
+    explicit DecoratedFeatureExpression(
+        std::shared_ptr<const plugins::Feature> feature);
+
+    void emit(bytecode::Emitter& emitter) const override;
+
+    void print(std::ostream& out, std::size_t indent, bool print_default_args)
+        const override;
+};
+
 class DecoratedListExpression : public DecoratedExpression {
     std::vector<std::unique_ptr<DecoratedExpression>> elements;
 

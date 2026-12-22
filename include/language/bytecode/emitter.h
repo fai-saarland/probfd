@@ -58,6 +58,10 @@ public:
         std::shared_ptr<const plugins::Feature> feature,
         std::vector<std::size_t> argument_positions);
 
+    /// Emits the call of a function value, which is pushed before its
+    /// arguments.
+    void emit_call_indirect(std::size_t num_arguments);
+
     Program release_program();
 
 private:

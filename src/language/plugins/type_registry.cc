@@ -93,6 +93,22 @@ const ListType& TypeRegistry::create_list_type(const Type& element_type)
     return *registered_list_types[key];
 }
 
+const FunctionType& TypeRegistry::create_function_type(
+    vector<const Type*> parameter_types,
+    const Type& result_type)
+{
+    auto type =
+        std::make_unique<FunctionType>(std::move(parameter_types), result_type);
+    if (const auto it = registered_function_types.find(type.get());
+        it != registered_function_types.end()) {
+        return *it->second;
+    }
+
+    const FunctionType& type_ref = *type;
+    registered_function_types.emplace(&type_ref, std::move(type));
+    return type_ref;
+}
+
 const Type& TypeRegistry::find_type(type_index type) const
 {
     if (!registered_types.contains(type)) {

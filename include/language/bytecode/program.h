@@ -42,7 +42,11 @@ enum class OpCode : std::uint8_t {
     CONVERT,
     /// Pops the arguments of the call given by the operand, constructs the
     /// feature of the call from them, and pushes the result.
-    CALL
+    CALL,
+    /// Pops as many arguments as given by the operand and then the function
+    /// value that was pushed before them, calls the function value with the
+    /// arguments, and pushes the result.
+    CALL_INDIRECT
 };
 
 struct Instruction {

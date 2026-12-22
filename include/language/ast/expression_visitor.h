@@ -10,8 +10,9 @@
 #include <utility>
 
 namespace language::ast {
-class FunctionCallExpression;
+class DirectFunctionCallExpression;
 class IdentifierExpression;
+class IndirectFunctionCallExpression;
 class LetExpression;
 class ListExpression;
 class LiteralExpression;
@@ -40,7 +41,10 @@ public:
     virtual void visit(const LetExpression& expression, void* result) = 0;
 
     virtual void
-    visit(const FunctionCallExpression& expression, void* result) = 0;
+    visit(const DirectFunctionCallExpression& expression, void* result) = 0;
+
+    virtual void
+    visit(const IndirectFunctionCallExpression& expression, void* result) = 0;
 
     virtual void visit(const ListExpression& expression, void* result) = 0;
 
@@ -59,7 +63,8 @@ public:
   the functions
 
     R visit_let(const LetExpression&);
-    R visit_function_call(const FunctionCallExpression&);
+    R visit_direct_function_call(const DirectFunctionCallExpression&);
+    R visit_indirect_function_call(const IndirectFunctionCallExpression&);
     R visit_list(const ListExpression&);
     R visit_identifier(const IdentifierExpression&);
     R visit_literal(const LiteralExpression&);
@@ -118,9 +123,16 @@ private:
         store(result, derived().visit_let(expression));
     }
 
-    void visit(const FunctionCallExpression& expression, void* result) final
+    void
+    visit(const DirectFunctionCallExpression& expression, void* result) final
     {
-        store(result, derived().visit_function_call(expression));
+        store(result, derived().visit_direct_function_call(expression));
+    }
+
+    void
+    visit(const IndirectFunctionCallExpression& expression, void* result) final
+    {
+        store(result, derived().visit_indirect_function_call(expression));
     }
 
     void visit(const ListExpression& expression, void* result) final
@@ -161,8 +173,11 @@ public:
 
     virtual void visit_let(const LetExpression& expression) = 0;
 
-    virtual void
-    visit_function_call(const FunctionCallExpression& expression) = 0;
+    virtual void visit_direct_function_call(
+        const DirectFunctionCallExpression& expression) = 0;
+
+    virtual void visit_indirect_function_call(
+        const IndirectFunctionCallExpression& expression) = 0;
 
     virtual void visit_list(const ListExpression& expression) = 0;
 
