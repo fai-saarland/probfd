@@ -20,12 +20,12 @@ class FromFileMutexFactoryFeature
           make_shared_from_arg_tuples<FromFileMutexFactory, std::string>> {
 public:
     FromFileMutexFactoryFeature()
-        : FunctionFeature("mutexes_from_file")
+        : FunctionFeature(
+              "mutexes_from_file",
+              Argument("file", "The mutex file"))
     {
         document_title("Mutexes from a mutex file");
         document_synopsis("Produces pre-computed mutexes as read from a file.");
-
-        add_option<std::string>("file", "The mutex file");
     }
 };
 } // namespace

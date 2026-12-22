@@ -285,13 +285,13 @@ class MergeAndShrinkHeuristicFactoryFeature final
           create_merge_and_shrink_heuristic> {
 public:
     MergeAndShrinkHeuristicFactoryFeature()
-        : FunctionFeature("pa_merge_and_shrink")
+        : FunctionFeature(
+              "pa_merge_and_shrink",
+              get_merge_and_shrink_algorithm_arguments(),
+              downward::cli::utils::get_log_arguments())
     {
         document_title("Merge-and-shrink heuristic");
         document_synopsis("TODO add a description");
-
-        add_merge_and_shrink_algorithm_options_to_feature(*this);
-        downward::cli::utils::add_log_options_to_feature(*this);
     }
 };
 } // namespace

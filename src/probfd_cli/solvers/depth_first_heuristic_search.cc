@@ -167,18 +167,16 @@ class DFHSSolverFeature
 public:
     DFHSSolverFeature()
         : DFHSSolverFeature::FunctionFeature(
-              add_wrapper_algo_suffix<Bisimulation, Fret>("dfhs"))
+              add_wrapper_algo_suffix<Bisimulation, Fret>("dfhs"),
+              Argument("labeling", ""),
+              Argument("fwup", ""),
+              Argument("bwup", ""),
+              Argument("cutoff_inconsistent", ""),
+              Argument("cutoff_tip", ""),
+              get_base_solver_arguments_except_algorithm(),
+              get_mdp_hs_arguments<Bisimulation, Fret>())
     {
         this->document_title("Depth-first heuristic search family");
-
-        this->template add_option<bool>("labeling", "");
-        this->template add_option<bool>("fwup", "");
-        this->template add_option<BacktrackingUpdateType>("bwup", "");
-        this->template add_option<bool>("cutoff_inconsistent", "");
-        this->template add_option<bool>("cutoff_tip", "");
-
-        add_base_solver_options_except_algorithm_to_feature(*this);
-        add_mdp_hs_options_to_feature<Bisimulation, Fret>(*this);
     }
 };
 
@@ -206,12 +204,11 @@ class ILAOSolverFeature
 public:
     ILAOSolverFeature()
         : ILAOSolverFeature::FunctionFeature(
-              add_wrapper_algo_suffix<Bisimulation, Fret>("ilao"))
+              add_wrapper_algo_suffix<Bisimulation, Fret>("ilao"),
+              get_base_solver_arguments_except_algorithm(),
+              get_mdp_hs_arguments<Bisimulation, Fret>())
     {
         this->document_title("iLAO* variant of depth-first heuristic search");
-
-        add_base_solver_options_except_algorithm_to_feature(*this);
-        add_mdp_hs_options_to_feature<Bisimulation, Fret>(*this);
     }
 };
 
@@ -239,12 +236,11 @@ class LILAOSolverFeature
 public:
     LILAOSolverFeature()
         : LILAOSolverFeature::FunctionFeature(
-              add_wrapper_algo_suffix<Bisimulation, Fret>("lilao"))
+              add_wrapper_algo_suffix<Bisimulation, Fret>("lilao"),
+              get_base_solver_arguments_except_algorithm(),
+              get_mdp_hs_arguments<Bisimulation, Fret>())
     {
         this->document_title("Labelled variant of iLAO*");
-
-        add_base_solver_options_except_algorithm_to_feature(*this);
-        add_mdp_hs_options_to_feature<Bisimulation, Fret>(*this);
     }
 };
 
@@ -272,12 +268,11 @@ class HDPSolverFeature
 public:
     HDPSolverFeature()
         : HDPSolverFeature::FunctionFeature(
-              add_wrapper_algo_suffix<Bisimulation, Fret>("hdp"))
+              add_wrapper_algo_suffix<Bisimulation, Fret>("hdp"),
+              get_base_solver_arguments_except_algorithm(),
+              get_mdp_hs_arguments<Bisimulation, Fret>())
     {
         this->document_title("HDP variant of depth-first heuristic search");
-
-        add_base_solver_options_except_algorithm_to_feature(*this);
-        add_mdp_hs_options_to_feature<Bisimulation, Fret>(*this);
     }
 };
 } // namespace

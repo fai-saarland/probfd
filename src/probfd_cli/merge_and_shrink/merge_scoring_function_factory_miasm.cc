@@ -40,7 +40,30 @@ class MergeScoringFunctionMIASMFeature
           create_merge_scoring_function_miasm> {
 public:
     MergeScoringFunctionMIASMFeature()
-        : FunctionFeature("psf_miasm")
+        : FunctionFeature(
+              "psf_miasm",
+              Argument(
+                  "shrink_strategy",
+                  "We recommend setting this to match the shrink strategy "
+                  "configuration "
+                  "given to {{{merge_and_shrink}}}, see note below."),
+              get_transition_system_size_limit_arguments(),
+              Argument(
+                  "use_caching",
+                  "Cache scores for merge candidates. IMPORTANT! This only "
+                  "works "
+                  "under the assumption that the merge-and-shrink algorithm "
+                  "only "
+                  "uses exact label reduction and does not (non-exactly) "
+                  "shrink "
+                  "factors other than those being merged in the current "
+                  "iteration. "
+                  "In this setting, the MIASM score of a merge candidate is "
+                  "constant "
+                  "over merge-and-shrink iterations. If caching is enabled, "
+                  "only the "
+                  "scores for the new merge candidates need to be computed.",
+                  "true"))
     {
         document_title("MIASM");
         document_synopsis(
@@ -76,12 +99,6 @@ public:
         // TODO: use shrink strategy and limit options from
         // MergeAndShrinkHeuristic instead of having the identical options here
         // again.
-        add_option<shared_ptr<ShrinkStrategy>>(
-            "shrink_strategy",
-            "We recommend setting this to match the shrink strategy "
-            "configuration "
-            "given to {{{merge_and_shrink}}}, see note below.");
-        add_transition_system_size_limit_options_to_feature(*this);
 
         document_note(
             "Note",
@@ -112,17 +129,6 @@ public:
             "to "
             "use full pruning, i.e. {{{prune_unreachable_states=true}}} and {{{"
             "prune_irrelevant_states=true}}} (the default).");
-
-        add_option<bool>(
-            "use_caching",
-            "Cache scores for merge candidates. IMPORTANT! This only works "
-            "under the assumption that the merge-and-shrink algorithm only "
-            "uses exact label reduction and does not (non-exactly) shrink "
-            "factors other than those being merged in the current iteration. "
-            "In this setting, the MIASM score of a merge candidate is constant "
-            "over merge-and-shrink iterations. If caching is enabled, only the "
-            "scores for the new merge candidates need to be computed.",
-            "true");
     }
 };
 } // namespace

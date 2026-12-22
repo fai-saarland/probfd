@@ -25,7 +25,8 @@ using namespace probfd::cli::solvers;
 using namespace language;
 using namespace language::plugins;
 
-using downward::cli::lp::add_lp_solver_option_to_feature;
+using downward::cli::lp::document_lp_solver_notes;
+using downward::cli::lp::get_lp_solver_argument;
 using downward::cli::lp::LPSolverArgs;
 
 namespace {
@@ -82,22 +83,22 @@ class I2DualSolverFeature
     : public SharedFunctionFeature<TaskSolverFactory, create_i2_dual_solver> {
 public:
     I2DualSolverFeature()
-        : FunctionFeature("i2dual")
+        : FunctionFeature(
+              "i2dual",
+              Argument("disable_hpom", "", "false"),
+              Argument("incremental_updates", "", "true"),
+              get_lp_solver_argument(),
+              Argument(
+                  "fp_epsilon",
+                  "The tolerance to use when checking for non-zero values in "
+                  "an LP "
+                  "solution.",
+                  "0.0001"),
+              get_base_solver_arguments_except_algorithm())
     {
         document_title("i^2-dual");
 
-        add_option<bool>("disable_hpom", "", "false");
-        add_option<bool>("incremental_updates", "", "true");
-
-        add_lp_solver_option_to_feature(*this);
-
-        add_option<double>(
-            "fp_epsilon",
-            "The tolerance to use when checking for non-zero values in an LP "
-            "solution.",
-            "0.0001");
-
-        add_base_solver_options_except_algorithm_to_feature(*this);
+        document_lp_solver_notes(*this);
     }
 };
 } // namespace

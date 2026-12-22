@@ -23,10 +23,10 @@ using namespace downward::cli::pdbs;
 using namespace language;
 using namespace language::plugins;
 
-using downward::cli::pdbs::add_generator_options_to_feature;
 using downward::cli::pdbs::GeneratorArgs;
+using downward::cli::pdbs::get_generator_arguments;
 
-using downward::cli::add_heuristic_options_to_feature;
+using downward::cli::get_heuristic_arguments;
 
 namespace {
 std::string paper_references()
@@ -68,7 +68,10 @@ class PatternCollectionGeneratorHillclimbingFeature
               HillclimbingArgs>> {
 public:
     PatternCollectionGeneratorHillclimbingFeature()
-        : FunctionFeature("hillclimbing")
+        : FunctionFeature(
+              "hillclimbing",
+              get_generator_arguments(),
+              get_hillclimbing_arguments())
     {
         document_title("Hill climbing");
         document_synopsis(
@@ -77,8 +80,7 @@ public:
             "described "
             "in the following paper:" +
             paper_references());
-        add_generator_options_to_feature(*this);
-        add_hillclimbing_options_to_feature(*this);
+        document_hillclimbing_notes(*this);
     }
 };
 } // namespace

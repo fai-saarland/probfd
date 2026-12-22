@@ -30,7 +30,7 @@ using namespace language::plugins;
 
 using namespace downward::cli::pdbs;
 
-using downward::cli::add_heuristic_options_to_feature;
+using downward::cli::get_heuristic_arguments;
 using downward::cli::HeuristicArgs;
 
 namespace {
@@ -148,7 +148,11 @@ class IPDBFeature
               HeuristicArgs>> {
 public:
     IPDBFeature()
-        : FunctionFeature("ipdb")
+        : FunctionFeature(
+              "ipdb",
+              get_hillclimbing_arguments(),
+              get_canonical_pdbs_arguments(),
+              get_heuristic_arguments("cpdbs"))
     {
         document_subcategory("heuristics_pdb");
         document_title("iPDB");
@@ -166,7 +170,7 @@ public:
             "See also Heuristic#Canonical_PDB and "
             "PatternCollectionGenerator#Hill_climbing for more details.");
 
-        add_hillclimbing_options_to_feature(*this);
+        document_hillclimbing_notes(*this);
         /*
           Add, possibly among others, the options for dominance pruning.
           Note that using dominance pruning during hill climbing could lead to
@@ -175,8 +179,6 @@ public:
           patterns are added. We thus only use dominance pruning on the
           resulting collection.
         */
-        add_canonical_pdbs_options_to_feature(*this);
-        add_heuristic_options_to_feature(*this, "cpdbs");
 
         document_language_support("action costs", "supported");
         document_language_support("conditional effects", "not supported");

@@ -13,21 +13,19 @@ using namespace downward::utils;
 using namespace language;
 using namespace language::plugins;
 
-using downward::cli::utils::add_log_options_to_feature;
+using downward::cli::utils::get_log_arguments;
 
 namespace downward::cli::landmarks {
 
-void add_landmark_factory_options_to_feature(Feature& feature)
+ArgumentGroup<tuple_size_v<LandmarkFactoryArgs>>
+get_landmark_factory_arguments()
 {
-    add_log_options_to_feature(feature);
+    return utils::get_log_arguments();
 }
 
-void add_use_orders_option_to_feature(Feature& feature)
+Argument get_use_orders_argument()
 {
-    feature.add_option<bool>(
-        "use_orders",
-        "use orders between landmarks",
-        "true");
+    return Argument("use_orders", "use orders between landmarks", "true");
 }
 
 } // namespace downward::cli::landmarks

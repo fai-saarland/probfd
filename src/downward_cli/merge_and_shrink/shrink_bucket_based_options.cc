@@ -10,9 +10,10 @@ using namespace language;
 
 namespace downward::cli::merge_and_shrink {
 
-void add_shrink_bucket_options_to_feature(plugins::Feature& feature)
+plugins::ArgumentGroup<std::tuple_size_v<ShrinkBucketArgs>>
+get_shrink_bucket_arguments()
 {
-    utils::add_rng_options_to_feature(feature);
+    return plugins::join_arguments(utils::get_rng_arguments());
 }
 
 } // namespace downward::cli::merge_and_shrink

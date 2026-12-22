@@ -26,14 +26,16 @@ class PatternCollectionGeneratorManualFeature
               std::vector<Pattern>>> {
 public:
     PatternCollectionGeneratorManualFeature()
-        : FunctionFeature("manual_patterns")
+        : FunctionFeature(
+              "manual_patterns",
+              get_generator_arguments(),
+              Argument(
+                  "patterns",
+                  "list of patterns (which are lists of variable numbers of "
+                  "the "
+                  "planning "
+                  "task)."))
     {
-        add_generator_options_to_feature(*this);
-        add_list_option<Pattern>(
-            "patterns",
-            "list of patterns (which are lists of variable numbers of the "
-            "planning "
-            "task).");
     }
 };
 } // namespace

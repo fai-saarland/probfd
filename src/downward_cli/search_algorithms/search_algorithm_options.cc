@@ -23,67 +23,75 @@ namespace downward::cli {
    Method doesn't belong here because it's only useful for certain derived
    classes.
    TODO: Figure out where it belongs and move it there. */
-void add_search_pruning_options_to_feature(plugins::Feature& feature)
+
+plugins::ArgumentGroup<tuple_size_v<SearchPruningArgs>>
+get_search_pruning_arguments()
 {
-    feature.add_option<shared_ptr<PruningMethod>>(
-        "pruning",
-        "Pruning methods can prune or reorder the set of applicable operators "
-        "in "
-        "each state and thereby influence the number and order of successor "
-        "states "
-        "that are considered.",
-        "null()");
+    return plugins::join_arguments(
+        plugins::Argument(
+            "pruning",
+            "Pruning methods can prune or reorder the set of applicable "
+            "operators in "
+            "each state and thereby influence the number and order of "
+            "successor states "
+            "that are considered.",
+            "null()"));
 }
 
-void add_search_algorithm_options_to_feature(
-    plugins::Feature& feature,
-    const string& description)
+plugins::ArgumentGroup<tuple_size_v<SearchAlgorithmArgs>>
+get_search_algorithm_arguments(const string& description)
 {
-    add_cost_type_options_to_feature(feature);
-    feature.add_option<int>(
-        "bound",
-        "exclusive depth bound on g-values. Cutoffs are always performed "
-        "according to "
-        "the real cost, regardless of the cost_type parameter",
-        "infinity");
-    feature.add_option<downward::utils::FSeconds>(
-        "max_time",
-        "maximum time in seconds the search is allowed to run for. The "
-        "timeout is only checked after each complete search step "
-        "(usually a node expansion), so the actual runtime can be arbitrarily "
-        "longer. Therefore, this parameter should not be used for "
-        "time-limiting "
-        "experiments. Timed-out searches are treated as failed searches, "
-        "just like incomplete search algorithms that exhaust their search "
-        "space.",
-        "infinity");
-    feature.add_option<string>(
-        "description",
-        "description used to identify search algorithm in logs",
-        "\"" + description + "\"");
-    utils::add_log_options_to_feature(feature);
+    return plugins::join_arguments(
+        get_cost_type_arguments(),
+        plugins::Argument(
+            "bound",
+            "exclusive depth bound on g-values. Cutoffs are always performed "
+            "according to "
+            "the real cost, regardless of the cost_type parameter",
+            "infinity"),
+        plugins::Argument(
+            "max_time",
+            "maximum time in seconds the search is allowed to run for. The "
+            "timeout is only checked after each complete search step "
+            "(usually a node expansion), so the actual runtime can be "
+            "arbitrarily longer. Therefore, this parameter should not be used "
+            "for time-limiting "
+            "experiments. Timed-out searches are treated as failed searches, "
+            "just like incomplete search algorithms that exhaust their search "
+            "space.",
+            "infinity"),
+        plugins::Argument(
+            "description",
+            "description used to identify search algorithm in logs",
+            format("\"{}\"", description)),
+        utils::get_log_arguments());
 }
 
 /* Method doesn't belong here because it's only useful for certain derived
    classes.
    TODO: Figure out where it belongs and move it there. */
-void add_successors_order_options_to_feature(plugins::Feature& feature)
+plugins::ArgumentGroup<std::tuple_size_v<SuccessorsOrderArgs>>
+get_successors_order_arguments()
 {
-    vector<string> options;
-    feature.add_option<bool>(
-        "randomize_successors",
-        "randomize the order in which successors are generated",
-        "false");
-    feature.add_option<bool>(
-        "preferred_successors_first",
-        "consider preferred operators first",
-        "false");
+    return plugins::join_arguments(
+        plugins::Argument(
+            "randomize_successors",
+            "randomize the order in which successors are generated",
+            "false"),
+        plugins::Argument(
+            "preferred_successors_first",
+            "consider preferred operators first",
+            "false"),
+        utils::get_rng_arguments());
+}
+
+void document_successors_order_notes(plugins::Feature& feature)
+{
     feature.document_note(
         "Successor ordering",
         "When using randomize_successors=true and "
         "preferred_successors_first=true, randomization happens before "
         "preferred operators are moved to the front.");
-    utils::add_rng_options_to_feature(feature);
 }
 
 } // namespace downward::cli

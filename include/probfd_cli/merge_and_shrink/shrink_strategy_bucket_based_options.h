@@ -2,13 +2,11 @@
 #ifndef PROBFD_CLI_MERGE_AND_SHRINK_SHRINK_STRATEGY_BUCKET_BASED_OPTIONS_H
 #define PROBFD_CLI_MERGE_AND_SHRINK_SHRINK_STRATEGY_BUCKET_BASED_OPTIONS_H
 
+#include "language/plugins/argument.h"
+
 #include "downward/utils/logging.h"
 
 #include <tuple>
-
-namespace language::plugins {
-class Feature;
-} // namespace language::plugins
 
 namespace downward::utils {
 class RandomNumberGenerator;
@@ -16,11 +14,12 @@ class RandomNumberGenerator;
 
 namespace probfd::cli::merge_and_shrink {
 
-extern void
-add_bucket_based_shrink_options_to_feature(language::plugins::Feature& feature);
-
 using BucketBasedShrinkArgs =
     std::tuple<std::shared_ptr<downward::utils::RandomNumberGenerator>>;
+
+extern language::plugins::ArgumentGroup<
+    std::tuple_size_v<BucketBasedShrinkArgs>>
+get_bucket_based_shrink_arguments();
 
 } // namespace probfd::cli::merge_and_shrink
 

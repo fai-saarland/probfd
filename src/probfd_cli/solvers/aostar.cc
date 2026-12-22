@@ -83,18 +83,16 @@ class AOStarSolverFeature
 public:
     AOStarSolverFeature()
         : AOStarSolverFeature::FunctionFeature(
-              add_wrapper_algo_suffix<Bisimulation, false>("aostar"))
+              add_wrapper_algo_suffix<Bisimulation, false>("aostar"),
+              get_base_solver_arguments_except_algorithm(),
+              get_mdp_hs_arguments<Bisimulation, false>(),
+              Argument(
+                  "successor_sampler",
+                  "",
+                  add_mdp_type_to_option<Bisimulation, false>(
+                      "arbitrary_successor_sampler()")))
     {
         this->document_title("AO* algorithm");
-
-        add_base_solver_options_except_algorithm_to_feature(*this);
-        add_mdp_hs_options_to_feature<Bisimulation, false>(*this);
-
-        this->template add_option<std::shared_ptr<Sampler>>(
-            "successor_sampler",
-            "",
-            add_mdp_type_to_option<Bisimulation, false>(
-                "arbitrary_successor_sampler()"));
     }
 };
 } // namespace

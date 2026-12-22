@@ -139,7 +139,12 @@ class SampleBasedPotentialMaxHeuristicFeature
           create_sample_based_potential_max_heuristic> {
 public:
     SampleBasedPotentialMaxHeuristicFeature()
-        : FunctionFeature("sample_based_potentials")
+        : FunctionFeature(
+              "sample_based_potentials",
+              Argument("num_heuristics", "number of potential heuristics", "1"),
+              Argument("num_samples", "Number of states to sample", "1000"),
+              get_admissible_potentials_arguments("sample_based_potentials"),
+              get_rng_arguments())
     {
         document_subcategory("heuristics_potentials");
         document_title("Sample-based potential heuristics");
@@ -147,18 +152,7 @@ public:
             "Maximum over multiple potential heuristics optimized for "
             "samples. " +
             get_admissible_potentials_reference());
-        add_option<int>(
-            "num_heuristics",
-            "number of potential heuristics",
-            "1");
-        add_option<int>(
-            "num_samples",
-            "Number of states to sample",
-            "1000");
-        add_admissible_potentials_options_to_feature(
-            *this,
-            "sample_based_potentials");
-        add_rng_options_to_feature(*this);
+        document_admissible_potentials_notes(*this);
     }
 };
 } // namespace

@@ -170,8 +170,6 @@ Features RawRegistry::collect_features(
                     " times.");
             }
         }
-
-        feature->check_arguments(errors);
     }
 
     return features;

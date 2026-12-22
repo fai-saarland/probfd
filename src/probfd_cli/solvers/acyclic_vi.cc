@@ -96,10 +96,11 @@ class AcyclicVISolverFeature
           create_acyclic_vi_solver> {
 public:
     AcyclicVISolverFeature()
-        : FunctionFeature("acyclic_value_iteration")
+        : FunctionFeature(
+              "acyclic_value_iteration",
+              get_base_solver_arguments_except_algorithm())
     {
         document_title("Acyclic Value Iteration");
-        add_base_solver_options_except_algorithm_to_feature(*this);
     }
 };
 } // namespace

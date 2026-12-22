@@ -35,7 +35,7 @@ using namespace probfd::cli;
 using namespace language;
 using namespace language::plugins;
 
-using downward::cli::utils::add_rng_options_to_feature;
+using downward::cli::utils::get_rng_arguments;
 using downward::cli::utils::RNGArgs;
 
 namespace {
@@ -84,9 +84,9 @@ public:
     ArbitraryTieBreakerFeature()
         : ArbitraryTieBreakerFeature::FunctionFeature(
               add_mdp_type_to_option<Bisimulation, Fret>(
-                  "arbitrary_policy_tiebreaker"))
+                  "arbitrary_policy_tiebreaker"),
+              Argument("stable_policy", "", "true"))
     {
-        this->template add_option<bool>("stable_policy", "", "true");
     }
 };
 
@@ -96,10 +96,11 @@ class OperatorIDTieBreakerFeature
           make_shared_from_arg_tuples<OperatorIdTiebreaker, bool, bool>> {
 public:
     OperatorIDTieBreakerFeature()
-        : FunctionFeature("operator_id_policy_tiebreaker")
+        : FunctionFeature(
+              "operator_id_policy_tiebreaker",
+              Argument("stable_policy", "", "true"),
+              Argument("prefer_smaller", "", "true"))
     {
-        add_option<bool>("stable_policy", "", "true");
-        add_option<bool>("prefer_smaller", "", "true");
     }
 };
 
@@ -118,10 +119,10 @@ public:
     RandomTieBreakerFeature()
         : RandomTieBreakerFeature::FunctionFeature(
               add_mdp_type_to_option<Bisimulation, Fret>(
-                  "random_policy_tiebreaker"))
+                  "random_policy_tiebreaker"),
+              Argument("stable_policy", "", "true"),
+              get_rng_arguments())
     {
-        this->template add_option<bool>("stable_policy", "", "true");
-        add_rng_options_to_feature(*this);
     }
 };
 
@@ -139,10 +140,10 @@ public:
     ValueGapTieBreakerFeature()
         : ValueGapTieBreakerFeature::FunctionFeature(
               add_mdp_type_to_option<Bisimulation, Fret>(
-                  "value_gap_policy_tiebreaker"))
+                  "value_gap_policy_tiebreaker"),
+              Argument("stable_policy", "", "true"),
+              Argument("prefer_large_gaps", "", "true"))
     {
-        this->template add_option<bool>("stable_policy", "", "true");
-        this->template add_option<bool>("prefer_large_gaps", "", "true");
     }
 };
 } // namespace

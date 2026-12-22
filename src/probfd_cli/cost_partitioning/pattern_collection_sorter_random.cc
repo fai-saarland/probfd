@@ -25,10 +25,11 @@ class PatternCollectionSorterRandomFactoryFeature
               downward::cli::utils::RNGArgs>> {
 public:
     PatternCollectionSorterRandomFactoryFeature()
-        : FunctionFeature("pattern_collection_sorter_random")
+        : FunctionFeature(
+              "pattern_collection_sorter_random",
+              downward::cli::utils::get_rng_arguments())
     {
         document_title("Random Pattern Collection Sorter");
-        downward::cli::utils::add_rng_options_to_feature(*this);
     }
 };
 } // namespace

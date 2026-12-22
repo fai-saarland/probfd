@@ -1,6 +1,8 @@
 #ifndef DOWNWARD_PLUGINS_SEARCH_ALGORITHM_H
 #define DOWNWARD_PLUGINS_SEARCH_ALGORITHM_H
 
+#include "language/plugins/argument.h"
+
 #include "downward/utils/timer.h"
 
 #include <memory>
@@ -26,14 +28,10 @@ class RandomNumberGenerator;
 
 namespace downward::cli {
 
-extern void
-add_search_pruning_options_to_feature(language::plugins::Feature& feature);
-
 using SearchPruningArgs = std::tuple<std::shared_ptr<PruningMethod>>;
 
-extern void add_search_algorithm_options_to_feature(
-    language::plugins::Feature& feature,
-    const std::string& description);
+extern language::plugins::ArgumentGroup<std::tuple_size_v<SearchPruningArgs>>
+get_search_pruning_arguments();
 
 using SearchAlgorithmArgs = std::tuple<
     OperatorCost,
@@ -42,11 +40,17 @@ using SearchAlgorithmArgs = std::tuple<
     std::string,
     utils::Verbosity>;
 
+extern language::plugins::ArgumentGroup<std::tuple_size_v<SearchAlgorithmArgs>>
+get_search_algorithm_arguments(const std::string& description);
+
 extern void
-add_successors_order_options_to_feature(language::plugins::Feature& feature);
+document_successors_order_notes(language::plugins::Feature& feature);
 
 using SuccessorsOrderArgs = std::
     tuple<bool, bool, std::shared_ptr<downward::utils::RandomNumberGenerator>>;
+
+extern language::plugins::ArgumentGroup<std::tuple_size_v<SuccessorsOrderArgs>>
+get_successors_order_arguments();
 
 } // namespace downward::cli
 

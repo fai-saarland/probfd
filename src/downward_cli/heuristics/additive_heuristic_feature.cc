@@ -19,7 +19,7 @@ using namespace downward;
 using namespace language;
 using namespace language::plugins;
 
-using downward::cli::add_heuristic_options_to_feature;
+using downward::cli::get_heuristic_arguments;
 using downward::cli::HeuristicArgs;
 
 namespace {
@@ -62,11 +62,9 @@ class AdditiveHeuristicFeature
               HeuristicArgs>> {
 public:
     AdditiveHeuristicFeature()
-        : FunctionFeature("add")
+        : FunctionFeature("add", get_heuristic_arguments("add"))
     {
         document_title("Additive heuristic");
-
-        add_heuristic_options_to_feature(*this, "add");
 
         document_language_support("action costs", "supported");
         document_language_support("conditional effects", "supported");

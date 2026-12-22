@@ -1,6 +1,8 @@
 #ifndef DOWNWARD_PLUGINS_LP_LP_SOLVER_H
 #define DOWNWARD_PLUGINS_LP_LP_SOLVER_H
 
+#include "language/plugins/argument.h"
+
 #include <tuple>
 
 namespace downward::lp {
@@ -13,9 +15,12 @@ class Feature;
 
 namespace downward::cli::lp {
 
-void add_lp_solver_option_to_feature(language::plugins::Feature& feature);
+extern void document_lp_solver_notes(language::plugins::Feature& feature);
 
 using LPSolverArgs = std::tuple<downward::lp::LPSolverType>;
+
+extern language::plugins::ArgumentGroup<std::tuple_size_v<LPSolverArgs>>
+get_lp_solver_argument();
 
 } // namespace downward::cli::lp
 

@@ -17,7 +17,7 @@ using namespace downward::utils;
 using namespace language;
 using namespace language::plugins;
 
-using downward::cli::merge_and_shrink::add_merge_strategy_options_to_feature;
+using downward::cli::merge_and_shrink::get_merge_strategy_arguments;
 using downward::cli::merge_and_shrink::MergeStrategyArgs;
 
 namespace {
@@ -31,7 +31,14 @@ class MergeStrategyFactorySCCsFeature
               shared_ptr<MergeSelector>>> {
 public:
     MergeStrategyFactorySCCsFeature()
-        : FunctionFeature("merge_sccs")
+        : FunctionFeature(
+              "merge_sccs",
+              get_merge_strategy_arguments(),
+              Argument(
+                  "order_of_sccs",
+                  "how the SCCs should be ordered",
+                  "topological"),
+              Argument("merge_selector", "the fallback merge strategy to use."))
     {
         document_title("Merge strategy SSCs");
         document_synopsis(
@@ -57,15 +64,6 @@ public:
             "form "
             "the final abstraction, again using the specified fallback merge "
             "strategy and the configurable order of the SCCs.");
-        add_merge_strategy_options_to_feature(*this);
-
-        add_option<OrderOfSCCs>(
-            "order_of_sccs",
-            "how the SCCs should be ordered",
-            "topological");
-        add_option<shared_ptr<MergeSelector>>(
-            "merge_selector",
-            "the fallback merge strategy to use.");
     }
 };
 } // namespace

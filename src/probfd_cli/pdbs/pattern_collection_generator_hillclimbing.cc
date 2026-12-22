@@ -20,7 +20,7 @@ using namespace probfd::pdbs;
 using namespace language;
 using namespace language::plugins;
 
-using downward::cli::utils::add_rng_options_to_feature;
+using downward::cli::utils::get_rng_arguments;
 using downward::cli::utils::RNGArgs;
 
 namespace {
@@ -41,52 +41,50 @@ class PatternCollectionGeneratorHillclimbingFeature
               RNGArgs>> {
 public:
     PatternCollectionGeneratorHillclimbingFeature()
-        : FunctionFeature("hillclimbing_probabilistic")
+        : FunctionFeature(
+              "hillclimbing_probabilistic",
+              get_pattern_collection_generator_arguments(),
+              Argument(
+                  "initial_generator",
+                  "generator for the initial pattern database ",
+                  "psystematic(pattern_max_size=1)"),
+              Argument(
+                  "subcollection_finder_factory",
+                  "The subcollection finder factory.",
+                  "additive_max_orthogonality_factory()"),
+              Argument(
+                  "pdb_max_size",
+                  "maximal number of states per pattern database ",
+                  "2M"),
+              Argument(
+                  "collection_max_size",
+                  "maximal number of states in the pattern collection",
+                  "10M"),
+              Argument(
+                  "search_space_max_size",
+                  "maximal number of states in the pattern search space",
+                  "30M"),
+              Argument(
+                  "num_samples",
+                  "number of samples (random states) on which to evaluate each "
+                  "candidate pattern collection",
+                  "1000"),
+              Argument(
+                  "min_improvement",
+                  "minimum number of samples on which a candidate pattern "
+                  "collection must improve on the current one to be considered "
+                  "as the next pattern collection ",
+                  "10"),
+              Argument(
+                  "max_time",
+                  "maximum time in seconds for improving the initial pattern "
+                  "collection via hill climbing. If set to 0, no hill climbing "
+                  "is performed at all. Note that this limit only affects hill "
+                  "climbing. Use max_time_dominance_pruning to limit the time "
+                  "spent for pruning dominated patterns.",
+                  "infinity"),
+              get_rng_arguments())
     {
-        add_pattern_collection_generator_options_to_feature(*this);
-        add_option<std::shared_ptr<PatternCollectionGenerator>>(
-            "initial_generator",
-            "generator for the initial pattern database ",
-            "psystematic(pattern_max_size=1)");
-
-        add_option<std::shared_ptr<SubCollectionFinderFactory>>(
-            "subcollection_finder_factory",
-            "The subcollection finder factory.",
-            "additive_max_orthogonality_factory()");
-
-        add_option<int>(
-            "pdb_max_size",
-            "maximal number of states per pattern database ",
-            "2M");
-        add_option<int>(
-            "collection_max_size",
-            "maximal number of states in the pattern collection",
-            "10M");
-        add_option<int>(
-            "search_space_max_size",
-            "maximal number of states in the pattern search space",
-            "30M");
-        add_option<int>(
-            "num_samples",
-            "number of samples (random states) on which to evaluate each "
-            "candidate pattern collection",
-            "1000");
-        add_option<int>(
-            "min_improvement",
-            "minimum number of samples on which a candidate pattern "
-            "collection must improve on the current one to be considered "
-            "as the next pattern collection ",
-            "10");
-        add_option<utils::FSeconds>(
-            "max_time",
-            "maximum time in seconds for improving the initial pattern "
-            "collection via hill climbing. If set to 0, no hill climbing "
-            "is performed at all. Note that this limit only affects hill "
-            "climbing. Use max_time_dominance_pruning to limit the time "
-            "spent for pruning dominated patterns.",
-            "infinity");
-
-        add_rng_options_to_feature(*this);
     }
 };
 } // namespace

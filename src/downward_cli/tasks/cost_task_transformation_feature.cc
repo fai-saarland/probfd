@@ -19,8 +19,8 @@ using namespace downward::tasks;
 using namespace language;
 using namespace language::plugins;
 
-using downward::cli::add_cost_type_options_to_feature;
 using downward::cli::CostTypeArgs;
+using downward::cli::get_cost_type_arguments;
 
 namespace {
 class CostAdaptedTaskTransformation : public TaskTransformation {
@@ -55,12 +55,10 @@ class CostAdaptedTaskTransformationFeature
               CostTypeArgs>> {
 public:
     CostAdaptedTaskTransformationFeature()
-        : FunctionFeature("adapt_costs")
+        : FunctionFeature("adapt_costs", get_cost_type_arguments())
     {
         document_title("Cost-adapted task");
         document_synopsis("A cost-adapting transformation of the root task.");
-
-        add_cost_type_options_to_feature(*this);
     }
 };
 } // namespace

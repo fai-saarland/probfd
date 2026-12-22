@@ -22,7 +22,7 @@ using namespace downward::cli::pdbs;
 using namespace language;
 using namespace language::plugins;
 
-using downward::cli::utils::add_rng_options_to_feature;
+using downward::cli::utils::get_rng_arguments;
 using downward::cli::utils::RNGArgs;
 
 namespace {
@@ -38,7 +38,22 @@ class PatternGeneratorCEGARFeature
               RNGArgs>> {
 public:
     PatternGeneratorCEGARFeature()
-        : FunctionFeature("cegar_pattern")
+        : FunctionFeature(
+              "cegar_pattern",
+              get_generator_arguments(),
+              Argument(
+                  "max_pdb_size",
+                  "maximum number of states in the final pattern database "
+                  "(possibly "
+                  "ignored by a singleton pattern consisting of a single goal "
+                  "variable)",
+                  "1000000"),
+              Argument(
+                  "max_time",
+                  "maximum time in seconds for the pattern generation",
+                  "infinity"),
+              get_cegar_wildcard_argument(),
+              get_rng_arguments())
     {
         document_title("CEGAR");
         document_synopsis(
@@ -48,22 +63,8 @@ public:
             "The original algorithm (called single CEGAR) is described in the "
             "paper " +
             get_rovner_et_al_reference());
-        add_generator_options_to_feature(*this);
 
-        add_option<int>(
-            "max_pdb_size",
-            "maximum number of states in the final pattern database (possibly "
-            "ignored by a singleton pattern consisting of a single goal "
-            "variable)",
-            "1000000");
-        add_option<double>(
-            "max_time",
-            "maximum time in seconds for the pattern generation",
-            "infinity");
-        add_cegar_wildcard_option_to_feature(*this);
-        add_rng_options_to_feature(*this);
-
-        add_cegar_implementation_notes_to_feature(*this);
+        document_cegar_implementation_notes(*this);
     }
 };
 } // namespace

@@ -1,16 +1,14 @@
 #ifndef PROBFD_CLI_PDBS_PATTERN_GENERATOR_H
 #define PROBFD_CLI_PDBS_PATTERN_GENERATOR_H
 
-#include "probfd_cli/pdbs/pattern_generator_options_fwd.h"
+#include "language/plugins/argument.h"
 
-namespace language::plugins {
-class Feature;
-} // namespace language::plugins
+#include "probfd_cli/pdbs/pattern_generator_options_fwd.h"
 
 namespace probfd::cli::pdbs {
 
-extern void
-add_pattern_generator_options_to_feature(language::plugins::Feature& feature);
+extern language::plugins::ArgumentGroup<std::tuple_size_v<PatternGeneratorArgs>>
+get_pattern_generator_arguments();
 
 } // namespace probfd::cli::pdbs
 

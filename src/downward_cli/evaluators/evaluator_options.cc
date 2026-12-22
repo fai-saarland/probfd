@@ -13,15 +13,15 @@ using namespace language::plugins;
 
 namespace downward::cli {
 
-void add_evaluator_options_to_feature(
-    Feature& feature,
-    const string& description)
+ArgumentGroup<std::tuple_size_v<EvaluatorArgs>>
+get_evaluator_arguments(const string& description)
 {
-    feature.add_option<string>(
-        "description",
-        "description used to identify evaluator in logs",
-        "\"" + description + "\"");
-    utils::add_log_options_to_feature(feature);
+    return join_arguments(
+        Argument(
+            "description",
+            "description used to identify evaluator in logs",
+            format("\"{}\"", description)),
+        utils::get_log_arguments());
 }
 
 } // namespace downward::cli

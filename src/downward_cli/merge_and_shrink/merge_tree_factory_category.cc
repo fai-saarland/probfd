@@ -50,10 +50,9 @@ class MergeUpdateStrategyUseRandomFeature
           create_merge_update_strategy_use_random> {
 public:
     MergeUpdateStrategyUseRandomFeature()
-        : FunctionFeature("use_random")
+        : FunctionFeature("use_random", utils::get_rng_arguments())
     {
         document_title("Random node survives");
-        utils::add_rng_options_to_feature(*this);
     }
 };
 } // namespace

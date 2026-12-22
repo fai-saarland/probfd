@@ -1,6 +1,8 @@
 #ifndef DOWNWARD_PLUGINS_PDBS_PATTERN_COLLECTION_GENERATOR_MULTIPLE_H
 #define DOWNWARD_PLUGINS_PDBS_PATTERN_COLLECTION_GENERATOR_MULTIPLE_H
 
+#include "language/plugins/argument.h"
+
 #include "downward/utils/timer.h"
 
 #include <tuple>
@@ -16,11 +18,8 @@ class Feature;
 
 namespace downward::cli::pdbs {
 
-extern void add_multiple_algorithm_implementation_notes_to_feature(
+extern void document_multiple_algorithm_implementation_notes(
     language::plugins::Feature& feature);
-
-extern void
-add_multiple_options_to_feature(language::plugins::Feature& feature);
 
 using PatternCollectionGeneratorMultipleArgs = std::tuple<
     utils::Verbosity,
@@ -32,6 +31,10 @@ using PatternCollectionGeneratorMultipleArgs = std::tuple<
     double,
     bool,
     std::shared_ptr<downward::utils::RandomNumberGenerator>>;
+
+extern language::plugins::ArgumentGroup<
+    std::tuple_size_v<PatternCollectionGeneratorMultipleArgs>>
+get_multiple_arguments();
 
 } // namespace downward::cli::pdbs
 

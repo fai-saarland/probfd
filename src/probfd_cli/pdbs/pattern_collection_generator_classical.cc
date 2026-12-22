@@ -31,7 +31,17 @@ class PatternCollectionGeneratorClassicalFeature
               std::shared_ptr<SubCollectionFinderFactory>>> {
 public:
     PatternCollectionGeneratorClassicalFeature()
-        : FunctionFeature("classical_generator")
+        : FunctionFeature(
+              "classical_generator",
+              get_pattern_collection_generator_arguments(),
+              Argument(
+                  "generator",
+                  "The classical pattern collection generator.",
+                  "systematic()"),
+              Argument(
+                  "subcollection_finder_factory",
+                  "The subcollection finder factory.",
+                  "finder_trivial_factory()"))
     {
         document_title("Classical Pattern Generation Adapter");
         document_synopsis(
@@ -39,18 +49,6 @@ public:
             "of the input task. If classical PDBs are constructed by the "
             "generation algorithm, they are used as a heuristic to compute the "
             "corresponding probability-aware PDBs.");
-
-        add_pattern_collection_generator_options_to_feature(*this);
-
-        add_option<std::shared_ptr<::pdbs::PatternCollectionGenerator>>(
-            "generator",
-            "The classical pattern collection generator.",
-            "systematic()");
-
-        add_option<std::shared_ptr<SubCollectionFinderFactory>>(
-            "subcollection_finder_factory",
-            "The subcollection finder factory.",
-            "finder_trivial_factory()");
     }
 };
 } // namespace

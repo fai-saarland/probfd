@@ -30,7 +30,22 @@ class StubbornSetsAtomCentricFeature
               AtomSelectionStrategy>> {
 public:
     StubbornSetsAtomCentricFeature()
-        : FunctionFeature("atom_centric_stubborn_sets")
+        : FunctionFeature(
+              "atom_centric_stubborn_sets",
+              get_pruning_arguments(),
+              Argument(
+                  "use_sibling_shortcut",
+                  "use variable-based marking in addition to atom-based "
+                  "marking",
+                  "true"),
+              Argument(
+                  "atom_selection_strategy",
+                  "Strategy for selecting unsatisfied atoms from action "
+                  "preconditions or "
+                  "the goal atoms. All strategies use the fast_downward "
+                  "strategy for "
+                  "breaking ties.",
+                  "quick_skip"))
     {
         document_title("Atom-centric stubborn sets");
         document_synopsis(
@@ -56,19 +71,7 @@ public:
                 "57-65",
                 "AAAI Press",
                 "2020"));
-        add_pruning_options_to_feature(*this);
-
-        add_option<bool>(
-            "use_sibling_shortcut",
-            "use variable-based marking in addition to atom-based marking",
-            "true");
-        add_option<AtomSelectionStrategy>(
-            "atom_selection_strategy",
-            "Strategy for selecting unsatisfied atoms from action "
-            "preconditions or "
-            "the goal atoms. All strategies use the fast_downward strategy for "
-            "breaking ties.",
-            "quick_skip");
+        document_pruning_notes(*this);
     }
 };
 } // namespace

@@ -17,7 +17,7 @@ using namespace downward::operator_counting;
 using namespace language;
 using namespace language::plugins;
 
-using downward::cli::utils::add_log_options_to_feature;
+using downward::cli::utils::get_log_arguments;
 using downward::cli::utils::LogArgs;
 
 namespace {
@@ -27,7 +27,7 @@ class StateEquationConstraintsFeature
           make_shared_from_arg_tuples<StateEquationConstraints, LogArgs>> {
 public:
     StateEquationConstraintsFeature()
-        : FunctionFeature("state_equation_constraints")
+        : FunctionFeature("state_equation_constraints", get_log_arguments())
     {
         document_title("State equation constraints");
         document_synopsis(
@@ -74,8 +74,6 @@ public:
                 "226-234",
                 "AAAI Press",
                 "2014"));
-
-        add_log_options_to_feature(*this);
     }
 };
 } // namespace

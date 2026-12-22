@@ -17,9 +17,10 @@ using namespace language::plugins;
 
 namespace probfd::cli::merge_and_shrink {
 
-void add_bucket_based_shrink_options_to_feature(Feature& feature)
+ArgumentGroup<std::tuple_size_v<BucketBasedShrinkArgs>>
+get_bucket_based_shrink_arguments()
 {
-    downward::cli::utils::add_rng_options_to_feature(feature);
+    return join_arguments(downward::cli::utils::get_rng_arguments());
 }
 
 } // namespace probfd::cli::merge_and_shrink

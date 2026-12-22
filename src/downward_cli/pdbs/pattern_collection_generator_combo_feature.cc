@@ -14,8 +14,8 @@ using namespace downward::pdbs;
 using namespace language;
 using namespace language::plugins;
 
-using downward::cli::pdbs::add_generator_options_to_feature;
 using downward::cli::pdbs::GeneratorArgs;
+using downward::cli::pdbs::get_generator_arguments;
 
 namespace {
 class PatternCollectionGeneratorComboFeature
@@ -27,13 +27,14 @@ class PatternCollectionGeneratorComboFeature
               int>> {
 public:
     PatternCollectionGeneratorComboFeature()
-        : FunctionFeature("combo")
+        : FunctionFeature(
+              "combo",
+              get_generator_arguments(),
+              Argument(
+                  "max_states",
+                  "maximum abstraction size for combo strategy",
+                  "1000000"))
     {
-        add_generator_options_to_feature(*this);
-        add_option<int>(
-            "max_states",
-            "maximum abstraction size for combo strategy",
-            "1000000");
     }
 };
 } // namespace

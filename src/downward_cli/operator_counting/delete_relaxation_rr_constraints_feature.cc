@@ -26,7 +26,36 @@ class DeleteRelaxationRRConstraintsFeature
               bool>> {
 public:
     DeleteRelaxationRRConstraintsFeature()
-        : FunctionFeature("delete_relaxation_rr_constraints")
+        : FunctionFeature(
+              "delete_relaxation_rr_constraints",
+              Argument(
+                  "acyclicity_type",
+                  "The most relaxed version of this constraint only enforces "
+                  "that "
+                  "achievers of facts are picked in such a way that all goal "
+                  "facts "
+                  "have an achiever, and the preconditions all achievers are "
+                  "either "
+                  "true in the current state or have achievers themselves. In "
+                  "this "
+                  "version, cycles in the achiever relation can occur. Such "
+                  "cycles "
+                  "can be excluded with additional auxilliary varibles and "
+                  "constraints.",
+                  "vertex_elimination"),
+              Argument(
+                  "use_integer_vars",
+                  "restrict auxiliary variables to integer values. These "
+                  "variables "
+                  "encode whether facts are reached, which operator first "
+                  "achieves "
+                  "which fact, and (depending on the acyclicity_type) in which "
+                  "order "
+                  "the operators are used. Restricting them to integers "
+                  "generally "
+                  "improves the heuristic value at the cost of increased "
+                  "runtime.",
+                  "false"))
     {
         document_title(
             "Delete relaxation constraints from Rankooh and Rintanen");
@@ -49,25 +78,6 @@ public:
                 "32",
                 "71-79",
                 "2022"));
-
-        add_option<AcyclicityType>(
-            "acyclicity_type",
-            "The most relaxed version of this constraint only enforces that "
-            "achievers of facts are picked in such a way that all goal facts "
-            "have an achiever, and the preconditions all achievers are either "
-            "true in the current state or have achievers themselves. In this "
-            "version, cycles in the achiever relation can occur. Such cycles "
-            "can be excluded with additional auxilliary varibles and "
-            "constraints.",
-            "vertex_elimination");
-        add_option<bool>(
-            "use_integer_vars",
-            "restrict auxiliary variables to integer values. These variables "
-            "encode whether facts are reached, which operator first achieves "
-            "which fact, and (depending on the acyclicity_type) in which order "
-            "the operators are used. Restricting them to integers generally "
-            "improves the heuristic value at the cost of increased runtime.",
-            "false");
 
         document_note(
             "Example",

@@ -20,10 +20,10 @@ using namespace downward::pareto_open_list;
 using namespace language;
 using namespace language::plugins;
 
-using downward::cli::add_open_list_options_to_feature;
+using downward::cli::get_open_list_arguments;
 using downward::cli::OpenListArgs;
 
-using downward::cli::utils::add_rng_options_to_feature;
+using downward::cli::utils::get_rng_arguments;
 using downward::cli::utils::RNGArgs;
 
 namespace {
@@ -41,50 +41,48 @@ class ParetoOpenListFeature
 public:
     ParetoOpenListFeature()
         requires(std::same_as<T, downward::StateOpenListEntry>)
-        : ParetoOpenListFeature::FunctionFeature("state_pareto")
+        : ParetoOpenListFeature::FunctionFeature(
+              "state_pareto",
+              Argument("evals", "evaluators"),
+              Argument(
+                  "state_uniform_selection",
+                  "When removing an entry, we select a non-dominated bucket "
+                  "and return its oldest entry. If this option is false, we "
+                  "select "
+                  "uniformly from the non-dominated buckets; if the option is "
+                  "true, "
+                  "we weight the buckets with the number of entries.",
+                  "false"),
+              get_rng_arguments(),
+              get_open_list_arguments())
     {
         this->document_title("Pareto state open list");
         this->document_synopsis(
             "Selects one of the Pareto-optimal (regarding the sub-evaluators) "
             "entries for removal.");
-
-        this->template add_list_option<
-            shared_ptr<downward::TaskDependentFactory<downward::Evaluator>>>(
-            "evals",
-            "evaluators");
-        this->template add_option<bool>(
-            "state_uniform_selection",
-            "When removing an entry, we select a non-dominated bucket "
-            "and return its oldest entry. If this option is false, we select "
-            "uniformly from the non-dominated buckets; if the option is true, "
-            "we weight the buckets with the number of entries.",
-            "false");
-        add_rng_options_to_feature(*this);
-        add_open_list_options_to_feature(*this);
     }
 
     ParetoOpenListFeature()
         requires(std::same_as<T, downward::EdgeOpenListEntry>)
-        : ParetoOpenListFeature::FunctionFeature("edge_pareto")
+        : ParetoOpenListFeature::FunctionFeature(
+              "edge_pareto",
+              Argument("evals", "evaluators"),
+              Argument(
+                  "state_uniform_selection",
+                  "When removing an entry, we select a non-dominated bucket "
+                  "and return its oldest entry. If this option is false, we "
+                  "select "
+                  "uniformly from the non-dominated buckets; if the option is "
+                  "true, "
+                  "we weight the buckets with the number of entries.",
+                  "false"),
+              get_rng_arguments(),
+              get_open_list_arguments())
     {
         this->document_title("Pareto edge open list");
         this->document_synopsis(
             "Selects one of the Pareto-optimal (regarding the sub-evaluators) "
             "entries for removal.");
-
-        this->template add_list_option<
-            shared_ptr<downward::TaskDependentFactory<downward::Evaluator>>>(
-            "evals",
-            "evaluators");
-        this->template add_option<bool>(
-            "state_uniform_selection",
-            "When removing an entry, we select a non-dominated bucket "
-            "and return its oldest entry. If this option is false, we select "
-            "uniformly from the non-dominated buckets; if the option is true, "
-            "we weight the buckets with the number of entries.",
-            "false");
-        add_rng_options_to_feature(*this);
-        add_open_list_options_to_feature(*this);
     }
 };
 } // namespace

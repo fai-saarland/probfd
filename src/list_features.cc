@@ -135,7 +135,7 @@ protected:
             {
                 const ArgumentInfo& arg_info = *it;
                 os << arg_info.type.name();
-                if (arg_info.has_default()) {
+                if (arg_info.is_optional()) {
                     os << "*";
                     has_optional = true;
                 }
@@ -149,7 +149,7 @@ protected:
             for (++it; it != end; ++it) {
                 const ArgumentInfo& arg_info = *it;
                 os << ", " << arg_info.type.name();
-                if (arg_info.has_default()) {
+                if (arg_info.is_optional()) {
                     os << "*";
                     has_optional = true;
                 }
@@ -211,6 +211,8 @@ protected:
 
             if (arg_info.has_default()) {
                 std::print(ss, "[default: {}]", arg_info.default_value);
+            } else if (arg_info.is_optional()) {
+                std::print(ss, "[optional]");
             } else {
                 std::print(ss, "[required]");
             }

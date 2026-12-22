@@ -23,9 +23,10 @@ class VDiffSorterFeature
     : public SharedFunctionFeature<FDRTransitionSorter, create_vdiff_sorter> {
 public:
     VDiffSorterFeature()
-        : FunctionFeature("value_gap_sort")
+        : FunctionFeature(
+              "value_gap_sort",
+              Argument("prefer_large_gaps", "", "false"))
     {
-        add_option<bool>("prefer_large_gaps", "", "false");
     }
 };
 } // namespace

@@ -67,15 +67,17 @@ class DefaultTaskStateSpaceFactoryFeature
               std::vector<std::shared_ptr<Evaluator>>>> {
 public:
     DefaultTaskStateSpaceFactoryFeature()
-        : FunctionFeature("default_state_space")
+        : FunctionFeature(
+              "default_state_space",
+              Argument(
+                  "path_dependent_evaluators",
+                  "A list of path-dependent classical planning evaluators to "
+                  "inform "
+                  "of "
+                  "new transitions during the search.",
+                  "[]"))
     {
         document_synopsis("Default task state space implementation.");
-        add_list_option<std::shared_ptr<Evaluator>>(
-            "path_dependent_evaluators",
-            "A list of path-dependent classical planning evaluators to inform "
-            "of "
-            "new transitions during the search.",
-            "[]");
     }
 };
 
@@ -87,16 +89,18 @@ class CachingTaskStateSpaceFactoryFeature
               std::vector<std::shared_ptr<Evaluator>>>> {
 public:
     CachingTaskStateSpaceFactoryFeature()
-        : FunctionFeature("caching_state_space")
+        : FunctionFeature(
+              "caching_state_space",
+              Argument(
+                  "path_dependent_evaluators",
+                  "A list of path-dependent classical planning evaluators to "
+                  "inform "
+                  "of "
+                  "new transitions during the search.",
+                  "[]"))
     {
         document_synopsis(
             "Task state space implementation with transition cache.");
-        add_list_option<std::shared_ptr<Evaluator>>(
-            "path_dependent_evaluators",
-            "A list of path-dependent classical planning evaluators to inform "
-            "of "
-            "new transitions during the search.",
-            "[]");
     }
 };
 } // namespace

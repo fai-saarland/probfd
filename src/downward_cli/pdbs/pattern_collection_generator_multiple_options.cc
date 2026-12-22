@@ -12,12 +12,11 @@ using namespace std;
 
 using namespace language;
 
-using downward::cli::utils::add_rng_options_to_feature;
+using downward::cli::utils::get_rng_arguments;
 
 namespace downward::cli::pdbs {
 
-void add_multiple_algorithm_implementation_notes_to_feature(
-    plugins::Feature& feature)
+void document_multiple_algorithm_implementation_notes(plugins::Feature& feature)
 {
     feature.document_note(
         "Short description of the 'multiple algorithm framework'",
@@ -54,51 +53,59 @@ void add_multiple_algorithm_implementation_notes_to_feature(
         true);
 }
 
-void add_multiple_options_to_feature(plugins::Feature& feature)
+plugins::ArgumentGroup<
+    std::tuple_size_v<PatternCollectionGeneratorMultipleArgs>>
+get_multiple_arguments()
 {
-    add_generator_options_to_feature(feature);
-    feature.add_option<int>(
-        "max_pdb_size",
-        "maximum number of states for each pattern database, computed "
-        "by compute_pattern (possibly ignored by singleton patterns consisting "
-        "of a goal variable)",
-        "1M");
-    feature.add_option<int>(
-        "max_collection_size",
-        "maximum number of states in all pattern databases of the "
-        "collection (possibly ignored, see max_pdb_size)",
-        "10M");
-    feature.add_option<double>(
-        "pattern_generation_max_time",
-        "maximum time in seconds for each call to the algorithm for "
-        "computing a single pattern",
-        "infinity");
-    feature.add_option<double>(
-        "total_max_time",
-        "maximum time in seconds for this pattern collection generator. "
-        "It will always execute at least one iteration, i.e., call the "
-        "algorithm for computing a single pattern at least once.",
-        "100.0");
-    feature.add_option<double>(
-        "stagnation_limit",
-        "maximum time in seconds this pattern generator is allowed to run "
-        "without generating a new pattern. It terminates prematurely if this "
-        "limit is hit unless enable_blacklist_on_stagnation is enabled.",
-        "20.0");
-    feature.add_option<double>(
-        "blacklist_trigger_percentage",
-        "percentage of total_max_time after which blacklisting is enabled",
-        "0.75");
-    feature.add_option<bool>(
-        "enable_blacklist_on_stagnation",
-        "if true, blacklisting is enabled when stagnation_limit is hit "
-        "for the first time (unless it was already enabled due to "
-        "blacklist_trigger_percentage) and pattern generation is terminated "
-        "when stagnation_limit is hit for the second time. If false, pattern "
-        "generation is terminated already the first time stagnation_limit is "
-        "hit.",
-        "true");
-    add_rng_options_to_feature(feature);
+    return plugins::join_arguments(
+        get_generator_arguments(),
+        plugins::Argument(
+            "max_pdb_size",
+            "maximum number of states for each pattern database, computed "
+            "by compute_pattern (possibly ignored by singleton patterns "
+            "consisting "
+            "of a goal variable)",
+            "1M"),
+        plugins::Argument(
+            "max_collection_size",
+            "maximum number of states in all pattern databases of the "
+            "collection (possibly ignored, see max_pdb_size)",
+            "10M"),
+        plugins::Argument(
+            "pattern_generation_max_time",
+            "maximum time in seconds for each call to the algorithm for "
+            "computing a single pattern",
+            "infinity"),
+        plugins::Argument(
+            "total_max_time",
+            "maximum time in seconds for this pattern collection generator. "
+            "It will always execute at least one iteration, i.e., call the "
+            "algorithm for computing a single pattern at least once.",
+            "100.0"),
+        plugins::Argument(
+            "stagnation_limit",
+            "maximum time in seconds this pattern generator is allowed to run "
+            "without generating a new pattern. It terminates prematurely if "
+            "this "
+            "limit is hit unless enable_blacklist_on_stagnation is enabled.",
+            "20.0"),
+        plugins::Argument(
+            "blacklist_trigger_percentage",
+            "percentage of total_max_time after which blacklisting is enabled",
+            "0.75"),
+        plugins::Argument(
+            "enable_blacklist_on_stagnation",
+            "if true, blacklisting is enabled when stagnation_limit is hit "
+            "for the first time (unless it was already enabled due to "
+            "blacklist_trigger_percentage) and pattern generation is "
+            "terminated "
+            "when stagnation_limit is hit for the second time. If false, "
+            "pattern "
+            "generation is terminated already the first time stagnation_limit "
+            "is "
+            "hit.",
+            "true"),
+        get_rng_arguments());
 }
 
 } // namespace downward::cli::pdbs

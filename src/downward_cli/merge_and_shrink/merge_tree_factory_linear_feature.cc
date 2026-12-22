@@ -21,10 +21,10 @@ using namespace downward::merge_and_shrink;
 using namespace language;
 using namespace language::plugins;
 
-using downward::cli::merge_and_shrink::add_merge_tree_options_to_feature;
+using downward::cli::merge_and_shrink::get_merge_tree_arguments;
 using downward::cli::merge_and_shrink::MergeTreeArgs;
 
-using downward::cli::utils::add_rng_options_to_feature;
+using downward::cli::utils::get_rng_arguments;
 using downward::cli::utils::RNGArgs;
 
 namespace {
@@ -38,7 +38,13 @@ class MergeTreeFactoryLinearFeature
                   downward::variable_order::TaskVariableOrderFactory>>> {
 public:
     MergeTreeFactoryLinearFeature()
-        : FunctionFeature("linear")
+        : FunctionFeature(
+              "linear",
+              get_merge_tree_arguments(),
+              Argument(
+                  "variable_order",
+                  "the order in which atomic transition systems are merged",
+                  "vorder_cg_goal_level"))
     {
         document_title("Linear merge trees");
         document_synopsis(
@@ -54,14 +60,6 @@ public:
                 "176-183",
                 "AAAI Press",
                 "2007"));
-
-        add_merge_tree_options_to_feature(*this);
-
-        add_option<std::shared_ptr<
-            downward::variable_order::TaskVariableOrderFactory>>(
-            "variable_order",
-            "the order in which atomic transition systems are merged",
-            "vorder_cg_goal_level");
     }
 };
 
@@ -106,12 +104,10 @@ class TaskVariableOrderFactoryRandomFeature
           downward::variable_order::create_variable_order_random_factory> {
 public:
     TaskVariableOrderFactoryRandomFeature()
-        : FunctionFeature("vorder_random")
+        : FunctionFeature("vorder_random", get_rng_arguments())
     {
         document_title("Random variable order");
         document_synopsis("Variables are ordered randomly.");
-
-        add_rng_options_to_feature(*this);
     }
 };
 
@@ -170,15 +166,13 @@ class TaskVariableOrderFactoryGoalCGRandomFeature
           create_task_variable_order_factory_goal_cg_random> {
 public:
     TaskVariableOrderFactoryGoalCGRandomFeature()
-        : FunctionFeature("vorder_cg_goal_random")
+        : FunctionFeature("vorder_cg_goal_random", get_rng_arguments())
     {
         document_title("CG-Goal-Random variable order");
         document_synopsis(
             "Variables are prioritized first if they have an arc to a "
             "previously added variable, second if their goal value is defined "
             "and third randomly.");
-
-        add_rng_options_to_feature(*this);
     }
 };
 

@@ -20,13 +20,15 @@ class PUCSFlawFinderFeature
           make_shared_from_arg_tuples<PUCSFlawFinder, int>> {
 public:
     PUCSFlawFinderFeature()
-        : FunctionFeature("pucs_flaw_finder")
+        : FunctionFeature(
+              "pucs_flaw_finder",
+              Argument(
+                  "max_search_states",
+                  "Maximal number of generated states after which the flaw "
+                  "search is "
+                  "aborted.",
+                  "20M"))
     {
-        add_option<int>(
-            "max_search_states",
-            "Maximal number of generated states after which the flaw search is "
-            "aborted.",
-            "20M");
     }
 };
 } // namespace

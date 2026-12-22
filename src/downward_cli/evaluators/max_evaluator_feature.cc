@@ -23,8 +23,7 @@ using namespace downward::cli;
 using namespace language;
 using namespace language::plugins;
 
-using downward::cli::combining_evaluator ::
-    add_combining_evaluator_options_to_feature;
+using downward::cli::combining_evaluator::get_combining_evaluator_arguments;
 
 using downward::cli::combining_evaluator::CombiningEvaluatorArgs;
 
@@ -72,12 +71,11 @@ class MaxEvaluatorFeature
               CombiningEvaluatorArgs>> {
 public:
     MaxEvaluatorFeature()
-        : FunctionFeature("max")
+        : FunctionFeature("max", get_combining_evaluator_arguments("max"))
     {
         document_subcategory("evaluators_basic");
         document_title("Max evaluator");
         document_synopsis("Calculates the maximum of the sub-evaluators.");
-        add_combining_evaluator_options_to_feature(*this, "max");
     }
 };
 

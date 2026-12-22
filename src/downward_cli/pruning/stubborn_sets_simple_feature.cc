@@ -26,7 +26,7 @@ class StubbornSetsSimpleFeature
           make_shared_from_arg_tuples<StubbornSetsSimple, PruningArgs>> {
 public:
     StubbornSetsSimpleFeature()
-        : FunctionFeature("stubborn_sets_simple")
+        : FunctionFeature("stubborn_sets_simple", get_pruning_arguments())
     {
         document_title("Stubborn sets simple");
         document_synopsis(
@@ -63,7 +63,7 @@ public:
                 "323-331",
                 "AAAI Press",
                 "2014"));
-        add_pruning_options_to_feature(*this);
+        document_pruning_notes(*this);
     }
 };
 } // namespace

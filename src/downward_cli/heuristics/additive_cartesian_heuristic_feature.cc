@@ -29,7 +29,7 @@ using namespace downward::cli;
 using namespace language;
 using namespace language::plugins;
 
-using downward::cli::utils::add_rng_options_to_feature;
+using downward::cli::utils::get_rng_arguments;
 using downward::cli::utils::RNGArgs;
 
 namespace {
@@ -111,7 +111,35 @@ class AdditiveCartesianHeuristicFeature
               HeuristicArgs>> {
 public:
     AdditiveCartesianHeuristicFeature()
-        : FunctionFeature("cegar")
+        : FunctionFeature(
+              "cegar",
+              Argument(
+                  "subtasks",
+                  "subtask generators",
+                  "[landmarks(),goals()]"),
+              Argument(
+                  "max_states",
+                  "maximum sum of abstract states over all abstractions",
+                  "infinity"),
+              Argument(
+                  "max_transitions",
+                  "maximum sum of real transitions (excluding self-loops) over "
+                  " all abstractions",
+                  "1M"),
+              Argument(
+                  "max_time",
+                  "maximum time in seconds for building abstractions",
+                  "infinity"),
+              Argument(
+                  "pick",
+                  "how to choose on which variable to split the flaw state",
+                  "max_refined"),
+              Argument(
+                  "use_general_costs",
+                  "allow negative costs in cost partitioning",
+                  "true"),
+              get_rng_arguments(),
+              get_heuristic_arguments("cegar"))
     {
         document_title("Additive CEGAR heuristic");
         document_synopsis(
@@ -148,34 +176,6 @@ public:
                 "62",
                 "535-577",
                 "2018"));
-
-        add_list_option<shared_ptr<SubtaskGenerator>>(
-            "subtasks",
-            "subtask generators",
-            "[landmarks(),goals()]");
-        add_option<int>(
-            "max_states",
-            "maximum sum of abstract states over all abstractions",
-            "infinity");
-        add_option<int>(
-            "max_transitions",
-            "maximum sum of real transitions (excluding self-loops) over "
-            " all abstractions",
-            "1M");
-        add_option<FSeconds>(
-            "max_time",
-            "maximum time in seconds for building abstractions",
-            "infinity");
-        add_option<PickSplit>(
-            "pick",
-            "how to choose on which variable to split the flaw state",
-            "max_refined");
-        add_option<bool>(
-            "use_general_costs",
-            "allow negative costs in cost partitioning",
-            "true");
-        add_rng_options_to_feature(*this);
-        add_heuristic_options_to_feature(*this, "cegar");
 
         document_language_support("action costs", "supported");
         document_language_support("conditional effects", "not supported");

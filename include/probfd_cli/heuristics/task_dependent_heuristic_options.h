@@ -1,16 +1,15 @@
 #ifndef PROBFD_CLI_HEURISTICS_TASK_DEPENDENT_HEURISTIC_OPTIONS_H
 #define PROBFD_CLI_HEURISTICS_TASK_DEPENDENT_HEURISTIC_OPTIONS_H
 
-#include "probfd_cli/heuristics/task_dependent_heuristic_options_fwd.h"
+#include "language/plugins/argument.h"
 
-namespace language::plugins {
-class Feature;
-} // namespace language::plugins
+#include "probfd_cli/heuristics/task_dependent_heuristic_options_fwd.h"
 
 namespace probfd::cli::heuristics {
 
-extern void add_task_dependent_heuristic_options_to_feature(
-    language::plugins::Feature& feature);
+extern language::plugins::ArgumentGroup<
+    std::tuple_size_v<TaskDependentHeuristicArgs>>
+get_task_dependent_heuristic_arguments();
 
 } // namespace probfd::cli::heuristics
 

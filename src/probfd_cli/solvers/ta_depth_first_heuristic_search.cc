@@ -119,43 +119,42 @@ class TrapAwareDFHSSolverFeature
           create_trap_aware_dfhs_solver> {
 public:
     TrapAwareDFHSSolverFeature()
-        : FunctionFeature("tadfhs")
+        : FunctionFeature(
+              "tadfhs",
+              Argument(
+                  "open_list",
+                  "Ordering in which successors are considered during policy "
+                  "exploration.",
+                  add_mdp_type_to_option<false, true>("lifo_open_list()")),
+              Argument(
+                  "fwup",
+                  "Value updates on the way down of exploration.",
+                  "true"),
+              Argument(
+                  "bwup",
+                  "Value updates on the way back of exploration",
+                  "ondemand"),
+              Argument(
+                  "cutoff_tip",
+                  "Do not follow tip states during policy exploration.",
+                  "true"),
+              Argument(
+                  "cutoff_inconsistent",
+                  "Do not expand states whose values have changed during the "
+                  "forward "
+                  "updates.",
+                  "true"),
+              Argument("labeling", "Label states as solved.", "true"),
+              Argument(
+                  "reexpand_traps",
+                  "Immediately re-expand the collapsed trap state.",
+                  "true"),
+              get_base_solver_arguments_except_algorithm(),
+              get_mdp_hs_base_arguments<false, true>())
     {
         document_title("Trap-aware depth-first heuristic search family");
         document_synopsis(
             "Supports all MDPs (even non-SSPs) without FRET loop.");
-
-        add_option<std::shared_ptr<QOpenList>>(
-            "open_list",
-            "Ordering in which successors are considered during policy "
-            "exploration.",
-            add_mdp_type_to_option<false, true>("lifo_open_list()"));
-
-        add_option<bool>(
-            "fwup",
-            "Value updates on the way down of exploration.",
-            "true");
-        add_option<BacktrackingUpdateType>(
-            "bwup",
-            "Value updates on the way back of exploration",
-            "ondemand");
-        add_option<bool>(
-            "cutoff_tip",
-            "Do not follow tip states during policy exploration.",
-            "true");
-        add_option<bool>(
-            "cutoff_inconsistent",
-            "Do not expand states whose values have changed during the forward "
-            "updates.",
-            "true");
-        add_option<bool>("labeling", "Label states as solved.", "true");
-        add_option<bool>(
-            "reexpand_traps",
-            "Immediately re-expand the collapsed trap state.",
-            "true");
-
-        add_base_solver_options_except_algorithm_to_feature(*this);
-        add_mdp_hs_base_options_to_feature<false, true>(*this);
     }
 };
 
@@ -183,23 +182,22 @@ class TrapAwareILAOSolverFeature
           create_trap_aware_ilao_solver> {
 public:
     TrapAwareILAOSolverFeature()
-        : FunctionFeature("tailao")
+        : FunctionFeature(
+              "tailao",
+              Argument(
+                  "open_list",
+                  "Ordering in which successors are considered during policy "
+                  "exploration.",
+                  add_mdp_type_to_option<false, true>("lifo_open_list()")),
+              Argument(
+                  "reexpand_traps",
+                  "Immediately re-expand the collapsed trap state.",
+                  "true"),
+              get_base_solver_arguments_except_algorithm(),
+              get_mdp_hs_base_arguments<false, true>())
     {
         document_title(
             "iLAO* variant of trap-aware depth-first heuristic search");
-
-        add_option<std::shared_ptr<QOpenList>>(
-            "open_list",
-            "Ordering in which successors are considered during policy "
-            "exploration.",
-            add_mdp_type_to_option<false, true>("lifo_open_list()"));
-        add_option<bool>(
-            "reexpand_traps",
-            "Immediately re-expand the collapsed trap state.",
-            "true");
-
-        add_base_solver_options_except_algorithm_to_feature(*this);
-        add_mdp_hs_base_options_to_feature<false, true>(*this);
     }
 };
 
@@ -227,24 +225,23 @@ class TrapAwareLILAOSolverFeature
           create_trap_aware_lilao_solver> {
 public:
     TrapAwareLILAOSolverFeature()
-        : FunctionFeature("talilao")
+        : FunctionFeature(
+              "talilao",
+              Argument(
+                  "open_list",
+                  "Ordering in which successors are considered during policy "
+                  "exploration.",
+                  add_mdp_type_to_option<false, true>("lifo_open_list()")),
+              Argument(
+                  "reexpand_traps",
+                  "Immediately re-expand the collapsed trap state.",
+                  "true"),
+              get_base_solver_arguments_except_algorithm(),
+              get_mdp_hs_base_arguments<false, true>())
     {
         document_title(
             "Labelled iLAO* variant of trap-aware depth-first "
             "heuristic search");
-
-        add_option<std::shared_ptr<QOpenList>>(
-            "open_list",
-            "Ordering in which successors are considered during policy "
-            "exploration.",
-            add_mdp_type_to_option<false, true>("lifo_open_list()"));
-        add_option<bool>(
-            "reexpand_traps",
-            "Immediately re-expand the collapsed trap state.",
-            "true");
-
-        add_base_solver_options_except_algorithm_to_feature(*this);
-        add_mdp_hs_base_options_to_feature<false, true>(*this);
     }
 };
 
@@ -272,23 +269,22 @@ class TrapAwareHDPSolverFeature
           create_trap_aware_hdp_solver> {
 public:
     TrapAwareHDPSolverFeature()
-        : FunctionFeature("tahdp")
+        : FunctionFeature(
+              "tahdp",
+              Argument(
+                  "open_list",
+                  "Ordering in which successors are considered during policy "
+                  "exploration.",
+                  add_mdp_type_to_option<false, true>("lifo_open_list()")),
+              Argument(
+                  "reexpand_traps",
+                  "Immediately re-expand the collapsed trap state.",
+                  "true"),
+              get_base_solver_arguments_except_algorithm(),
+              get_mdp_hs_base_arguments<false, true>())
     {
         document_title(
             "HDP variant of trap-aware depth-first heuristic search");
-
-        add_option<std::shared_ptr<QOpenList>>(
-            "open_list",
-            "Ordering in which successors are considered during policy "
-            "exploration.",
-            add_mdp_type_to_option<false, true>("lifo_open_list()"));
-        add_option<bool>(
-            "reexpand_traps",
-            "Immediately re-expand the collapsed trap state.",
-            "true");
-
-        add_base_solver_options_except_algorithm_to_feature(*this);
-        add_mdp_hs_base_options_to_feature<false, true>(*this);
     }
 };
 } // namespace

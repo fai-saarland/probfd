@@ -106,23 +106,21 @@ class EagerGreedySearchFeature
               EagerSearchArgs>> {
 public:
     EagerGreedySearchFeature()
-        : FunctionFeature("eager_greedy")
+        : FunctionFeature(
+              "eager_greedy",
+              Argument("evals", "evaluators"),
+              Argument(
+                  "preferred",
+                  "use preferred operators of these evaluators",
+                  "[]"),
+              Argument(
+                  "boost",
+                  "boost value for preferred operator open lists",
+                  "0"),
+              get_eager_search_arguments("eager_greedy"))
     {
         document_title("Greedy search (eager)");
         document_synopsis("");
-
-        add_list_option<shared_ptr<TaskDependentFactory<Evaluator>>>(
-            "evals",
-            "evaluators");
-        add_list_option<shared_ptr<TaskDependentFactory<Evaluator>>>(
-            "preferred",
-            "use preferred operators of these evaluators",
-            "[]");
-        add_option<int>(
-            "boost",
-            "boost value for preferred operator open lists",
-            "0");
-        add_eager_search_options_to_feature(*this, "eager_greedy");
 
         document_note(
             "Open list",

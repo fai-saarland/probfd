@@ -18,7 +18,7 @@ using namespace downward::utils;
 using namespace language;
 using namespace language::plugins;
 
-using downward::cli::add_heuristic_options_to_feature;
+using downward::cli::get_heuristic_arguments;
 using downward::cli::HeuristicArgs;
 
 namespace {
@@ -59,11 +59,9 @@ class HSPMaxHeuristicFeature
           make_shared_from_arg_tuples<HMaxHeuristicFactory, HeuristicArgs>> {
 public:
     HSPMaxHeuristicFeature()
-        : FunctionFeature("hmax")
+        : FunctionFeature("hmax", get_heuristic_arguments("hmax"))
     {
         document_title("Max heuristic");
-
-        add_heuristic_options_to_feature(*this, "hmax");
 
         document_language_support("action costs", "supported");
         document_language_support("conditional effects", "supported");

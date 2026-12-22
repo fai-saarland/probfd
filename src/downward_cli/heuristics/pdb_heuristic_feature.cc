@@ -18,7 +18,7 @@ using namespace downward::pdbs;
 using namespace language;
 using namespace language::plugins;
 
-using downward::cli::add_heuristic_options_to_feature;
+using downward::cli::get_heuristic_arguments;
 using downward::cli::HeuristicArgs;
 
 namespace {
@@ -67,17 +67,14 @@ class PDBHeuristicFeature
               HeuristicArgs>> {
 public:
     PDBHeuristicFeature()
-        : FunctionFeature("pdb")
+        : FunctionFeature(
+              "pdb",
+              Argument("pattern", "pattern generation method", "greedy()"),
+              get_heuristic_arguments("pdb"))
     {
         document_subcategory("heuristics_pdb");
         document_title("Pattern database heuristic");
         document_synopsis("TODO");
-
-        add_option<shared_ptr<PatternGenerator>>(
-            "pattern",
-            "pattern generation method",
-            "greedy()");
-        add_heuristic_options_to_feature(*this, "pdb");
 
         document_language_support("action costs", "supported");
         document_language_support("conditional effects", "not supported");

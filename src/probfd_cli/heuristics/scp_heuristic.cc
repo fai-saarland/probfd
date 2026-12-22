@@ -22,7 +22,7 @@ using namespace probfd::cli::heuristics;
 using namespace language;
 using namespace language::plugins;
 
-using downward::cli::utils::add_rng_options_to_feature;
+using downward::cli::utils::get_rng_arguments;
 
 namespace {
 class SCPHeuristicFactoryFeature
@@ -35,7 +35,19 @@ class SCPHeuristicFactoryFeature
               TaskDependentHeuristicArgs>> {
 public:
     SCPHeuristicFactoryFeature()
-        : FunctionFeature("scp_heuristic")
+        : FunctionFeature(
+              "scp_heuristic",
+              Argument(
+                  "patterns",
+                  "The pattern generation algorithm to construct the "
+                  "projections.",
+                  "classical_generator(generator=systematic(pattern_max_size=2)"
+                  ")"),
+              Argument(
+                  "order",
+                  "The order in which the projections are considered.",
+                  "pattern_collection_sorter_random()"),
+              get_task_dependent_heuristic_arguments())
     {
         document_title("Saturated Cost Partitioning Heuristic");
         document_synopsis(
@@ -54,17 +66,6 @@ public:
             "constructed. "
             "The estimate of a state is the sum over all projection heuristic "
             "estimates for this state.");
-
-        add_option<std::shared_ptr<PatternCollectionGenerator>>(
-            "patterns",
-            "The pattern generation algorithm to construct the projections.",
-            "classical_generator(generator=systematic(pattern_max_size=2))");
-        add_option<std::shared_ptr<PatternCollectionSorterFactory>>(
-            "order",
-            "The order in which the projections are considered.",
-            "pattern_collection_sorter_random()");
-
-        add_task_dependent_heuristic_options_to_feature(*this);
     }
 };
 } // namespace

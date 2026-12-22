@@ -126,15 +126,15 @@ class InitialStatePotentialHeuristicFeature
           create_initial_state_potential_heuristic> {
 public:
     InitialStatePotentialHeuristicFeature()
-        : FunctionFeature("initial_state_potential")
+        : FunctionFeature(
+              "initial_state_potential",
+              get_admissible_potentials_arguments("initial_state_potential"))
     {
         document_subcategory("heuristics_potentials");
         document_title("Potential heuristic optimized for initial state");
         document_synopsis(get_admissible_potentials_reference());
 
-        add_admissible_potentials_options_to_feature(
-            *this,
-            "initial_state_potential");
+        document_admissible_potentials_notes(*this);
     }
 };
 
@@ -161,15 +161,15 @@ class AllStatesPotentialHeuristicFeature
           create_all_states_potential_heuristic> {
 public:
     AllStatesPotentialHeuristicFeature()
-        : FunctionFeature("all_states_potential")
+        : FunctionFeature(
+              "all_states_potential",
+              get_admissible_potentials_arguments("all_states_potential"))
     {
         document_subcategory("heuristics_potentials");
         document_title("Potential heuristic optimized for all states");
         document_synopsis(get_admissible_potentials_reference());
 
-        add_admissible_potentials_options_to_feature(
-            *this,
-            "all_states_potential");
+        document_admissible_potentials_notes(*this);
     }
 };
 } // namespace

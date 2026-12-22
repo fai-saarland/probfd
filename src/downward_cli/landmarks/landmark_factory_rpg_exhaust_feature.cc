@@ -13,7 +13,7 @@ using namespace downward::utils;
 using namespace language;
 using namespace language::plugins;
 
-using downward::cli::landmarks::add_landmark_factory_options_to_feature;
+using downward::cli::landmarks::get_landmark_factory_arguments;
 using downward::cli::landmarks::LandmarkFactoryArgs;
 
 using namespace downward::landmarks;
@@ -28,24 +28,28 @@ class LandmarkFactoryRpgExhaustFeature
               bool>> {
 public:
     LandmarkFactoryRpgExhaustFeature()
-        : FunctionFeature("lm_exhaust")
+        : FunctionFeature(
+              "lm_exhaust",
+              get_landmark_factory_arguments(),
+              Argument(
+                  "use_unary_relaxation",
+                  "compute landmarks of the unary relaxation, i.e., landmarks "
+                  "for the delete relaxation of a task transformation such "
+                  "that each "
+                  "operator is split into one operator for each of its "
+                  "effects. This "
+                  "kind of landmark was previously known as \"causal "
+                  "landmarks\". "
+                  "Setting the option to true can reduce the overall number of "
+                  "landmarks, which can make the search more memory-efficient "
+                  "but "
+                  "potentially less informative.",
+                  "false"))
     {
         document_title("Exhaustive Landmarks");
         document_synopsis(
             "Exhaustively checks for each fact if it is a landmark."
             "This check is done using relaxed planning.");
-        add_landmark_factory_options_to_feature(*this);
-
-        add_option<bool>(
-            "use_unary_relaxation",
-            "compute landmarks of the unary relaxation, i.e., landmarks "
-            "for the delete relaxation of a task transformation such that each "
-            "operator is split into one operator for each of its effects. This "
-            "kind of landmark was previously known as \"causal landmarks\". "
-            "Setting the option to true can reduce the overall number of "
-            "landmarks, which can make the search more memory-efficient but "
-            "potentially less informative.",
-            "false");
 
         document_language_support(
             "conditional_effects",

@@ -1,19 +1,18 @@
 #ifndef DOWNWARD_PLUGINS_PDBS_CANONICAL_PDBS_HEURISTIC_H
 #define DOWNWARD_PLUGINS_PDBS_CANONICAL_PDBS_HEURISTIC_H
 
+#include "language/plugins/argument.h"
+
 #include "downward/utils/timer.h"
 
 #include <tuple>
 
-namespace language::plugins {
-class Feature;
-} // namespace language::plugins
-
 namespace downward::cli::pdbs {
 
-void add_canonical_pdbs_options_to_feature(language::plugins::Feature& feature);
-
 using CanonicalPDBsArgs = std::tuple<utils::FSeconds>;
+
+extern language::plugins::ArgumentGroup<std::tuple_size_v<CanonicalPDBsArgs>>
+get_canonical_pdbs_arguments();
 
 } // namespace downward::cli::pdbs
 

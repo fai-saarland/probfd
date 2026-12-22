@@ -21,7 +21,7 @@ using namespace downward::utils;
 using namespace language;
 using namespace language::plugins;
 
-using downward::cli::add_heuristic_options_to_feature;
+using downward::cli::get_heuristic_arguments;
 using downward::cli::HeuristicArgs;
 
 namespace {
@@ -67,16 +67,16 @@ class CGHeuristicFeature
           make_shared_from_arg_tuples<CGHeuristicFactory, int, HeuristicArgs>> {
 public:
     CGHeuristicFeature()
-        : FunctionFeature("cg")
+        : FunctionFeature(
+              "cg",
+              Argument(
+                  "max_cache_size",
+                  "maximum number of cached entries per variable (set to 0 to "
+                  "disable cache)",
+                  "1000000"),
+              get_heuristic_arguments("cg"))
     {
         document_title("Causal graph heuristic");
-
-        add_option<int>(
-            "max_cache_size",
-            "maximum number of cached entries per variable (set to 0 to "
-            "disable cache)",
-            "1000000");
-        add_heuristic_options_to_feature(*this, "cg");
 
         document_language_support("action costs", "supported");
         document_language_support("conditional effects", "supported");

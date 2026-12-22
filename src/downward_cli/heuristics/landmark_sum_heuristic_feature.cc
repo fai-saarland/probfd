@@ -20,7 +20,8 @@ using namespace downward::utils;
 using namespace language;
 using namespace language::plugins;
 
-using downward::cli::landmarks::add_landmark_heuristic_options_to_feature;
+using downward::cli::landmarks::document_landmark_heuristic_notes;
+using downward::cli::landmarks::get_landmark_heuristic_arguments;
 using downward::cli::landmarks::LandmarkHeuristicArgs;
 
 namespace {
@@ -83,7 +84,9 @@ class LandmarkSumHeuristicFeature
               LandmarkHeuristicArgs>> {
 public:
     LandmarkSumHeuristicFeature()
-        : FunctionFeature("landmark_sum")
+        : FunctionFeature(
+              "landmark_sum",
+              get_landmark_heuristic_arguments("landmark_sum_heuristic"))
     {
         document_title("Landmark sum heuristic");
         document_synopsis(
@@ -110,9 +113,7 @@ public:
                 "127-177",
                 "2010"));
 
-        add_landmark_heuristic_options_to_feature(
-            *this,
-            "landmark_sum_heuristic");
+        document_landmark_heuristic_notes(*this);
 
         document_note(
             "Note on performance for satisficing planning",

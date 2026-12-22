@@ -18,8 +18,9 @@ using namespace downward::lazy_search;
 using namespace language;
 using namespace language::plugins;
 
-using downward::cli::add_search_algorithm_options_to_feature;
-using downward::cli::add_successors_order_options_to_feature;
+using downward::cli::document_successors_order_notes;
+using downward::cli::get_search_algorithm_arguments;
+using downward::cli::get_successors_order_arguments;
 
 using downward::cli::SearchAlgorithmArgs;
 using downward::cli::SuccessorsOrderArgs;
@@ -130,27 +131,27 @@ class LazyWAstarSearchFeature
               SearchAlgorithmArgs>> {
 public:
     LazyWAstarSearchFeature()
-        : FunctionFeature("lazy_wastar")
+        : FunctionFeature(
+              "lazy_wastar",
+              Argument("evals", "evaluators"),
+              Argument(
+                  "preferred",
+                  "use preferred operators of these evaluators",
+                  "[]"),
+              Argument("reopen_closed", "reopen closed nodes", "true"),
+              Argument(
+                  "boost",
+                  "boost value for preferred operator open lists",
+                  DEFAULT_LAZY_BOOST),
+              Argument("w", "evaluator weight", "1"),
+              get_successors_order_arguments(),
+              get_search_algorithm_arguments("lazy_wastar"))
     {
         document_title("(Weighted) A* search (lazy)");
         document_synopsis(
             "Weighted A* is a special case of lazy best first search.");
 
-        add_list_option<shared_ptr<TaskDependentFactory<Evaluator>>>(
-            "evals",
-            "evaluators");
-        add_list_option<shared_ptr<TaskDependentFactory<Evaluator>>>(
-            "preferred",
-            "use preferred operators of these evaluators",
-            "[]");
-        add_option<bool>("reopen_closed", "reopen closed nodes", "true");
-        add_option<int>(
-            "boost",
-            "boost value for preferred operator open lists",
-            DEFAULT_LAZY_BOOST);
-        add_option<int>("w", "evaluator weight", "1");
-        add_successors_order_options_to_feature(*this);
-        add_search_algorithm_options_to_feature(*this, "lazy_wastar");
+        document_successors_order_notes(*this);
 
         document_note(
             "Open lists",

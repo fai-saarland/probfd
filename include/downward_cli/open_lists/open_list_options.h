@@ -1,18 +1,16 @@
 #ifndef DOWNWARD_PLUGINS_OPEN_LIST_FACTORY_H
 #define DOWNWARD_PLUGINS_OPEN_LIST_FACTORY_H
 
-#include <tuple>
+#include "language/plugins/argument.h"
 
-namespace language::plugins {
-class Feature;
-} // namespace language::plugins
+#include <tuple>
 
 namespace downward::cli {
 
-extern void
-add_open_list_options_to_feature(language::plugins::Feature& feature);
-
 using OpenListArgs = std::tuple<bool>;
+
+extern language::plugins::ArgumentGroup<std::tuple_size_v<OpenListArgs>>
+get_open_list_arguments();
 
 } // namespace downward::cli
 

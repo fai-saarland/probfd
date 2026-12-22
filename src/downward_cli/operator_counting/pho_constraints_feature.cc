@@ -24,7 +24,12 @@ class PhOConstraintsFeature
               shared_ptr<PatternCollectionGenerator>>> {
 public:
     PhOConstraintsFeature()
-        : FunctionFeature("downward_pho_constraints")
+        : FunctionFeature(
+              "downward_pho_constraints",
+              Argument(
+                  "patterns",
+                  "pattern generation method",
+                  "systematic(2)"))
     {
         document_title("Posthoc optimization constraints");
         document_synopsis(
@@ -41,11 +46,6 @@ public:
                 "2357-2364",
                 "AAAI Press",
                 "2013"));
-
-        add_option<shared_ptr<PatternCollectionGenerator>>(
-            "patterns",
-            "pattern generation method",
-            "systematic(2)");
     }
 };
 } // namespace

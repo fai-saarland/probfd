@@ -19,8 +19,8 @@ using namespace downward::weighted_evaluator;
 using namespace language;
 using namespace language::plugins;
 
-using downward::cli::add_evaluator_options_to_feature;
 using downward::cli::EvaluatorArgs;
+using downward::cli::get_evaluator_arguments;
 
 namespace {
 
@@ -64,18 +64,16 @@ class WeightedEvaluatorFeature
               EvaluatorArgs>> {
 public:
     WeightedEvaluatorFeature()
-        : FunctionFeature("weight")
+        : FunctionFeature(
+              "weight",
+              Argument("eval", "evaluator"),
+              Argument("weight", "weight"),
+              get_evaluator_arguments("weight"))
     {
         document_subcategory("evaluators_basic");
         document_title("Weighted evaluator");
         document_synopsis(
             "Multiplies the value of the evaluator with the given weight.");
-
-        add_option<shared_ptr<TaskDependentFactory<Evaluator>>>(
-            "eval",
-            "evaluator");
-        add_option<int>("weight", "weight");
-        add_evaluator_options_to_feature(*this, "weight");
     }
 };
 

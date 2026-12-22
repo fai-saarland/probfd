@@ -27,7 +27,7 @@ class StubbornSetsECFeature
           make_shared_from_arg_tuples<StubbornSetsEC, PruningArgs>> {
 public:
     StubbornSetsECFeature()
-        : FunctionFeature("stubborn_sets_ec")
+        : FunctionFeature("stubborn_sets_ec", get_pruning_arguments())
     {
         document_title("StubbornSetsEC");
         document_synopsis(
@@ -57,7 +57,7 @@ public:
                 "251-259",
                 "AAAI Press",
                 "2013"));
-        add_pruning_options_to_feature(*this);
+        document_pruning_notes(*this);
     }
 };
 } // namespace

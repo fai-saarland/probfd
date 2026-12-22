@@ -3,36 +3,46 @@
 
 #include "probfd_cli/solvers/mdp_heuristic_search_options_fwd.h"
 
-namespace language::plugins {
-class Feature;
-} // namespace language::plugins
+#include "language/plugins/argument.h"
 
 namespace probfd::cli::solvers {
 
 template <bool Bisimulation, bool Fret>
-void add_mdp_hs_base_options_to_feature(language::plugins::Feature& feature);
+language::plugins::ArgumentGroup<
+    std::tuple_size_v<MDPHeuristicSearchBaseArgs<Bisimulation, Fret>>>
+get_mdp_hs_base_arguments();
 
 template <bool Bisimulation, bool Fret>
-void add_mdp_hs_options_to_feature(language::plugins::Feature& feature);
+language::plugins::ArgumentGroup<
+    std::tuple_size_v<MDPHeuristicSearchArgs<Bisimulation, Fret>>>
+get_mdp_hs_arguments();
 
-// Explicit instantion declarations
-extern template void add_mdp_hs_base_options_to_feature<true, true>(
-    language::plugins::Feature& feature);
-extern template void add_mdp_hs_base_options_to_feature<true, false>(
-    language::plugins::Feature& feature);
-extern template void add_mdp_hs_base_options_to_feature<false, true>(
-    language::plugins::Feature& feature);
-extern template void add_mdp_hs_base_options_to_feature<false, false>(
-    language::plugins::Feature& feature);
+// Explicit instantiation declarations
+extern template language::plugins::ArgumentGroup<
+    std::tuple_size_v<MDPHeuristicSearchBaseArgs<true, true>>>
+get_mdp_hs_base_arguments<true, true>();
+extern template language::plugins::ArgumentGroup<
+    std::tuple_size_v<MDPHeuristicSearchBaseArgs<true, false>>>
+get_mdp_hs_base_arguments<true, false>();
+extern template language::plugins::ArgumentGroup<
+    std::tuple_size_v<MDPHeuristicSearchBaseArgs<false, true>>>
+get_mdp_hs_base_arguments<false, true>();
+extern template language::plugins::ArgumentGroup<
+    std::tuple_size_v<MDPHeuristicSearchBaseArgs<false, false>>>
+get_mdp_hs_base_arguments<false, false>();
 
-extern template void
-add_mdp_hs_options_to_feature<true, true>(language::plugins::Feature& feature);
-extern template void
-add_mdp_hs_options_to_feature<true, false>(language::plugins::Feature& feature);
-extern template void
-add_mdp_hs_options_to_feature<false, true>(language::plugins::Feature& feature);
-extern template void add_mdp_hs_options_to_feature<false, false>(
-    language::plugins::Feature& feature);
+extern template language::plugins::ArgumentGroup<
+    std::tuple_size_v<MDPHeuristicSearchArgs<true, true>>>
+get_mdp_hs_arguments<true, true>();
+extern template language::plugins::ArgumentGroup<
+    std::tuple_size_v<MDPHeuristicSearchArgs<true, false>>>
+get_mdp_hs_arguments<true, false>();
+extern template language::plugins::ArgumentGroup<
+    std::tuple_size_v<MDPHeuristicSearchArgs<false, true>>>
+get_mdp_hs_arguments<false, true>();
+extern template language::plugins::ArgumentGroup<
+    std::tuple_size_v<MDPHeuristicSearchArgs<false, false>>>
+get_mdp_hs_arguments<false, false>();
 
 } // namespace probfd::cli::solvers
 

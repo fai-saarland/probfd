@@ -16,7 +16,7 @@ using namespace downward::utils;
 using namespace language;
 using namespace language::plugins;
 
-using downward::cli::landmarks::add_landmark_factory_options_to_feature;
+using downward::cli::landmarks::get_landmark_factory_arguments;
 using downward::cli::landmarks::LandmarkFactoryArgs;
 
 namespace {
@@ -29,14 +29,14 @@ class LandmarkFactoryMergedFeature
               std::vector<shared_ptr<LandmarkFactory>>>> {
 public:
     LandmarkFactoryMergedFeature()
-        : FunctionFeature("lm_merged")
+        : FunctionFeature(
+              "lm_merged",
+              get_landmark_factory_arguments(),
+              Argument("lm_factories"))
     {
         document_title("Merged Landmarks");
         document_synopsis(
             "Merges the landmarks and orderings from the parameter landmarks");
-        add_landmark_factory_options_to_feature(*this);
-
-        add_list_option<shared_ptr<LandmarkFactory>>("lm_factories");
 
         document_note(
             "Precedence",

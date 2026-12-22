@@ -22,7 +22,7 @@ class DeadEndPruningHeuristicFactoryFeature
               std::shared_ptr<downward::TaskDependentFactory<Evaluator>>>> {
 public:
     DeadEndPruningHeuristicFactoryFeature()
-        : FunctionFeature("prune_dead_ends")
+        : FunctionFeature("prune_dead_ends", Argument("evaluator"))
     {
         document_title("Dead-End Pruning Heuristic");
         document_synopsis(
@@ -31,9 +31,6 @@ public:
             "The estimate for a state s returned by this heuristic is infinity "
             "if h(s) is infinity in the all-outcomes determinization. "
             "Otherwise, the heuristic value is 0.");
-
-        add_option<std::shared_ptr<downward::TaskDependentFactory<Evaluator>>>(
-            "evaluator");
     }
 };
 } // namespace

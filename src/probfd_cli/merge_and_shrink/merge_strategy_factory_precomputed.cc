@@ -30,7 +30,10 @@ class MergeStrategyFactoryPrecomputedFeature
               shared_ptr<MergeTreeFactory>>> {
 public:
     MergeStrategyFactoryPrecomputedFeature()
-        : FunctionFeature("pmerge_precomputed")
+        : FunctionFeature(
+              "pmerge_precomputed",
+              get_merge_strategy_arguments(),
+              Argument("merge_tree", "The precomputed merge tree."))
     {
         document_title("Precomputed merge strategy");
         document_synopsis(
@@ -42,12 +45,6 @@ public:
             "with this merge tree, i.e. all merges are performed exactly as "
             "given "
             "by the merge tree.");
-
-        add_merge_strategy_options_to_feature(*this);
-
-        add_option<shared_ptr<MergeTreeFactory>>(
-            "merge_tree",
-            "The precomputed merge tree.");
 
         document_note(
             "Note",

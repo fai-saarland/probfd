@@ -113,25 +113,23 @@ class EagerWAstarSearchFeature
               EagerSearchArgs>> {
 public:
     EagerWAstarSearchFeature()
-        : FunctionFeature("eager_wastar")
+        : FunctionFeature(
+              "eager_wastar",
+              Argument("evals", "evaluators"),
+              Argument(
+                  "preferred",
+                  "use preferred operators of these evaluators",
+                  "[]"),
+              Argument("reopen_closed", "reopen closed nodes", "true"),
+              Argument(
+                  "boost",
+                  "boost value for preferred operator open lists",
+                  "0"),
+              Argument("w", "evaluator weight", "1"),
+              get_eager_search_arguments("eager_wastar"))
     {
         document_title("Eager weighted A* search");
         document_synopsis("");
-
-        add_list_option<shared_ptr<TaskDependentFactory<Evaluator>>>(
-            "evals",
-            "evaluators");
-        add_list_option<shared_ptr<TaskDependentFactory<Evaluator>>>(
-            "preferred",
-            "use preferred operators of these evaluators",
-            "[]");
-        add_option<bool>("reopen_closed", "reopen closed nodes", "true");
-        add_option<int>(
-            "boost",
-            "boost value for preferred operator open lists",
-            "0");
-        add_option<int>("w", "evaluator weight", "1");
-        add_eager_search_options_to_feature(*this, "eager_wastar");
 
         document_note(
             "Open lists and equivalent statements using general eager search",

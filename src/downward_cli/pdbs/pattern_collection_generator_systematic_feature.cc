@@ -29,7 +29,19 @@ class PatternCollectionGeneratorSystematicFeature
               bool>> {
 public:
     PatternCollectionGeneratorSystematicFeature()
-        : FunctionFeature("systematic")
+        : FunctionFeature(
+              "systematic",
+              get_generator_arguments(),
+              Argument(
+                  "pattern_max_size",
+                  "max number of variables per pattern",
+                  "1"),
+              Argument(
+                  "only_interesting_patterns",
+                  "Only consider the union of two disjoint patterns if the "
+                  "union has "
+                  "more information than the individual patterns.",
+                  "true"))
     {
         document_title("Systematically generated patterns");
         document_synopsis(
@@ -47,17 +59,6 @@ public:
                 "2357-2364",
                 "AAAI Press",
                 "2013"));
-        add_generator_options_to_feature(*this);
-
-        add_option<int>(
-            "pattern_max_size",
-            "max number of variables per pattern",
-            "1");
-        add_option<bool>(
-            "only_interesting_patterns",
-            "Only consider the union of two disjoint patterns if the union has "
-            "more information than the individual patterns.",
-            "true");
     }
 };
 } // namespace

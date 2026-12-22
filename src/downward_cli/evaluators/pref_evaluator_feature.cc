@@ -19,8 +19,8 @@ using namespace downward::utils;
 using namespace language;
 using namespace language::plugins;
 
-using downward::cli::add_evaluator_options_to_feature;
 using downward::cli::EvaluatorArgs;
+using downward::cli::get_evaluator_arguments;
 
 namespace {
 
@@ -47,13 +47,11 @@ class PrefEvaluatorFeature
           make_shared_from_arg_tuples<PrefEvaluatorFactory, EvaluatorArgs>> {
 public:
     PrefEvaluatorFeature()
-        : FunctionFeature("pref")
+        : FunctionFeature("pref", get_evaluator_arguments("pref"))
     {
         document_subcategory("evaluators_basic");
         document_title("Preference evaluator");
         document_synopsis("Returns 0 if preferred is true and 1 otherwise.");
-
-        add_evaluator_options_to_feature(*this, "pref");
     }
 };
 

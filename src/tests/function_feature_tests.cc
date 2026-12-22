@@ -1,8 +1,10 @@
 #include <gtest/gtest.h>
 
+#include "language/plugins/argument.h"
 #include "language/plugins/options.h"
 #include "language/plugins/plugin.h"
 #include "language/plugins/plugin_info.h"
+#include "language/plugins/type_registry.h"
 
 #include <any>
 #include <optional>
@@ -24,25 +26,95 @@ constexpr auto encode =
 
 class EncodeFeature : public FunctionFeature<int, encode> {
 public:
-    explicit EncodeFeature(
-        const std::string& c_default = ArgumentInfo::NO_DEFAULT)
-        : FunctionFeature("encode")
+    explicit EncodeFeature(const std::string& c_default = "")
+        : FunctionFeature(
+              "encode",
+              join_arguments(Argument("a"), Argument("b")),
+              Argument("c", "", c_default),
+              Argument("d"))
     {
-        add_option<int>("a");
-        add_option<int>("b");
-        add_option<int>("c", "", c_default);
-        add_option<int>("d");
     }
 };
 
-std::vector<std::string> check(const Feature& feature)
-{
-    std::vector<std::string> errors;
-    feature.check_arguments(errors);
-    return errors;
-}
+using EncodeParameters =
+    std::tuple<std::tuple<int, int>, std::optional<int>, int>;
+
+// A declaration may declare several whole parameters.
+static_assert(detail::declares_whole_parameters<
+              EncodeParameters,
+              ArgumentGroup<2>,
+              Argument,
+              Argument>());
+static_assert(detail::declares_whole_parameters<
+              EncodeParameters,
+              ArgumentGroup<3>,
+              Argument>());
+static_assert(
+    detail::declares_whole_parameters<EncodeParameters, ArgumentGroup<4>>());
+
+// A tuple parameter must not be split between declarations.
+static_assert(!detail::declares_whole_parameters<
+              EncodeParameters,
+              Argument,
+              ArgumentGroup<2>,
+              Argument>());
+static_assert(!detail::declares_whole_parameters<
+              EncodeParameters,
+              Argument,
+              ArgumentGroup<3>>());
+
+// An empty tuple parameter reads no arguments.
+static_assert(detail::declares_whole_parameters<
+              std::tuple<std::tuple<>, int>,
+              Argument,
+              ArgumentGroup<0>>());
 
 } // namespace
+
+TEST(FunctionFeatureTests, test_join_arguments_keeps_order)
+{
+    const ArgumentGroup<3> group = join_arguments(
+        Argument("a"),
+        join_arguments(Argument("b"), Argument("c")));
+
+    EXPECT_EQ(group[0].key, "a");
+    EXPECT_EQ(group[1].key, "b");
+    EXPECT_EQ(group[2].key, "c");
+}
+
+TEST(FunctionFeatureTests, test_declared_types_are_parameter_types)
+{
+    EncodeFeature feature;
+    const Type& int_type = TypeRegistry::instance()->get_type<int>();
+
+    for (const ArgumentInfo& argument : feature.get_arguments()) {
+        EXPECT_TRUE(argument.type == int_type) << argument.key;
+    }
+}
+
+TEST(FunctionFeatureTests, test_optional_parameter_may_have_no_value)
+{
+    EncodeFeature feature;
+    const std::vector<ArgumentInfo>& arguments = feature.get_arguments();
+
+    EXPECT_EQ(arguments[2].default_value, ArgumentInfo::NO_DEFAULT);
+    EXPECT_TRUE(arguments[2].is_optional());
+    EXPECT_FALSE(arguments[2].has_default());
+}
+
+TEST(FunctionFeatureTests, test_optional_parameter_with_default)
+{
+    EncodeFeature feature("5");
+
+    EXPECT_EQ(feature.get_arguments()[2].default_value, "5");
+}
+
+TEST(FunctionFeatureTests, test_parameter_without_default_is_required)
+{
+    EncodeFeature feature;
+
+    EXPECT_FALSE(feature.get_arguments()[3].is_optional());
+}
 
 TEST(FunctionFeatureTests, test_read_arguments_in_declared_order)
 {
@@ -82,61 +154,6 @@ TEST(FunctionFeatureTests, test_wrong_value_type_throws)
         {std::any(1), std::any(true), std::any(3), std::any(4)});
 
     EXPECT_THROW(feature.create_component(options), std::invalid_argument);
-}
-
-TEST(FunctionFeatureTests, test_check_accepts_matching_arguments)
-{
-    EXPECT_TRUE(check(EncodeFeature()).empty());
-}
-
-TEST(FunctionFeatureTests, test_check_accepts_optional_parameter_with_default)
-{
-    EXPECT_TRUE(check(EncodeFeature("5")).empty());
-}
-
-TEST(FunctionFeatureTests, test_check_reports_wrong_type)
-{
-    class BoolFeature : public FunctionFeature<int, [](bool) { return 0; }> {
-    public:
-        BoolFeature()
-            : FunctionFeature("bool")
-        {
-            add_option<int>("a");
-        }
-    };
-
-    EXPECT_EQ(check(BoolFeature()).size(), 1);
-}
-
-TEST(
-    FunctionFeatureTests,
-    test_check_reports_required_read_of_optional_argument)
-{
-    class RequiredFeature : public FunctionFeature<int, [](int) { return 0; }> {
-    public:
-        RequiredFeature()
-            : FunctionFeature("required")
-        {
-            add_option<int>("a", "", ArgumentInfo::NO_DEFAULT);
-        }
-    };
-
-    EXPECT_EQ(check(RequiredFeature()).size(), 1);
-}
-
-TEST(FunctionFeatureTests, test_check_reports_wrong_number_of_arguments)
-{
-    class FewerArgumentsFeature
-        : public FunctionFeature<int, [](int, int) { return 0; }> {
-    public:
-        FewerArgumentsFeature()
-            : FunctionFeature("fewer")
-        {
-            add_option<int>("a");
-        }
-    };
-
-    EXPECT_EQ(check(FewerArgumentsFeature()).size(), 1);
 }
 
 TEST(OptionsTests, test_values_must_match_arguments)

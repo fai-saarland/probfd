@@ -21,10 +21,12 @@ using namespace downward::landmarks;
 using namespace language;
 using namespace language::plugins;
 
-using downward::cli::landmarks::add_landmark_heuristic_options_to_feature;
+using downward::cli::landmarks::document_landmark_heuristic_notes;
+using downward::cli::landmarks::get_landmark_heuristic_arguments;
 using downward::cli::landmarks::LandmarkHeuristicArgs;
 
-using downward::cli::lp::add_lp_solver_option_to_feature;
+using downward::cli::lp::document_lp_solver_notes;
+using downward::cli::lp::get_lp_solver_argument;
 using downward::cli::lp::LPSolverArgs;
 
 namespace {
@@ -103,7 +105,15 @@ class LandmarkCostPartitioningHeuristicFeature
               LPSolverArgs>> {
 public:
     LandmarkCostPartitioningHeuristicFeature()
-        : FunctionFeature("landmark_cost_partitioning")
+        : FunctionFeature(
+              "landmark_cost_partitioning",
+              get_landmark_heuristic_arguments("landmark_cost_partitioning"),
+              Argument(
+                  "cost_partitioning",
+                  "strategy for partitioning operator costs among landmarks",
+                  "uniform"),
+              Argument("alm", "use action landmarks", "true"),
+              get_lp_solver_argument())
     {
         document_title("Landmark cost partitioning heuristic");
         document_synopsis(
@@ -137,15 +147,8 @@ public:
           before the more specific arguments like the used LP solver in
           the case of an optimal cost partitioning heuristic.
         */
-        add_landmark_heuristic_options_to_feature(
-            *this,
-            "landmark_cost_partitioning");
-        add_option<CostPartitioningMethod>(
-            "cost_partitioning",
-            "strategy for partitioning operator costs among landmarks",
-            "uniform");
-        add_option<bool>("alm", "use action landmarks", "true");
-        add_lp_solver_option_to_feature(*this);
+        document_landmark_heuristic_notes(*this);
+        document_lp_solver_notes(*this);
 
         document_note(
             "Usage with A*",

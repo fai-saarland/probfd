@@ -38,7 +38,15 @@ class MergeStrategyFactorySCCsSelectorFeature
               shared_ptr<MergeSelectorFactory>>> {
 public:
     MergeStrategyFactorySCCsSelectorFeature()
-        : FunctionFeature("pmerge_sccs_selector")
+        : FunctionFeature(
+              "pmerge_sccs_selector",
+              get_merge_strategy_arguments(),
+              get_merge_strategy_sccs_arguments(),
+              Argument(
+                  "merge_selector",
+                  "the fallback merge strategy to use if a stateless strategy "
+                  "should "
+                  "be used."))
     {
         document_title("Merge strategy SCCs-Selector");
         document_synopsis(
@@ -64,13 +72,6 @@ public:
             "form "
             "the final abstraction, again using the specified fallback merge "
             "strategy and the configurable order of the SCCs.");
-
-        add_merge_strategy_options_to_feature(*this);
-        add_merge_strategy_sccs_options_to_feature(*this);
-        add_option<shared_ptr<MergeSelectorFactory>>(
-            "merge_selector",
-            "the fallback merge strategy to use if a stateless strategy should "
-            "be used.");
     }
 };
 } // namespace

@@ -20,7 +20,7 @@ using namespace downward::utils;
 using namespace language;
 using namespace language::plugins;
 
-using downward::cli::add_heuristic_options_to_feature;
+using downward::cli::get_heuristic_arguments;
 using downward::cli::HeuristicArgs;
 
 namespace {
@@ -61,11 +61,9 @@ class FFHeuristicFeature
           make_shared_from_arg_tuples<FFHeuristicFactory, HeuristicArgs>> {
 public:
     FFHeuristicFeature()
-        : FunctionFeature("ff")
+        : FunctionFeature("ff", get_heuristic_arguments("ff"))
     {
         document_title("FF heuristic");
-
-        add_heuristic_options_to_feature(*this, "ff");
 
         document_language_support("action costs", "supported");
         document_language_support("conditional effects", "supported");

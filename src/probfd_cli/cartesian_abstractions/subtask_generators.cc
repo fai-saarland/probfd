@@ -17,7 +17,7 @@ using namespace language::plugins;
 
 using namespace probfd::cartesian_abstractions;
 
-using downward::cli::utils::add_rng_options_to_feature;
+using downward::cli::utils::get_rng_arguments;
 using downward::cli::utils::RNGArgs;
 
 namespace {
@@ -27,9 +27,10 @@ class TaskDuplicatorFeature
           make_shared_from_arg_tuples<TaskDuplicator, int>> {
 public:
     TaskDuplicatorFeature()
-        : FunctionFeature("pcegar_original")
+        : FunctionFeature(
+              "pcegar_original",
+              Argument("copies", "number of task copies", "1"))
     {
-        add_option<int>("copies", "number of task copies", "1");
     }
 };
 
@@ -39,13 +40,14 @@ class GoalDecompositionFeature
           make_shared_from_arg_tuples<GoalDecomposition, FactOrder, RNGArgs>> {
 public:
     GoalDecompositionFeature()
-        : FunctionFeature("pcegar_goals")
+        : FunctionFeature(
+              "pcegar_goals",
+              Argument(
+                  "order",
+                  "ordering of goal or landmark facts",
+                  "hadd_down"),
+              get_rng_arguments())
     {
-        add_option<FactOrder>(
-            "order",
-            "ordering of goal or landmark facts",
-            "hadd_down");
-        add_rng_options_to_feature(*this);
     }
 };
 
@@ -60,21 +62,22 @@ class LandmarkDecompositionFeature
               bool>> {
 public:
     LandmarkDecompositionFeature()
-        : FunctionFeature("pcegar_landmarks")
+        : FunctionFeature(
+              "pcegar_landmarks",
+              Argument(
+                  "mutexes",
+                  "factory for mutexes",
+                  "mutexes_from_file(\"output.mutexes\")"),
+              Argument(
+                  "order",
+                  "ordering of goal or landmark facts",
+                  "hadd_down"),
+              get_rng_arguments(),
+              Argument(
+                  "combine_facts",
+                  "combine landmark facts with domain abstraction",
+                  "true"))
     {
-        add_option<std::shared_ptr<TaskDependentFactory<MutexInformation>>>(
-            "mutexes",
-            "factory for mutexes",
-            "mutexes_from_file(\"output.mutexes\")");
-        add_option<FactOrder>(
-            "order",
-            "ordering of goal or landmark facts",
-            "hadd_down");
-        add_rng_options_to_feature(*this);
-        add_option<bool>(
-            "combine_facts",
-            "combine landmark facts with domain abstraction",
-            "true");
     }
 };
 

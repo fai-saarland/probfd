@@ -18,7 +18,7 @@ using namespace downward::pdbs;
 using namespace language;
 using namespace language::plugins;
 
-using downward::cli::add_heuristic_options_to_feature;
+using downward::cli::get_heuristic_arguments;
 using downward::cli::HeuristicArgs;
 
 namespace {
@@ -67,7 +67,13 @@ class ZeroOnePDBsHeuristicFeature
               HeuristicArgs>> {
 public:
     ZeroOnePDBsHeuristicFeature()
-        : FunctionFeature("zopdbs")
+        : FunctionFeature(
+              "zopdbs",
+              Argument(
+                  "patterns",
+                  "pattern generation method",
+                  "systematic(1)"),
+              get_heuristic_arguments("zopdbs"))
     {
         document_subcategory("heuristics_pdb");
         document_title("Zero-One PDB");
@@ -87,12 +93,6 @@ public:
             "into account for one pattern (the first one which it affects) and "
             "set "
             "to zero for all other affected patterns.");
-
-        add_option<shared_ptr<PatternCollectionGenerator>>(
-            "patterns",
-            "pattern generation method",
-            "systematic(1)");
-        add_heuristic_options_to_feature(*this, "zopdbs");
 
         document_language_support("action costs", "supported");
         document_language_support("conditional effects", "not supported");

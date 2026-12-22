@@ -19,7 +19,7 @@ using namespace downward::iterated_search;
 using namespace language;
 using namespace language::plugins;
 
-using downward::cli::add_search_algorithm_options_to_feature;
+using downward::cli::get_search_algorithm_arguments;
 
 namespace {
 class IteratedSearchFactory : public TaskDependentFactory<SearchAlgorithm> {
@@ -113,32 +113,35 @@ class IteratedSearchFeature
           create_iterated_search> {
 public:
     IteratedSearchFeature()
-        : FunctionFeature("iterated")
+        : FunctionFeature(
+              "iterated",
+              Argument(
+                  "algorithm_configs",
+                  "list of search algorithms for each phase",
+                  ""),
+              Argument(
+                  "pass_bound",
+                  "use the bound of iterated search as a bound for its "
+                  "component "
+                  "search algorithms, unless these already have a lower bound "
+                  "set. "
+                  "The iterated search bound is tightened whenever a component "
+                  "finds "
+                  "a cheaper plan.",
+                  "true"),
+              Argument("repeat_last", "repeat last phase of search", "false"),
+              Argument(
+                  "continue_on_fail",
+                  "continue search after no solution found",
+                  "false"),
+              Argument(
+                  "continue_on_solve",
+                  "continue search after solution found",
+                  "true"),
+              get_search_algorithm_arguments("iterated"))
     {
         document_title("Iterated search");
         document_synopsis("");
-
-        add_list_option<shared_ptr<TaskDependentFactory<SearchAlgorithm>>>(
-            "algorithm_configs",
-            "list of search algorithms for each phase",
-            "");
-        add_option<bool>(
-            "pass_bound",
-            "use the bound of iterated search as a bound for its component "
-            "search algorithms, unless these already have a lower bound set. "
-            "The iterated search bound is tightened whenever a component finds "
-            "a cheaper plan.",
-            "true");
-        add_option<bool>("repeat_last", "repeat last phase of search", "false");
-        add_option<bool>(
-            "continue_on_fail",
-            "continue search after no solution found",
-            "false");
-        add_option<bool>(
-            "continue_on_solve",
-            "continue search after solution found",
-            "true");
-        add_search_algorithm_options_to_feature(*this, "iterated");
 
         document_note(
             "Note 1",

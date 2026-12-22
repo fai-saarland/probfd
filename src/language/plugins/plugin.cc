@@ -84,13 +84,18 @@ const vector<LanguageSupportInfo>& Feature::get_language_support() const
     return language_support;
 }
 
-void Feature::check_arguments(vector<string>&) const
-{
-}
-
 const vector<NoteInfo>& Feature::get_notes() const
 {
     return notes;
+}
+
+void Feature::add_argument(
+    const string& key,
+    const string& help,
+    const Type& type,
+    const string& default_value)
+{
+    arguments.emplace_back(key, help, type, default_value);
 }
 
 CategoryPlugin::CategoryPlugin(

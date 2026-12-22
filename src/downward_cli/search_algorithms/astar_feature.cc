@@ -98,22 +98,20 @@ class AStarSearchFeature
           create_a_star_search> {
 public:
     AStarSearchFeature()
-        : FunctionFeature("astar")
+        : FunctionFeature(
+              "astar",
+              Argument("eval", "evaluator for h-value"),
+              Argument(
+                  "lazy_evaluator",
+                  "An evaluator that re-evaluates a state before it is "
+                  "expanded."),
+              get_eager_search_arguments("astar"))
     {
         document_title("A* search (eager)");
         document_synopsis(
             "A* is a special case of eager best first search that uses g+h "
             "as f-function. "
             "We break ties using the evaluator. Closed nodes are re-opened.");
-
-        add_option<shared_ptr<TaskDependentFactory<Evaluator>>>(
-            "eval",
-            "evaluator for h-value");
-        add_option<shared_ptr<TaskDependentFactory<Evaluator>>>(
-            "lazy_evaluator",
-            "An evaluator that re-evaluates a state before it is expanded.",
-            ArgumentInfo::NO_DEFAULT);
-        add_eager_search_options_to_feature(*this, "astar");
 
         document_note(
             "lazy_evaluator",

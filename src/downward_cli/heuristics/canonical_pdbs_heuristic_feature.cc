@@ -20,11 +20,11 @@ using namespace downward::pdbs;
 using namespace language;
 using namespace language::plugins;
 
-using downward::cli::add_heuristic_options_to_feature;
+using downward::cli::get_heuristic_arguments;
 using downward::cli::HeuristicArgs;
 
-using downward::cli::pdbs::add_canonical_pdbs_options_to_feature;
 using downward::cli::pdbs::CanonicalPDBsArgs;
+using downward::cli::pdbs::get_canonical_pdbs_arguments;
 
 namespace {
 class CanonicalPDBsHeuristicFactory : public TaskDependentFactory<Evaluator> {
@@ -77,7 +77,14 @@ class CanonicalPDBsHeuristicFeature
               HeuristicArgs>> {
 public:
     CanonicalPDBsHeuristicFeature()
-        : FunctionFeature("cpdbs")
+        : FunctionFeature(
+              "cpdbs",
+              Argument(
+                  "patterns",
+                  "pattern generation method",
+                  "systematic(1)"),
+              get_canonical_pdbs_arguments(),
+              get_heuristic_arguments("cpdbs"))
     {
         document_subcategory("heuristics_pdb");
         document_title("Canonical PDB");
@@ -89,13 +96,6 @@ public:
             "maximal additive subsets A in C, where the value for one subset "
             "S in A is the sum of the heuristic values for all patterns in S "
             "for a given state.");
-
-        add_option<shared_ptr<PatternCollectionGenerator>>(
-            "patterns",
-            "pattern generation method",
-            "systematic(1)");
-        add_canonical_pdbs_options_to_feature(*this);
-        add_heuristic_options_to_feature(*this, "cpdbs");
 
         document_language_support("action costs", "supported");
         document_language_support("conditional effects", "not supported");

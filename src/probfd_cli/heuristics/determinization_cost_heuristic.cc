@@ -24,17 +24,15 @@ class DeterminizationHeuristicFactoryFeature
               std::shared_ptr<downward::TaskDependentFactory<Evaluator>>>> {
 public:
     DeterminizationHeuristicFactoryFeature()
-        : FunctionFeature("det")
+        : FunctionFeature(
+              "det",
+              Argument("heuristic", "The classical planning heuristic."))
     {
         document_title("Determinization-based Heuristic");
         document_synopsis(
             "This heuristic returns the estimate of a classical "
             "planning heuristic evaluated on the all-outcomes "
             "determinization of the planning task.");
-
-        add_option<std::shared_ptr<downward::TaskDependentFactory<Evaluator>>>(
-            "heuristic",
-            "The classical planning heuristic.");
     }
 };
 } // namespace

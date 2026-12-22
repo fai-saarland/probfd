@@ -1,12 +1,10 @@
 #ifndef DOWNWARD_PLUGINS_MERGE_AND_SHRINK_SHRINK_BUCKET_BASED_H
 #define DOWNWARD_PLUGINS_MERGE_AND_SHRINK_SHRINK_BUCKET_BASED_H
 
+#include "language/plugins/argument.h"
+
 #include <memory>
 #include <tuple>
-
-namespace language::plugins {
-class Feature;
-} // namespace language::plugins
 
 namespace downward::utils {
 class RandomNumberGenerator;
@@ -14,11 +12,11 @@ class RandomNumberGenerator;
 
 namespace downward::cli::merge_and_shrink {
 
-extern void
-add_shrink_bucket_options_to_feature(language::plugins::Feature& feature);
-
 using ShrinkBucketArgs =
     std::tuple<std::shared_ptr<downward::utils::RandomNumberGenerator>>;
+
+extern language::plugins::ArgumentGroup<std::tuple_size_v<ShrinkBucketArgs>>
+get_shrink_bucket_arguments();
 
 } // namespace downward::cli::merge_and_shrink
 

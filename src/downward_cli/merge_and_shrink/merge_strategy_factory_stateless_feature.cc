@@ -14,7 +14,7 @@ using namespace downward::utils;
 using namespace language;
 using namespace language::plugins;
 
-using downward::cli::merge_and_shrink::add_merge_strategy_options_to_feature;
+using downward::cli::merge_and_shrink::get_merge_strategy_arguments;
 using downward::cli::merge_and_shrink::MergeStrategyArgs;
 
 namespace {
@@ -27,7 +27,10 @@ class MergeStrategyFactoryStatelessFeature
               shared_ptr<MergeSelector>>> {
 public:
     MergeStrategyFactoryStatelessFeature()
-        : FunctionFeature("merge_stateless")
+        : FunctionFeature(
+              "merge_stateless",
+              get_merge_strategy_arguments(),
+              Argument("merge_selector", "The merge selector to be used."))
     {
         document_title("Stateless merge strategy");
         document_synopsis(
@@ -35,11 +38,6 @@ public:
             "merge only depending on the current state of the factored "
             "transition "
             "system, not requiring any additional information.");
-        add_merge_strategy_options_to_feature(*this);
-
-        add_option<shared_ptr<MergeSelector>>(
-            "merge_selector",
-            "The merge selector to be used.");
 
         document_note(
             "Note",

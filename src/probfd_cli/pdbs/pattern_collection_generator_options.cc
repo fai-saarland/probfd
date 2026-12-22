@@ -7,13 +7,14 @@
 using namespace language;
 using namespace language::plugins;
 
-using downward::cli::utils::add_log_options_to_feature;
+using downward::cli::utils::get_log_arguments;
 
 namespace probfd::cli::pdbs {
 
-void add_pattern_collection_generator_options_to_feature(Feature& feature)
+ArgumentGroup<std::tuple_size_v<PatternCollectionGeneratorArgs>>
+get_pattern_collection_generator_arguments()
 {
-    add_log_options_to_feature(feature);
+    return join_arguments(get_log_arguments());
 }
 
 } // namespace probfd::cli::pdbs

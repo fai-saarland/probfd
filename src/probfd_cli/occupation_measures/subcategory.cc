@@ -35,9 +35,10 @@ using namespace probfd::occupation_measures;
 using namespace language;
 using namespace language::plugins;
 
-using downward::cli::utils::add_log_options_to_feature;
+using downward::cli::utils::get_log_arguments;
 
-using downward::cli::lp::add_lp_solver_option_to_feature;
+using downward::cli::lp::document_lp_solver_notes;
+using downward::cli::lp::get_lp_solver_argument;
 using downward::cli::lp::LPSolverArgs;
 
 namespace {
@@ -52,7 +53,7 @@ class HROCFactoryFeature
     : public SharedFunctionFeature<TaskHeuristicFactory, create_hroc_factory> {
 public:
     HROCFactoryFeature()
-        : FunctionFeature("hroc")
+        : FunctionFeature("hroc", get_log_arguments(), get_lp_solver_argument())
     {
         document_title("Regrouped operator-counting heuristic");
         document_synopsis(
@@ -73,8 +74,7 @@ public:
         document_property("admissible", "yes");
         document_property("consistent", "yes");
 
-        add_log_options_to_feature(*this);
-        add_lp_solver_option_to_feature(*this);
+        document_lp_solver_notes(*this);
     }
 };
 
@@ -89,7 +89,7 @@ class HPOMFactoryFeature
     : public SharedFunctionFeature<TaskHeuristicFactory, create_hpom_factory> {
 public:
     HPOMFactoryFeature()
-        : FunctionFeature("hpom")
+        : FunctionFeature("hpom", get_log_arguments(), get_lp_solver_argument())
     {
         document_title("Projection Occupation Measure Heuristic");
 
@@ -112,8 +112,7 @@ public:
         document_property("admissible", "yes");
         document_property("consistent", "yes");
 
-        add_log_options_to_feature(*this);
-        add_lp_solver_option_to_feature(*this);
+        document_lp_solver_notes(*this);
     }
 };
 
@@ -132,7 +131,11 @@ class HOHPOMFactoryFeature
           create_hohpom_factory> {
 public:
     HOHPOMFactoryFeature()
-        : FunctionFeature("hpom_ho")
+        : FunctionFeature(
+              "hpom_ho",
+              get_log_arguments(),
+              get_lp_solver_argument(),
+              Argument("projection_size", "The size of the projections", "1"))
     {
         document_title("Higher-Order Projection Occupation Measure Heuristic");
         document_synopsis(
@@ -156,10 +159,7 @@ public:
         document_property("admissible", "yes");
         document_property("consistent", "yes");
 
-        add_log_options_to_feature(*this);
-        add_lp_solver_option_to_feature(*this);
-
-        add_option<int>("projection_size", "The size of the projections", "1");
+        document_lp_solver_notes(*this);
     }
 };
 
@@ -178,7 +178,16 @@ class HPHOFactoryFeature
     : public SharedFunctionFeature<TaskHeuristicFactory, create_hpho_factory> {
 public:
     HPHOFactoryFeature()
-        : FunctionFeature("hpho")
+        : FunctionFeature(
+              "hpho",
+              get_log_arguments(),
+              get_lp_solver_argument(),
+              Argument(
+                  "patterns",
+                  "The pattern generator used to construct the PDB collection "
+                  "which "
+                  "is subject to post-hoc optimization.",
+                  "psystematic(pattern_max_size=2)"))
     {
         document_title("Post-hoc Optimization Heuristic");
 
@@ -188,14 +197,7 @@ public:
         document_property("admissible", "yes");
         document_property("consistent", "yes");
 
-        add_log_options_to_feature(*this);
-        add_lp_solver_option_to_feature(*this);
-
-        add_option<std::shared_ptr<probfd::pdbs::PatternCollectionGenerator>>(
-            "patterns",
-            "The pattern generator used to construct the PDB collection which "
-            "is subject to post-hoc optimization.",
-            "psystematic(pattern_max_size=2)");
+        document_lp_solver_notes(*this);
     }
 };
 
@@ -214,7 +216,16 @@ class HSPHOFactoryFeature
     : public SharedFunctionFeature<TaskHeuristicFactory, create_hspho_factory> {
 public:
     HSPHOFactoryFeature()
-        : FunctionFeature("hspho")
+        : FunctionFeature(
+              "hspho",
+              get_log_arguments(),
+              get_lp_solver_argument(),
+              Argument(
+                  "patterns",
+                  "The pattern generator used to construct the PDB collection "
+                  "which "
+                  "is subject to post-hoc optimization.",
+                  "psystematic(pattern_max_size=2)"))
     {
         document_title("Saturated Post-hoc Optimization Heuristic");
 
@@ -224,14 +235,7 @@ public:
         document_property("admissible", "yes");
         document_property("consistent", "yes");
 
-        add_log_options_to_feature(*this);
-        add_lp_solver_option_to_feature(*this);
-
-        add_option<std::shared_ptr<probfd::pdbs::PatternCollectionGenerator>>(
-            "patterns",
-            "The pattern generator used to construct the PDB collection which "
-            "is subject to post-hoc optimization.",
-            "psystematic(pattern_max_size=2)");
+        document_lp_solver_notes(*this);
     }
 };
 
@@ -248,16 +252,15 @@ class HOCMFactoryFeature
     : public SharedFunctionFeature<TaskHeuristicFactory, create_hocm_factory> {
 public:
     HOCMFactoryFeature()
-        : FunctionFeature("hocm")
+        : FunctionFeature(
+              "hocm",
+              get_log_arguments(),
+              get_lp_solver_argument(),
+              Argument("constraints", "The constraints factory."))
     {
         document_title("Configurable occupation measure heuristic");
 
-        add_log_options_to_feature(*this);
-        add_lp_solver_option_to_feature(*this);
-
-        add_option<std::shared_ptr<ConstraintGeneratorFactory>>(
-            "constraints",
-            "The constraints factory.");
+        document_lp_solver_notes(*this);
     }
 };
 
@@ -298,15 +301,16 @@ class PHOConstraintsFeature
           create_pho_constraints> {
 public:
     PHOConstraintsFeature()
-        : FunctionFeature("pho_constraints")
+        : FunctionFeature(
+              "pho_constraints",
+              Argument(
+                  "patterns",
+                  "The pattern generator used to construct the PDB collection "
+                  "which "
+                  "is subject to post-hoc optimization.",
+                  "psystematic(pattern_max_size=2)"))
     {
         document_title("pho constraints factory");
-
-        add_option<std::shared_ptr<probfd::pdbs::PatternCollectionGenerator>>(
-            "patterns",
-            "The pattern generator used to construct the PDB collection which "
-            "is subject to post-hoc optimization.",
-            "psystematic(pattern_max_size=2)");
     }
 };
 
@@ -323,15 +327,16 @@ class SPHOConstraintsFeature
           create_spho_constraints> {
 public:
     SPHOConstraintsFeature()
-        : FunctionFeature("spho_constraints")
+        : FunctionFeature(
+              "spho_constraints",
+              Argument(
+                  "patterns",
+                  "The pattern generator used to construct the PDB collection "
+                  "which "
+                  "is subject to post-hoc optimization.",
+                  "psystematic(pattern_max_size=2)"))
     {
         document_title("spho constraints factory");
-
-        add_option<std::shared_ptr<probfd::pdbs::PatternCollectionGenerator>>(
-            "patterns",
-            "The pattern generator used to construct the PDB collection which "
-            "is subject to post-hoc optimization.",
-            "psystematic(pattern_max_size=2)");
     }
 };
 
@@ -343,13 +348,11 @@ class UnionConstraintsFeature
               std::vector<std::shared_ptr<ConstraintGeneratorFactory>>>> {
 public:
     UnionConstraintsFeature()
-        : FunctionFeature("union_constraints")
+        : FunctionFeature(
+              "union_constraints",
+              Argument("factories", "Nested factories."))
     {
         document_title("union of constraints factory");
-
-        add_list_option<std::shared_ptr<ConstraintGeneratorFactory>>(
-            "factories",
-            "Nested factories.");
     }
 };
 

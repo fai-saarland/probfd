@@ -14,7 +14,7 @@ using namespace downward::merge_and_shrink;
 using namespace language;
 using namespace language::plugins;
 
-using downward::cli::merge_and_shrink::add_merge_strategy_options_to_feature;
+using downward::cli::merge_and_shrink::get_merge_strategy_arguments;
 using downward::cli::merge_and_shrink::MergeStrategyArgs;
 
 namespace {
@@ -27,7 +27,10 @@ class MergeStrategyFactoryPrecomputedFeature
               shared_ptr<MergeTreeFactory>>> {
 public:
     MergeStrategyFactoryPrecomputedFeature()
-        : FunctionFeature("merge_precomputed")
+        : FunctionFeature(
+              "merge_precomputed",
+              get_merge_strategy_arguments(),
+              Argument("merge_tree", "The precomputed merge tree."))
     {
         document_title("Precomputed merge strategy");
         document_synopsis(
@@ -39,11 +42,6 @@ public:
             "with this merge tree, i.e. all merges are performed exactly as "
             "given "
             "by the merge tree.");
-        add_merge_strategy_options_to_feature(*this);
-
-        add_option<shared_ptr<MergeTreeFactory>>(
-            "merge_tree",
-            "The precomputed merge tree.");
 
         document_note(
             "Note",

@@ -248,14 +248,14 @@ class BisimulationVISolverFeature
           create_bisimulation_vi_solver> {
 public:
     BisimulationVISolverFeature()
-        : FunctionFeature("bisimulation_vi")
+        : FunctionFeature(
+              "bisimulation_vi",
+              Argument(
+                  "convergence_epsilon",
+                  "The tolerance for convergence checks.",
+                  "10e-4"))
     {
         document_title("Bisimulation Value Iteration");
-
-        add_option<value_t>(
-            "convergence_epsilon",
-            "The tolerance for convergence checks.",
-            "10e-4");
     }
 };
 
@@ -271,14 +271,14 @@ class BisimulationIISolverFeature
           create_bisimulation_ii_solver> {
 public:
     BisimulationIISolverFeature()
-        : FunctionFeature("bisimulation_ii")
+        : FunctionFeature(
+              "bisimulation_ii",
+              Argument(
+                  "convergence_epsilon",
+                  "The tolerance for convergence checks.",
+                  "10e-4"))
     {
         document_title("Bisimulation Interval Iteration");
-
-        add_option<value_t>(
-            "convergence_epsilon",
-            "The tolerance for convergence checks.",
-            "10e-4");
     }
 };
 } // namespace

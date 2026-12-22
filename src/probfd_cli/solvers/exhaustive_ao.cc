@@ -86,17 +86,16 @@ class ExhaustiveAOSolverFeature
 public:
     ExhaustiveAOSolverFeature()
         : ExhaustiveAOSolverFeature::FunctionFeature(
-              add_wrapper_algo_suffix<Bisimulation, false>("exhaustive_ao"))
+              add_wrapper_algo_suffix<Bisimulation, false>("exhaustive_ao"),
+              Argument(
+                  "open_list",
+                  "",
+                  add_mdp_type_to_option<Bisimulation, false>(
+                      "lifo_open_list()")),
+              get_base_solver_arguments_except_algorithm(),
+              get_mdp_hs_arguments<Bisimulation, false>())
     {
         this->document_title("Exhaustive AO* algorithm");
-
-        this->template add_option<std::shared_ptr<OpenListType>>(
-            "open_list",
-            "",
-            add_mdp_type_to_option<Bisimulation, false>("lifo_open_list()"));
-
-        add_base_solver_options_except_algorithm_to_feature(*this);
-        add_mdp_hs_options_to_feature<Bisimulation, false>(*this);
     }
 };
 } // namespace

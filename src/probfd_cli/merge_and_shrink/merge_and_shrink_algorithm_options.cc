@@ -21,64 +21,59 @@ using namespace language::plugins;
 
 namespace probfd::cli::merge_and_shrink {
 
-void add_merge_and_shrink_algorithm_options_to_feature(Feature& feature)
+ArgumentGroup<std::tuple_size_v<MergeAndShrinkAlgorithmArgs>>
+get_merge_and_shrink_algorithm_arguments()
 {
-    // Merge strategy option.
-    feature.add_option<shared_ptr<MergeStrategyFactory>>(
-        "merge_strategy",
-        "See detailed documentation for merge strategies.");
-
-    // Shrink strategy option.
-    feature.add_option<shared_ptr<ShrinkStrategy>>(
-        "shrink_strategy",
-        "See detailed documentation for shrink strategies.",
-        "pshrink_random()");
-
-    // Pruning strategy option.
-    feature.add_option<shared_ptr<PruneStrategy>>(
-        "prune_strategy",
-        "See detailed documentation for pruning strategies.",
-        "prune_identity()");
-
-    // Label reduction option.
-    feature.add_option<shared_ptr<LabelReductionFactory>>(
-        "label_reduction",
-        "See detailed documentation for labels. There is currently only "
-        "one 'option' to use label_reduction, which is "
-        "{{{label_reduction=exact()}}} "
-        "Also note the interaction with shrink strategies.",
-        ArgumentInfo::NO_DEFAULT);
-
-    add_transition_system_size_limit_options_to_feature(feature);
-
-    feature.add_option<downward::utils::FSeconds>(
-        "main_loop_max_time",
-        "A limit in seconds on the runtime of the main loop of the algorithm. "
-        "If the limit is exceeded, the algorithm terminates, potentially "
-        "returning a factored transition system with several factors. Also "
-        "note that the time limit is only checked between transformations "
-        "of the main loop, but not during, so it can be exceeded if a "
-        "transformation is runtime-intense.",
-        "infinity");
+    return join_arguments(
+        Argument(
+            "merge_strategy",
+            "See detailed documentation for merge strategies."),
+        Argument(
+            "shrink_strategy",
+            "See detailed documentation for shrink strategies.",
+            "pshrink_random()"),
+        Argument(
+            "prune_strategy",
+            "See detailed documentation for pruning strategies.",
+            "prune_identity()"),
+        Argument(
+            "label_reduction",
+            "See detailed documentation for labels. There is currently only "
+            "one 'option' to use label_reduction, which is "
+            "{{{label_reduction=exact()}}} "
+            "Also note the interaction with shrink strategies."),
+        get_transition_system_size_limit_arguments(),
+        Argument(
+            "main_loop_max_time",
+            "A limit in seconds on the runtime of the main loop of the "
+            "algorithm. "
+            "If the limit is exceeded, the algorithm terminates, potentially "
+            "returning a factored transition system with several factors. Also "
+            "note that the time limit is only checked between transformations "
+            "of the main loop, but not during, so it can be exceeded if a "
+            "transformation is runtime-intense.",
+            "infinity"));
 }
 
-void add_transition_system_size_limit_options_to_feature(Feature& feature)
+ArgumentGroup<std::tuple_size_v<TransitionSystemSizeLimitArgs>>
+get_transition_system_size_limit_arguments()
 {
-    feature.add_option<int>(
-        "max_states",
-        "maximum transition system size allowed at any time point.",
-        "-1");
-    feature.add_option<int>(
-        "max_states_before_merge",
-        "maximum transition system size allowed for two transition systems "
-        "before being merged to form the synchronized product.",
-        "-1");
-    feature.add_option<int>(
-        "threshold_before_merge",
-        "If a transition system, before being merged, surpasses this soft "
-        "transition system size limit, the shrink strategy is called to "
-        "possibly shrink the transition system.",
-        "-1");
+    return join_arguments(
+        Argument(
+            "max_states",
+            "maximum transition system size allowed at any time point.",
+            "-1"),
+        Argument(
+            "max_states_before_merge",
+            "maximum transition system size allowed for two transition systems "
+            "before being merged to form the synchronized product.",
+            "-1"),
+        Argument(
+            "threshold_before_merge",
+            "If a transition system, before being merged, surpasses this soft "
+            "transition system size limit, the shrink strategy is called to "
+            "possibly shrink the transition system.",
+            "-1"));
 }
 
 } // namespace probfd::cli::merge_and_shrink

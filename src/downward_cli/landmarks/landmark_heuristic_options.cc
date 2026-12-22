@@ -15,9 +15,32 @@ using namespace language;
 
 namespace downward::cli::landmarks {
 
-void add_landmark_heuristic_options_to_feature(
-    plugins::Feature& feature,
-    const string& description)
+plugins::ArgumentGroup<std::tuple_size_v<LandmarkHeuristicArgs>>
+get_landmark_heuristic_arguments(const string& description)
+{
+    return plugins::join_arguments(
+        plugins::Argument(
+            "lm_factory",
+            "the set of landmarks to use for this heuristic. "
+            "The set of landmarks can be specified here, "
+            "or predefined (see LandmarkFactory)."),
+        plugins::Argument(
+            "pref",
+            "enable preferred operators (see note below)",
+            "false"),
+        plugins::Argument("prog_goal", "Use goal progression.", "true"),
+        plugins::Argument(
+            "prog_gn",
+            "Use greedy-necessary ordering progression.",
+            "true"),
+        plugins::Argument(
+            "prog_r",
+            "Use reasonable ordering progression.",
+            "true"),
+        get_heuristic_arguments(description));
+}
+
+void document_landmark_heuristic_notes(plugins::Feature& feature)
 {
     feature.document_synopsis(
         "Landmark progression is implemented according to the following "
@@ -34,29 +57,6 @@ void add_landmark_heuristic_options_to_feature(
             "70-79",
             "AAAI Press",
             "2023"));
-
-    feature.add_option<shared_ptr<LandmarkFactory>>(
-        "lm_factory",
-        "the set of landmarks to use for this heuristic. "
-        "The set of landmarks can be specified here, "
-        "or predefined (see LandmarkFactory).");
-    feature.add_option<bool>(
-        "pref",
-        "enable preferred operators (see note below)",
-        "false");
-    /* TODO: Do we really want these options or should we just always progress
-        everything we can? */
-    feature.add_option<bool>("prog_goal", "Use goal progression.", "true");
-    feature.add_option<bool>(
-        "prog_gn",
-        "Use greedy-necessary ordering progression.",
-        "true");
-    feature.add_option<bool>(
-        "prog_r",
-        "Use reasonable ordering progression.",
-        "true");
-    add_heuristic_options_to_feature(feature, description);
-
     feature.document_property(
         "preferred operators",
         "yes (if enabled; see ``pref`` option)");

@@ -11,9 +11,9 @@ using namespace language::plugins;
 
 namespace downward::cli::pdbs {
 
-void add_generator_options_to_feature(Feature& feature)
+ArgumentGroup<std::tuple_size_v<GeneratorArgs>> get_generator_arguments()
 {
-    utils::add_log_options_to_feature(feature);
+    return join_arguments(utils::get_log_arguments());
 }
 
 } // namespace downward::cli::pdbs

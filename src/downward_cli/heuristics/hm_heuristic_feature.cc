@@ -21,7 +21,7 @@ using namespace downward::utils;
 using namespace language;
 using namespace language::plugins;
 
-using downward::cli::add_heuristic_options_to_feature;
+using downward::cli::get_heuristic_arguments;
 using downward::cli::HeuristicArgs;
 
 namespace {
@@ -67,12 +67,12 @@ class HMHeuristicFeature
           make_shared_from_arg_tuples<HMHeuristicFactory, int, HeuristicArgs>> {
 public:
     HMHeuristicFeature()
-        : FunctionFeature("hm")
+        : FunctionFeature(
+              "hm",
+              Argument("m", "subset size", "2"),
+              get_heuristic_arguments("hm"))
     {
         document_title("h^m heuristic");
-
-        add_option<int>("m", "subset size", "2");
-        add_heuristic_options_to_feature(*this, "hm");
 
         document_language_support("action costs", "supported");
         document_language_support("conditional effects", "ignored");

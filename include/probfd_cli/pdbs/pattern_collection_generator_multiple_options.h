@@ -1,20 +1,19 @@
 #ifndef PROBFD_CLI_PDBS_PATTERN_COLLECTION_GENERATOR_MULTIPLE_H
 #define PROBFD_CLI_PDBS_PATTERN_COLLECTION_GENERATOR_MULTIPLE_H
 
+#include "language/plugins/argument.h"
+
 #include "probfd_cli/pdbs/pattern_collection_generator_multiple_options_fwd.h"
 
 #include <memory>
 #include <utility>
 
 // Forward Declarations
-namespace language::plugins {
-class Feature;
-} // namespace language::plugins
-
 namespace probfd::cli::pdbs {
 
-extern void
-add_multiple_options_to_feature(language::plugins::Feature& feature);
+extern language::plugins::ArgumentGroup<
+    std::tuple_size_v<PatternCollectionGeneratorMultipleArgs>>
+get_multiple_arguments();
 
 } // namespace probfd::cli::pdbs
 

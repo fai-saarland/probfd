@@ -29,16 +29,16 @@ class ShrinkStrategyEqualDistanceFeature
               ShrinkStrategyEqualDistance::Priority>> {
 public:
     ShrinkStrategyEqualDistanceFeature()
-        : FunctionFeature("shrink_equal_distance")
+        : FunctionFeature(
+              "shrink_equal_distance",
+              get_bucket_based_shrink_arguments(),
+              Argument(
+                  "priority",
+                  "in which direction the distance based shrink priority is "
+                  "ordered",
+                  "low"))
     {
         document_title("distance-preserving shrink strategy");
-
-        add_bucket_based_shrink_options_to_feature(*this);
-
-        add_option<ShrinkStrategyEqualDistance::Priority>(
-            "priority",
-            "in which direction the distance based shrink priority is ordered",
-            "low");
 
         document_note(
             "Note",

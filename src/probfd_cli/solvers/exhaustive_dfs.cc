@@ -112,25 +112,19 @@ class ExhaustiveDFSSolverFeature
           create_exhaustive_dfs_solver> {
 public:
     ExhaustiveDFSSolverFeature()
-        : FunctionFeature("exhaustive_dfs")
+        : FunctionFeature(
+              "exhaustive_dfs",
+              Argument(
+                  "convergence_epsilon",
+                  "The tolerance for convergence checks.",
+                  "10e-4"),
+              Argument("order", ""),
+              Argument("dual_bounds", "", "false"),
+              Argument("reverse_path_updates", "", "true"),
+              Argument("only_propagate_when_changed", "", "true"),
+              get_base_solver_arguments_except_algorithm())
     {
         document_title("Exhaustive Depth-First Search");
-
-        add_option<value_t>(
-            "convergence_epsilon",
-            "The tolerance for convergence checks.",
-            "10e-4");
-
-        add_option<std::shared_ptr<FDRTransitionSorter>>(
-            "order",
-            "",
-            ArgumentInfo::NO_DEFAULT);
-
-        add_option<bool>("dual_bounds", "", "false");
-        add_option<bool>("reverse_path_updates", "", "true");
-        add_option<bool>("only_propagate_when_changed", "", "true");
-
-        add_base_solver_options_except_algorithm_to_feature(*this);
     }
 };
 } // namespace

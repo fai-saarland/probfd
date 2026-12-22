@@ -20,7 +20,7 @@ using namespace downward::utils;
 using namespace language;
 using namespace language::plugins;
 
-using downward::cli::add_heuristic_options_to_feature;
+using downward::cli::get_heuristic_arguments;
 using downward::cli::HeuristicArgs;
 
 namespace {
@@ -61,11 +61,9 @@ class LandmarkCutHeuristicFeature
           make_shared_from_arg_tuples<LMCutHeuristicFactory, HeuristicArgs>> {
 public:
     LandmarkCutHeuristicFeature()
-        : FunctionFeature("lmcut")
+        : FunctionFeature("lmcut", get_heuristic_arguments("lmcut"))
     {
         document_title("Landmark-cut heuristic");
-
-        add_heuristic_options_to_feature(*this, "lmcut");
 
         document_language_support("action costs", "supported");
         document_language_support("conditional effects", "not supported");

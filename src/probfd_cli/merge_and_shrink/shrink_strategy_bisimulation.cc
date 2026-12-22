@@ -31,7 +31,16 @@ class ShrinkBisimulationFeature
               bool>> {
 public:
     ShrinkBisimulationFeature()
-        : FunctionFeature("pshrink_bisimulation")
+        : FunctionFeature(
+              "pshrink_bisimulation",
+              Argument(
+                  "at_limit",
+                  "what to do when the size limit is hit",
+                  "return"),
+              Argument(
+                  "require_goal_distances",
+                  "whether goal distances are required",
+                  "true"))
     {
         document_title("Bismulation based shrink strategy");
         document_synopsis(
@@ -49,16 +58,6 @@ public:
                 "1983-1990",
                 "AAAI Press",
                 "2011"));
-
-        add_option<ShrinkStrategyBisimulation::AtLimit>(
-            "at_limit",
-            "what to do when the size limit is hit",
-            "return");
-
-        add_option<bool>(
-            "require_goal_distances",
-            "whether goal distances are required",
-            "true");
     }
 };
 } // namespace

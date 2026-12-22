@@ -7,9 +7,9 @@ using namespace language::plugins;
 
 namespace probfd::cli::pdbs {
 
-void add_cegar_wildcard_option_to_feature(Feature& feature)
+Argument get_cegar_wildcard_argument()
 {
-    feature.add_option<bool>(
+    return Argument(
         "use_wildcard_policies",
         "if true, compute wildcard plans which are sequences of sets of "
         "operators that induce the same transition; otherwise compute regular "

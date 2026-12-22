@@ -17,7 +17,7 @@ using namespace downward::merge_and_shrink;
 using namespace language;
 using namespace language::plugins;
 
-using downward::cli::merge_and_shrink::add_shrink_bucket_options_to_feature;
+using downward::cli::merge_and_shrink::get_shrink_bucket_arguments;
 using downward::cli::merge_and_shrink::ShrinkBucketArgs;
 
 namespace {
@@ -31,7 +31,17 @@ class ShrinkFHFeature
               ShrinkFH::HighLow>> {
 public:
     ShrinkFHFeature()
-        : FunctionFeature("shrink_fh")
+        : FunctionFeature(
+              "shrink_fh",
+              get_shrink_bucket_arguments(),
+              Argument(
+                  "shrink_f",
+                  "in which direction the f based shrink priority is ordered",
+                  "high"),
+              Argument(
+                  "shrink_h",
+                  "in which direction the h based shrink priority is ordered",
+                  "low"))
     {
         document_title("f-preserving shrink strategy");
         document_synopsis(
@@ -47,16 +57,6 @@ public:
                 "176-183",
                 "AAAI Press",
                 "2007"));
-        add_shrink_bucket_options_to_feature(*this);
-
-        add_option<ShrinkFH::HighLow>(
-            "shrink_f",
-            "in which direction the f based shrink priority is ordered",
-            "high");
-        add_option<ShrinkFH::HighLow>(
-            "shrink_h",
-            "in which direction the h based shrink priority is ordered",
-            "low");
 
         document_note(
             "Note",

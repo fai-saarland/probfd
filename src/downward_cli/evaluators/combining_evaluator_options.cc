@@ -14,14 +14,12 @@ using namespace language::plugins;
 
 namespace downward::cli::combining_evaluator {
 
-void add_combining_evaluator_options_to_feature(
-    Feature& feature,
-    const string& description)
+ArgumentGroup<std::tuple_size_v<CombiningEvaluatorArgs>>
+get_combining_evaluator_arguments(const string& description)
 {
-    feature.add_list_option<shared_ptr<TaskDependentFactory<Evaluator>>>(
-        "evals",
-        "at least one evaluator");
-    add_evaluator_options_to_feature(feature, description);
+    return join_arguments(
+        Argument("evals", "at least one evaluator"),
+        get_evaluator_arguments(description));
 }
 
 } // namespace downward::cli::combining_evaluator

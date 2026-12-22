@@ -20,10 +20,10 @@ using namespace downward::cli::pdbs;
 using namespace language;
 using namespace language::plugins;
 
-using downward::cli::pdbs::add_generator_options_to_feature;
 using downward::cli::pdbs::GeneratorArgs;
+using downward::cli::pdbs::get_generator_arguments;
 
-using downward::cli::utils::add_rng_options_to_feature;
+using downward::cli::utils::get_rng_arguments;
 using downward::cli::utils::RNGArgs;
 
 namespace {
@@ -40,7 +40,38 @@ class PatternCollectionGeneratorDisjointCegarFeature
               RNGArgs>> {
 public:
     PatternCollectionGeneratorDisjointCegarFeature()
-        : FunctionFeature("disjoint_cegar")
+        : FunctionFeature(
+              "disjoint_cegar",
+              get_generator_arguments(),
+              Argument(
+                  "max_pdb_size",
+                  "maximum number of states per pattern database (ignored for "
+                  "the "
+                  "initial collection consisting of a singleton pattern for "
+                  "each "
+                  "goal "
+                  "variable)",
+                  "1000000"),
+              Argument(
+                  "max_collection_size",
+                  "maximum number of states in the pattern collection (ignored "
+                  "for "
+                  "the "
+                  "initial collection consisting of a singleton pattern for "
+                  "each "
+                  "goal "
+                  "variable)",
+                  "10000000"),
+              Argument(
+                  "max_time",
+                  "maximum time in seconds for this pattern collection "
+                  "generator "
+                  "(ignored for computing the initial collection consisting of "
+                  "a "
+                  "singleton pattern for each goal variable)",
+                  "infinity"),
+              get_cegar_wildcard_argument(),
+              get_rng_arguments())
     {
         document_title("Disjoint CEGAR");
         document_synopsis(
@@ -52,32 +83,8 @@ public:
             get_rovner_et_al_reference());
 
         // TODO: these options could be move to the base class; see issue1022.
-        add_generator_options_to_feature(*this);
-        add_option<int>(
-            "max_pdb_size",
-            "maximum number of states per pattern database (ignored for the "
-            "initial collection consisting of a singleton pattern for each "
-            "goal "
-            "variable)",
-            "1000000");
-        add_option<int>(
-            "max_collection_size",
-            "maximum number of states in the pattern collection (ignored for "
-            "the "
-            "initial collection consisting of a singleton pattern for each "
-            "goal "
-            "variable)",
-            "10000000");
-        add_option<double>(
-            "max_time",
-            "maximum time in seconds for this pattern collection generator "
-            "(ignored for computing the initial collection consisting of a "
-            "singleton pattern for each goal variable)",
-            "infinity");
-        add_cegar_wildcard_option_to_feature(*this);
-        add_rng_options_to_feature(*this);
 
-        add_cegar_implementation_notes_to_feature(*this);
+        document_cegar_implementation_notes(*this);
     }
 };
 } // namespace

@@ -17,8 +17,9 @@ using namespace downward::lazy_search;
 using namespace language;
 using namespace language::plugins;
 
-using downward::cli::add_search_algorithm_options_to_feature;
-using downward::cli::add_successors_order_options_to_feature;
+using downward::cli::document_successors_order_notes;
+using downward::cli::get_search_algorithm_arguments;
+using downward::cli::get_successors_order_arguments;
 using downward::cli::SearchAlgorithmArgs;
 using downward::cli::SuccessorsOrderArgs;
 
@@ -100,21 +101,21 @@ class LazySearchFeature
               SearchAlgorithmArgs>> {
 public:
     LazySearchFeature()
-        : FunctionFeature("lazy")
+        : FunctionFeature(
+              "lazy",
+              Argument("open", "open list"),
+              Argument("reopen_closed", "reopen closed nodes", "false"),
+              Argument(
+                  "preferred",
+                  "use preferred operators of these evaluators",
+                  "[]"),
+              get_successors_order_arguments(),
+              get_search_algorithm_arguments("lazy"))
     {
         document_title("Lazy best-first search");
         document_synopsis("");
 
-        add_option<shared_ptr<TaskDependentFactory<EdgeOpenList>>>(
-            "open",
-            "open list");
-        add_option<bool>("reopen_closed", "reopen closed nodes", "false");
-        add_list_option<shared_ptr<TaskDependentFactory<Evaluator>>>(
-            "preferred",
-            "use preferred operators of these evaluators",
-            "[]");
-        add_successors_order_options_to_feature(*this);
-        add_search_algorithm_options_to_feature(*this, "lazy");
+        document_successors_order_notes(*this);
     }
 };
 } // namespace

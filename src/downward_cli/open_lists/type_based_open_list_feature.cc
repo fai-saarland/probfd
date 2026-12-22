@@ -18,9 +18,9 @@ using namespace downward::type_based_open_list;
 using namespace language;
 using namespace language::plugins;
 
-using downward::cli::add_open_list_options_to_feature;
+using downward::cli::get_open_list_arguments;
 
-using downward::cli::utils::add_rng_options_to_feature;
+using downward::cli::utils::get_rng_arguments;
 using downward::cli::utils::RNGArgs;
 
 namespace {
@@ -35,7 +35,12 @@ class TypeBasedOpenListFeature
 public:
     TypeBasedOpenListFeature()
         requires(std::same_as<T, downward::StateOpenListEntry>)
-        : TypeBasedOpenListFeature::FunctionFeature("state_type_based")
+        : TypeBasedOpenListFeature::FunctionFeature(
+              "state_type_based",
+              Argument(
+                  "evaluators",
+                  "Evaluators used to determine the bucket for each entry."),
+              get_rng_arguments())
     {
         this->document_title("Type-based state open list");
         this->document_synopsis(
@@ -56,16 +61,16 @@ public:
                 "2395-2401",
                 "AAAI Press",
                 "2014"));
-
-        this->template add_list_option<shared_ptr<downward::Evaluator>>(
-            "evaluators",
-            "Evaluators used to determine the bucket for each entry.");
-        add_rng_options_to_feature(*this);
     }
 
     TypeBasedOpenListFeature()
         requires(std::same_as<T, downward::EdgeOpenListEntry>)
-        : TypeBasedOpenListFeature::FunctionFeature("edge_type_based")
+        : TypeBasedOpenListFeature::FunctionFeature(
+              "edge_type_based",
+              Argument(
+                  "evaluators",
+                  "Evaluators used to determine the bucket for each entry."),
+              get_rng_arguments())
     {
         this->document_title("Type-based edge open list");
         this->document_synopsis(
@@ -86,11 +91,6 @@ public:
                 "2395-2401",
                 "AAAI Press",
                 "2014"));
-
-        this->template add_list_option<shared_ptr<downward::Evaluator>>(
-            "evaluators",
-            "Evaluators used to determine the bucket for each entry.");
-        add_rng_options_to_feature(*this);
     }
 };
 } // namespace

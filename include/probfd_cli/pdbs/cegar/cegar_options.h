@@ -1,17 +1,14 @@
 #ifndef PROBFD_CLI_PDBS_CEGAR_OPTIONS_H
 #define PROBFD_CLI_PDBS_CEGAR_OPTIONS_H
 
+#include "language/plugins/argument.h"
+
 #include "cegar_options_fwd.h"
 
 // Forward Declarations
-namespace language::plugins {
-class Feature;
-} // namespace language::plugins
-
 namespace probfd::cli::pdbs {
 
-extern void
-add_cegar_wildcard_option_to_feature(language::plugins::Feature& feature);
+extern language::plugins::Argument get_cegar_wildcard_argument();
 
 } // namespace probfd::cli::pdbs
 

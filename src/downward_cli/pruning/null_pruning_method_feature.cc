@@ -25,7 +25,7 @@ class NullPruningMethodFeature
           make_shared_from_arg_tuples<NullPruningMethod, PruningArgs>> {
 public:
     NullPruningMethodFeature()
-        : FunctionFeature("null")
+        : FunctionFeature("null", get_pruning_arguments())
     {
         // document_group("");
         document_title("No pruning");
@@ -34,7 +34,7 @@ public:
             "i.e., "
             "all applicable operators are applied in all expanded states. ");
 
-        add_pruning_options_to_feature(*this);
+        document_pruning_notes(*this);
     }
 };
 } // namespace

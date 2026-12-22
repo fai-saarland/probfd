@@ -23,10 +23,11 @@ using namespace downward::operator_counting;
 using namespace language;
 using namespace language::plugins;
 
-using downward::cli::add_heuristic_options_to_feature;
+using downward::cli::get_heuristic_arguments;
 using downward::cli::HeuristicArgs;
 
-using downward::cli::lp::add_lp_solver_option_to_feature;
+using downward::cli::lp::document_lp_solver_notes;
+using downward::cli::lp::get_lp_solver_argument;
 using downward::cli::lp::LPSolverArgs;
 
 namespace {
@@ -88,7 +89,27 @@ class OperatorCountingHeuristicFeature
               HeuristicArgs>> {
 public:
     OperatorCountingHeuristicFeature()
-        : FunctionFeature("operatorcounting")
+        : FunctionFeature(
+              "operatorcounting",
+              Argument(
+                  "constraint_generators",
+                  "methods that generate constraints over operator-counting "
+                  "variables"),
+              Argument(
+                  "use_integer_operator_counts",
+                  "restrict operator-counting variables to integer values. "
+                  "Computing "
+                  "the "
+                  "heuristic with integer variables can produce higher values "
+                  "but "
+                  "requires solving a MIP instead of an LP which is generally "
+                  "more "
+                  "computationally expensive. Turning this option on can thus "
+                  "drastically "
+                  "increase the runtime.",
+                  "false"),
+              get_lp_solver_argument(),
+              get_heuristic_arguments("operatorcounting"))
     {
         document_title("Operator-counting heuristic");
         document_synopsis(
@@ -118,22 +139,7 @@ public:
                 "AAAI Press",
                 "2014"));
 
-        add_list_option<shared_ptr<ConstraintGenerator>>(
-            "constraint_generators",
-            "methods that generate constraints over operator-counting "
-            "variables");
-        add_option<bool>(
-            "use_integer_operator_counts",
-            "restrict operator-counting variables to integer values. Computing "
-            "the "
-            "heuristic with integer variables can produce higher values but "
-            "requires solving a MIP instead of an LP which is generally more "
-            "computationally expensive. Turning this option on can thus "
-            "drastically "
-            "increase the runtime.",
-            "false");
-        add_lp_solver_option_to_feature(*this);
-        add_heuristic_options_to_feature(*this, "operatorcounting");
+        document_lp_solver_notes(*this);
 
         document_language_support("action costs", "supported");
         document_language_support(

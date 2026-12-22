@@ -131,23 +131,17 @@ class LRTDPSolverFeature
 public:
     LRTDPSolverFeature()
         : LRTDPSolverFeature::FunctionFeature(
-              add_wrapper_algo_suffix<Bisimulation, Fret>("lrtdp"))
+              add_wrapper_algo_suffix<Bisimulation, Fret>("lrtdp"),
+              get_base_solver_arguments_except_algorithm(),
+              get_mdp_hs_arguments<Bisimulation, Fret>(),
+              Argument(
+                  "successor_sampler",
+                  "",
+                  add_mdp_type_to_option<Bisimulation, Fret>(
+                      "random_successor_sampler()")),
+              Argument("trial_termination", "", "terminal"))
     {
         this->document_title("Labelled Real-Time Dynamic Programming");
-
-        add_base_solver_options_except_algorithm_to_feature(*this);
-        add_mdp_hs_options_to_feature<Bisimulation, Fret>(*this);
-
-        this->template add_option<std::shared_ptr<Sampler>>(
-            "successor_sampler",
-            "",
-            add_mdp_type_to_option<Bisimulation, Fret>(
-                "random_successor_sampler()"));
-
-        this->template add_option<TrialTerminationCondition>(
-            "trial_termination",
-            "",
-            "terminal");
     }
 };
 } // namespace

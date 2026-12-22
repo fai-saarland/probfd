@@ -28,7 +28,15 @@ class CUCPHeuristicFactoryFeature
               std::shared_ptr<PatternCollectionGenerator>>> {
 public:
     CUCPHeuristicFactoryFeature()
-        : FunctionFeature("cucp_heuristic")
+        : FunctionFeature(
+              "cucp_heuristic",
+              Argument(
+                  "patterns",
+                  "The pattern generation algorithm to construct the "
+                  "projections.",
+                  "classical_generator(generator=systematic(pattern_max_size=2)"
+                  ")"),
+              get_task_dependent_heuristic_arguments())
     {
         document_title("Canonical Uniform Cost Partitioning Heuristic");
         document_synopsis(
@@ -42,13 +50,6 @@ public:
             "planning task and m is the number of total affected patterns. "
             "The estimate of a state is the sum over all estimates of these "
             "projection heuristics for this state.");
-
-        add_option<std::shared_ptr<PatternCollectionGenerator>>(
-            "patterns",
-            "The pattern generation algorithm to construct the projections.",
-            "classical_generator(generator=systematic(pattern_max_size=2))");
-
-        add_task_dependent_heuristic_options_to_feature(*this);
     }
 };
 } // namespace

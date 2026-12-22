@@ -27,13 +27,11 @@ class ShrinkRandomFeature
               BucketBasedShrinkArgs>> {
 public:
     ShrinkRandomFeature()
-        : FunctionFeature("pshrink_random")
+        : FunctionFeature("pshrink_random", get_bucket_based_shrink_arguments())
     {
         document_title("Random Shrink Strategy");
         document_synopsis(
             "This strategy picks states to shrink uniformly at random.");
-
-        add_bucket_based_shrink_options_to_feature(*this);
     }
 };
 } // namespace

@@ -1,13 +1,11 @@
 #ifndef PROBFD_CLI_MERGE_AND_SHRINK_MERGE_STRATEGY_FACTORY_SCCS_OPTIONS_H
 #define PROBFD_CLI_MERGE_AND_SHRINK_MERGE_STRATEGY_FACTORY_SCCS_OPTIONS_H
 
+#include "language/plugins/argument.h"
+
 #include "downward/utils/logging.h"
 
 #include <tuple>
-
-namespace language::plugins {
-class Feature;
-} // namespace language::plugins
 
 namespace probfd::merge_and_shrink {
 enum class OrderOfSCCs;
@@ -15,10 +13,11 @@ enum class OrderOfSCCs;
 
 namespace probfd::cli::merge_and_shrink {
 
-extern void
-add_merge_strategy_sccs_options_to_feature(language::plugins::Feature& feature);
-
 using MergeStrategySCCsArgs = std::tuple<probfd::merge_and_shrink::OrderOfSCCs>;
+
+extern language::plugins::ArgumentGroup<
+    std::tuple_size_v<MergeStrategySCCsArgs>>
+get_merge_strategy_sccs_arguments();
 
 } // namespace probfd::cli::merge_and_shrink
 

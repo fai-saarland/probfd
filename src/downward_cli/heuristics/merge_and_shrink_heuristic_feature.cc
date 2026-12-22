@@ -24,11 +24,10 @@ using namespace downward::utils;
 using namespace language;
 using namespace language::plugins;
 
-using downward::cli::add_heuristic_options_to_feature;
+using downward::cli::get_heuristic_arguments;
 using downward::cli::HeuristicArgs;
 
-using downward::cli::merge_and_shrink::
-    add_merge_and_shrink_algorithm_options_to_feature;
+using downward::cli::merge_and_shrink::get_merge_and_shrink_algorithm_arguments;
 using downward::cli::merge_and_shrink::TransitionSystemSizeLimitArgs;
 
 using namespace downward::merge_and_shrink;
@@ -150,7 +149,10 @@ class MergeAndShrinkHeuristicFeature
           create_merge_and_shrink_heuristic> {
 public:
     MergeAndShrinkHeuristicFeature()
-        : FunctionFeature("merge_and_shrink")
+        : FunctionFeature(
+              "merge_and_shrink",
+              get_merge_and_shrink_algorithm_arguments(),
+              get_heuristic_arguments("merge_and_shrink"))
     {
         document_title("Merge-and-shrink heuristic");
         document_synopsis(
@@ -210,9 +212,6 @@ public:
                 "90-98",
                 "AAAI Press",
                 "2018"));
-
-        add_merge_and_shrink_algorithm_options_to_feature(*this);
-        add_heuristic_options_to_feature(*this, "merge_and_shrink");
 
         document_note(
             "Note",

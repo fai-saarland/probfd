@@ -1,6 +1,7 @@
 #ifndef LANGUAGE_PLUGINS_PLUGIN_H
 #define LANGUAGE_PLUGINS_PLUGIN_H
 
+#include "language/plugins/argument.h"
 #include "language/plugins/options.h"
 #include "language/plugins/plugin_info.h"
 #include "language/plugins/type_registry.h"
@@ -42,26 +43,6 @@ public:
 
     virtual std::any construct(const Options& opts) const = 0;
 
-    /*
-      Reports an error if the declared arguments do not fit the arguments
-      used to construct the component.
-    */
-    virtual void check_arguments(std::vector<std::string>& errors) const;
-
-    /* Add option with default value. Use def_val=ArgumentInfo::NO_DEFAULT for
-       optional parameters without default values. */
-    template <typename T>
-    void add_option(
-        const std::string& key,
-        const std::string& help = "",
-        const std::string& default_value = "");
-
-    template <typename T>
-    void add_list_option(
-        const std::string& key,
-        const std::string& help = "",
-        const std::string& default_value = "");
-
     void document_subcategory(const std::string& subcategory);
     void document_title(const std::string& title);
     void document_synopsis(const std::string& note);
@@ -84,6 +65,13 @@ public:
     const std::vector<PropertyInfo>& get_properties() const;
     const std::vector<LanguageSupportInfo>& get_language_support() const;
     const std::vector<NoteInfo>& get_notes() const;
+
+protected:
+    void add_argument(
+        const std::string& key,
+        const std::string& help,
+        const Type& type,
+        const std::string& default_value);
 };
 
 template <typename ReturnType>
@@ -106,7 +94,7 @@ template <typename ReturnType>
 using SharedTypedFeature = TypedFeature<std::shared_ptr<ReturnType>>;
 
 namespace detail {
-// The type under which an argument of type T is declared, see add_option.
+// The type under which an argument of type T is declared.
 template <typename T>
 struct DeclaredType {
     using type = T;
@@ -217,6 +205,38 @@ struct FunctionSignature<R (C::*)(P...) const> {
 template <typename F>
     requires requires { &F::operator(); }
 struct FunctionSignature<F> : FunctionSignature<decltype(&F::operator())> {};
+
+// The number of arguments read by each of the parameters.
+template <typename Parameters>
+constexpr auto parameter_widths =
+    []<std::size_t... I>(std::index_sequence<I...>) {
+        return std::array<std::size_t, sizeof...(I)>{
+            ParameterReader<std::tuple_element_t<I, Parameters>>::width...};
+    }(std::make_index_sequence<std::tuple_size_v<Parameters>>{});
+
+/*
+  Whether each declaration declares the arguments of a run of whole
+  parameters, that is, no declaration ends within a tuple parameter.
+  Expects as many declared arguments as the parameters read.
+*/
+template <typename Parameters, typename... D>
+consteval bool declares_whole_parameters()
+{
+    const std::array<std::size_t, sizeof...(D)> declaration_widths{
+        argument_declaration_width<D>...};
+    const auto& widths = parameter_widths<Parameters>;
+    std::size_t parameter = 0;
+    std::size_t parameter_end = 0;
+    std::size_t declaration_end = 0;
+    for (std::size_t width : declaration_widths) {
+        declaration_end += width;
+        while (parameter_end < declaration_end) {
+            parameter_end += widths[parameter++];
+        }
+        if (parameter_end != declaration_end) return false;
+    }
+    return true;
+}
 } // namespace detail
 
 /*
@@ -232,57 +252,46 @@ class FunctionFeature : public TypedFeature<ReturnType> {
     using Reader = detail::ParameterReader<Parameters>;
 
 public:
-    explicit FunctionFeature(const std::string& key)
+    /*
+      Declares the arguments of the feature in the order in which F reads
+      them. The type of an argument is the type of the parameter that reads
+      it. A tuple parameter must be declared by a single declaration, that is,
+      by an argument or a group, which may also declare further parameters.
+    */
+    template <detail::ArgumentDeclaration... D>
+    explicit FunctionFeature(const std::string& key, D... declarations)
         : TypedFeature<ReturnType>(key)
     {
+        constexpr std::size_t declared =
+            (detail::argument_declaration_width<D> + ... + 0);
+        static_assert(
+            declared == Reader::width,
+            "Declare as many arguments as the function reads.");
+        static_assert(
+            declared != Reader::width ||
+                detail::declares_whole_parameters<Parameters, D...>(),
+            "Declare each tuple parameter within a single argument group.");
+
+        std::vector<detail::ParameterInfo> parameters;
+        Reader::collect(parameters);
+
+        const auto arguments = join_arguments(std::move(declarations)...);
+        for (std::size_t i = 0; i != arguments.size(); ++i) {
+            const Argument& argument = arguments[i];
+            const detail::ParameterInfo& parameter = parameters[i];
+            this->add_argument(
+                argument.key,
+                argument.help,
+                *parameter.type,
+                parameter.optional && argument.default_value.empty()
+                    ? ArgumentInfo::NO_DEFAULT
+                    : argument.default_value);
+        }
     }
 
     ReturnType create_component(const Options& options) const final
     {
         return std::apply(F, Reader::read(options, 0));
-    }
-
-    void check_arguments(std::vector<std::string>& errors) const override
-    {
-        std::vector<detail::ParameterInfo> parameters;
-        Reader::collect(parameters);
-
-        const std::vector<ArgumentInfo>& arguments = this->get_arguments();
-        if (parameters.size() != arguments.size()) {
-            errors.push_back(
-                std::format(
-                    "The feature '{}' declares {} arguments, but creates its "
-                    "component from {} arguments.",
-                    this->get_key(),
-                    arguments.size(),
-                    parameters.size()));
-            return;
-        }
-
-        for (std::size_t i = 0; i != arguments.size(); ++i) {
-            const ArgumentInfo& argument = arguments[i];
-            const detail::ParameterInfo& parameter = parameters[i];
-            if (!(*parameter.type == argument.type)) {
-                errors.push_back(
-                    std::format(
-                        "The argument '{}' of the feature '{}' is declared "
-                        "with type {}, but read with type {}.",
-                        argument.key,
-                        this->get_key(),
-                        argument.type.name(),
-                        parameter.type->name()));
-            }
-
-            if (!parameter.optional &&
-                argument.default_value == ArgumentInfo::NO_DEFAULT) {
-                errors.push_back(
-                    std::format(
-                        "The argument '{}' of the feature '{}' may have no "
-                        "value, but is read as a required value.",
-                        argument.key,
-                        this->get_key()));
-            }
-        }
     }
 };
 
@@ -419,37 +428,6 @@ public:
     }
 };
 
-template <typename T>
-void Feature::add_option(
-    const std::string& key,
-    const std::string& help,
-    const std::string& default_value)
-{
-    using U = std::conditional_t<
-        std::is_same_v<T, std::chrono::duration<double>>,
-        double,
-        T>;
-
-    arguments.emplace_back(
-        key,
-        help,
-        TypeRegistry::instance()->get_type<U>(),
-        default_value);
-}
-
-template <typename T>
-void Feature::add_list_option(
-    const std::string& key,
-    const std::string& help,
-    const std::string& default_value)
-{
-    using U = std::conditional_t<
-        std::is_same_v<T, std::chrono::duration<double>>,
-        double,
-        T>;
-
-    add_option<std::vector<U>>(key, help, default_value);
-}
 } // namespace language::plugins
 
 #endif

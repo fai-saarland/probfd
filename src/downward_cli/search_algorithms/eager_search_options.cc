@@ -12,17 +12,17 @@ using namespace std;
 using namespace language;
 using namespace language::plugins;
 
-using downward::cli::add_search_algorithm_options_to_feature;
-using downward::cli::add_search_pruning_options_to_feature;
+using downward::cli::get_search_algorithm_arguments;
+using downward::cli::get_search_pruning_arguments;
 
 namespace downward::cli::eager_search {
 
-void add_eager_search_options_to_feature(
-    Feature& feature,
-    const string& description)
+ArgumentGroup<tuple_size_v<EagerSearchArgs>>
+get_eager_search_arguments(const string& description)
 {
-    add_search_pruning_options_to_feature(feature);
-    add_search_algorithm_options_to_feature(feature, description);
+    return join_arguments(
+        get_search_pruning_arguments(),
+        get_search_algorithm_arguments(description));
 }
 
 } // namespace downward::cli::eager_search

@@ -1,6 +1,8 @@
 #ifndef CLI_POTENTIALS_POTENTIAL_OPTIONS_H
 #define CLI_POTENTIALS_POTENTIAL_OPTIONS_H
 
+#include "language/plugins/argument.h"
+
 #include "downward/lp/lp_solver.h"
 
 #include <memory>
@@ -24,9 +26,8 @@ namespace downward::cli::potentials {
 
 std::string get_admissible_potentials_reference();
 
-void add_admissible_potentials_options_to_feature(
-    language::plugins::Feature& feature,
-    const std::string& description);
+extern void
+document_admissible_potentials_notes(language::plugins::Feature& feature);
 
 using AdmissiblePotentialArgs = std::tuple<
     double,
@@ -35,6 +36,10 @@ using AdmissiblePotentialArgs = std::tuple<
     bool,
     std::string,
     utils::Verbosity>;
+
+extern language::plugins::ArgumentGroup<
+    std::tuple_size_v<AdmissiblePotentialArgs>>
+get_admissible_potentials_arguments(const std::string& description);
 
 } // namespace downward::cli::potentials
 

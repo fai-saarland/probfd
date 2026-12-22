@@ -1,6 +1,8 @@
 #ifndef DOWNWARD_PLUGINS_PRUNING_METHOD_H
 #define DOWNWARD_PLUGINS_PRUNING_METHOD_H
 
+#include "language/plugins/argument.h"
+
 #include <tuple>
 #include <vector>
 
@@ -14,9 +16,12 @@ class Feature;
 
 namespace downward::cli {
 
-extern void add_pruning_options_to_feature(language::plugins::Feature& feature);
+extern void document_pruning_notes(language::plugins::Feature& feature);
 
 using PruningArgs = std::tuple<utils::Verbosity>;
+
+extern language::plugins::ArgumentGroup<std::tuple_size_v<PruningArgs>>
+get_pruning_arguments();
 
 } // namespace downward::cli
 

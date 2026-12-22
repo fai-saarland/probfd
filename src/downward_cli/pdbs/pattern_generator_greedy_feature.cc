@@ -26,13 +26,14 @@ class PatternGeneratorGreedyFeature
               int>> {
 public:
     PatternGeneratorGreedyFeature()
-        : FunctionFeature("greedy")
+        : FunctionFeature(
+              "greedy",
+              get_generator_arguments(),
+              Argument(
+                  "max_states",
+                  "maximal number of abstract states in the pattern database.",
+                  "1000000"))
     {
-        add_generator_options_to_feature(*this);
-        add_option<int>(
-            "max_states",
-            "maximal number of abstract states in the pattern database.",
-            "1000000");
     }
 };
 } // namespace

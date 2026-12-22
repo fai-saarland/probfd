@@ -16,14 +16,15 @@ using namespace language::plugins;
 
 namespace probfd::cli::merge_and_shrink {
 
-void add_merge_tree_factory_options_to_feature(Feature& feature)
+ArgumentGroup<std::tuple_size_v<MergeTreeFactoryArgs>>
+get_merge_tree_factory_arguments()
 {
-    feature.add_option<std::shared_ptr<MergeUpdateStrategy>>(
+    return join_arguments(Argument(
         "update_option",
         "When the merge tree is used within another merge strategy, how "
         "should it be updated when a merge different to a merge from the "
         "tree is performed.",
-        "use_random");
+        "use_random"));
 }
 
 } // namespace probfd::cli::merge_and_shrink

@@ -20,7 +20,7 @@ using namespace downward::blind_search_heuristic;
 using namespace language;
 using namespace language::plugins;
 
-using downward::cli::add_heuristic_options_to_feature;
+using downward::cli::get_heuristic_arguments;
 using downward::cli::HeuristicArgs;
 
 namespace {
@@ -63,14 +63,12 @@ class BlindSearchHeuristicFeature
               HeuristicArgs>> {
 public:
     BlindSearchHeuristicFeature()
-        : FunctionFeature("blind")
+        : FunctionFeature("blind", get_heuristic_arguments("blind"))
     {
         document_title("Blind heuristic");
         document_synopsis(
             "Returns cost of cheapest action for non-goal states, "
             "0 for goal states");
-
-        add_heuristic_options_to_feature(*this, "blind");
 
         document_language_support("action costs", "supported");
         document_language_support("conditional effects", "supported");

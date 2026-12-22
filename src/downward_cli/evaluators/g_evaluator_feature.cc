@@ -47,13 +47,12 @@ class GEvaluatorFeature
           make_shared_from_arg_tuples<GEvaluatorFactory, EvaluatorArgs>> {
 public:
     GEvaluatorFeature()
-        : FunctionFeature("g")
+        : FunctionFeature("g", get_evaluator_arguments("g"))
     {
         document_subcategory("evaluators_basic");
         document_title("g-value evaluator");
         document_synopsis(
             "Returns the g-value (path cost) of the search node.");
-        add_evaluator_options_to_feature(*this, "g");
     }
 };
 

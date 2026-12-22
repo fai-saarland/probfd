@@ -111,21 +111,21 @@ class DiversePotentialMaxHeuristicFeature
               RNGArgs>> {
 public:
     DiversePotentialMaxHeuristicFeature()
-        : FunctionFeature("diverse_potentials")
+        : FunctionFeature(
+              "diverse_potentials",
+              Argument("num_samples", "Number of states to sample", "1000"),
+              Argument(
+                  "max_num_heuristics",
+                  "maximum number of potential heuristics",
+                  "infinity"),
+              get_admissible_potentials_arguments("diverse_potentials"),
+              get_rng_arguments())
     {
         document_subcategory("heuristics_potentials");
         document_title("Diverse potential heuristics");
         document_synopsis(get_admissible_potentials_reference());
 
-        add_option<int>("num_samples", "Number of states to sample", "1000");
-        add_option<int>(
-            "max_num_heuristics",
-            "maximum number of potential heuristics",
-            "infinity");
-        add_admissible_potentials_options_to_feature(
-            *this,
-            "diverse_potentials");
-        add_rng_options_to_feature(*this);
+        document_admissible_potentials_notes(*this);
     }
 };
 } // namespace

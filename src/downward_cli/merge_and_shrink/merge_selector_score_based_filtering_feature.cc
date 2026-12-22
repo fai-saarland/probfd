@@ -21,7 +21,12 @@ class MergeSelectorScoreBasedFilteringFeature
               std::vector<shared_ptr<MergeScoringFunction>>>> {
 public:
     MergeSelectorScoreBasedFilteringFeature()
-        : FunctionFeature("score_based_filtering")
+        : FunctionFeature(
+              "score_based_filtering",
+              Argument(
+                  "scoring_functions",
+                  "The list of scoring functions used to compute scores for "
+                  "candidates."))
     {
         document_title("Score based filtering merge selector");
         document_synopsis(
@@ -30,11 +35,6 @@ public:
             "iteratively to compute scores for merge candidates, "
             "keeping the best "
             "ones (with minimal scores) until only one is left.");
-
-        add_list_option<shared_ptr<MergeScoringFunction>>(
-            "scoring_functions",
-            "The list of scoring functions used to compute scores for "
-            "candidates.");
     }
 };
 } // namespace

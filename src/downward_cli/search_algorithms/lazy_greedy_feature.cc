@@ -17,8 +17,9 @@ using namespace downward::lazy_search;
 using namespace language;
 using namespace language::plugins;
 
-using downward::cli::add_search_algorithm_options_to_feature;
-using downward::cli::add_successors_order_options_to_feature;
+using downward::cli::document_successors_order_notes;
+using downward::cli::get_search_algorithm_arguments;
+using downward::cli::get_successors_order_arguments;
 using downward::cli::SearchAlgorithmArgs;
 using downward::cli::SuccessorsOrderArgs;
 
@@ -119,26 +120,26 @@ class LazyGreedySearchFeature
               SearchAlgorithmArgs>> {
 public:
     LazyGreedySearchFeature()
-        : FunctionFeature("lazy_greedy")
+        : FunctionFeature(
+              "lazy_greedy",
+              Argument("evals", "evaluators"),
+              Argument(
+                  "boost",
+                  "boost value for alternation queues that are restricted "
+                  "to preferred operator nodes",
+                  DEFAULT_LAZY_BOOST),
+              Argument("reopen_closed", "reopen closed nodes", "false"),
+              Argument(
+                  "preferred",
+                  "use preferred operators of these evaluators",
+                  "[]"),
+              get_successors_order_arguments(),
+              get_search_algorithm_arguments("lazy_greedy"))
     {
         document_title("Greedy search (lazy)");
         document_synopsis("");
 
-        add_list_option<shared_ptr<TaskDependentFactory<Evaluator>>>(
-            "evals",
-            "evaluators");
-        add_option<int>(
-            "boost",
-            "boost value for alternation queues that are restricted "
-            "to preferred operator nodes",
-            DEFAULT_LAZY_BOOST);
-        add_option<bool>("reopen_closed", "reopen closed nodes", "false");
-        add_list_option<shared_ptr<TaskDependentFactory<Evaluator>>>(
-            "preferred",
-            "use preferred operators of these evaluators",
-            "[]");
-        add_successors_order_options_to_feature(*this);
-        add_search_algorithm_options_to_feature(*this, "lazy_greedy");
+        document_successors_order_notes(*this);
 
         document_note(
             "Open lists",

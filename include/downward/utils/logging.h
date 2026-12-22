@@ -11,7 +11,7 @@
 #include <vector>
 
 namespace downward::utils {
-// See add_log_options_to_feature for documentation.
+// See get_log_arguments for documentation.
 enum class Verbosity { SILENT, NORMAL, VERBOSE, DEBUG };
 
 template <typename T>

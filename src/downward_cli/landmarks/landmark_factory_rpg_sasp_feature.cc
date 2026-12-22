@@ -14,9 +14,9 @@ using namespace downward::utils;
 using namespace language;
 using namespace language::plugins;
 
-using downward::cli::landmarks::add_landmark_factory_options_to_feature;
+using downward::cli::landmarks::get_landmark_factory_arguments;
 
-using downward::cli::landmarks::add_use_orders_option_to_feature;
+using downward::cli::landmarks::get_use_orders_argument;
 using downward::cli::landmarks::LandmarkFactoryArgs;
 
 namespace {
@@ -30,19 +30,19 @@ class LandmarkFactoryRpgSaspFeature
               bool>> {
 public:
     LandmarkFactoryRpgSaspFeature()
-        : FunctionFeature("lm_rhw")
+        : FunctionFeature(
+              "lm_rhw",
+              get_landmark_factory_arguments(),
+              Argument(
+                  "disjunctive_landmarks",
+                  "keep disjunctive landmarks",
+                  "true"),
+              get_use_orders_argument())
     {
         document_title("RHW Landmarks");
         document_synopsis(
             "The landmark generation method introduced by "
             "Richter, Helmert and Westphal (AAAI 2008).");
-        add_landmark_factory_options_to_feature(*this);
-
-        add_option<bool>(
-            "disjunctive_landmarks",
-            "keep disjunctive landmarks",
-            "true");
-        add_use_orders_option_to_feature(*this);
 
         document_language_support("conditional_effects", "supported");
     }

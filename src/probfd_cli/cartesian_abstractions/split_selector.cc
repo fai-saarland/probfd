@@ -17,7 +17,7 @@ using namespace language::plugins;
 
 using namespace probfd::cartesian_abstractions;
 
-using downward::cli::utils::add_rng_options_to_feature;
+using downward::cli::utils::get_rng_arguments;
 using downward::cli::utils::RNGArgs;
 
 namespace {
@@ -28,12 +28,10 @@ class SplitSelectorRandomFactoryFeature
           make_shared_from_arg_tuples<SplitSelectorRandomFactory, RNGArgs>> {
 public:
     SplitSelectorRandomFactoryFeature()
-        : FunctionFeature("random")
+        : FunctionFeature("random", get_rng_arguments())
     {
         document_synopsis(
             "select a random variable (among all eligible variables)");
-
-        add_rng_options_to_feature(*this);
     }
 };
 

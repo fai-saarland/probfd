@@ -19,7 +19,7 @@ using namespace downward::enforced_hill_climbing_search;
 using namespace language;
 using namespace language::plugins;
 
-using downward::cli::add_search_algorithm_options_to_feature;
+using downward::cli::get_search_algorithm_arguments;
 using downward::cli::SearchAlgorithmArgs;
 
 namespace {
@@ -88,23 +88,21 @@ class EnforcedHillClimbingSearchFeature
               SearchAlgorithmArgs>> {
 public:
     EnforcedHillClimbingSearchFeature()
-        : FunctionFeature("ehc")
+        : FunctionFeature(
+              "ehc",
+              Argument("h", "heuristic"),
+              Argument(
+                  "preferred_usage",
+                  "preferred operator usage",
+                  "prune_by_preferred"),
+              Argument(
+                  "preferred",
+                  "use preferred operators of these evaluators",
+                  "[]"),
+              get_search_algorithm_arguments("ehc"))
     {
         document_title("Lazy enforced hill-climbing");
         document_synopsis("");
-
-        add_option<shared_ptr<TaskDependentFactory<Evaluator>>>(
-            "h",
-            "heuristic");
-        add_option<PreferredUsage>(
-            "preferred_usage",
-            "preferred operator usage",
-            "prune_by_preferred");
-        add_list_option<shared_ptr<TaskDependentFactory<Evaluator>>>(
-            "preferred",
-            "use preferred operators of these evaluators",
-            "[]");
-        add_search_algorithm_options_to_feature(*this, "ehc");
     }
 };
 } // namespace

@@ -68,15 +68,15 @@ class TopologicalVISolverFeature
           create_topological_vi_solver> {
 public:
     TopologicalVISolverFeature()
-        : FunctionFeature("topological_value_iteration")
+        : FunctionFeature(
+              "topological_value_iteration",
+              get_base_solver_arguments_except_algorithm(),
+              Argument(
+                  "convergence_epsilon",
+                  "The tolerance for convergence checks.",
+                  "10e-4"))
     {
         document_title("Topological Value Iteration");
-        add_base_solver_options_except_algorithm_to_feature(*this);
-
-        add_option<value_t>(
-            "convergence_epsilon",
-            "The tolerance for convergence checks.",
-            "10e-4");
     }
 };
 } // namespace

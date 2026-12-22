@@ -29,7 +29,10 @@ class PatternCollectionGeneratorMultipleCegarFeature
               CEGARWildcardArgs>> {
 public:
     PatternCollectionGeneratorMultipleCegarFeature()
-        : FunctionFeature("multiple_cegar")
+        : FunctionFeature(
+              "multiple_cegar",
+              get_multiple_arguments(),
+              get_cegar_wildcard_argument())
     {
         document_title("Multiple CEGAR");
         document_synopsis(
@@ -42,12 +45,9 @@ public:
             "restricted to a single goal variable. See below for descriptions "
             "of "
             "the algorithms.");
-        add_multiple_options_to_feature(*this);
 
-        add_cegar_wildcard_option_to_feature(*this);
-
-        add_cegar_implementation_notes_to_feature(*this);
-        add_multiple_algorithm_implementation_notes_to_feature(*this);
+        document_cegar_implementation_notes(*this);
+        document_multiple_algorithm_implementation_notes(*this);
     }
 };
 } // namespace

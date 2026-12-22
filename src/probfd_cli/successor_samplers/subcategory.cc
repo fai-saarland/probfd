@@ -33,7 +33,7 @@ using namespace probfd::successor_samplers;
 using namespace language;
 using namespace language::plugins;
 
-using downward::cli::utils::add_rng_options_to_feature;
+using downward::cli::utils::get_rng_arguments;
 using downward::cli::utils::RNGArgs;
 
 namespace {
@@ -98,9 +98,9 @@ public:
     UniformSuccessorSamplerFeature()
         : UniformSuccessorSamplerFeature::FunctionFeature(
               add_mdp_type_to_option<false, Fret>(
-                  "uniform_random_successor_sampler"))
+                  "uniform_random_successor_sampler"),
+              get_rng_arguments())
     {
-        add_rng_options_to_feature(*this);
     }
 };
 
@@ -114,9 +114,9 @@ class RandomSuccessorSamplerFeature
 public:
     RandomSuccessorSamplerFeature()
         : RandomSuccessorSamplerFeature::FunctionFeature(
-              add_mdp_type_to_option<false, Fret>("random_successor_sampler"))
+              add_mdp_type_to_option<false, Fret>("random_successor_sampler"),
+              get_rng_arguments())
     {
-        add_rng_options_to_feature(*this);
     }
 };
 
@@ -130,9 +130,9 @@ class VBiasedSuccessorSamplerFeature
 public:
     VBiasedSuccessorSamplerFeature()
         : VBiasedSuccessorSamplerFeature::FunctionFeature(
-              add_mdp_type_to_option<false, Fret>("vbiased_successor_sampler"))
+              add_mdp_type_to_option<false, Fret>("vbiased_successor_sampler"),
+              get_rng_arguments())
     {
-        add_rng_options_to_feature(*this);
     }
 };
 
@@ -148,10 +148,10 @@ public:
     VDiffSuccessorSamplerFeature()
         : VDiffSuccessorSamplerFeature::FunctionFeature(
               add_mdp_type_to_option<false, Fret>(
-                  "value_gap_successor_sampler"))
+                  "value_gap_successor_sampler"),
+              get_rng_arguments(),
+              Argument("prefer_large_gaps", "", "true"))
     {
-        add_rng_options_to_feature(*this);
-        this->template add_option<bool>("prefer_large_gaps", "", "true");
     }
 };
 } // namespace

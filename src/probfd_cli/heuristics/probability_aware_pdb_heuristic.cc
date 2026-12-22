@@ -30,7 +30,15 @@ class ProbabilityAwarePDBHeuristicFactoryFeature
               downward::cli::utils::LogArgs>> {
 public:
     ProbabilityAwarePDBHeuristicFactoryFeature()
-        : FunctionFeature("ppdbs")
+        : FunctionFeature(
+              "ppdbs",
+              Argument(
+                  "patterns",
+                  "",
+                  "classical_generator(generator=systematic(pattern_max_size=2)"
+                  ")"),
+              Argument("max_time_dominance_pruning", "", "0.0"),
+              downward::cli::utils::get_log_arguments())
     {
         document_title("Probability-aware Pattern database heuristic");
         document_synopsis(
@@ -44,13 +52,6 @@ public:
         document_property("admissible", "yes");
         document_property("consistent", "yes");
         document_property("safe", "yes");
-
-        add_option<std::shared_ptr<PatternCollectionGenerator>>(
-            "patterns",
-            "",
-            "classical_generator(generator=systematic(pattern_max_size=2))");
-        add_option<double>("max_time_dominance_pruning", "", "0.0");
-        downward::cli::utils::add_log_options_to_feature(*this);
     }
 };
 } // namespace

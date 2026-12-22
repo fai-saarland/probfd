@@ -20,8 +20,8 @@ using namespace downward::const_evaluator;
 using namespace language;
 using namespace language::plugins;
 
-using downward::cli::add_evaluator_options_to_feature;
 using downward::cli::EvaluatorArgs;
+using downward::cli::get_evaluator_arguments;
 
 namespace {
 class ConstEvaluatorFactory : public TaskDependentFactory<Evaluator> {
@@ -56,14 +56,14 @@ class ConstEvaluatorFeature
               EvaluatorArgs>> {
 public:
     ConstEvaluatorFeature()
-        : FunctionFeature("const")
+        : FunctionFeature(
+              "const",
+              Argument("value", "the constant value", "1"),
+              get_evaluator_arguments("const"))
     {
         document_subcategory("evaluators_basic");
         document_title("Constant evaluator");
         document_synopsis("Returns a constant value.");
-
-        add_option<int>("value", "the constant value", "1");
-        add_evaluator_options_to_feature(*this, "const");
     }
 };
 } // namespace

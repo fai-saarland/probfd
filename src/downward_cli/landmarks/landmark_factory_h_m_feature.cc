@@ -19,9 +19,9 @@ using namespace downward::utils;
 using namespace language;
 using namespace language::plugins;
 
-using downward::cli::landmarks::add_use_orders_option_to_feature;
+using downward::cli::landmarks::get_use_orders_argument;
 
-using downward::cli::landmarks::add_landmark_factory_options_to_feature;
+using downward::cli::landmarks::get_landmark_factory_arguments;
 using downward::cli::landmarks::LandmarkFactoryArgs;
 
 namespace {
@@ -37,27 +37,25 @@ class LandmarkFactoryHMFeature
               bool>> {
 public:
     LandmarkFactoryHMFeature()
-        : FunctionFeature("lm_hm")
+        : FunctionFeature(
+              "lm_hm",
+              get_landmark_factory_arguments(),
+              Argument(
+                  "m",
+                  "subset size (if unsure, use the default of 2)",
+                  "2"),
+              Argument("mutexes", "factory for mutexes"),
+              Argument(
+                  "conjunctive_landmarks",
+                  "keep conjunctive landmarks",
+                  "true"),
+              get_use_orders_argument())
     {
         // document_group("");
         document_title("h^m Landmarks");
         document_synopsis(
             "The landmark generation method introduced by "
             "Keyder, Richter & Helmert (ECAI 2010).");
-        add_landmark_factory_options_to_feature(*this);
-
-        add_option<int>(
-            "m",
-            "subset size (if unsure, use the default of 2)",
-            "2");
-        add_option<std::shared_ptr<TaskDependentFactory<MutexInformation>>>(
-            "mutexes",
-            "factory for mutexes");
-        add_option<bool>(
-            "conjunctive_landmarks",
-            "keep conjunctive landmarks",
-            "true");
-        add_use_orders_option_to_feature(*this);
 
         document_language_support(
             "conditional_effects",

@@ -20,8 +20,7 @@ using namespace downward::sum_evaluator;
 using namespace language;
 using namespace language::plugins;
 
-using downward::cli::combining_evaluator::
-    add_combining_evaluator_options_to_feature;
+using downward::cli::combining_evaluator::get_combining_evaluator_arguments;
 
 using downward::cli::combining_evaluator::CombiningEvaluatorArgs;
 
@@ -69,13 +68,11 @@ class SumEvaluatorFeature
               CombiningEvaluatorArgs>> {
 public:
     SumEvaluatorFeature()
-        : FunctionFeature("sum")
+        : FunctionFeature("sum", get_combining_evaluator_arguments("sum"))
     {
         document_subcategory("evaluators_basic");
         document_title("Sum evaluator");
         document_synopsis("Calculates the sum of the sub-evaluators.");
-
-        add_combining_evaluator_options_to_feature(*this, "sum");
     }
 };
 

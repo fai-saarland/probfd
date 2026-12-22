@@ -21,11 +21,12 @@ class SeededRNGFeature
               int>> {
 public:
     SeededRNGFeature()
-        : FunctionFeature("seeded_rng")
+        : FunctionFeature(
+              "seeded_rng",
+              plugins::Argument(
+                  "random_seed",
+                  "the random seed with which the rng is initialized"))
     {
-        add_option<int>(
-            "random_seed",
-            "the random seed with which the rng is initialized");
     }
 };
 
@@ -42,12 +43,13 @@ public:
 
 } // namespace
 
-void add_rng_options_to_feature(plugins::Feature& feature)
+plugins::ArgumentGroup<std::tuple_size_v<RNGArgs>> get_rng_arguments()
 {
-    feature.add_option<shared_ptr<downward::utils::RandomNumberGenerator>>(
-        "rng",
-        "A random number generator.",
-        "default_rng()");
+    return plugins::join_arguments(
+        plugins::Argument(
+            "rng",
+            "A random number generator.",
+            "default_rng()"));
 }
 
 void add_rng_category(language::plugins::RawRegistry& raw_registry)

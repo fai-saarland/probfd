@@ -93,27 +93,27 @@ class TrapAwareLRTDPSolverFeature
           create_trap_aware_lrtdp_solver> {
 public:
     TrapAwareLRTDPSolverFeature()
-        : FunctionFeature("talrtdp")
+        : FunctionFeature(
+              "talrtdp",
+              Argument(
+                  "successor_sampler",
+                  "Successor bias for the trials.",
+                  add_mdp_type_to_option<false, true>(
+                      "random_successor_sampler()")),
+              Argument(
+                  "terminate_trial",
+                  "The trial termination condition.",
+                  "consistent"),
+              Argument(
+                  "reexpand_traps",
+                  "Immediately re-expand the collapsed trap state.",
+                  "true"),
+              get_base_solver_arguments_except_algorithm(),
+              get_mdp_hs_base_arguments<false, true>())
     {
         document_title("Trap-aware LRTDP");
         document_synopsis(
             "Supports all MDP types (even non-SSPs) without FRET loop.");
-
-        add_option<std::shared_ptr<QSuccessorSampler>>(
-            "successor_sampler",
-            "Successor bias for the trials.",
-            add_mdp_type_to_option<false, true>("random_successor_sampler()"));
-        add_option<TrialTerminationCondition>(
-            "terminate_trial",
-            "The trial termination condition.",
-            "consistent");
-        add_option<bool>(
-            "reexpand_traps",
-            "Immediately re-expand the collapsed trap state.",
-            "true");
-
-        add_base_solver_options_except_algorithm_to_feature(*this);
-        add_mdp_hs_base_options_to_feature<false, true>(*this);
     }
 };
 } // namespace

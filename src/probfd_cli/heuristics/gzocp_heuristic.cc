@@ -20,7 +20,7 @@ using namespace probfd::cli::heuristics;
 using namespace language;
 using namespace language::plugins;
 
-using downward::cli::utils::add_rng_options_to_feature;
+using downward::cli::utils::get_rng_arguments;
 
 namespace {
 class GZOCPHeuristicFactoryFeature
@@ -33,7 +33,19 @@ class GZOCPHeuristicFactoryFeature
               TaskDependentHeuristicArgs>> {
 public:
     GZOCPHeuristicFactoryFeature()
-        : FunctionFeature("gzocp_heuristic")
+        : FunctionFeature(
+              "gzocp_heuristic",
+              Argument(
+                  "patterns",
+                  "The pattern generation algorithm to construct the "
+                  "projections.",
+                  "classical_generator(generator=systematic(pattern_max_size=2)"
+                  ")"),
+              Argument(
+                  "order",
+                  "The order in which the projections are considered.",
+                  "pattern_collection_sorter_random()"),
+              get_task_dependent_heuristic_arguments())
     {
         document_title("Greedy Zero-One Operator Cost Partitioning Heuristic");
         document_synopsis(
@@ -42,17 +54,6 @@ public:
             "operator cost to the first projection in the sequence that is "
             "affected by it (induces a non-self-loop) and assigns a cost of "
             "zero for this operator for all subsequent projections.");
-
-        add_option<std::shared_ptr<PatternCollectionGenerator>>(
-            "patterns",
-            "The pattern generation algorithm to construct the projections.",
-            "classical_generator(generator=systematic(pattern_max_size=2))");
-        add_option<std::shared_ptr<PatternCollectionSorterFactory>>(
-            "order",
-            "The order in which the projections are considered.",
-            "pattern_collection_sorter_random()");
-
-        add_task_dependent_heuristic_options_to_feature(*this);
     }
 };
 } // namespace

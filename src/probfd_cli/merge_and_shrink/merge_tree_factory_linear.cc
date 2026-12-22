@@ -27,7 +27,7 @@ using namespace probfd::cli::merge_and_shrink;
 using namespace language;
 using namespace language::plugins;
 
-using downward::cli::utils::add_rng_options_to_feature;
+using downward::cli::utils::get_rng_arguments;
 using downward::cli::utils::RNGArgs;
 
 namespace {
@@ -40,7 +40,13 @@ class MergeTreeFactoryLinearFeature
               shared_ptr<TaskVariableOrderFactory>>> {
 public:
     MergeTreeFactoryLinearFeature()
-        : FunctionFeature("plinear")
+        : FunctionFeature(
+              "plinear",
+              get_merge_tree_factory_arguments(),
+              Argument(
+                  "variable_order",
+                  "the order in which atomic transition systems are merged",
+                  "pcg_goal_level"))
     {
         document_title("Linear merge trees");
         document_synopsis(
@@ -56,13 +62,6 @@ public:
                 "176-183",
                 "AAAI Press",
                 "2007"));
-
-        add_merge_tree_factory_options_to_feature(*this);
-
-        add_option<shared_ptr<TaskVariableOrderFactory>>(
-            "variable_order",
-            "the order in which atomic transition systems are merged",
-            "pcg_goal_level");
     }
 };
 
@@ -102,12 +101,10 @@ class TaskVariableOrderFactoryRandomFeature
           create_variable_order_random_factory> {
 public:
     TaskVariableOrderFactoryRandomFeature()
-        : FunctionFeature("prandom")
+        : FunctionFeature("prandom", get_rng_arguments())
     {
         document_title("Random variable order");
         document_synopsis("Variables are ordered randomly.");
-
-        add_rng_options_to_feature(*this);
     }
 };
 
@@ -149,15 +146,13 @@ class TaskVariableOrderFactoryGoalCGRandomFeature
           create_variable_order_cg_goal_random_factory> {
 public:
     TaskVariableOrderFactoryGoalCGRandomFeature()
-        : FunctionFeature("pcg_goal_random")
+        : FunctionFeature("pcg_goal_random", get_rng_arguments())
     {
         document_title("CG-Goal-Random variable order");
         document_synopsis(
             "Variables are prioritized first if they have an arc to a "
             "previously added variable, second if their goal value is defined "
             "and third randomly.");
-
-        add_rng_options_to_feature(*this);
     }
 };
 

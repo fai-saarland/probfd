@@ -38,7 +38,16 @@ class MergeStrategyFactorySCCsTreeFeature
               shared_ptr<MergeTreeFactory>>> {
 public:
     MergeStrategyFactorySCCsTreeFeature()
-        : FunctionFeature("pmerge_sccs_tree")
+        : FunctionFeature(
+              "pmerge_sccs_tree",
+              get_merge_strategy_arguments(),
+              get_merge_strategy_sccs_arguments(),
+              Argument(
+                  "merge_tree",
+                  "the fallback merge strategy to use if a precomputed "
+                  "strategy "
+                  "should "
+                  "be used."))
     {
         document_title("Merge strategy SCCs-Tree");
         document_synopsis(
@@ -64,14 +73,6 @@ public:
             "form "
             "the final abstraction, again using the specified fallback merge "
             "strategy and the configurable order of the SCCs.");
-
-        add_merge_strategy_options_to_feature(*this);
-        add_merge_strategy_sccs_options_to_feature(*this);
-        add_option<shared_ptr<MergeTreeFactory>>(
-            "merge_tree",
-            "the fallback merge strategy to use if a precomputed strategy "
-            "should "
-            "be used.");
     }
 };
 } // namespace

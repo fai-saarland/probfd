@@ -25,15 +25,15 @@ class MergeScoringFunctionSingleRandomFeature
               downward::cli::utils::RNGArgs>> {
 public:
     MergeScoringFunctionSingleRandomFeature()
-        : FunctionFeature("psingle_random")
+        : FunctionFeature(
+              "psingle_random",
+              downward::cli::utils::get_rng_arguments())
     {
         document_title("Single random");
         document_synopsis(
             "This scoring function assigns exactly one merge "
             "candidate a score of "
             "0, chosen randomly, and infinity to all others.");
-
-        downward::cli::utils::add_rng_options_to_feature(*this);
     }
 };
 } // namespace

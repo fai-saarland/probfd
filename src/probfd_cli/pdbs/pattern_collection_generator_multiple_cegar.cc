@@ -31,19 +31,19 @@ class PatternCollectionGeneratorMultipleCegarFeature
               CEGARArgs>> {
 public:
     PatternCollectionGeneratorMultipleCegarFeature()
-        : FunctionFeature("ppdbs_multiple_cegar")
+        : FunctionFeature(
+              "ppdbs_multiple_cegar",
+              get_multiple_arguments(),
+              Argument(
+                  "convergence_epsilon",
+                  "The tolerance for convergence checks.",
+                  "10e-8"),
+              Argument(
+                  "flaw_strategy",
+                  "strategy used to find flaws in a policy",
+                  "pucs_flaw_finder()"),
+              get_cegar_wildcard_argument())
     {
-        add_multiple_options_to_feature(*this);
-        add_option<probfd::value_t>(
-            "convergence_epsilon",
-            "The tolerance for convergence checks.",
-            "10e-8");
-
-        add_option<std::shared_ptr<cegar::FlawFindingStrategy>>(
-            "flaw_strategy",
-            "strategy used to find flaws in a policy",
-            "pucs_flaw_finder()");
-        add_cegar_wildcard_option_to_feature(*this);
     }
 };
 } // namespace

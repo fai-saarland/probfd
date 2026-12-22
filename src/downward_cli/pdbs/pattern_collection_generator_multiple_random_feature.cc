@@ -27,7 +27,10 @@ class PatternCollectionGeneratorMultipleRandomFeature
               RandomPatternBidirectionalArgs>> {
 public:
     PatternCollectionGeneratorMultipleRandomFeature()
-        : FunctionFeature("random_patterns")
+        : FunctionFeature(
+              "random_patterns",
+              get_multiple_arguments(),
+              get_random_pattern_bidirectional_argument())
     {
         document_title("Multiple Random Patterns");
         document_synopsis(
@@ -39,12 +42,9 @@ public:
             "To compute a pattern in each iteration, it uses the random "
             "pattern algorithm, called 'single randomized causal graph' (sRCG) "
             "in the paper. See below for descriptions of the algorithms.");
-        add_multiple_options_to_feature(*this);
 
-        add_random_pattern_bidirectional_option_to_feature(*this);
-
-        add_random_pattern_implementation_notes_to_feature(*this);
-        add_multiple_algorithm_implementation_notes_to_feature(*this);
+        document_random_pattern_implementation_notes(*this);
+        document_multiple_algorithm_implementation_notes(*this);
     }
 };
 } // namespace

@@ -20,7 +20,7 @@ using namespace downward::utils;
 using namespace language;
 using namespace language::plugins;
 
-using downward::cli::landmarks::add_landmark_factory_options_to_feature;
+using downward::cli::landmarks::get_landmark_factory_arguments;
 using downward::cli::landmarks::LandmarkFactoryArgs;
 
 namespace {
@@ -34,7 +34,11 @@ class LandmarkFactoryReasonableOrdersHPSFeature
               std::shared_ptr<TaskDependentFactory<MutexInformation>>>> {
 public:
     LandmarkFactoryReasonableOrdersHPSFeature()
-        : FunctionFeature("lm_reasonable_orders_hps")
+        : FunctionFeature(
+              "lm_reasonable_orders_hps",
+              get_landmark_factory_arguments(),
+              Argument("lm_factory"),
+              Argument("mutexes", "factory for mutexes"))
     {
         document_title("HPS Orders");
         document_synopsis(
@@ -59,12 +63,6 @@ public:
             "experimentally that obedient-reasonable orders have minimal "
             "effect on the performance of LAMA (Büchner et al., 2023) and "
             "decided to remove them in issue1089.");
-        add_landmark_factory_options_to_feature(*this);
-
-        add_option<shared_ptr<LandmarkFactory>>("lm_factory");
-        add_option<std::shared_ptr<TaskDependentFactory<MutexInformation>>>(
-            "mutexes",
-            "factory for mutexes");
 
         // TODO: correct?
         document_language_support(

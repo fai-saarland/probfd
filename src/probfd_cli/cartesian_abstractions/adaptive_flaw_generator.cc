@@ -22,12 +22,13 @@ class AdaptiveFlawGeneratorFactoryFeature
               std::vector<std::shared_ptr<FlawGeneratorFactory>>>> {
 public:
     AdaptiveFlawGeneratorFactoryFeature()
-        : FunctionFeature("flaws_adaptive")
+        : FunctionFeature(
+              "flaws_adaptive",
+              Argument(
+                  "generators",
+                  "The linear hierarchy of flaw generators.",
+                  "[flaws_astar(), flaws_ilao()]"))
     {
-        add_list_option<std::shared_ptr<FlawGeneratorFactory>>(
-            "generators",
-            "The linear hierarchy of flaw generators.",
-            "[flaws_astar(), flaws_ilao()]");
     }
 };
 } // namespace

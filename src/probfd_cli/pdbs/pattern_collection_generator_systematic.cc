@@ -15,7 +15,7 @@ using namespace probfd::pdbs;
 using namespace language;
 using namespace language::plugins;
 
-using downward::cli::utils::add_log_options_to_feature;
+using downward::cli::utils::get_log_arguments;
 using downward::cli::utils::LogArgs;
 
 namespace {
@@ -29,7 +29,19 @@ class PatternCollectionGeneratorSystematicFeature
               bool>> {
 public:
     PatternCollectionGeneratorSystematicFeature()
-        : FunctionFeature("psystematic")
+        : FunctionFeature(
+              "psystematic",
+              get_log_arguments(),
+              Argument(
+                  "pattern_max_size",
+                  "max number of variables per pattern",
+                  "1"),
+              Argument(
+                  "only_interesting_patterns",
+                  "Only consider the union of two disjoint patterns if the "
+                  "union has "
+                  "more information than the individual patterns.",
+                  "true"))
     {
         document_title("Systematically generated patterns");
         document_synopsis(
@@ -46,17 +58,6 @@ public:
                 "2357-2364",
                 "AAAI Press",
                 "2013"));
-        add_log_options_to_feature(*this);
-
-        add_option<int>(
-            "pattern_max_size",
-            "max number of variables per pattern",
-            "1");
-        add_option<bool>(
-            "only_interesting_patterns",
-            "Only consider the union of two disjoint patterns if the union has "
-            "more information than the individual patterns.",
-            "true");
     }
 };
 } // namespace

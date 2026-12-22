@@ -14,9 +14,9 @@ using namespace downward::utils;
 using namespace language;
 using namespace language::plugins;
 
-using downward::cli::landmarks::add_use_orders_option_to_feature;
+using downward::cli::landmarks::get_use_orders_argument;
 
-using downward::cli::landmarks::add_landmark_factory_options_to_feature;
+using downward::cli::landmarks::get_landmark_factory_arguments;
 using downward::cli::landmarks::LandmarkFactoryArgs;
 
 namespace {
@@ -29,15 +29,15 @@ class LandmarkFactoryZhuGivanFeature
               bool>> {
 public:
     LandmarkFactoryZhuGivanFeature()
-        : FunctionFeature("lm_zg")
+        : FunctionFeature(
+              "lm_zg",
+              get_landmark_factory_arguments(),
+              get_use_orders_argument())
     {
         document_title("Zhu/Givan Landmarks");
         document_synopsis(
             "The landmark generation method introduced by "
             "Zhu & Givan (ICAPS 2003 Doctoral Consortium).");
-        add_landmark_factory_options_to_feature(*this);
-
-        add_use_orders_option_to_feature(*this);
 
         // TODO: Make sure that conditional effects are indeed supported.
         document_language_support(

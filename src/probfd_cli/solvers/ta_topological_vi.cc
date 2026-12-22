@@ -62,15 +62,15 @@ class TATopologicalVISolverFeature
           create_ta_topological_vi_solver> {
 public:
     TATopologicalVISolverFeature()
-        : FunctionFeature("ta_topological_value_iteration")
+        : FunctionFeature(
+              "ta_topological_value_iteration",
+              get_base_solver_arguments_except_algorithm(),
+              Argument(
+                  "convergence_epsilon",
+                  "The tolerance for convergence checks.",
+                  "10e-4"))
     {
         document_title("Trap-Aware Topological Value Iteration");
-        add_base_solver_options_except_algorithm_to_feature(*this);
-
-        add_option<value_t>(
-            "convergence_epsilon",
-            "The tolerance for convergence checks.",
-            "10e-4");
     }
 };
 } // namespace

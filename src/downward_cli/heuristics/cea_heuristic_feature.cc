@@ -20,7 +20,7 @@ using namespace downward::utils;
 using namespace language;
 using namespace language::plugins;
 
-using downward::cli::add_heuristic_options_to_feature;
+using downward::cli::get_heuristic_arguments;
 using downward::cli::HeuristicArgs;
 
 namespace {
@@ -64,11 +64,9 @@ class ContextEnhancedAdditiveHeuristicFeature
               HeuristicArgs>> {
 public:
     ContextEnhancedAdditiveHeuristicFeature()
-        : FunctionFeature("cea")
+        : FunctionFeature("cea", get_heuristic_arguments("cea"))
     {
         document_title("Context-enhanced additive heuristic");
-
-        add_heuristic_options_to_feature(*this, "cea");
 
         document_language_support("action costs", "supported");
         document_language_support("conditional effects", "supported");

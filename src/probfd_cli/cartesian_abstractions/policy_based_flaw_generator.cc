@@ -23,18 +23,19 @@ class ILAOFlawGeneratorFactoryFeature
               int>> {
 public:
     ILAOFlawGeneratorFactoryFeature()
-        : FunctionFeature("flaws_ilao")
+        : FunctionFeature(
+              "flaws_ilao",
+              Argument(
+                  "convergence_epsilon",
+                  "The tolerance for convergence checks.",
+                  "10e-4"),
+              Argument(
+                  "max_search_states",
+                  "maximum number of concrete states allowed to be generated "
+                  "during "
+                  "flaw search before giving up",
+                  "infinity"))
     {
-        add_option<probfd::value_t>(
-            "convergence_epsilon",
-            "The tolerance for convergence checks.",
-            "10e-4");
-
-        add_option<int>(
-            "max_search_states",
-            "maximum number of concrete states allowed to be generated during "
-            "flaw search before giving up",
-            "infinity");
     }
 };
 } // namespace

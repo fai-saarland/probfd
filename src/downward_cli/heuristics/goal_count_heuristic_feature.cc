@@ -21,7 +21,7 @@ using namespace downward;
 using namespace language;
 using namespace language::plugins;
 
-using downward::cli::add_heuristic_options_to_feature;
+using downward::cli::get_heuristic_arguments;
 using downward::cli::HeuristicArgs;
 
 namespace {
@@ -64,11 +64,9 @@ class GoalCountHeuristicFeature
               HeuristicArgs>> {
 public:
     GoalCountHeuristicFeature()
-        : FunctionFeature("goalcount")
+        : FunctionFeature("goalcount", get_heuristic_arguments("goalcount"))
     {
         document_title("Goal count heuristic");
-
-        add_heuristic_options_to_feature(*this, "goalcount");
 
         document_language_support("action costs", "ignored by design");
         document_language_support("conditional effects", "supported");

@@ -30,7 +30,24 @@ class LimitedPruningFeature
               int>> {
 public:
     LimitedPruningFeature()
-        : FunctionFeature("limited_pruning")
+        : FunctionFeature(
+              "limited_pruning",
+              get_pruning_arguments(),
+              Argument(
+                  "pruning",
+                  "the underlying pruning method to be applied"),
+              Argument(
+                  "min_required_pruning_ratio",
+                  "disable pruning if the pruning ratio is lower than this "
+                  "value "
+                  "after"
+                  " 'expansions_before_checking_pruning_ratio' expansions",
+                  "0.2"),
+              Argument(
+                  "expansions_before_checking_pruning_ratio",
+                  "number of expansions before deciding whether to disable "
+                  "pruning",
+                  "1000"))
     {
         document_title("Limited pruning");
         document_synopsis(
@@ -42,21 +59,7 @@ public:
             "divided by the sum of all operators before pruning, considering "
             "all "
             "previous expansions.");
-        add_pruning_options_to_feature(*this);
-
-        add_option<shared_ptr<downward::PruningMethod>>(
-            "pruning",
-            "the underlying pruning method to be applied");
-        add_option<double>(
-            "min_required_pruning_ratio",
-            "disable pruning if the pruning ratio is lower than this value "
-            "after"
-            " 'expansions_before_checking_pruning_ratio' expansions",
-            "0.2");
-        add_option<int>(
-            "expansions_before_checking_pruning_ratio",
-            "number of expansions before deciding whether to disable pruning",
-            "1000");
+        document_pruning_notes(*this);
 
         document_note(
             "Example",
