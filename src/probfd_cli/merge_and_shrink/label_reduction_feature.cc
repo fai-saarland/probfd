@@ -147,7 +147,7 @@ public:
                   "all_transition_systems and "
                   "all_transition_systems_with_fixpoint for the option "
                   "label_reduction_method.",
-                  "random"),
+                  "enum_random"),
               downward::cli::utils::get_rng_arguments())
     {
         document_title("Exact generalized label reduction");
@@ -199,7 +199,7 @@ void add_label_reduction_features(RawRegistry& raw_registry)
           "transition systems are considered in the order given in the planner "
           "input if atomic and in the order of their creation if composite."},
          {"reverse", "inverse of regular"},
-         {"random", "random order"}});
+         {"enum_random", "random order"}});
 }
 
 } // namespace probfd::cli::merge_and_shrink
