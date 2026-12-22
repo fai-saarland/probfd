@@ -102,6 +102,30 @@ public:
         scopes.pop_back();
     }
 
+    /*
+      Sets the scopes of the context aside for its lifetime, so that only an
+      empty scope is visible.
+    */
+    class ScopesAside {
+        DecorateContext& context;
+        std::deque<Scope> scopes;
+
+    public:
+        explicit ScopesAside(DecorateContext& context)
+            : context(context)
+            , scopes(std::exchange(context.scopes, std::deque<Scope>(1)))
+        {
+        }
+
+        ~ScopesAside()
+        {
+            context.scopes = std::move(scopes);
+        }
+
+        ScopesAside(const ScopesAside&) = delete;
+        ScopesAside& operator=(const ScopesAside&) = delete;
+    };
+
     const plugins::Registry& get_registry() const
     {
         return registry;
@@ -440,8 +464,18 @@ void ExpressionDecorator::collect_default_values(
                     TraceBlock _(context, "Parsing default value");
                     arg = parse_expression(arg_info.default_value, context);
                 }
-                const bool success =
-                    collect_argument(*arg, arg_info, arguments, true);
+
+                /*
+                  As in C++, the names in a default value are looked up where
+                  the feature is declared, not at the call, so the variables
+                  in scope at the call are not visible.
+                */
+                bool success;
+                {
+                    DecorateContext::ScopesAside _(context);
+                    success = collect_argument(*arg, arg_info, arguments, true);
+                }
+
                 if (!success) {
                     context.error(
                         "Default argument for '{}' set although "
