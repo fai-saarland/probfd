@@ -44,12 +44,24 @@ public:
     }
 };
 
+constexpr auto wrap = [](int x) { return x; };
+
+// wrap(x=combine(1)) returns x. Its default value calls a feature.
+class WrapFeature : public plugins::FunctionFeature<int, wrap> {
+public:
+    WrapFeature()
+        : FunctionFeature("wrap", plugins::Argument("x", "", "combine(1)"))
+    {
+    }
+};
+
 enum class Clash { COMBINE };
 
 plugins::RawRegistry make_registry()
 {
     plugins::RawRegistry raw_registry;
     raw_registry.insert_feature_plugin<CombineFeature>();
+    raw_registry.insert_feature_plugin<WrapFeature>();
     return raw_registry;
 }
 
@@ -178,6 +190,21 @@ TEST(FunctionCallTests, test_enum_value_must_not_be_named_like_a_feature)
             std::string::npos)
             << message;
     }
+}
+
+TEST(FunctionCallTests, test_default_value_calling_feature)
+{
+    EXPECT_EQ(evaluate("wrap()"), 12);
+}
+
+TEST(FunctionCallTests, test_variables_do_not_capture_names_in_defaults)
+{
+    // The default value of wrap is combine(1), and the variable is ignored.
+    EXPECT_EQ(evaluate("let combine := 5 in wrap()"), 12);
+    EXPECT_EQ(evaluate("let combine := 5 in combine"), 5);
+
+    // Variables are visible again after the default value.
+    EXPECT_EQ(evaluate("let x := 7 in combine(wrap(), x)"), 127);
 }
 
 TEST(ConditionalTests, test_condition_selects_branch)
