@@ -7,6 +7,9 @@ builds/
 build/
 .idea/
 cmake-build-debug/
+# Test discovery output of CMake >= 4.4, which lands in the working directory
+# of the tests
+/CMakeFiles/
 CMakeUserPresets.json
 *.patch
 .vs/
