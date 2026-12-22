@@ -64,6 +64,9 @@ class DecorateContext : public Context {
     const plugins::Registry registry;
     std::deque<Scope> scopes;
 
+    // The parsed default values, by their text. Each is parsed only once.
+    std::unordered_map<string, std::unique_ptr<Expression>> default_values;
+
 public:
     explicit DecorateContext(const plugins::RawRegistry& raw_registry)
         : registry(raw_registry.construct_registry())
@@ -129,6 +132,18 @@ public:
     const plugins::Registry& get_registry() const
     {
         return registry;
+    }
+
+    // Returns the parsed default value, which is parsed on the first request.
+    const Expression& get_default_value(const string& default_value)
+    {
+        auto& expression = default_values[default_value];
+        if (!expression) {
+            TokenStream tokens = parser::split_tokens(default_value);
+            expression = parser::parse(tokens);
+        }
+
+        return *expression;
     }
 };
 
@@ -221,13 +236,6 @@ vector<T> get_keys(const unordered_map<T, K>& map)
         keys.push_back(key_value.first);
     }
     return keys;
-}
-
-std::unique_ptr<Expression>
-parse_expression(const string& definition, DecorateContext&)
-{
-    TokenStream tokens = parser::split_tokens(definition);
-    return parser::parse(tokens);
 }
 
 // The type of the function value of the feature.
@@ -459,10 +467,10 @@ void ExpressionDecorator::collect_default_values(
                 key);
 
             if (arg_info.has_default()) {
-                std::unique_ptr<Expression> arg;
+                const Expression* arg;
                 {
                     TraceBlock _(context, "Parsing default value");
-                    arg = parse_expression(arg_info.default_value, context);
+                    arg = &context.get_default_value(arg_info.default_value);
                 }
 
                 /*
