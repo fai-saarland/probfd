@@ -18,6 +18,10 @@ class DecoratedExpression;
 struct VariableDefinition;
 } // namespace language::ast
 
+namespace language::plugins {
+class Feature;
+} // namespace language::plugins
+
 namespace language::bytecode {
 
 /**

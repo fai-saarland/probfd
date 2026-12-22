@@ -5,8 +5,6 @@
 #include "language/context.h"
 
 #include "language/plugins/function_value.h"
-#include "language/plugins/options.h"
-#include "language/plugins/plugin.h"
 #include "language/plugins/types.h"
 
 #include <cassert>
@@ -136,21 +134,22 @@ private:
     void call(std::size_t instruction, std::size_t index)
     {
         const Call& call = program.calls[index];
-        const std::vector<plugins::ArgumentInfo>& argument_infos =
-            call.feature->get_arguments();
 
         const std::size_t num_arguments = call.argument_positions.size();
         assert(stack.size() >= num_arguments);
         const auto first = std::prev(stack.end(), num_arguments);
 
-        std::vector<std::any> values(argument_infos.size());
+        std::vector<std::any> values(call.num_parameters);
         for (std::size_t i = 0; i != num_arguments; ++i) {
             values[call.argument_positions[i]] = std::move(first[i]);
         }
 
         stack.erase(first, stack.end());
 
-        construct(*call.feature, std::move(values), get_trace(instruction));
+        // The trace of the instruction ends with the block of the feature.
+        stack.push_back(report_errors(get_trace(instruction), [&] {
+            return call.function(values);
+        }));
     }
 
     void call_indirect(std::size_t instruction, std::size_t num_arguments)
@@ -174,16 +173,6 @@ private:
 
         stack.erase(callee, stack.end());
         stack.push_back(std::move(result));
-    }
-
-    void construct(
-        const plugins::Feature& feature,
-        std::vector<std::any> values,
-        const std::vector<std::string>& trace)
-    {
-        const plugins::Options opts(feature.get_arguments(), std::move(values));
-        stack.push_back(
-            report_errors(trace, [&] { return feature.construct(opts); }));
     }
 
     /*

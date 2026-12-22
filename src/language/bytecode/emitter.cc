@@ -3,6 +3,8 @@
 #include "language/ast/declaration.h"
 #include "language/ast/decorated_expression.h"
 
+#include "language/plugins/plugin.h"
+
 #include <algorithm>
 #include <cassert>
 #include <utility>
@@ -75,7 +77,9 @@ void Emitter::emit_call(
 {
     const std::size_t index = program.calls.size();
     program.calls.push_back(
-        {std::move(feature), std::move(argument_positions)});
+        {feature->get_vm_function(),
+         feature->get_arguments().size(),
+         std::move(argument_positions)});
     emit(OpCode::CALL, index);
 }
 

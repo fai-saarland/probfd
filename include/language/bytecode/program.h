@@ -1,15 +1,15 @@
 #ifndef LANGUAGE_BYTECODE_PROGRAM_H
 #define LANGUAGE_BYTECODE_PROGRAM_H
 
+#include "language/plugins/function_value.h"
+
 #include <any>
 #include <cstddef>
 #include <cstdint>
-#include <memory>
 #include <string>
 #include <vector>
 
 namespace language::plugins {
-class Feature;
 class Type;
 } // namespace language::plugins
 
@@ -61,7 +61,7 @@ struct Conversion {
 };
 
 /**
- * @brief A call of a feature.
+ * @brief A call of a feature, which calls the VM function of the feature.
  *
  * The arguments of the call are pushed in the order in which they are
  * constructed. The positions give, for each pushed argument, the index of the
@@ -69,7 +69,8 @@ struct Conversion {
  * passed are left empty.
  */
 struct Call {
-    std::shared_ptr<const plugins::Feature> feature;
+    plugins::VmFunction function;
+    std::size_t num_parameters;
     std::vector<std::size_t> argument_positions;
 };
 
