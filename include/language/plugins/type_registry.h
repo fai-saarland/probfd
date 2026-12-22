@@ -4,12 +4,13 @@
 #include "language/plugins/types.h"
 
 #include <memory>
+#include <type_traits>
 #include <typeindex>
 #include <unordered_map>
 #include <vector>
 
 namespace language::plugins {
-class CategoryPlugin;
+class TypeInformation;
 }
 
 namespace language::plugins {
@@ -17,7 +18,7 @@ namespace language::plugins {
 class TypeRegistry {
     template <typename>
     struct TypeOf {
-        static const Type& value(const TypeRegistry& registry);
+        static const Type& value(TypeRegistry& registry);
     };
 
     template <typename T>
@@ -28,7 +29,9 @@ class TypeRegistry {
     struct SemanticHash {
         size_t operator()(const Type* t) const
         {
-            if (!t) { return 0; }
+            if (!t) {
+                return 0;
+            }
             return t->get_hash();
         }
     };
@@ -36,7 +39,9 @@ class TypeRegistry {
     struct SemanticEqual {
         size_t operator()(const Type* t1, const Type* t2) const
         {
-            if (!t1 || !t2) { return t1 == t2; }
+            if (!t1 || !t2) {
+                return t1 == t2;
+            }
             return *t1 == *t2;
         }
     };
@@ -56,12 +61,27 @@ public:
 
     TypeRegistry();
 
-    const FeatureType& create_feature_type(const CategoryPlugin& plugin);
+    /*
+      Documents the feature type that the information describes. Creates the
+      type if it does not exist yet.
+    */
+    const FeatureType&
+    document_feature_type(const TypeInformation& information);
 
-    const EnumType& create_enum_type(const EnumPlugin& plugin);
+    /*
+      Defines the values of the enum type that the information describes.
+      Creates the type if it does not exist yet.
+    */
+    const EnumType& define_enum_type(const EnumInformation& information);
 
     const ListType& create_list_type(const Type& element_type);
 
+    /*
+      Returns the type of the C++ type T. The only supported arithmetic types
+      are bool, int and double, and NO_TYPE is returned for the others. All
+      other types are created when they are first requested: an enum type for
+      an enum, a feature type for any other C++ type.
+    */
     template <typename T>
     const Type& get_type();
 
@@ -75,13 +95,23 @@ private:
     template <typename T>
     void insert_basic_type();
 
-    const Type& get_nonlist_type(std::type_index type) const;
+    const Type& find_type(std::type_index type) const;
+
+    Type& get_or_create_enum_type(std::type_index type);
+
+    Type& get_or_create_feature_type(std::type_index type);
 };
 
 template <typename T>
-const Type& TypeRegistry::TypeOf<T>::value(const TypeRegistry& registry)
+const Type& TypeRegistry::TypeOf<T>::value(TypeRegistry& registry)
 {
-    return registry.get_nonlist_type(typeid(T));
+    if constexpr (std::is_enum_v<T>) {
+        return registry.get_or_create_enum_type(typeid(T));
+    } else if constexpr (std::is_arithmetic_v<T>) {
+        return registry.find_type(typeid(T));
+    } else {
+        return registry.get_or_create_feature_type(typeid(T));
+    }
 }
 
 template <typename T>

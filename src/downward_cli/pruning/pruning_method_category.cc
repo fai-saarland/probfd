@@ -14,7 +14,7 @@ namespace downward::cli::pruning {
 void add_pruning_method_category(RawRegistry& raw_registry)
 {
     auto& category =
-        raw_registry.insert_category_plugin<PruningMethod>("PruningMethod");
+        raw_registry.insert_type_information<PruningMethod>("PruningMethod");
 
     category.document_synopsis("Prune or reorder applicable operators.");
 }

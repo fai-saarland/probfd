@@ -56,9 +56,15 @@ public:
     {
     }
 
-    std::string get_algorithm_name() const override { return "talrtdp"; }
+    std::string get_algorithm_name() const override
+    {
+        return "talrtdp";
+    }
 
-    std::string get_heuristic_search_name() const override { return ""; }
+    std::string get_heuristic_search_name() const override
+    {
+        return "";
+    }
 
     std::unique_ptr<StatisticalMDPAlgorithm>
     create_algorithm(const SharedProbabilisticTask& task) override
@@ -124,7 +130,7 @@ void add_ta_lrtdp_feature(RawRegistry& raw_registry)
 {
     raw_registry.insert_feature_plugin<TrapAwareLRTDPSolverFeature>();
 
-    raw_registry.insert_enum_plugin<TrialTerminationCondition>(
+    raw_registry.insert_enum_information<TrialTerminationCondition>(
         {{"terminal", "Stop trials at terminal states"},
          {"consistent", "Stop trials at epsilon consistent states"},
          {"inconsistent", "Stop trials at epsilon inconsistent states"},

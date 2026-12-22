@@ -60,7 +60,7 @@ public:
 void add_merge_tree_categories(RawRegistry& raw_registry)
 {
     auto& category =
-        raw_registry.insert_category_plugin<MergeTreeFactory>("MergeTree");
+        raw_registry.insert_type_information<MergeTreeFactory>("MergeTree");
     category.document_synopsis(
         "This page describes the available merge trees that can be used to "
         "precompute a merge strategy, either for the entire task or a "
@@ -73,7 +73,7 @@ void add_merge_tree_categories(RawRegistry& raw_registry)
         "'combined' merge strategies.");
 
     auto& update_category =
-        raw_registry.insert_category_plugin<MergeUpdateStrategy>(
+        raw_registry.insert_type_information<MergeUpdateStrategy>(
             "MergeUpdateStrategy");
     update_category.document_synopsis(
         "The merge update strategy controls which merge tree nodes "

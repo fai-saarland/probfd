@@ -98,7 +98,7 @@ void Feature::add_argument(
     arguments.emplace_back(key, help, type, default_value);
 }
 
-CategoryPlugin::CategoryPlugin(
+TypeInformation::TypeInformation(
     type_index pointer_type,
     const string& class_name,
     const string& category_name)
@@ -108,27 +108,27 @@ CategoryPlugin::CategoryPlugin(
 {
 }
 
-type_index CategoryPlugin::get_pointer_type() const
+type_index TypeInformation::get_pointer_type() const
 {
     return pointer_type;
 }
 
-string CategoryPlugin::get_category_name() const
+string TypeInformation::get_category_name() const
 {
     return category_name;
 }
 
-string CategoryPlugin::get_class_name() const
+string TypeInformation::get_class_name() const
 {
     return class_name;
 }
 
-string CategoryPlugin::get_synopsis() const
+string TypeInformation::get_synopsis() const
 {
     return synopsis;
 }
 
-void CategoryPlugin::document_synopsis(const string& synopsis)
+void TypeInformation::document_synopsis(const string& synopsis)
 {
     this->synopsis = synopsis;
 }
@@ -163,7 +163,7 @@ string SubcategoryPlugin::get_synopsis() const
     return synopsis;
 }
 
-EnumPlugin::EnumPlugin(
+EnumInformation::EnumInformation(
     type_index type,
     const string& class_name,
     initializer_list<pair<string, string>> enum_values)
@@ -173,17 +173,17 @@ EnumPlugin::EnumPlugin(
 {
 }
 
-type_index EnumPlugin::get_type() const
+type_index EnumInformation::get_type() const
 {
     return type;
 }
 
-string EnumPlugin::get_class_name() const
+string EnumInformation::get_class_name() const
 {
     return class_name;
 }
 
-const EnumInfo& EnumPlugin::get_enum_info() const
+const EnumInfo& EnumInformation::get_enum_info() const
 {
     return enum_info;
 }

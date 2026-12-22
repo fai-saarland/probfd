@@ -335,10 +335,12 @@ public:
 };
 
 /*
-  The CategoryPlugin class contains meta-information for a given
-  category of feature (e.g. "SearchAlgorithm" or "MergeStrategyFactory").
+  The TypeInformation class documents the type of the components created by
+  features, e.g. "SearchAlgorithm" or "MergeStrategyFactory". Features can
+  create components of any type: the information is only used for the
+  documentation and in messages.
 */
-class CategoryPlugin {
+class TypeInformation {
     std::type_index pointer_type;
     std::string class_name;
 
@@ -357,13 +359,13 @@ class CategoryPlugin {
     std::string synopsis;
 
 protected:
-    CategoryPlugin(
+    TypeInformation(
         std::type_index pointer_type,
         const std::string& class_name,
         const std::string& category_name);
 
 public:
-    virtual ~CategoryPlugin() = default;
+    virtual ~TypeInformation() = default;
 
     void document_synopsis(const std::string& synopsis);
 
@@ -374,10 +376,10 @@ public:
 };
 
 template <typename T>
-class TypedCategoryPlugin : public CategoryPlugin {
+class TypedTypeInformation : public TypeInformation {
 public:
-    explicit TypedCategoryPlugin(const std::string& category_name)
-        : CategoryPlugin(
+    explicit TypedTypeInformation(const std::string& category_name)
+        : TypeInformation(
               typeid(std::shared_ptr<T>),
               typeid(std::shared_ptr<T>).name(),
               category_name)
@@ -401,13 +403,17 @@ public:
     std::string get_synopsis() const;
 };
 
-class EnumPlugin {
+/*
+  The EnumInformation class defines and documents the values of an enum, which
+  are written as symbols. Without it, an enum type has no values.
+*/
+class EnumInformation {
     std::type_index type;
     std::string class_name;
     EnumInfo enum_info;
 
 protected:
-    EnumPlugin(
+    EnumInformation(
         std::type_index type,
         const std::string& class_name,
         std::initializer_list<std::pair<std::string, std::string>> enum_values);
@@ -419,11 +425,14 @@ public:
 };
 
 template <typename T>
-class TypedEnumPlugin : public EnumPlugin {
+class TypedEnumInformation : public EnumInformation {
 public:
-    TypedEnumPlugin(
+    TypedEnumInformation(
         std::initializer_list<std::pair<std::string, std::string>> enum_values)
-        : EnumPlugin(typeid(T), typeid(std::shared_ptr<T>).name(), enum_values)
+        : EnumInformation(
+              typeid(T),
+              typeid(std::shared_ptr<T>).name(),
+              enum_values)
     {
     }
 };

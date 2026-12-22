@@ -13,7 +13,7 @@ namespace probfd::cli::merge_and_shrink {
 void add_merge_scoring_function_category(RawRegistry& raw_registry)
 {
     auto& category =
-        raw_registry.insert_category_plugin<MergeScoringFunctionFactory>(
+        raw_registry.insert_type_information<MergeScoringFunctionFactory>(
             "PMergeScoringFunction");
     category.document_synopsis(
         "This page describes various merge scoring functions. A scoring "

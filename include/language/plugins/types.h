@@ -59,18 +59,22 @@ public:
     const std::type_index& get_basic_type_index() const;
 };
 
+/*
+  The type of the components that features create, identified by the C++ type
+  of the components. The type is named after the C++ type, unless a
+  TypeInformation documents it.
+*/
 class FeatureType : public Type {
     std::type_index pointer_type;
     std::string type_name;
     std::string synopsis;
 
 public:
-    FeatureType(
-        std::type_index pointer_type,
-        const std::string& type_name,
-        const std::string& synopsis);
+    explicit FeatureType(std::type_index pointer_type);
 
     bool operator==(const Type& other) const override;
+
+    void document(const std::string& type_name, const std::string& synopsis);
 
     bool is_feature_type() const override;
 
@@ -115,15 +119,22 @@ public:
     size_t get_hash() const override;
 };
 
+/*
+  The type of an enum, identified and named by the C++ type of the enum. Its
+  values are written as symbols. The type has no values until an
+  EnumInformation defines them.
+*/
 class EnumType : public Type {
     std::type_index type;
     std::vector<std::string> values;
     EnumInfo documented_values;
 
 public:
-    EnumType(std::type_index type, const EnumInfo& documented_values);
+    explicit EnumType(std::type_index type);
 
     bool operator==(const Type& other) const override;
+
+    void define_values(const EnumInfo& documented_values);
 
     bool is_enum_type() const override;
 

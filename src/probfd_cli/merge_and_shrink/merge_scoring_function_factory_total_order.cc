@@ -91,12 +91,12 @@ void add_merge_scoring_function_total_order_feature(RawRegistry& raw_registry)
 {
     raw_registry.insert_feature_plugin<MergeScoringFunctionTotalOrderFeature>();
 
-    raw_registry.insert_enum_plugin<AtomicTSOrder>(
+    raw_registry.insert_enum_information<AtomicTSOrder>(
         {{"reverse_level", "the variable order of Fast Downward"},
          {"level", "opposite of reverse_level"},
          {"random", "a randomized order"}});
 
-    raw_registry.insert_enum_plugin<ProductTSOrder>(
+    raw_registry.insert_enum_information<ProductTSOrder>(
         {{"old_to_new",
           "consider composite transition systems from oldest to most recent"},
          {"new_to_old", "opposite of old_to_new"},

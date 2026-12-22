@@ -7,6 +7,7 @@
 #include "language/plugins/type_registry.h"
 
 #include <any>
+#include <memory>
 #include <optional>
 #include <stdexcept>
 #include <string>
@@ -68,6 +69,10 @@ static_assert(detail::declares_whole_parameters<
               std::tuple<std::tuple<>, int>,
               Argument,
               ArgumentGroup<0>>());
+
+struct UndocumentedComponent {};
+
+enum class UndefinedEnum { VALUE };
 
 } // namespace
 
@@ -154,6 +159,42 @@ TEST(FunctionFeatureTests, test_wrong_value_type_throws)
         {std::any(1), std::any(true), std::any(3), std::any(4)});
 
     EXPECT_THROW(feature.create_component(options), std::invalid_argument);
+}
+
+TEST(TypeRegistryTests, test_undocumented_types_are_feature_types)
+{
+    TypeRegistry& registry = *TypeRegistry::instance();
+    const Type& type =
+        registry.get_type<std::shared_ptr<UndocumentedComponent>>();
+
+    EXPECT_TRUE(type.is_feature_type());
+    EXPECT_NE(type.name().find("UndocumentedComponent"), std::string::npos)
+        << type.name();
+    EXPECT_EQ(
+        &registry.get_type<std::shared_ptr<UndocumentedComponent>>(),
+        &type);
+}
+
+TEST(TypeRegistryTests, test_undefined_enums_are_enum_types)
+{
+    TypeRegistry& registry = *TypeRegistry::instance();
+    const Type& type = registry.get_type<UndefinedEnum>();
+
+    EXPECT_TRUE(type.is_enum_type());
+    EXPECT_TRUE(
+        static_cast<const EnumType&>(type)
+            .get_documented_enum_values()
+            .empty());
+    EXPECT_NE(type.name().find("UndefinedEnum"), std::string::npos)
+        << type.name();
+    EXPECT_EQ(&registry.get_type<UndefinedEnum>(), &type);
+}
+
+TEST(TypeRegistryTests, test_unsupported_arithmetic_types_have_no_type)
+{
+    EXPECT_EQ(
+        TypeRegistry::instance()->get_type<float>(),
+        TypeRegistry::NO_TYPE);
 }
 
 TEST(OptionsTests, test_values_must_match_arguments)

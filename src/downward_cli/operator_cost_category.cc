@@ -15,7 +15,7 @@ using namespace plugins;
 
 void add_operator_cost_category(RawRegistry& raw_registry)
 {
-    raw_registry.insert_enum_plugin<OperatorCost>(
+    raw_registry.insert_enum_information<OperatorCost>(
         {{"normal", "all actions are accounted for with their real cost"},
          {"one", "all actions are accounted for as unit cost"},
          {"plusone",

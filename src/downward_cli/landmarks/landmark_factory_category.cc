@@ -13,8 +13,8 @@ namespace downward::cli::landmarks {
 
 void add_landmark_factory_category(RawRegistry& raw_registry)
 {
-    auto& category =
-        raw_registry.insert_category_plugin<LandmarkFactory>("LandmarkFactory");
+    auto& category = raw_registry.insert_type_information<LandmarkFactory>(
+        "LandmarkFactory");
     category.document_synopsis(
         "A landmark factory specification is either a newly created "
         "instance or a landmark factory that has been defined previously. "

@@ -195,7 +195,7 @@ void add_additive_cartesian_heuristic_feature(RawRegistry& raw_registry)
 {
     raw_registry.insert_feature_plugin<AdditiveCartesianHeuristicFeature>();
 
-    raw_registry.insert_enum_plugin<PickSplit>(
+    raw_registry.insert_enum_information<PickSplit>(
         {{"random", "select a random variable (among all eligible variables)"},
          {"min_unwanted",
           "select an eligible variable which has the least unwanted values "

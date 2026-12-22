@@ -85,7 +85,7 @@ void add_shrink_bisimulation_feature(RawRegistry& raw_registry)
 {
     raw_registry.insert_feature_plugin<ShrinkBisimulationFeature>();
 
-    raw_registry.insert_enum_plugin<AtLimit>(
+    raw_registry.insert_enum_information<AtLimit>(
         {{"return", "stop without refining the equivalence class further"},
          {"use_up",
           "continue refining the equivalence class until "

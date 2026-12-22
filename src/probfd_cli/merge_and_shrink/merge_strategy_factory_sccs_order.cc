@@ -16,7 +16,7 @@ namespace probfd::cli::merge_and_shrink {
 
 void add_merge_strategy_factory_sccs_order(RawRegistry& raw_registry)
 {
-    raw_registry.insert_enum_plugin<OrderOfSCCs>(
+    raw_registry.insert_enum_information<OrderOfSCCs>(
         {{"topological",
           "according to the topological ordering of the directed graph "
           "where each obtained SCC is a 'supervertex'"},

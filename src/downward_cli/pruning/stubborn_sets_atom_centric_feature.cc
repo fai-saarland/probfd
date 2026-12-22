@@ -81,7 +81,7 @@ namespace downward::cli::pruning {
 void add_stubborn_sets_atom_centric_feature(RawRegistry& raw_registry)
 {
     raw_registry.insert_feature_plugin<StubbornSetsAtomCentricFeature>();
-    raw_registry.insert_enum_plugin<AtomSelectionStrategy>(
+    raw_registry.insert_enum_information<AtomSelectionStrategy>(
         {{"fast_downward",
           "select the atom (v, d) with the variable v that comes first in the "
           "Fast "

@@ -12,9 +12,9 @@ namespace probfd::cli::cost_partitioning {
 void add_task_pattern_collection_sorter_factory_category(
     RawRegistry& raw_registry)
 {
-    raw_registry.insert_category_plugin<
+    raw_registry.insert_type_information<
         probfd::cost_partitioning::PatternCollectionSorterFactory>(
         "TaskPatternCollectionSorterFactory");
 }
 
-} // namespace probfd::cli::heuristics
+} // namespace probfd::cli::cost_partitioning
