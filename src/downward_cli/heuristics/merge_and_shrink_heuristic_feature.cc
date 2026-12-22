@@ -8,7 +8,9 @@
 #include "downward_cli/heuristics/heuristic_options.h"
 
 #include "downward/merge_and_shrink/merge_and_shrink_heuristic.h"
+#include "downward/merge_and_shrink/utils.h"
 
+#include "downward/utils/logging.h"
 #include "downward/utils/markup.h"
 #include "downward/utils/validation.h"
 
@@ -22,15 +24,11 @@ using namespace downward::utils;
 using namespace language;
 using namespace language::plugins;
 
-using downward::cli::add_heuristic_options_to_feature;
-using downward::cli::get_heuristic_arguments_from_options;
+using downward::cli::get_heuristic_arguments;
+using downward::cli::HeuristicArgs;
 
-using downward::cli::merge_and_shrink::
-    add_merge_and_shrink_algorithm_options_to_feature;
-using downward::cli::merge_and_shrink::
-    get_merge_and_shrink_algorithm_arguments_from_options;
-
-using downward::cli::merge_and_shrink::handle_shrink_limit_options_defaults;
+using downward::cli::merge_and_shrink::get_merge_and_shrink_algorithm_arguments;
+using downward::cli::merge_and_shrink::TransitionSystemSizeLimitArgs;
 
 using namespace downward::merge_and_shrink;
 
@@ -52,10 +50,6 @@ class MergeAndShrinkHeuristicFactory : public TaskDependentFactory<Evaluator> {
 
 public:
     MergeAndShrinkHeuristicFactory(
-        shared_ptr<TaskTransformation> transformation,
-        bool cache_estimates,
-        string description,
-        utils::Verbosity verbosity,
         shared_ptr<MergeStrategyFactory> merge_strategy,
         shared_ptr<ShrinkStrategy> shrink_strategy,
         shared_ptr<LabelReduction> label_reduction,
@@ -64,7 +58,11 @@ public:
         int max_states,
         int max_states_before_merge,
         int threshold_before_merge,
-        utils::FSeconds main_loop_max_time)
+        utils::FSeconds main_loop_max_time,
+        shared_ptr<TaskTransformation> transformation,
+        bool cache_estimates,
+        string description,
+        utils::Verbosity verbosity)
         : transformation(std::move(transformation))
         , cache_estimates(cache_estimates)
         , description(std::move(description))
@@ -79,18 +77,25 @@ public:
         , threshold_before_merge(threshold_before_merge)
         , main_loop_max_time(main_loop_max_time)
     {
+        utils::LogProxy log = utils::get_log_for_verbosity(verbosity);
+        handle_shrink_limit_options_defaults(
+            this->max_states,
+            this->max_states_before_merge,
+            this->threshold_before_merge,
+            log);
+
         utils::validate_param_gt(
             "max_states_before_merge",
-            max_states_before_merge,
+            this->max_states_before_merge,
             0);
 
-        if (max_states >= max_states_before_merge) {
+        if (this->max_states < this->max_states_before_merge) {
             throw std::invalid_argument(
                 "Argument 'max_states' must be >= argument "
                 "'max_states_before_merge'");
         }
 
-        if (threshold_before_merge <= max_states_before_merge) {
+        if (this->threshold_before_merge > this->max_states_before_merge) {
             throw std::invalid_argument(
                 "Argument 'threshold_before_merge' must be <= argument "
                 "'max_states_before_merge'");
@@ -101,6 +106,11 @@ public:
     {
         auto transformation_result = transformation->transform(task);
         return std::make_unique<MergeAndShrinkHeuristic>(
+            description,
+            verbosity,
+            task,
+            std::move(transformation_result),
+            cache_estimates,
             merge_strategy,
             shrink_strategy,
             label_reduction,
@@ -109,20 +119,40 @@ public:
             max_states,
             max_states_before_merge,
             threshold_before_merge,
-            main_loop_max_time,
-            task,
-            std::move(transformation_result),
-            cache_estimates,
-            description,
-            verbosity);
+            main_loop_max_time);
     }
 };
 
+constexpr auto create_merge_and_shrink_heuristic =
+    [](shared_ptr<MergeStrategyFactory> merge_strategy,
+       shared_ptr<ShrinkStrategy> shrink_strategy,
+       optional<shared_ptr<LabelReduction>> label_reduction,
+       bool prune_unreachable_states,
+       bool prune_irrelevant_states,
+       TransitionSystemSizeLimitArgs size_limit_args,
+       utils::FSeconds main_loop_max_time,
+       HeuristicArgs heuristic_args) {
+        return make_shared_from_arg_tuples<MergeAndShrinkHeuristicFactory>(
+            std::move(merge_strategy),
+            std::move(shrink_strategy),
+            label_reduction.value_or(nullptr),
+            prune_unreachable_states,
+            prune_irrelevant_states,
+            std::move(size_limit_args),
+            main_loop_max_time,
+            std::move(heuristic_args));
+    };
+
 class MergeAndShrinkHeuristicFeature
-    : public SharedTypedFeature<TaskDependentFactory<Evaluator>> {
+    : public SharedFunctionFeature<
+          TaskDependentFactory<Evaluator>,
+          create_merge_and_shrink_heuristic> {
 public:
     MergeAndShrinkHeuristicFeature()
-        : TypedFeature("merge_and_shrink")
+        : FunctionFeature(
+              "merge_and_shrink",
+              get_merge_and_shrink_algorithm_arguments(),
+              get_heuristic_arguments("merge_and_shrink"))
     {
         document_title("Merge-and-shrink heuristic");
         document_synopsis(
@@ -182,9 +212,6 @@ public:
                 "90-98",
                 "AAAI Press",
                 "2018"));
-
-        add_merge_and_shrink_algorithm_options_to_feature(*this);
-        add_heuristic_options_to_feature(*this, "merge_and_shrink");
 
         document_note(
             "Note",
@@ -249,28 +276,6 @@ public:
         document_property("consistent", "yes (but see note)");
         document_property("safe", "yes");
         document_property("preferred operators", "no");
-    }
-
-    shared_ptr<TaskDependentFactory<Evaluator>>
-    create_component(const Options& opts, const Context& context) const override
-    {
-        auto mns_args = get_merge_and_shrink_algorithm_arguments_from_options(
-            context,
-            opts);
-
-        int& max_states = std::get<5>(mns_args);
-        int& max_states_before_merge = std::get<6>(mns_args);
-        int& threshold = std::get<7>(mns_args);
-
-        handle_shrink_limit_options_defaults(
-            max_states,
-            max_states_before_merge,
-            threshold,
-            context);
-
-        return make_shared_from_arg_tuples<MergeAndShrinkHeuristicFactory>(
-            get_heuristic_arguments_from_options(context, opts),
-            mns_args);
     }
 };
 } // namespace

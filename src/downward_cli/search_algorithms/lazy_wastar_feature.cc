@@ -9,6 +9,7 @@
 
 #include "downward/evaluator.h"
 #include "downward/task_dependent_factory.h"
+#include "downward/utils/validation.h"
 
 using namespace std;
 using namespace downward;
@@ -17,11 +18,12 @@ using namespace downward::lazy_search;
 using namespace language;
 using namespace language::plugins;
 
-using downward::cli::add_search_algorithm_options_to_feature;
-using downward::cli::add_successors_order_options_to_feature;
+using downward::cli::document_successors_order_notes;
+using downward::cli::get_search_algorithm_arguments;
+using downward::cli::get_successors_order_arguments;
 
-using downward::cli::get_search_algorithm_arguments_from_options;
-using downward::cli::get_successors_order_arguments_from_options;
+using downward::cli::SearchAlgorithmArgs;
+using downward::cli::SuccessorsOrderArgs;
 
 namespace {
 constexpr auto DEFAULT_LAZY_BOOST = "1000";
@@ -30,7 +32,7 @@ class LazyWAstarSearchFactory : public TaskDependentFactory<SearchAlgorithm> {
     OperatorCost cost_type;
     int bound;
     utils::FSeconds max_time;
-    const std::string& description;
+    std::string description;
     utils::Verbosity verbosity;
     bool reopen_closed;
     bool randomize_successors;
@@ -43,23 +45,23 @@ class LazyWAstarSearchFactory : public TaskDependentFactory<SearchAlgorithm> {
 
 public:
     explicit LazyWAstarSearchFactory(
-        OperatorCost cost_type,
-        int bound,
-        utils::FSeconds max_time,
-        const std::string& description,
-        utils::Verbosity verbosity,
+        vector<shared_ptr<TaskDependentFactory<Evaluator>>> eval_factories,
+        vector<shared_ptr<TaskDependentFactory<Evaluator>>> preferred_factories,
         bool reopen_closed,
+        int boost,
+        int w,
         bool randomize_successors,
         bool preferred_successors_first,
         std::shared_ptr<downward::utils::RandomNumberGenerator> rng,
-        vector<shared_ptr<TaskDependentFactory<Evaluator>>> eval_factories,
-        vector<shared_ptr<TaskDependentFactory<Evaluator>>> preferred_factories,
-        int boost,
-        int w)
+        OperatorCost cost_type,
+        int bound,
+        utils::FSeconds max_time,
+        std::string description,
+        utils::Verbosity verbosity)
         : cost_type(cost_type)
         , bound(bound)
         , max_time(max_time)
-        , description(description)
+        , description(std::move(description))
         , verbosity(verbosity)
         , reopen_closed(reopen_closed)
         , randomize_successors(randomize_successors)
@@ -70,6 +72,9 @@ public:
         , boost(boost)
         , w(w)
     {
+        downward::utils::validate_param_non_empty(
+            "evals",
+            this->eval_factories);
     }
 
     unique_ptr<SearchAlgorithm>
@@ -97,46 +102,56 @@ public:
             verbosity);
 
         return std::make_unique<LazySearch>(
-            std::move(open_list),
-            reopen_closed,
-            std::move(preferred),
-            randomize_successors,
-            preferred_successors_first,
-            rng,
             task,
             cost_type,
             bound,
             max_time,
             description,
-            verbosity);
+            verbosity,
+            std::move(open_list),
+            reopen_closed,
+            std::move(preferred),
+            randomize_successors,
+            preferred_successors_first,
+            rng);
     }
 };
 
 class LazyWAstarSearchFeature
-    : public SharedTypedFeature<TaskDependentFactory<SearchAlgorithm>> {
+    : public SharedFunctionFeature<
+          TaskDependentFactory<SearchAlgorithm>,
+          make_shared_from_arg_tuples<
+              LazyWAstarSearchFactory,
+              std::vector<shared_ptr<TaskDependentFactory<Evaluator>>>,
+              std::vector<shared_ptr<TaskDependentFactory<Evaluator>>>,
+              bool,
+              int,
+              int,
+              SuccessorsOrderArgs,
+              SearchAlgorithmArgs>> {
 public:
     LazyWAstarSearchFeature()
-        : TypedFeature("lazy_wastar")
+        : FunctionFeature(
+              "lazy_wastar",
+              Argument("evals", "evaluators"),
+              Argument(
+                  "preferred",
+                  "use preferred operators of these evaluators",
+                  "[]"),
+              Argument("reopen_closed", "reopen closed nodes", "true"),
+              Argument(
+                  "boost",
+                  "boost value for preferred operator open lists",
+                  DEFAULT_LAZY_BOOST),
+              Argument("w", "evaluator weight", "1"),
+              get_successors_order_arguments(),
+              get_search_algorithm_arguments("lazy_wastar"))
     {
         document_title("(Weighted) A* search (lazy)");
         document_synopsis(
             "Weighted A* is a special case of lazy best first search.");
 
-        add_list_option<shared_ptr<TaskDependentFactory<Evaluator>>>(
-            "evals",
-            "evaluators");
-        add_list_option<shared_ptr<TaskDependentFactory<Evaluator>>>(
-            "preferred",
-            "use preferred operators of these evaluators",
-            "[]");
-        add_option<bool>("reopen_closed", "reopen closed nodes", "true");
-        add_option<int>(
-            "boost",
-            "boost value for preferred operator open lists",
-            DEFAULT_LAZY_BOOST);
-        add_option<int>("w", "evaluator weight", "1");
-        add_successors_order_options_to_feature(*this);
-        add_search_algorithm_options_to_feature(*this, "lazy_wastar");
+        document_successors_order_notes(*this);
 
         document_note(
             "Open lists",
@@ -183,25 +198,6 @@ public:
             "```\n--search lazy(single(sum([g(), weight(eval1, 2)])), "
             "reopen_closed=true)\n```\n",
             true);
-    }
-
-    shared_ptr<TaskDependentFactory<SearchAlgorithm>>
-    create_component(const Options& opts, const Context& context) const override
-    {
-        verify_list_non_empty<shared_ptr<Evaluator>>(context, opts, "evals");
-
-        return make_shared_from_arg_tuples<LazyWAstarSearchFactory>(
-            get_search_algorithm_arguments_from_options(context, opts),
-            opts.get<bool>(context, "reopen_closed"),
-            get_successors_order_arguments_from_options(context, opts),
-            opts.get_list<shared_ptr<TaskDependentFactory<Evaluator>>>(
-                context,
-                "evals"),
-            opts.get_list<shared_ptr<TaskDependentFactory<Evaluator>>>(
-                context,
-                "preferred"),
-            opts.get<int>(context, "boost"),
-            opts.get<int>(context, "w"));
     }
 };
 } // namespace

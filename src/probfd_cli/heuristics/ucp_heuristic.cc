@@ -20,10 +20,23 @@ using namespace language::plugins;
 
 namespace {
 class UCPHeuristicFactoryFeature
-    : public SharedTypedFeature<TaskHeuristicFactory> {
+    : public SharedFunctionFeature<
+          TaskHeuristicFactory,
+          make_shared_from_arg_tuples<
+              UCPHeuristicFactory,
+              TaskDependentHeuristicArgs,
+              std::shared_ptr<PatternCollectionGenerator>>> {
 public:
     UCPHeuristicFactoryFeature()
-        : TypedFeature("ucp_heuristic")
+        : FunctionFeature(
+              "ucp_heuristic",
+              Argument(
+                  "patterns",
+                  "The pattern generation algorithm to construct the "
+                  "projections.",
+                  "classical_generator(generator=systematic(pattern_max_size=2)"
+                  ")"),
+              get_task_dependent_heuristic_arguments())
     {
         document_title("Uniform Cost Partitioning Heuristic");
         document_synopsis(
@@ -35,23 +48,6 @@ public:
             "o according to the planning task. "
             "The estimate of a state is the sum over all estimates of these "
             "projection heuristics for this state.");
-
-        add_option<std::shared_ptr<PatternCollectionGenerator>>(
-            "patterns",
-            "The pattern generation algorithm to construct the projections.",
-            "classical_generator(generator=systematic(pattern_max_size=2))");
-
-        add_task_dependent_heuristic_options_to_feature(*this);
-    }
-
-    std::shared_ptr<TaskHeuristicFactory>
-    create_component(const Options& opts, const Context& context) const override
-    {
-        return make_shared_from_arg_tuples<UCPHeuristicFactory>(
-            get_task_dependent_heuristic_arguments_from_options(context, opts),
-            opts.get<std::shared_ptr<PatternCollectionGenerator>>(
-                context,
-                "patterns"));
     }
 };
 } // namespace

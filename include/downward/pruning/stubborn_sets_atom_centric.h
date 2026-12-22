@@ -57,9 +57,9 @@ class StubbornSetsAtomCentric : public stubborn_sets::StubbornSets {
 
 public:
     explicit StubbornSetsAtomCentric(
+        utils::Verbosity verbosity,
         bool use_sibling_shortcut,
-        AtomSelectionStrategy atom_selection_strategy,
-        utils::Verbosity verbosity);
+        AtomSelectionStrategy atom_selection_strategy);
 
     void initialize(const SharedAbstractTask& task) override;
 };

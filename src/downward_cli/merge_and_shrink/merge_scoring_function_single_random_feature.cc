@@ -16,30 +16,25 @@ using namespace downward::utils;
 using namespace language;
 using namespace language::plugins;
 
-using downward::cli::utils::add_rng_options_to_feature;
-using downward::cli::utils::get_rng_arguments_from_options;
+using downward::cli::utils::get_rng_arguments;
+using downward::cli::utils::RNGArgs;
 
 namespace {
 class MergeScoringFunctionSingleRandomFeature
-    : public SharedTypedFeature<MergeScoringFunction> {
+    : public SharedFunctionFeature<
+          MergeScoringFunction,
+          make_shared_from_arg_tuples<
+              MergeScoringFunctionSingleRandom,
+              RNGArgs>> {
 public:
     MergeScoringFunctionSingleRandomFeature()
-        : TypedFeature("single_random")
+        : FunctionFeature("single_random", get_rng_arguments())
     {
         document_title("Single random");
         document_synopsis(
             "This scoring function assigns exactly one merge "
             "candidate a score of "
             "0, chosen randomly, and infinity to all others.");
-
-        add_rng_options_to_feature(*this);
-    }
-
-    virtual shared_ptr<MergeScoringFunction>
-    create_component(const Options& opts, const Context& context) const override
-    {
-        return make_shared_from_arg_tuples<MergeScoringFunctionSingleRandom>(
-            get_rng_arguments_from_options(context, opts));
     }
 };
 } // namespace

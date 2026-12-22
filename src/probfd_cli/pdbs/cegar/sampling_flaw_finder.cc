@@ -17,30 +17,26 @@ using namespace probfd::pdbs::cegar;
 using namespace language;
 using namespace language::plugins;
 
-using downward::cli::utils::add_rng_options_to_feature;
-using downward::cli::utils::get_rng_arguments_from_options;
+using downward::cli::utils::get_rng_arguments;
+using downward::cli::utils::RNGArgs;
 
 namespace {
 class SamplingFlawFinderFeature
-    : public SharedTypedFeature<FlawFindingStrategy> {
+    : public SharedFunctionFeature<
+          FlawFindingStrategy,
+          make_shared_from_arg_tuples<SamplingFlawFinder, RNGArgs, int>> {
 public:
     SamplingFlawFinderFeature()
-        : TypedFeature("sampling_flaw_finder")
+        : FunctionFeature(
+              "sampling_flaw_finder",
+              get_rng_arguments(),
+              Argument(
+                  "max_search_states",
+                  "Maximal number of generated states after which the flaw "
+                  "search is "
+                  "aborted.",
+                  "20M"))
     {
-        add_rng_options_to_feature(*this);
-        add_option<int>(
-            "max_search_states",
-            "Maximal number of generated states after which the flaw search is "
-            "aborted.",
-            "20M");
-    }
-
-    std::shared_ptr<FlawFindingStrategy>
-    create_component(const Options& opts, const Context& context) const override
-    {
-        return make_shared_from_arg_tuples<SamplingFlawFinder>(
-            get_rng_arguments_from_options(context, opts),
-            opts.get<int>(context, "max_search_states"));
     }
 };
 } // namespace

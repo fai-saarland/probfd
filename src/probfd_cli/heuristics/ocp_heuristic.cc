@@ -21,34 +21,30 @@ using namespace language::plugins;
 namespace {
 
 class OptimalCostPartitioningHeuristicFactoryFeature
-    : public SharedTypedFeature<TaskHeuristicFactory> {
+    : public SharedFunctionFeature<
+          TaskHeuristicFactory,
+          make_shared_from_arg_tuples<
+              OCPHeuristicFactory,
+              downward::cli::lp::LPSolverArgs,
+              std::shared_ptr<PatternCollectionGenerator>>> {
 public:
     OptimalCostPartitioningHeuristicFactoryFeature()
-        : TypedFeature("ocp_heuristic")
+        : FunctionFeature(
+              "ocp_heuristic",
+              downward::cli::lp::get_lp_solver_argument(),
+              Argument(
+                  "patterns",
+                  "The pattern generation algorithm to construct the "
+                  "projections.",
+                  "classical_generator(generator=systematic(pattern_max_size=2)"
+                  ")"))
     {
         document_title("Saturated Cost Partitioning Heuristic");
         document_synopsis(
             "This heuristic computes the optimal cost-partitioning heuristic "
             "over a set of projections.");
 
-        downward::cli::lp::add_lp_solver_option_to_feature(*this);
-
-        add_option<std::shared_ptr<PatternCollectionGenerator>>(
-            "patterns",
-            "The pattern generation algorithm to construct the projections.",
-            "classical_generator(generator=systematic(pattern_max_size=2))");
-    }
-
-    std::shared_ptr<TaskHeuristicFactory>
-    create_component(const Options& opts, const Context& context) const override
-    {
-        return make_shared_from_arg_tuples<OCPHeuristicFactory>(
-            downward::cli::lp::get_lp_solver_arguments_from_options(
-                context,
-                opts),
-            opts.get<std::shared_ptr<PatternCollectionGenerator>>(
-                context,
-                "patterns"));
+        downward::cli::lp::document_lp_solver_notes(*this);
     }
 };
 

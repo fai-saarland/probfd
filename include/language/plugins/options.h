@@ -1,13 +1,16 @@
 #ifndef LANGUAGE_PLUGINS_OPTIONS_H
 #define LANGUAGE_PLUGINS_OPTIONS_H
 
-#include "language/context.h"
+#include "language/plugins/plugin_info.h"
 
 #include <any>
 #include <chrono>
+#include <cstddef>
+#include <format>
+#include <optional>
+#include <stdexcept>
 #include <string>
 #include <typeinfo>
-#include <unordered_map>
 #include <vector>
 
 namespace language::plugins {
@@ -38,8 +41,7 @@ template <typename ValueType>
 struct OptionsAnyCaster<ValueType> {
     static ValueType cast(const std::any& operand)
     {
-        // Enums set within the code (options.set()) are already the right
-        // ValueType...
+        // Enums stored as ValueType are returned directly...
         if (operand.type() == typeid(ValueType)) {
             return std::any_cast<ValueType>(operand);
         }
@@ -76,77 +78,63 @@ struct OptionsAnyCaster<std::vector<T>> {
     }
 };
 
-// Wrapper for unordered_map<string, std::any>.
+/*
+  The arguments of a feature call, in the order in which the feature declares
+  its arguments. An optional argument without a value is an empty std::any.
+*/
 class Options {
-    std::unordered_map<std::string, std::any> storage;
+    const std::vector<ArgumentInfo>& arguments;
+    std::vector<std::any> values;
 
 public:
-    Options() = default;
+    Options(
+        const std::vector<ArgumentInfo>& arguments,
+        std::vector<std::any> values);
 
     Options(const Options& other) = delete;
     Options& operator=(const Options& other) = delete;
 
-    template <typename T>
-    void set(const std::string& key, T value)
-    {
-        storage[key] = value;
-    }
+    std::size_t size() const;
 
+    bool contains(std::size_t index) const;
+
+    /*
+      Throws std::out_of_range if there is no value for the argument, and
+      std::invalid_argument if the value does not have type T.
+    */
     template <typename T>
-    T get(const Context& context, const std::string& key) const
+    T get(std::size_t index) const
     {
-        const auto it = storage.find(key);
-        if (it == storage.end()) {
-            context.error(
-                "Attempt to retrieve non-existing object '{}' (type: {})",
-                key,
-                typeid(T).name());
+        const std::any& value = values.at(index);
+        const std::string& key = arguments[index].key;
+        if (!value.has_value()) {
+            throw std::out_of_range(
+                std::format(
+                    "Attempt to retrieve non-existing object '{}' (type: {})",
+                    key,
+                    typeid(T).name()));
         }
         try {
-            T result = OptionsAnyCaster<T>::cast(it->second);
+            T result = OptionsAnyCaster<T>::cast(value);
             return result;
         } catch (const std::bad_any_cast&) {
-            context.error(
-                "Invalid conversion while retrieving config options!\n"
-                "{} is not of type {} but of type {}",
-                key,
-                typeid(T).name(),
-                it->second.type().name());
+            throw std::invalid_argument(
+                std::format(
+                    "Invalid conversion while retrieving config options!\n"
+                    "{} is not of type {} but of type {}",
+                    key,
+                    typeid(T).name(),
+                    value.type().name()));
         }
     }
 
     template <typename T>
-    T get(
-        const Context& context,
-        const std::string& key,
-        const T& default_value) const
+    std::optional<T> get_optional(std::size_t index) const
     {
-        if (storage.contains(key))
-            return get<T>(context, key);
-        else
-            return default_value;
+        if (!contains(index)) return std::nullopt;
+        return get<T>(index);
     }
-
-    template <typename T>
-    std::vector<T>
-    get_list(const Context& context, const std::string& key) const
-    {
-        return get<std::vector<T>>(context, key);
-    }
-
-    bool contains(const std::string& key) const;
 };
-
-template <typename T>
-void verify_list_non_empty(
-    const Context& context,
-    const Options& opts,
-    const std::string& key)
-{
-    if (std::vector<T> list = opts.get_list<T>(context, key); list.empty()) {
-        context.error("List argument '{}' has to be non-empty.", key);
-    }
-}
 } // namespace language::plugins
 
 #endif

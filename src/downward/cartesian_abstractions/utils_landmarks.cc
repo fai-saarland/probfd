@@ -26,11 +26,11 @@ shared_ptr<LandmarkGraph> get_landmark_graph(
     std::shared_ptr<TaskDependentFactory<MutexInformation>> mutex_factory)
 {
     LandmarkFactoryHM lm_graph_factory(
-        std::move(mutex_factory),
+        utils::Verbosity::SILENT,
         1,
+        std::move(mutex_factory),
         false,
-        true,
-        utils::Verbosity::SILENT);
+        true);
 
     return lm_graph_factory.compute_lm_graph(task);
 }

@@ -21,10 +21,31 @@ using namespace language::plugins;
 
 namespace {
 class StubbornSetsAtomCentricFeature
-    : public SharedTypedFeature<downward::PruningMethod> {
+    : public SharedFunctionFeature<
+          downward::PruningMethod,
+          make_shared_from_arg_tuples<
+              StubbornSetsAtomCentric,
+              PruningArgs,
+              bool,
+              AtomSelectionStrategy>> {
 public:
     StubbornSetsAtomCentricFeature()
-        : TypedFeature("atom_centric_stubborn_sets")
+        : FunctionFeature(
+              "atom_centric_stubborn_sets",
+              get_pruning_arguments(),
+              Argument(
+                  "use_sibling_shortcut",
+                  "use variable-based marking in addition to atom-based "
+                  "marking",
+                  "true"),
+              Argument(
+                  "atom_selection_strategy",
+                  "Strategy for selecting unsatisfied atoms from action "
+                  "preconditions or "
+                  "the goal atoms. All strategies use the fast_downward "
+                  "strategy for "
+                  "breaking ties.",
+                  "quick_skip"))
     {
         document_title("Atom-centric stubborn sets");
         document_synopsis(
@@ -50,28 +71,7 @@ public:
                 "57-65",
                 "AAAI Press",
                 "2020"));
-
-        add_option<bool>(
-            "use_sibling_shortcut",
-            "use variable-based marking in addition to atom-based marking",
-            "true");
-        add_option<AtomSelectionStrategy>(
-            "atom_selection_strategy",
-            "Strategy for selecting unsatisfied atoms from action "
-            "preconditions or "
-            "the goal atoms. All strategies use the fast_downward strategy for "
-            "breaking ties.",
-            "quick_skip");
-        add_pruning_options_to_feature(*this);
-    }
-
-    shared_ptr<downward::PruningMethod>
-    create_component(const Options& opts, const Context& context) const override
-    {
-        return make_shared_from_arg_tuples<StubbornSetsAtomCentric>(
-            opts.get<bool>(context, "use_sibling_shortcut"),
-            opts.get<AtomSelectionStrategy>(context, "atom_selection_strategy"),
-            get_pruning_arguments_from_options(context, opts));
+        document_pruning_notes(*this);
     }
 };
 } // namespace

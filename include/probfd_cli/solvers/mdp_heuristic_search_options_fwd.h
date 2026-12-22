@@ -27,8 +27,8 @@ template <bool Bisimulation, bool Fret>
 using MDPHeuristicSearchArgs = std::conditional_t<
     Fret,
     TupleCatType<
-        FretAdditionalArgs,
-        MDPHeuristicSearchBaseArgs<Bisimulation, Fret>>,
+        MDPHeuristicSearchBaseArgs<Bisimulation, Fret>,
+        FretAdditionalArgs>,
     MDPHeuristicSearchBaseArgs<Bisimulation, Fret>>;
 
 } // namespace probfd::cli::solvers

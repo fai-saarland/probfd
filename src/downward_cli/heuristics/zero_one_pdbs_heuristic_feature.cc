@@ -18,8 +18,8 @@ using namespace downward::pdbs;
 using namespace language;
 using namespace language::plugins;
 
-using downward::cli::add_heuristic_options_to_feature;
-using downward::cli::get_heuristic_arguments_from_options;
+using downward::cli::get_heuristic_arguments;
+using downward::cli::HeuristicArgs;
 
 namespace {
 class ZOPDBsHeuristicFactory : public TaskDependentFactory<Evaluator> {
@@ -31,11 +31,11 @@ class ZOPDBsHeuristicFactory : public TaskDependentFactory<Evaluator> {
 
 public:
     ZOPDBsHeuristicFactory(
+        std::shared_ptr<PatternCollectionGenerator> generator,
         shared_ptr<TaskTransformation> transformation,
         bool cache_estimates,
         string description,
-        utils::Verbosity verbosity,
-        std::shared_ptr<PatternCollectionGenerator> generator)
+        utils::Verbosity verbosity)
         : transformation(std::move(transformation))
         , cache_estimates(cache_estimates)
         , description(std::move(description))
@@ -49,20 +49,31 @@ public:
         auto transformation_result = transformation->transform(task);
 
         return std::make_unique<ZeroOnePDBsHeuristic>(
-            std::move(generator),
+            description,
+            verbosity,
             task,
             std::move(transformation_result),
             cache_estimates,
-            description,
-            verbosity);
+            std::move(generator));
     }
 };
 
 class ZeroOnePDBsHeuristicFeature
-    : public SharedTypedFeature<TaskDependentFactory<Evaluator>> {
+    : public SharedFunctionFeature<
+          TaskDependentFactory<Evaluator>,
+          make_shared_from_arg_tuples<
+              ZOPDBsHeuristicFactory,
+              shared_ptr<PatternCollectionGenerator>,
+              HeuristicArgs>> {
 public:
     ZeroOnePDBsHeuristicFeature()
-        : TypedFeature("zopdbs")
+        : FunctionFeature(
+              "zopdbs",
+              Argument(
+                  "patterns",
+                  "pattern generation method",
+                  "systematic(1)"),
+              get_heuristic_arguments("zopdbs"))
     {
         document_subcategory("heuristics_pdb");
         document_title("Zero-One PDB");
@@ -83,12 +94,6 @@ public:
             "set "
             "to zero for all other affected patterns.");
 
-        add_option<shared_ptr<PatternCollectionGenerator>>(
-            "patterns",
-            "pattern generation method",
-            "systematic(1)");
-        add_heuristic_options_to_feature(*this, "zopdbs");
-
         document_language_support("action costs", "supported");
         document_language_support("conditional effects", "not supported");
         document_language_support("axioms", "not supported");
@@ -97,16 +102,6 @@ public:
         document_property("consistent", "yes");
         document_property("safe", "yes");
         document_property("preferred operators", "no");
-    }
-
-    shared_ptr<TaskDependentFactory<Evaluator>>
-    create_component(const Options& opts, const Context& context) const override
-    {
-        return make_shared_from_arg_tuples<ZOPDBsHeuristicFactory>(
-            get_heuristic_arguments_from_options(context, opts),
-            opts.get<shared_ptr<PatternCollectionGenerator>>(
-                context,
-                "patterns"));
     }
 };
 } // namespace

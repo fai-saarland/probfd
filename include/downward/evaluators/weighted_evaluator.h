@@ -12,10 +12,10 @@ class WeightedEvaluator : public Evaluator {
 
 public:
     WeightedEvaluator(
-        const std::shared_ptr<Evaluator>& eval,
-        int weight,
         const std::string& description,
-        utils::Verbosity verbosity);
+        utils::Verbosity verbosity,
+        const std::shared_ptr<Evaluator>& eval,
+        int weight);
 
     virtual bool dead_ends_are_reliable() const override;
     virtual EvaluationResult

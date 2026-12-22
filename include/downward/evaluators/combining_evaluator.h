@@ -22,9 +22,9 @@ protected:
 
 public:
     CombiningEvaluator(
-        const std::vector<std::shared_ptr<Evaluator>>& evals,
         const std::string& description,
-        utils::Verbosity verbosity);
+        utils::Verbosity verbosity,
+        const std::vector<std::shared_ptr<Evaluator>>& evals);
 
     /*
       Note: dead_ends_are_reliable() is a state-independent method, so

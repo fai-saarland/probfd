@@ -16,13 +16,13 @@ using namespace std;
 namespace downward {
 
 Heuristic::Heuristic(
+    const std::string& description,
+    utils::Verbosity verbosity,
     SharedAbstractTask original_task,
     SharedAbstractTask transformed_task,
     std::shared_ptr<StateMapping> state_mapping,
     std::shared_ptr<InverseOperatorMapping> inv_operator_mapping,
-    bool cache_estimates,
-    const std::string& description,
-    utils::Verbosity verbosity)
+    bool cache_estimates)
     : Evaluator(true, true, true, description, verbosity)
     , heuristic_cache(HEntry(NO_VALUE, true))
     // TODO: is true really a good idea here?
@@ -35,35 +35,35 @@ Heuristic::Heuristic(
 }
 
 Heuristic::Heuristic(
+    const std::string& description,
+    utils::Verbosity verbosity,
     SharedAbstractTask original_task,
     TaskTransformationResult transformation_result,
-    bool cache_estimates,
-    const std::string& description,
-    utils::Verbosity verbosity)
+    bool cache_estimates)
     : Heuristic(
+          description,
+          verbosity,
           std::move(original_task),
           std::move(transformation_result.transformed_task),
           std::move(transformation_result.state_mapping),
           std::move(transformation_result.inv_operator_mapping),
-          cache_estimates,
-          description,
-          verbosity)
+          cache_estimates)
 
 {
 }
 
 Heuristic::Heuristic(
+    const std::string& description,
+    utils::Verbosity verbosity,
     SharedAbstractTask original_task,
     const std::shared_ptr<TaskTransformation> transformation,
-    bool cache_estimates,
-    const std::string& description,
-    utils::Verbosity verbosity)
+    bool cache_estimates)
     : Heuristic(
+          description,
+          verbosity,
           original_task,
           transformation->transform(original_task),
-          cache_estimates,
-          description,
-          verbosity)
+          cache_estimates)
 
 {
 }

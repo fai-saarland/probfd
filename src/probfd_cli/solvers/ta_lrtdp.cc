@@ -39,13 +39,17 @@ class TrapAwareLRTDPSolver : public MDPHeuristicSearchBase<false, true> {
     const bool reexpand_traps_;
 
 public:
-    template <typename... Args>
     TrapAwareLRTDPSolver(
+        value_t convergence_epsilon,
+        bool dual_bounds,
+        std::shared_ptr<PolicyPickerType<false, true>> policy,
         std::shared_ptr<QSuccessorSampler> successor_sampler,
         TrialTerminationCondition terminate_trial,
-        bool reexpand_traps,
-        Args&&... args)
-        : MDPHeuristicSearchBase<false, true>(std::forward<Args>(args)...)
+        bool reexpand_traps)
+        : MDPHeuristicSearchBase<false, true>(
+              convergence_epsilon,
+              dual_bounds,
+              std::move(policy))
         , successor_sampler_(std::move(successor_sampler))
         , stop_consistent_(terminate_trial)
         , reexpand_traps_(reexpand_traps)
@@ -68,51 +72,48 @@ public:
     }
 };
 
+constexpr auto create_trap_aware_lrtdp_solver =
+    [](std::shared_ptr<QSuccessorSampler> successor_sampler,
+       TrialTerminationCondition terminate_trial,
+       bool reexpand_traps,
+       MDPSolverNoAlgorithmArgs mdp_solver_no_algorithm_args,
+       MDPHeuristicSearchBaseArgs<false, true> mdp_heuristic_search_base_args) {
+        return make_shared_from_arg_tuples<MDPSolver>(
+            make_shared_from_arg_tuples<TrapAwareLRTDPSolver>(
+                std::move(mdp_heuristic_search_base_args),
+                std::move(successor_sampler),
+                terminate_trial,
+                reexpand_traps),
+            std::move(mdp_solver_no_algorithm_args));
+    };
+
 class TrapAwareLRTDPSolverFeature
-    : public SharedTypedFeature<TaskSolverFactory> {
+    : public SharedFunctionFeature<
+          TaskSolverFactory,
+          create_trap_aware_lrtdp_solver> {
 public:
     TrapAwareLRTDPSolverFeature()
-        : TypedFeature("talrtdp")
+        : FunctionFeature(
+              "talrtdp",
+              Argument(
+                  "successor_sampler",
+                  "Successor bias for the trials.",
+                  add_mdp_type_to_option<false, true>(
+                      "random_successor_sampler()")),
+              Argument(
+                  "terminate_trial",
+                  "The trial termination condition.",
+                  "consistent"),
+              Argument(
+                  "reexpand_traps",
+                  "Immediately re-expand the collapsed trap state.",
+                  "true"),
+              get_base_solver_arguments_except_algorithm(),
+              get_mdp_hs_base_arguments<false, true>())
     {
         document_title("Trap-aware LRTDP");
         document_synopsis(
             "Supports all MDP types (even non-SSPs) without FRET loop.");
-
-        add_option<std::shared_ptr<QSuccessorSampler>>(
-            "successor_sampler",
-            "Successor bias for the trials.",
-            add_mdp_type_to_option<false, true>("random_successor_sampler()"));
-        add_option<TrialTerminationCondition>(
-            "terminate_trial",
-            "The trial termination condition.",
-            "consistent");
-        add_option<bool>(
-            "reexpand_traps",
-            "Immediately re-expand the collapsed trap state.",
-            "true");
-
-        add_base_solver_options_except_algorithm_to_feature(*this);
-        add_mdp_hs_base_options_to_feature<false, true>(*this);
-    }
-
-protected:
-    std::shared_ptr<TaskSolverFactory>
-    create_component(const Options& options, const Context& context)
-        const override
-    {
-        return make_shared_from_arg_tuples<MDPSolver>(
-            make_shared_from_arg_tuples<TrapAwareLRTDPSolver>(
-                options.get<std::shared_ptr<QSuccessorSampler>>(
-                    context,
-                    "successor_sampler"),
-                options.get<TrialTerminationCondition>(
-                    context,
-                    "terminate_trial"),
-                options.get<bool>(context, "reexpand_traps"),
-                get_mdp_hs_base_args_from_options<false, true>(
-                    context,
-                    options)),
-            get_base_solver_args_no_algorithm_from_options(context, options));
     }
 };
 } // namespace

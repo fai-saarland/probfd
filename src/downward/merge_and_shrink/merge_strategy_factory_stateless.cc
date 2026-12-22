@@ -9,8 +9,8 @@ using namespace std;
 
 namespace downward::merge_and_shrink {
 MergeStrategyFactoryStateless::MergeStrategyFactoryStateless(
-    const shared_ptr<MergeSelector>& merge_selector,
-    utils::Verbosity verbosity)
+    utils::Verbosity verbosity,
+    const shared_ptr<MergeSelector>& merge_selector)
     : MergeStrategyFactory(verbosity)
     , merge_selector(merge_selector)
 {

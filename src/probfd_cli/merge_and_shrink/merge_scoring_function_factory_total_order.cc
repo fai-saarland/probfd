@@ -23,10 +23,37 @@ using namespace language::plugins;
 
 namespace {
 class MergeScoringFunctionTotalOrderFeature
-    : public SharedTypedFeature<MergeScoringFunctionFactory> {
+    : public SharedFunctionFeature<
+          MergeScoringFunctionFactory,
+          make_shared_from_arg_tuples<
+              MergeScoringFunctionFactoryTotalOrder,
+              AtomicTSOrder,
+              ProductTSOrder,
+              bool,
+              downward::cli::utils::RNGArgs>> {
 public:
     MergeScoringFunctionTotalOrderFeature()
-        : TypedFeature("ptotal_order")
+        : FunctionFeature(
+              "ptotal_order",
+              Argument(
+                  "atomic_ts_order",
+                  "The order in which atomic transition systems are considered "
+                  "when "
+                  "considering pairs of potential merges.",
+                  "reverse_level"),
+              Argument(
+                  "product_ts_order",
+                  "The order in which product transition systems are "
+                  "considered when "
+                  "considering pairs of potential merges.",
+                  "new_to_old"),
+              Argument(
+                  "atomic_before_product",
+                  "Consider atomic transition systems before composite ones "
+                  "iff "
+                  "true.",
+                  "false"),
+              downward::cli::utils::get_rng_arguments())
     {
         document_title("Total order");
         document_synopsis(
@@ -54,40 +81,6 @@ public:
             "to emulate the corresponding (precomputed) linear merge "
             "strategies "
             "reverse level/level (independently of the other options).");
-
-        add_option<AtomicTSOrder>(
-            "atomic_ts_order",
-            "The order in which atomic transition systems are considered when "
-            "considering pairs of potential merges.",
-            "reverse_level");
-
-        add_option<ProductTSOrder>(
-            "product_ts_order",
-            "The order in which product transition systems are considered when "
-            "considering pairs of potential merges.",
-            "new_to_old");
-
-        add_option<bool>(
-            "atomic_before_product",
-            "Consider atomic transition systems before composite ones iff "
-            "true.",
-            "false");
-
-        downward::cli::utils::add_rng_options_to_feature(*this);
-    }
-
-    shared_ptr<MergeScoringFunctionFactory>
-    create_component(const Options& options, const Context& context)
-        const override
-    {
-        return make_shared_from_arg_tuples<
-            MergeScoringFunctionFactoryTotalOrder>(
-            options.get<AtomicTSOrder>(context, "atomic_ts_order"),
-            options.get<ProductTSOrder>(context, "product_ts_order"),
-            options.get<bool>(context, "atomic_before_product"),
-            downward::cli::utils::get_rng_arguments_from_options(
-                context,
-                options));
     }
 };
 } // namespace

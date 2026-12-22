@@ -19,11 +19,11 @@ class PatternGeneratorCEGAR : public PatternGenerator {
 
 public:
     PatternGeneratorCEGAR(
+        utils::Verbosity verbosity,
         int max_pdb_size,
         utils::FSeconds max_time,
         bool use_wildcard_plans,
-        std::shared_ptr<utils::RandomNumberGenerator> rng,
-        utils::Verbosity verbosity);
+        std::shared_ptr<utils::RandomNumberGenerator> rng);
 };
 } // namespace downward::pdbs
 

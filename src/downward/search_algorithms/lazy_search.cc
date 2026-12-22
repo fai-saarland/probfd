@@ -16,18 +16,18 @@ using namespace std;
 
 namespace downward::lazy_search {
 LazySearch::LazySearch(
-    std::unique_ptr<EdgeOpenList> open,
-    bool reopen_closed,
-    vector<shared_ptr<Evaluator>> preferred,
-    bool randomize_successors,
-    bool preferred_successors_first,
-    std::shared_ptr<utils::RandomNumberGenerator> rng,
     SharedAbstractTask task,
     OperatorCost cost_type,
     int bound,
     utils::FSeconds max_time,
     const string& description,
-    utils::Verbosity verbosity)
+    utils::Verbosity verbosity,
+    std::unique_ptr<EdgeOpenList> open,
+    bool reopen_closed,
+    vector<shared_ptr<Evaluator>> preferred,
+    bool randomize_successors,
+    bool preferred_successors_first,
+    std::shared_ptr<utils::RandomNumberGenerator> rng)
     : IterativeSearchAlgorithm(
           std::move(task),
           cost_type,

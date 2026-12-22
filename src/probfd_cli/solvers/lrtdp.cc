@@ -9,6 +9,8 @@
 
 #include "probfd/algorithms/lrtdp.h"
 
+#include "downward/utils/logging.h"
+
 #include "language/plugins/raw_registry.h"
 
 #include <memory>
@@ -37,15 +39,55 @@ class LRTDPSolver : public MDPHeuristicSearch<Bisimulation, Fret> {
     const TrialTerminationCondition trial_termination_;
 
 public:
-    template <typename... Args>
+    /*
+      The verbosity is only used to warn about unsafe trial termination
+      conditions within FRET.
+    */
     LRTDPSolver(
+        value_t convergence_epsilon,
+        bool dual_bounds,
+        std::shared_ptr<PolicyPickerType<Bisimulation, Fret>> policy,
         std::shared_ptr<Sampler> successor_sampler,
         TrialTerminationCondition trial_termination,
-        Args&&... args)
-        : MDPHeuristicSearch<Bisimulation, Fret>(std::forward<Args>(args)...)
+        Verbosity)
+        requires(!Fret)
+        : MDPHeuristicSearch<Bisimulation, Fret>(
+              convergence_epsilon,
+              dual_bounds,
+              std::move(policy))
         , successor_sampler_(std::move(successor_sampler))
         , trial_termination_(trial_termination)
     {
+    }
+
+    LRTDPSolver(
+        value_t convergence_epsilon,
+        bool dual_bounds,
+        std::shared_ptr<PolicyPickerType<Bisimulation, Fret>> policy,
+        bool fret_on_policy,
+        std::shared_ptr<Sampler> successor_sampler,
+        TrialTerminationCondition trial_termination,
+        Verbosity verbosity)
+        requires Fret
+        : MDPHeuristicSearch<Bisimulation, Fret>(
+              convergence_epsilon,
+              dual_bounds,
+              std::move(policy),
+              fret_on_policy)
+        , successor_sampler_(std::move(successor_sampler))
+        , trial_termination_(trial_termination)
+    {
+        using enum TrialTerminationCondition;
+
+        if (trial_termination != CONSISTENT && trial_termination != REVISITED) {
+            LogProxy log = get_log_for_verbosity(verbosity);
+            if (log.is_warning()) {
+                log.println(
+                    "Warning: LRTDP is run within FRET with an unsafe "
+                    "trial termination condition! LRTDP's trials may "
+                    "get stuck in cycles.");
+            }
+        }
     }
 
     std::string get_heuristic_search_name() const override { return "lrtdp"; }
@@ -61,64 +103,45 @@ public:
     }
 };
 
+// The solver and LRTDP both use the verbosity.
 template <bool Bisimulation, bool Fret>
-class LRTDPSolverFeature : public SharedTypedFeature<TaskSolverFactory> {
+constexpr auto create_lrtdp_solver =
+    [](MDPSolverNoAlgorithmArgs mdp_solver_args,
+       MDPHeuristicSearchArgs<Bisimulation, Fret> mdp_hs_args,
+       std::shared_ptr<SuccessorSampler<ActionType<Bisimulation, Fret>>>
+           successor_sampler,
+       TrialTerminationCondition trial_termination) {
+        const Verbosity verbosity = std::get<Verbosity>(mdp_solver_args);
+        return make_shared_from_arg_tuples<MDPSolver>(
+            make_shared_from_arg_tuples<LRTDPSolver<Bisimulation, Fret>>(
+                std::move(mdp_hs_args),
+                std::move(successor_sampler),
+                trial_termination,
+                verbosity),
+            std::move(mdp_solver_args));
+    };
+
+template <bool Bisimulation, bool Fret>
+class LRTDPSolverFeature
+    : public SharedFunctionFeature<
+          TaskSolverFactory,
+          create_lrtdp_solver<Bisimulation, Fret>> {
     using Sampler = SuccessorSampler<ActionType<Bisimulation, Fret>>;
 
 public:
     LRTDPSolverFeature()
-        : TypedFeature(add_wrapper_algo_suffix<Bisimulation, Fret>("lrtdp"))
+        : LRTDPSolverFeature::FunctionFeature(
+              add_wrapper_algo_suffix<Bisimulation, Fret>("lrtdp"),
+              get_base_solver_arguments_except_algorithm(),
+              get_mdp_hs_arguments<Bisimulation, Fret>(),
+              Argument(
+                  "successor_sampler",
+                  "",
+                  add_mdp_type_to_option<Bisimulation, Fret>(
+                      "random_successor_sampler()")),
+              Argument("trial_termination", "", "terminal"))
     {
         this->document_title("Labelled Real-Time Dynamic Programming");
-
-        add_base_solver_options_except_algorithm_to_feature(*this);
-        add_mdp_hs_options_to_feature<Bisimulation, Fret>(*this);
-
-        this->template add_option<std::shared_ptr<Sampler>>(
-            "successor_sampler",
-            "",
-            add_mdp_type_to_option<Bisimulation, Fret>(
-                "random_successor_sampler()"));
-
-        this->template add_option<TrialTerminationCondition>(
-            "trial_termination",
-            "",
-            "terminal");
-    }
-
-protected:
-    std::shared_ptr<TaskSolverFactory>
-    create_component(const Options& options, const Context& context)
-        const override
-    {
-        using enum TrialTerminationCondition;
-
-        const auto trial_termination = options.get<TrialTerminationCondition>(
-            context,
-            "trial_termination");
-
-        if constexpr (Fret) {
-            if (trial_termination != CONSISTENT &&
-                trial_termination != REVISITED) {
-                context.warn(
-                    "Warning: LRTDP is run within FRET with an unsafe "
-                    "trial termination condition! LRTDP's trials may "
-                    "get stuck in cycles.");
-            }
-        }
-
-        return make_shared_from_arg_tuples<MDPSolver>(
-            make_shared_from_arg_tuples<LRTDPSolver<Bisimulation, Fret>>(
-                options.get<std::shared_ptr<Sampler>>(
-                    context,
-                    "successor_sampler"),
-                options.get<TrialTerminationCondition>(
-                    context,
-                    "trial_termination"),
-                get_mdp_hs_args_from_options<Bisimulation, Fret>(
-                    context,
-                    options)),
-            get_base_solver_args_no_algorithm_from_options(context, options));
     }
 };
 } // namespace

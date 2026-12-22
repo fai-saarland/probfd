@@ -18,10 +18,19 @@ using namespace language::plugins;
 using namespace downward::merge_and_shrink;
 
 namespace {
-class ShrinkBisimulationFeature : public SharedTypedFeature<ShrinkStrategy> {
+class ShrinkBisimulationFeature
+    : public SharedFunctionFeature<
+          ShrinkStrategy,
+          make_shared_from_arg_tuples<ShrinkBisimulation, bool, AtLimit>> {
 public:
     ShrinkBisimulationFeature()
-        : TypedFeature("shrink_bisimulation")
+        : FunctionFeature(
+              "shrink_bisimulation",
+              Argument("greedy", "use greedy bisimulation", "false"),
+              Argument(
+                  "at_limit",
+                  "what to do when the size limit is hit",
+                  "return"))
     {
         document_title("Bismulation based shrink strategy");
         document_synopsis(
@@ -39,12 +48,6 @@ public:
                 "1983-1990",
                 "AAAI Press",
                 "2011"));
-
-        add_option<bool>("greedy", "use greedy bisimulation", "false");
-        add_option<AtLimit>(
-            "at_limit",
-            "what to do when the size limit is hit",
-            "return");
 
         document_note(
             "shrink_bisimulation(greedy=true)",
@@ -72,14 +75,6 @@ public:
             "with label reduction, this strategy performed best when used with "
             "label reduction before shrinking (and no label reduction before "
             "merging).");
-    }
-
-    shared_ptr<ShrinkStrategy>
-    create_component(const Options& opts, const Context& context) const override
-    {
-        return make_shared<ShrinkBisimulation>(
-            opts.get<bool>(context, "greedy"),
-            opts.get<AtLimit>(context, "at_limit"));
     }
 };
 } // namespace

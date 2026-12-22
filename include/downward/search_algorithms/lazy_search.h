@@ -38,18 +38,18 @@ protected:
 
 public:
     LazySearch(
-        std::unique_ptr<EdgeOpenList> open,
-        bool reopen_closed,
-        std::vector<std::shared_ptr<Evaluator>> evaluators,
-        bool randomize_successors,
-        bool preferred_successors_first,
-        std::shared_ptr<utils::RandomNumberGenerator> rng,
         SharedAbstractTask task,
         OperatorCost cost_type,
         int bound,
         utils::FSeconds max_time,
         const std::string& description,
-        utils::Verbosity verbosity);
+        utils::Verbosity verbosity,
+        std::unique_ptr<EdgeOpenList> open,
+        bool reopen_closed,
+        std::vector<std::shared_ptr<Evaluator>> evaluators,
+        bool randomize_successors,
+        bool preferred_successors_first,
+        std::shared_ptr<utils::RandomNumberGenerator> rng);
 
     void print_statistics() const override;
 

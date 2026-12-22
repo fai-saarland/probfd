@@ -8,8 +8,7 @@ using namespace language;
 
 namespace downward::cli::pdbs {
 
-void add_random_pattern_implementation_notes_to_feature(
-    plugins::Feature& feature)
+void document_random_pattern_implementation_notes(plugins::Feature& feature)
 {
     feature.document_note(
         "Short description of the random pattern algorithm",
@@ -36,25 +35,20 @@ void add_random_pattern_implementation_notes_to_feature(
         true);
 }
 
-void add_random_pattern_bidirectional_option_to_feature(
-    plugins::Feature& feature)
+plugins::ArgumentGroup<std::tuple_size_v<RandomPatternBidirectionalArgs>>
+get_random_pattern_bidirectional_argument()
 {
-    feature.add_option<bool>(
-        "bidirectional",
-        "this option decides if the causal graph is considered to be "
-        "directed or undirected selecting predecessors of already selected "
-        "variables. If true (default), it is considered to be undirected "
-        "(precondition-effect edges are bidirectional). If false, it is "
-        "considered to be directed (a variable is a neighbor only if it is a "
-        "predecessor.",
-        "true");
-}
-
-tuple<bool> get_random_pattern_bidirectional_arguments_from_options(
-    const Context& context,
-    const plugins::Options& opts)
-{
-    return make_tuple(opts.get<bool>(context, "bidirectional"));
+    return plugins::join_arguments(
+        plugins::Argument(
+            "bidirectional",
+            "this option decides if the causal graph is considered to be "
+            "directed or undirected selecting predecessors of already selected "
+            "variables. If true (default), it is considered to be undirected "
+            "(precondition-effect edges are bidirectional). If false, it is "
+            "considered to be directed (a variable is a neighbor only if it is "
+            "a "
+            "predecessor.",
+            "true"));
 }
 
 } // namespace downward::cli::pdbs

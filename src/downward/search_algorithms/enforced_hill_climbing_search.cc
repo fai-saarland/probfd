@@ -37,8 +37,8 @@ static unique_ptr<EdgeOpenList> create_ehc_open_list(
         preferred_usage == PreferredUsage::PRUNE_BY_PREFERRED) {
         return make_unique<
             standard_scalar_open_list::BestFirstOpenList<EdgeOpenListEntry>>(
-            g_evaluator,
-            false);
+            false,
+            g_evaluator);
     } else {
         /*
           TODO: Reduce code duplication with search_common.cc,
@@ -53,22 +53,22 @@ static unique_ptr<EdgeOpenList> create_ehc_open_list(
             make_shared<PrefEval>("ehc.pref_eval", verbosity)};
         return make_unique<
             tiebreaking_open_list::TieBreakingOpenList<EdgeOpenListEntry>>(
+            true,
             std::move(evals),
-            false,
-            true);
+            false);
     }
 }
 
 EnforcedHillClimbingSearch::EnforcedHillClimbingSearch(
-    const shared_ptr<Evaluator>& h,
-    PreferredUsage preferred_usage,
-    const vector<shared_ptr<Evaluator>>& preferred,
     SharedAbstractTask task,
     OperatorCost cost_type,
     int bound,
     utils::FSeconds max_time,
     const string& description,
-    utils::Verbosity verbosity)
+    utils::Verbosity verbosity,
+    const shared_ptr<Evaluator>& h,
+    PreferredUsage preferred_usage,
+    const vector<shared_ptr<Evaluator>>& preferred)
     : IterativeSearchAlgorithm(
           std::move(task),
           cost_type,

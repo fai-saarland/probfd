@@ -19,10 +19,18 @@ using namespace language::plugins;
 
 namespace {
 class PatternCollectionGeneratorMultipleRandomFeature
-    : public SharedTypedFeature<PatternCollectionGenerator> {
+    : public SharedFunctionFeature<
+          PatternCollectionGenerator,
+          make_shared_from_arg_tuples<
+              PatternCollectionGeneratorMultipleRandom,
+              PatternCollectionGeneratorMultipleArgs,
+              RandomPatternBidirectionalArgs>> {
 public:
     PatternCollectionGeneratorMultipleRandomFeature()
-        : TypedFeature("random_patterns")
+        : FunctionFeature(
+              "random_patterns",
+              get_multiple_arguments(),
+              get_random_pattern_bidirectional_argument())
     {
         document_title("Multiple Random Patterns");
         document_synopsis(
@@ -35,22 +43,8 @@ public:
             "pattern algorithm, called 'single randomized causal graph' (sRCG) "
             "in the paper. See below for descriptions of the algorithms.");
 
-        add_random_pattern_bidirectional_option_to_feature(*this);
-        add_multiple_options_to_feature(*this);
-
-        add_random_pattern_implementation_notes_to_feature(*this);
-        add_multiple_algorithm_implementation_notes_to_feature(*this);
-    }
-
-    shared_ptr<PatternCollectionGenerator>
-    create_component(const Options& opts, const Context& context) const override
-    {
-        return make_shared_from_arg_tuples<
-            PatternCollectionGeneratorMultipleRandom>(
-            get_random_pattern_bidirectional_arguments_from_options(
-                context,
-                opts),
-            get_multiple_arguments_from_options(context, opts));
+        document_random_pattern_implementation_notes(*this);
+        document_multiple_algorithm_implementation_notes(*this);
     }
 };
 } // namespace

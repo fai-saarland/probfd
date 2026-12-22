@@ -17,34 +17,26 @@ using namespace language::plugins;
 namespace {
 
 class PatternCollectionSorterSizeAscendingFactoryFeature
-    : public SharedTypedFeature<PatternCollectionSorterFactory> {
+    : public SharedFunctionFeature<
+          PatternCollectionSorterFactory,
+          create_pattern_collection_sorter_size_ascending_factory> {
 public:
     PatternCollectionSorterSizeAscendingFactoryFeature()
-        : TypedFeature("pattern_collection_sorter_size_ascending")
+        : FunctionFeature("pattern_collection_sorter_size_ascending")
     {
         document_title("Ascending Size Pattern Collection Sorter");
-    }
-
-    std::shared_ptr<PatternCollectionSorterFactory>
-    create_component(const Options&, const Context&) const override
-    {
-        return create_pattern_collection_sorter_size_ascending_factory();
     }
 };
 
 class PatternCollectionSorterSizeDescendingFactoryFeature
-    : public SharedTypedFeature<PatternCollectionSorterFactory> {
+    : public SharedFunctionFeature<
+          PatternCollectionSorterFactory,
+          create_pattern_collection_sorter_size_descending_factory> {
 public:
     PatternCollectionSorterSizeDescendingFactoryFeature()
-        : TypedFeature("pattern_collection_sorter_size_descending")
+        : FunctionFeature("pattern_collection_sorter_size_descending")
     {
         document_title("Descending Size Pattern Collection Sorter");
-    }
-
-    std::shared_ptr<PatternCollectionSorterFactory>
-    create_component(const Options&, const Context&) const override
-    {
-        return create_pattern_collection_sorter_size_descending_factory();
     }
 };
 

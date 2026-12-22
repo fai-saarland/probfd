@@ -33,23 +33,23 @@ static bool are_dead_ends_reliable(
 }
 
 LandmarkSumHeuristic::LandmarkSumHeuristic(
-    const shared_ptr<LandmarkFactory>& lm_factory,
-    bool pref,
-    bool prog_goal,
-    bool prog_gn,
-    bool prog_r,
+    const string& description,
+    utils::Verbosity verbosity,
     SharedAbstractTask original_task,
     TaskTransformationResult transformation_result,
     bool cache_estimates,
-    const string& description,
-    utils::Verbosity verbosity)
+    bool pref,
+    const shared_ptr<LandmarkFactory>& lm_factory,
+    bool prog_goal,
+    bool prog_gn,
+    bool prog_r)
     : LandmarkHeuristic(
-          pref,
+          description,
+          verbosity,
           std::move(original_task),
           std::move(transformation_result),
           cache_estimates,
-          description,
-          verbosity)
+          pref)
     , dead_ends_reliable(are_dead_ends_reliable(
           lm_factory,
           get_axioms(transformed_task),
@@ -63,27 +63,27 @@ LandmarkSumHeuristic::LandmarkSumHeuristic(
 }
 
 LandmarkSumHeuristic::LandmarkSumHeuristic(
-    const std::shared_ptr<LandmarkFactory>& lm_factory,
-    bool pref,
-    bool prog_goal,
-    bool prog_gn,
-    bool prog_r,
+    const std::string& description,
+    utils::Verbosity verbosity,
     SharedAbstractTask original_task,
     const std::shared_ptr<TaskTransformation>& transformation,
     bool cache_estimates,
-    const std::string& description,
-    utils::Verbosity verbosity)
+    bool pref,
+    const std::shared_ptr<LandmarkFactory>& lm_factory,
+    bool prog_goal,
+    bool prog_gn,
+    bool prog_r)
     : LandmarkSumHeuristic(
-          lm_factory,
-          pref,
-          prog_goal,
-          prog_gn,
-          prog_r,
+          description,
+          verbosity,
           original_task,
           transformation->transform(original_task),
           cache_estimates,
-          description,
-          verbosity)
+          pref,
+          lm_factory,
+          prog_goal,
+          prog_gn,
+          prog_r)
 {
 }
 

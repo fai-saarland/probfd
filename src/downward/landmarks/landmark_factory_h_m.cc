@@ -708,11 +708,11 @@ bool LandmarkFactoryHM::interesting(
 }
 
 LandmarkFactoryHM::LandmarkFactoryHM(
-    std::shared_ptr<TaskDependentFactory<MutexInformation>> mutex_factory,
+    utils::Verbosity verbosity,
     int m,
+    std::shared_ptr<TaskDependentFactory<MutexInformation>> mutex_factory,
     bool conjunctive_landmarks,
-    bool use_orders,
-    utils::Verbosity verbosity)
+    bool use_orders)
     : LandmarkFactory(verbosity)
     , mutex_factory(std::move(mutex_factory))
     , m_(m)

@@ -18,28 +18,28 @@ class LandmarkSumHeuristic : public LandmarkHeuristic {
 
 public:
     LandmarkSumHeuristic(
-        const std::shared_ptr<LandmarkFactory>& lm_factory,
-        bool pref,
-        bool prog_goal,
-        bool prog_gn,
-        bool prog_r,
+        const std::string& description,
+        utils::Verbosity verbosity,
         SharedAbstractTask original_task,
         TaskTransformationResult transformation_result,
         bool cache_estimates,
-        const std::string& description,
-        utils::Verbosity verbosity);
-
-    LandmarkSumHeuristic(
-        const std::shared_ptr<LandmarkFactory>& lm_factory,
         bool pref,
+        const std::shared_ptr<LandmarkFactory>& lm_factory,
         bool prog_goal,
         bool prog_gn,
-        bool prog_r,
+        bool prog_r);
+
+    LandmarkSumHeuristic(
+        const std::string& description,
+        utils::Verbosity verbosity,
         SharedAbstractTask original_task,
         const std::shared_ptr<TaskTransformation>& transformation,
         bool cache_estimates,
-        const std::string& description,
-        utils::Verbosity verbosity);
+        bool pref,
+        const std::shared_ptr<LandmarkFactory>& lm_factory,
+        bool prog_goal,
+        bool prog_gn,
+        bool prog_r);
 
     bool dead_ends_are_reliable() const override;
 };

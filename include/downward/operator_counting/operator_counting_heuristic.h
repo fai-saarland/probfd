@@ -20,26 +20,26 @@ protected:
 
 public:
     OperatorCountingHeuristic(
-        const std::vector<std::shared_ptr<ConstraintGenerator>>&
-            constraint_generators,
-        bool use_integer_operator_counts,
-        lp::LPSolverType lpsolver,
+        const std::string& description,
+        utils::Verbosity verbosity,
         SharedAbstractTask original_task,
         TaskTransformationResult transformation_result,
         bool cache_estimates,
-        const std::string& description,
-        utils::Verbosity verbosity);
-
-    OperatorCountingHeuristic(
         const std::vector<std::shared_ptr<ConstraintGenerator>>&
             constraint_generators,
         bool use_integer_operator_counts,
-        lp::LPSolverType lpsolver,
+        lp::LPSolverType lpsolver);
+
+    OperatorCountingHeuristic(
+        const std::string& description,
+        utils::Verbosity verbosity,
         SharedAbstractTask original_task,
         const std::shared_ptr<TaskTransformation>& transformation,
         bool cache_estimates,
-        const std::string& description,
-        utils::Verbosity verbosity);
+        const std::vector<std::shared_ptr<ConstraintGenerator>>&
+            constraint_generators,
+        bool use_integer_operator_counts,
+        lp::LPSolverType lpsolver);
 };
 } // namespace operator_counting
 

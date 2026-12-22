@@ -21,10 +21,12 @@ using namespace language::plugins;
 
 namespace {
 class StubbornSetsSimpleFeature
-    : public SharedTypedFeature<downward::PruningMethod> {
+    : public SharedFunctionFeature<
+          downward::PruningMethod,
+          make_shared_from_arg_tuples<StubbornSetsSimple, PruningArgs>> {
 public:
     StubbornSetsSimpleFeature()
-        : TypedFeature("stubborn_sets_simple")
+        : FunctionFeature("stubborn_sets_simple", get_pruning_arguments())
     {
         document_title("Stubborn sets simple");
         document_synopsis(
@@ -61,14 +63,7 @@ public:
                 "323-331",
                 "AAAI Press",
                 "2014"));
-        add_pruning_options_to_feature(*this);
-    }
-
-    shared_ptr<downward::PruningMethod>
-    create_component(const Options& opts, const Context& context) const override
-    {
-        return make_shared_from_arg_tuples<StubbornSetsSimple>(
-            get_pruning_arguments_from_options(context, opts));
+        document_pruning_notes(*this);
     }
 };
 } // namespace

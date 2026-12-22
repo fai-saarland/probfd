@@ -27,20 +27,20 @@ public:
        empty, default operator costs are used.
     */
     PDBHeuristic(
-        const std::shared_ptr<PatternGenerator>& pattern_generator,
+        const std::string& description,
+        utils::Verbosity verbosity,
         SharedAbstractTask original_task,
         TaskTransformationResult transformation_result,
         bool cache_estimates,
-        const std::string& description,
-        utils::Verbosity verbosity);
+        const std::shared_ptr<PatternGenerator>& pattern_generator);
 
     PDBHeuristic(
-        const std::shared_ptr<PatternGenerator>& pattern_generator,
+        const std::string& description,
+        utils::Verbosity verbosity,
         SharedAbstractTask original_task,
         const std::shared_ptr<TaskTransformation>& transformation,
         bool cache_estimates,
-        const std::string& description,
-        utils::Verbosity verbosity);
+        const std::shared_ptr<PatternGenerator>& pattern_generator);
 };
 } // namespace pdbs
 

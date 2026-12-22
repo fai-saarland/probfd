@@ -27,15 +27,26 @@ using namespace probfd::cli::merge_and_shrink;
 using namespace language;
 using namespace language::plugins;
 
-using downward::cli::utils::add_rng_options_to_feature;
-using downward::cli::utils::get_rng_arguments_from_options;
+using downward::cli::utils::get_rng_arguments;
+using downward::cli::utils::RNGArgs;
 
 namespace {
 class MergeTreeFactoryLinearFeature
-    : public SharedTypedFeature<MergeTreeFactory> {
+    : public SharedFunctionFeature<
+          MergeTreeFactory,
+          make_shared_from_arg_tuples<
+              MergeTreeFactoryLinear,
+              MergeTreeFactoryArgs,
+              shared_ptr<TaskVariableOrderFactory>>> {
 public:
     MergeTreeFactoryLinearFeature()
-        : TypedFeature("plinear")
+        : FunctionFeature(
+              "plinear",
+              get_merge_tree_factory_arguments(),
+              Argument(
+                  "variable_order",
+                  "the order in which atomic transition systems are merged",
+                  "pcg_goal_level"))
     {
         document_title("Linear merge trees");
         document_synopsis(
@@ -51,91 +62,59 @@ public:
                 "176-183",
                 "AAAI Press",
                 "2007"));
-
-        add_merge_tree_factory_options_to_feature(*this);
-
-        add_option<shared_ptr<TaskVariableOrderFactory>>(
-            "variable_order",
-            "the order in which atomic transition systems are merged",
-            "pcg_goal_level");
-    }
-
-protected:
-    shared_ptr<MergeTreeFactory>
-    create_component(const Options& options, const Context& context)
-        const override
-    {
-        return make_shared_from_arg_tuples<MergeTreeFactoryLinear>(
-            get_merge_tree_factory_args_from_options(context, options),
-            options.get<shared_ptr<TaskVariableOrderFactory>>(
-                context,
-                "variable_order"));
     }
 };
 
 class TaskVariableOrderFactoryLevelFeature
-    : public SharedTypedFeature<TaskVariableOrderFactory> {
+    : public SharedFunctionFeature<
+          TaskVariableOrderFactory,
+          create_variable_order_level_factory> {
 public:
     TaskVariableOrderFactoryLevelFeature()
-        : TypedFeature("plevel")
+        : FunctionFeature("plevel")
     {
         document_title("Level variable order");
         document_synopsis(
             "Variables are ordered according to their level in the causal "
             "graph.");
     }
-
-    shared_ptr<TaskVariableOrderFactory>
-    create_component(const Options&, const Context&) const override
-    {
-        return create_variable_order_level_factory();
-    }
 };
 
 class TaskVariableOrderFactoryReverseLevelFeature
-    : public SharedTypedFeature<TaskVariableOrderFactory> {
+    : public SharedFunctionFeature<
+          TaskVariableOrderFactory,
+          create_variable_order_reverse_level_factory> {
 public:
     TaskVariableOrderFactoryReverseLevelFeature()
-        : TypedFeature("preverse_level")
+        : FunctionFeature("preverse_level")
     {
         document_title("Reverse-level variable order");
         document_synopsis(
             "Variables are ordered reverse to their level in the causal "
             "graph.");
     }
-
-    shared_ptr<TaskVariableOrderFactory>
-    create_component(const Options&, const Context&) const override
-    {
-        return create_variable_order_reverse_level_factory();
-    }
 };
 
 class TaskVariableOrderFactoryRandomFeature
-    : public SharedTypedFeature<TaskVariableOrderFactory> {
+    : public SharedFunctionFeature<
+          TaskVariableOrderFactory,
+          create_variable_order_random_factory> {
 public:
     TaskVariableOrderFactoryRandomFeature()
-        : TypedFeature("prandom")
+        : FunctionFeature("prandom", get_rng_arguments())
     {
         document_title("Random variable order");
         document_synopsis("Variables are ordered randomly.");
-
-        add_rng_options_to_feature(*this);
-    }
-
-    shared_ptr<TaskVariableOrderFactory>
-    create_component(const Options& opts, const Context& context) const override
-    {
-        return create_variable_order_random_factory(
-            get<0>(get_rng_arguments_from_options(context, opts)));
     }
 };
 
 class TaskVariableOrderFactoryCGGoalLevelFeature
-    : public SharedTypedFeature<TaskVariableOrderFactory> {
+    : public SharedFunctionFeature<
+          TaskVariableOrderFactory,
+          create_variable_order_cg_goal_level_factory> {
 public:
     TaskVariableOrderFactoryCGGoalLevelFeature()
-        : TypedFeature("pcg_goal_level")
+        : FunctionFeature("pcg_goal_level")
     {
         document_title("CG-Goal-Level variable order");
         document_synopsis(
@@ -143,19 +122,15 @@ public:
             "previously added variable, second if their goal value is defined "
             "and third according to their level in the causal graph.");
     }
-
-    shared_ptr<TaskVariableOrderFactory>
-    create_component(const Options&, const Context&) const override
-    {
-        return create_variable_order_cg_goal_level_factory();
-    }
 };
 
 class TaskVariableOrderFactoryGoalCGLevelFeature
-    : public SharedTypedFeature<TaskVariableOrderFactory> {
+    : public SharedFunctionFeature<
+          TaskVariableOrderFactory,
+          create_variable_order_goal_cg_level_factory> {
 public:
     TaskVariableOrderFactoryGoalCGLevelFeature()
-        : TypedFeature("pgoal_cg_level")
+        : FunctionFeature("pgoal_cg_level")
     {
         document_title("Goal-CG-Level variable order");
         document_synopsis(
@@ -163,34 +138,21 @@ public:
             "second if they have an arc to a previously added variable, and "
             "third according to their level in the causal graph.");
     }
-
-    shared_ptr<TaskVariableOrderFactory>
-    create_component(const Options&, const Context&) const override
-    {
-        return create_variable_order_goal_cg_level_factory();
-    }
 };
 
 class TaskVariableOrderFactoryGoalCGRandomFeature
-    : public SharedTypedFeature<TaskVariableOrderFactory> {
+    : public SharedFunctionFeature<
+          TaskVariableOrderFactory,
+          create_variable_order_cg_goal_random_factory> {
 public:
     TaskVariableOrderFactoryGoalCGRandomFeature()
-        : TypedFeature("pcg_goal_random")
+        : FunctionFeature("pcg_goal_random", get_rng_arguments())
     {
         document_title("CG-Goal-Random variable order");
         document_synopsis(
             "Variables are prioritized first if they have an arc to a "
             "previously added variable, second if their goal value is defined "
             "and third randomly.");
-
-        add_rng_options_to_feature(*this);
-    }
-
-    shared_ptr<TaskVariableOrderFactory>
-    create_component(const Options& opts, const Context& context) const override
-    {
-        return create_variable_order_cg_goal_random_factory(
-            get<0>(get_rng_arguments_from_options(context, opts)));
     }
 };
 

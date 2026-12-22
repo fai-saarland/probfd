@@ -89,6 +89,15 @@ const vector<NoteInfo>& Feature::get_notes() const
     return notes;
 }
 
+void Feature::add_argument(
+    const string& key,
+    const string& help,
+    const Type& type,
+    const string& default_value)
+{
+    arguments.emplace_back(key, help, type, default_value);
+}
+
 CategoryPlugin::CategoryPlugin(
     type_index pointer_type,
     const string& class_name,

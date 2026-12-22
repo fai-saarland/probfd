@@ -20,11 +20,11 @@ using namespace downward::pdbs;
 using namespace language;
 using namespace language::plugins;
 
-using downward::cli::add_heuristic_options_to_feature;
-using downward::cli::get_heuristic_arguments_from_options;
+using downward::cli::get_heuristic_arguments;
+using downward::cli::HeuristicArgs;
 
-using downward::cli::pdbs::add_canonical_pdbs_options_to_feature;
-using downward::cli::pdbs::get_canonical_pdbs_arguments_from_options;
+using downward::cli::pdbs::CanonicalPDBsArgs;
+using downward::cli::pdbs::get_canonical_pdbs_arguments;
 
 namespace {
 class CanonicalPDBsHeuristicFactory : public TaskDependentFactory<Evaluator> {
@@ -37,12 +37,12 @@ class CanonicalPDBsHeuristicFactory : public TaskDependentFactory<Evaluator> {
 
 public:
     CanonicalPDBsHeuristicFactory(
+        std::shared_ptr<PatternCollectionGenerator> generator,
+        FSeconds max_time_dominance_pruning,
         shared_ptr<TaskTransformation> transformation,
         bool cache_estimates,
         string description,
-        utils::Verbosity verbosity,
-        std::shared_ptr<PatternCollectionGenerator> generator,
-        FSeconds max_time_dominance_pruning)
+        utils::Verbosity verbosity)
         : transformation(std::move(transformation))
         , cache_estimates(cache_estimates)
         , description(std::move(description))
@@ -57,21 +57,34 @@ public:
         auto transformation_result = transformation->transform(task);
 
         return std::make_unique<CanonicalPDBsHeuristic>(
-            std::move(generator),
-            max_time_dominance_pruning,
+            description,
+            verbosity,
             task,
             std::move(transformation_result),
             cache_estimates,
-            description,
-            verbosity);
+            std::move(generator),
+            max_time_dominance_pruning);
     }
 };
 
 class CanonicalPDBsHeuristicFeature
-    : public SharedTypedFeature<TaskDependentFactory<Evaluator>> {
+    : public SharedFunctionFeature<
+          TaskDependentFactory<Evaluator>,
+          make_shared_from_arg_tuples<
+              CanonicalPDBsHeuristicFactory,
+              shared_ptr<PatternCollectionGenerator>,
+              CanonicalPDBsArgs,
+              HeuristicArgs>> {
 public:
     CanonicalPDBsHeuristicFeature()
-        : TypedFeature("cpdbs")
+        : FunctionFeature(
+              "cpdbs",
+              Argument(
+                  "patterns",
+                  "pattern generation method",
+                  "systematic(1)"),
+              get_canonical_pdbs_arguments(),
+              get_heuristic_arguments("cpdbs"))
     {
         document_subcategory("heuristics_pdb");
         document_title("Canonical PDB");
@@ -84,13 +97,6 @@ public:
             "S in A is the sum of the heuristic values for all patterns in S "
             "for a given state.");
 
-        add_option<shared_ptr<PatternCollectionGenerator>>(
-            "patterns",
-            "pattern generation method",
-            "systematic(1)");
-        add_canonical_pdbs_options_to_feature(*this);
-        add_heuristic_options_to_feature(*this, "cpdbs");
-
         document_language_support("action costs", "supported");
         document_language_support("conditional effects", "not supported");
         document_language_support("axioms", "not supported");
@@ -99,17 +105,6 @@ public:
         document_property("consistent", "yes");
         document_property("safe", "yes");
         document_property("preferred operators", "no");
-    }
-
-    shared_ptr<TaskDependentFactory<Evaluator>>
-    create_component(const Options& opts, const Context& context) const override
-    {
-        return make_shared_from_arg_tuples<CanonicalPDBsHeuristicFactory>(
-            get_heuristic_arguments_from_options(context, opts),
-            opts.get<shared_ptr<PatternCollectionGenerator>>(
-                context,
-                "patterns"),
-            get_canonical_pdbs_arguments_from_options(context, opts));
     }
 };
 } // namespace

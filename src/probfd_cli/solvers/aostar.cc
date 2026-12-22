@@ -35,9 +35,15 @@ class AOStarSolver : public MDPHeuristicSearch<Bisimulation, false> {
     const std::shared_ptr<Sampler> successor_sampler_;
 
 public:
-    template <typename... Args>
-    explicit AOStarSolver(std::shared_ptr<Sampler> sampler, Args&&... args)
-        : MDPHeuristicSearch<Bisimulation, false>(std::forward<Args>(args)...)
+    AOStarSolver(
+        value_t convergence_epsilon,
+        bool dual_bounds,
+        std::shared_ptr<PolicyPickerType<Bisimulation, false>> policy,
+        std::shared_ptr<Sampler> sampler)
+        : MDPHeuristicSearch<Bisimulation, false>(
+              convergence_epsilon,
+              dual_bounds,
+              std::move(policy))
         , successor_sampler_(std::move(sampler))
     {
     }
@@ -55,39 +61,38 @@ public:
 };
 
 template <bool Bisimulation>
-class AOStarSolverFeature : public SharedTypedFeature<TaskSolverFactory> {
+constexpr auto create_ao_star_solver =
+    [](MDPSolverNoAlgorithmArgs mdp_solver_no_algorithm_args,
+       MDPHeuristicSearchArgs<Bisimulation, false> mdp_heuristic_search_args,
+       std::shared_ptr<SuccessorSampler<ActionType<Bisimulation, false>>>
+           successor_sampler) {
+        return make_shared_from_arg_tuples<MDPSolver>(
+            make_shared_from_arg_tuples<AOStarSolver<Bisimulation>>(
+                std::move(mdp_heuristic_search_args),
+                std::move(successor_sampler)),
+            std::move(mdp_solver_no_algorithm_args));
+    };
+
+template <bool Bisimulation>
+class AOStarSolverFeature
+    : public SharedFunctionFeature<
+          TaskSolverFactory,
+          create_ao_star_solver<Bisimulation>> {
     using Sampler = SuccessorSampler<ActionType<Bisimulation, false>>;
 
 public:
     AOStarSolverFeature()
-        : TypedFeature(add_wrapper_algo_suffix<Bisimulation, false>("aostar"))
+        : AOStarSolverFeature::FunctionFeature(
+              add_wrapper_algo_suffix<Bisimulation, false>("aostar"),
+              get_base_solver_arguments_except_algorithm(),
+              get_mdp_hs_arguments<Bisimulation, false>(),
+              Argument(
+                  "successor_sampler",
+                  "",
+                  add_mdp_type_to_option<Bisimulation, false>(
+                      "arbitrary_successor_sampler()")))
     {
         this->document_title("AO* algorithm");
-
-        add_base_solver_options_except_algorithm_to_feature(*this);
-        add_mdp_hs_options_to_feature<Bisimulation, false>(*this);
-
-        this->template add_option<std::shared_ptr<Sampler>>(
-            "successor_sampler",
-            "",
-            add_mdp_type_to_option<Bisimulation, false>(
-                "arbitrary_successor_sampler()"));
-    }
-
-protected:
-    std::shared_ptr<TaskSolverFactory>
-    create_component(const Options& options, const Context& context)
-        const override
-    {
-        return make_shared_from_arg_tuples<MDPSolver>(
-            make_shared_from_arg_tuples<AOStarSolver<Bisimulation>>(
-                options.get<std::shared_ptr<Sampler>>(
-                    context,
-                    "successor_sampler"),
-                get_mdp_hs_args_from_options<Bisimulation, false>(
-                    context,
-                    options)),
-            get_base_solver_args_no_algorithm_from_options(context, options));
     }
 };
 } // namespace

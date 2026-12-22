@@ -23,87 +23,65 @@ using namespace downward::cli;
 using namespace language;
 using namespace language::plugins;
 
-using downward::cli::utils::add_rng_options_to_feature;
-using downward::cli::utils::get_rng_arguments_from_options;
+using downward::cli::utils::get_rng_arguments;
 
 namespace {
-void add_fact_order_option(Feature& feature)
+using FactOrderArgs =
+    tuple<FactOrder, std::shared_ptr<downward::utils::RandomNumberGenerator>>;
+
+ArgumentGroup<tuple_size_v<FactOrderArgs>> get_fact_order_arguments()
 {
-    feature.add_option<FactOrder>(
-        "order",
-        "ordering of goal or landmark facts",
-        "hadd_down");
-    add_rng_options_to_feature(feature);
+    return join_arguments(
+        Argument("order", "ordering of goal or landmark facts", "hadd_down"),
+        get_rng_arguments());
 }
 
-tuple<FactOrder, std::shared_ptr<downward::utils::RandomNumberGenerator>>
-get_fact_order_arguments_from_options(
-    const Context& context,
-    const Options& opts)
-{
-    return tuple_cat(
-        make_tuple(opts.get<FactOrder>(context, "order")),
-        get_rng_arguments_from_options(context, opts));
-}
-
-class TaskDuplicatorFeature : public SharedTypedFeature<SubtaskGenerator> {
+class TaskDuplicatorFeature
+    : public SharedFunctionFeature<
+          SubtaskGenerator,
+          make_shared_from_arg_tuples<TaskDuplicator, int>> {
 public:
     TaskDuplicatorFeature()
-        : TypedFeature("original")
+        : FunctionFeature(
+              "original",
+              Argument("copies", "number of task copies", "1"))
     {
-        add_option<int>("copies", "number of task copies", "1");
-    }
-
-    shared_ptr<SubtaskGenerator>
-    create_component(const Options& opts, const Context& context) const override
-    {
-        return make_shared_from_arg_tuples<TaskDuplicator>(
-            opts.get<int>(context, "copies"));
     }
 };
 
-class GoalDecompositionFeature : public SharedTypedFeature<SubtaskGenerator> {
+class GoalDecompositionFeature
+    : public SharedFunctionFeature<
+          SubtaskGenerator,
+          make_shared_from_arg_tuples<GoalDecomposition, FactOrderArgs>> {
 public:
     GoalDecompositionFeature()
-        : TypedFeature("goals")
+        : FunctionFeature("goals", get_fact_order_arguments())
     {
-        add_fact_order_option(*this);
-    }
-
-    shared_ptr<SubtaskGenerator>
-    create_component(const Options& opts, const Context& context) const override
-    {
-        return make_shared_from_arg_tuples<GoalDecomposition>(
-            get_fact_order_arguments_from_options(context, opts));
     }
 };
 
 class LandmarkDecompositionFeature
-    : public SharedTypedFeature<SubtaskGenerator> {
+    : public SharedFunctionFeature<
+          SubtaskGenerator,
+          make_shared_from_arg_tuples<
+              LandmarkDecomposition,
+              std::shared_ptr<TaskDependentFactory<MutexInformation>>,
+              FactOrderArgs,
+              bool>> {
 public:
     LandmarkDecompositionFeature()
-        : TypedFeature("landmarks")
+        : FunctionFeature(
+              "landmarks",
+              Argument(
+                  "mutexes",
+                  "factory for mutexes",
+                  "mutexes_from_file(\"output.mutexes\")"),
+              get_fact_order_arguments(),
+              Argument(
+                  "combine_facts",
+                  "combine landmark facts with domain abstraction",
+                  "true"))
     {
-        add_option<std::shared_ptr<TaskDependentFactory<MutexInformation>>>(
-            "mutexes",
-            "factory for mutexes",
-            "mutexes_from_file(\"output.mutexes\")");
-        add_fact_order_option(*this);
-        add_option<bool>(
-            "combine_facts",
-            "combine landmark facts with domain abstraction",
-            "true");
-    }
-
-    shared_ptr<SubtaskGenerator>
-    create_component(const Options& opts, const Context& context) const override
-    {
-        return make_shared_from_arg_tuples<LandmarkDecomposition>(
-            opts.get<std::shared_ptr<TaskDependentFactory<MutexInformation>>>(
-                context,
-                "mutexes"),
-            get_fact_order_arguments_from_options(context, opts),
-            opts.get<bool>(context, "combine_facts"));
     }
 };
 } // namespace

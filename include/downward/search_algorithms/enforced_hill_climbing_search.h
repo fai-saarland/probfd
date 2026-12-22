@@ -41,15 +41,15 @@ class EnforcedHillClimbingSearch
 
 public:
     EnforcedHillClimbingSearch(
-        const std::shared_ptr<Evaluator>& h,
-        PreferredUsage preferred_usage,
-        const std::vector<std::shared_ptr<Evaluator>>& preferred,
         SharedAbstractTask task,
         OperatorCost cost_type,
         int bound,
         utils::FSeconds max_time,
         const std::string& description,
-        utils::Verbosity verbosity);
+        utils::Verbosity verbosity,
+        const std::shared_ptr<Evaluator>& h,
+        PreferredUsage preferred_usage,
+        const std::vector<std::shared_ptr<Evaluator>>& preferred);
 
     void print_statistics() const override;
 

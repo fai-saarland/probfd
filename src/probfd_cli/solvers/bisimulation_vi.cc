@@ -236,51 +236,49 @@ public:
     }
 };
 
+constexpr auto create_bisimulation_vi_solver = [](value_t convergence_epsilon) {
+    return std::make_shared<BisimulationIterationFactory>(
+        convergence_epsilon,
+        false);
+};
+
 class BisimulationVISolverFeature
-    : public SharedTypedFeature<TaskSolverFactory> {
+    : public SharedFunctionFeature<
+          TaskSolverFactory,
+          create_bisimulation_vi_solver> {
 public:
     BisimulationVISolverFeature()
-        : TypedFeature("bisimulation_vi")
+        : FunctionFeature(
+              "bisimulation_vi",
+              Argument(
+                  "convergence_epsilon",
+                  "The tolerance for convergence checks.",
+                  "10e-4"))
     {
         document_title("Bisimulation Value Iteration");
-
-        add_option<value_t>(
-            "convergence_epsilon",
-            "The tolerance for convergence checks.",
-            "10e-4");
-    }
-
-protected:
-    std::shared_ptr<TaskSolverFactory>
-    create_component(const Options& opts, const Context& context) const override
-    {
-        return std::make_shared<BisimulationIterationFactory>(
-            opts.get<value_t>(context, "convergence_epsilon"),
-            false);
     }
 };
 
+constexpr auto create_bisimulation_ii_solver = [](value_t convergence_epsilon) {
+    return std::make_shared<BisimulationIterationFactory>(
+        convergence_epsilon,
+        true);
+};
+
 class BisimulationIISolverFeature
-    : public SharedTypedFeature<TaskSolverFactory> {
+    : public SharedFunctionFeature<
+          TaskSolverFactory,
+          create_bisimulation_ii_solver> {
 public:
     BisimulationIISolverFeature()
-        : TypedFeature("bisimulation_ii")
+        : FunctionFeature(
+              "bisimulation_ii",
+              Argument(
+                  "convergence_epsilon",
+                  "The tolerance for convergence checks.",
+                  "10e-4"))
     {
         document_title("Bisimulation Interval Iteration");
-
-        add_option<value_t>(
-            "convergence_epsilon",
-            "The tolerance for convergence checks.",
-            "10e-4");
-    }
-
-protected:
-    std::shared_ptr<TaskSolverFactory>
-    create_component(const Options& opts, const Context& context) const override
-    {
-        return std::make_shared<BisimulationIterationFactory>(
-            opts.get<value_t>(context, "convergence_epsilon"),
-            true);
     }
 };
 } // namespace

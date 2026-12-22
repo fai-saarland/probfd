@@ -17,10 +17,11 @@ using namespace downward::lazy_search;
 using namespace language;
 using namespace language::plugins;
 
-using downward::cli::add_search_algorithm_options_to_feature;
-using downward::cli::add_successors_order_options_to_feature;
-using downward::cli::get_search_algorithm_arguments_from_options;
-using downward::cli::get_successors_order_arguments_from_options;
+using downward::cli::document_successors_order_notes;
+using downward::cli::get_search_algorithm_arguments;
+using downward::cli::get_successors_order_arguments;
+using downward::cli::SearchAlgorithmArgs;
+using downward::cli::SuccessorsOrderArgs;
 
 namespace {
 constexpr auto DEFAULT_LAZY_BOOST = "1000";
@@ -29,7 +30,7 @@ class LazyGreedySearchFactory : public TaskDependentFactory<SearchAlgorithm> {
     OperatorCost cost_type;
     int bound;
     utils::FSeconds max_time;
-    const std::string& description;
+    std::string description;
     utils::Verbosity verbosity;
     bool reopen_closed;
     bool randomize_successors;
@@ -41,22 +42,22 @@ class LazyGreedySearchFactory : public TaskDependentFactory<SearchAlgorithm> {
 
 public:
     explicit LazyGreedySearchFactory(
-        OperatorCost cost_type,
-        int bound,
-        utils::FSeconds max_time,
-        const std::string& description,
-        utils::Verbosity verbosity,
+        vector<shared_ptr<TaskDependentFactory<Evaluator>>> eval_factories,
+        int boost,
         bool reopen_closed,
+        vector<shared_ptr<TaskDependentFactory<Evaluator>>> preferred_factories,
         bool randomize_successors,
         bool preferred_successors_first,
         std::shared_ptr<downward::utils::RandomNumberGenerator> rng,
-        vector<shared_ptr<TaskDependentFactory<Evaluator>>> eval_factories,
-        vector<shared_ptr<TaskDependentFactory<Evaluator>>> preferred_factories,
-        int boost)
+        OperatorCost cost_type,
+        int bound,
+        utils::FSeconds max_time,
+        std::string description,
+        utils::Verbosity verbosity)
         : cost_type(cost_type)
         , bound(bound)
         , max_time(max_time)
-        , description(description)
+        , description(std::move(description))
         , verbosity(verbosity)
         , reopen_closed(reopen_closed)
         , randomize_successors(randomize_successors)
@@ -91,45 +92,54 @@ public:
             boost);
 
         return std::make_unique<LazySearch>(
-            std::move(open),
-            reopen_closed,
-            std::move(preferred),
-            randomize_successors,
-            preferred_successors_first,
-            rng,
             task,
             cost_type,
             bound,
             max_time,
             description,
-            verbosity);
+            verbosity,
+            std::move(open),
+            reopen_closed,
+            std::move(preferred),
+            randomize_successors,
+            preferred_successors_first,
+            rng);
     }
 };
 
 class LazyGreedySearchFeature
-    : public SharedTypedFeature<TaskDependentFactory<SearchAlgorithm>> {
+    : public SharedFunctionFeature<
+          TaskDependentFactory<SearchAlgorithm>,
+          make_shared_from_arg_tuples<
+              LazyGreedySearchFactory,
+              std::vector<shared_ptr<TaskDependentFactory<Evaluator>>>,
+              int,
+              bool,
+              std::vector<shared_ptr<TaskDependentFactory<Evaluator>>>,
+              SuccessorsOrderArgs,
+              SearchAlgorithmArgs>> {
 public:
     LazyGreedySearchFeature()
-        : TypedFeature("lazy_greedy")
+        : FunctionFeature(
+              "lazy_greedy",
+              Argument("evals", "evaluators"),
+              Argument(
+                  "boost",
+                  "boost value for alternation queues that are restricted "
+                  "to preferred operator nodes",
+                  DEFAULT_LAZY_BOOST),
+              Argument("reopen_closed", "reopen closed nodes", "false"),
+              Argument(
+                  "preferred",
+                  "use preferred operators of these evaluators",
+                  "[]"),
+              get_successors_order_arguments(),
+              get_search_algorithm_arguments("lazy_greedy"))
     {
         document_title("Greedy search (lazy)");
         document_synopsis("");
 
-        add_list_option<shared_ptr<TaskDependentFactory<Evaluator>>>(
-            "evals",
-            "evaluators");
-        add_option<int>(
-            "boost",
-            "boost value for alternation queues that are restricted "
-            "to preferred operator nodes",
-            DEFAULT_LAZY_BOOST);
-        add_option<bool>("reopen_closed", "reopen closed nodes", "false");
-        add_list_option<shared_ptr<TaskDependentFactory<Evaluator>>>(
-            "preferred",
-            "use preferred operators of these evaluators",
-            "[]");
-        add_successors_order_options_to_feature(*this);
-        add_search_algorithm_options_to_feature(*this, "lazy_greedy");
+        document_successors_order_notes(*this);
 
         document_note(
             "Open lists",
@@ -171,22 +181,6 @@ public:
             "is equivalent to\n"
             "```\n--search lazy(single(eval1))\n```\n",
             true);
-    }
-
-    shared_ptr<TaskDependentFactory<SearchAlgorithm>>
-    create_component(const Options& opts, const Context& context) const override
-    {
-        return make_shared_from_arg_tuples<LazyGreedySearchFactory>(
-            get_search_algorithm_arguments_from_options(context, opts),
-            opts.get<bool>(context, "reopen_closed"),
-            get_successors_order_arguments_from_options(context, opts),
-            opts.get_list<shared_ptr<TaskDependentFactory<Evaluator>>>(
-                context,
-                "evals"),
-            opts.get_list<shared_ptr<TaskDependentFactory<Evaluator>>>(
-                context,
-                "preferred"),
-            opts.get<int>(context, "boost"));
     }
 };
 } // namespace

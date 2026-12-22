@@ -17,14 +17,31 @@ using namespace downward::merge_and_shrink;
 using namespace language;
 using namespace language::plugins;
 
-using downward::cli::merge_and_shrink::add_shrink_bucket_options_to_feature;
-using downward::cli::merge_and_shrink::get_shrink_bucket_arguments_from_options;
+using downward::cli::merge_and_shrink::get_shrink_bucket_arguments;
+using downward::cli::merge_and_shrink::ShrinkBucketArgs;
 
 namespace {
-class ShrinkFHFeature : public SharedTypedFeature<ShrinkStrategy> {
+class ShrinkFHFeature
+    : public SharedFunctionFeature<
+          ShrinkStrategy,
+          make_shared_from_arg_tuples<
+              ShrinkFH,
+              ShrinkBucketArgs,
+              ShrinkFH::HighLow,
+              ShrinkFH::HighLow>> {
 public:
     ShrinkFHFeature()
-        : TypedFeature("shrink_fh")
+        : FunctionFeature(
+              "shrink_fh",
+              get_shrink_bucket_arguments(),
+              Argument(
+                  "shrink_f",
+                  "in which direction the f based shrink priority is ordered",
+                  "high"),
+              Argument(
+                  "shrink_h",
+                  "in which direction the h based shrink priority is ordered",
+                  "low"))
     {
         document_title("f-preserving shrink strategy");
         document_synopsis(
@@ -40,16 +57,6 @@ public:
                 "176-183",
                 "AAAI Press",
                 "2007"));
-
-        add_option<ShrinkFH::HighLow>(
-            "shrink_f",
-            "in which direction the f based shrink priority is ordered",
-            "high");
-        add_option<ShrinkFH::HighLow>(
-            "shrink_h",
-            "in which direction the h based shrink priority is ordered",
-            "low");
-        add_shrink_bucket_options_to_feature(*this);
 
         document_note(
             "Note",
@@ -82,15 +89,6 @@ public:
             "map-based "
             "approach for partitioning states rather than the more efficient "
             "vector-based approach.");
-    }
-
-    shared_ptr<ShrinkStrategy>
-    create_component(const Options& opts, const Context& context) const override
-    {
-        return make_shared_from_arg_tuples<ShrinkFH>(
-            opts.get<ShrinkFH::HighLow>(context, "shrink_f"),
-            opts.get<ShrinkFH::HighLow>(context, "shrink_h"),
-            get_shrink_bucket_arguments_from_options(context, opts));
     }
 };
 } // namespace

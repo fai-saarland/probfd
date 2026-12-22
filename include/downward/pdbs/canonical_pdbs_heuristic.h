@@ -17,22 +17,22 @@ protected:
 
 public:
     CanonicalPDBsHeuristic(
-        const std::shared_ptr<PatternCollectionGenerator>& patterns,
-        utils::FSeconds max_time_dominance_pruning,
+        const std::string& description,
+        utils::Verbosity verbosity,
         SharedAbstractTask original_task,
         TaskTransformationResult transformation_result,
         bool cache_estimates,
-        const std::string& description,
-        utils::Verbosity verbosity);
+        const std::shared_ptr<PatternCollectionGenerator>& patterns,
+        utils::FSeconds max_time_dominance_pruning);
 
     CanonicalPDBsHeuristic(
-        const std::shared_ptr<PatternCollectionGenerator>& patterns,
-        utils::FSeconds max_time_dominance_pruning,
+        const std::string& description,
+        utils::Verbosity verbosity,
         SharedAbstractTask original_task,
         const std::shared_ptr<TaskTransformation>& transformation,
         bool cache_estimates,
-        const std::string& description,
-        utils::Verbosity verbosity);
+        const std::shared_ptr<PatternCollectionGenerator>& patterns,
+        utils::FSeconds max_time_dominance_pruning);
 };
 
 } // namespace pdbs

@@ -45,14 +45,14 @@ class DiversePotentialMaxHeuristicFactory
 
 public:
     DiversePotentialMaxHeuristicFactory(
-        shared_ptr<TaskTransformation> transformation,
-        bool cache_estimates,
-        string description,
-        utils::Verbosity verbosity,
         int num_samples,
         int max_num_heuristics,
         double max_potential,
         lp::LPSolverType lp_solver,
+        shared_ptr<TaskTransformation> transformation,
+        bool cache_estimates,
+        string description,
+        utils::Verbosity verbosity,
         std::shared_ptr<RandomNumberGenerator> rng)
         : transformation(std::move(transformation))
         , cache_estimates(cache_estimates)
@@ -86,49 +86,46 @@ public:
         auto functions = dph.find_functions();
 
         return std::make_unique<PotentialMaxHeuristic>(
-            std::move(functions),
+            description,
+            verbosity,
             task,
             std::move(transformation_result),
             cache_estimates,
-            description,
-            verbosity);
+            std::move(functions));
     }
 };
 
 class DiversePotentialMaxHeuristicFeature
-    : public SharedTypedFeature<TaskDependentFactory<Evaluator>> {
+    : public SharedFunctionFeature<
+          TaskDependentFactory<Evaluator>,
+          make_shared_from_arg_tuples<
+              DiversePotentialMaxHeuristicFactory,
+              int,
+              int,
+              double,
+              lp::LPSolverType,
+              shared_ptr<TaskTransformation>,
+              bool,
+              string,
+              Verbosity,
+              RNGArgs>> {
 public:
     DiversePotentialMaxHeuristicFeature()
-        : TypedFeature("diverse_potentials")
+        : FunctionFeature(
+              "diverse_potentials",
+              Argument("num_samples", "Number of states to sample", "1000"),
+              Argument(
+                  "max_num_heuristics",
+                  "maximum number of potential heuristics",
+                  "infinity"),
+              get_admissible_potentials_arguments("diverse_potentials"),
+              get_rng_arguments())
     {
         document_subcategory("heuristics_potentials");
         document_title("Diverse potential heuristics");
         document_synopsis(get_admissible_potentials_reference());
 
-        add_option<int>("num_samples", "Number of states to sample", "1000");
-        add_option<int>(
-            "max_num_heuristics",
-            "maximum number of potential heuristics",
-            "infinity");
-        add_admissible_potentials_options_to_feature(
-            *this,
-            "diverse_potentials");
-        add_rng_options_to_feature(*this);
-    }
-
-    shared_ptr<TaskDependentFactory<Evaluator>>
-    create_component(const Options& opts, const Context& context) const override
-    {
-        return make_shared_from_arg_tuples<DiversePotentialMaxHeuristicFactory>(
-            opts.get<shared_ptr<TaskTransformation>>(context, "transform"),
-            opts.get<bool>(context, "cache_estimates"),
-            opts.get<string>(context, "description"),
-            opts.get<Verbosity>(context, "verbosity"),
-            opts.get<int>(context, "num_samples"),
-            opts.get<int>(context, "max_num_heuristics"),
-            opts.get<double>(context, "max_potential"),
-            opts.get<lp::LPSolverType>(context, "lpsolver"),
-            get_rng_arguments_from_options(context, opts));
+        document_admissible_potentials_notes(*this);
     }
 };
 } // namespace

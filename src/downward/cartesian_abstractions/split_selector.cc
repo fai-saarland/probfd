@@ -25,13 +25,13 @@ SplitSelector::SplitSelector(SharedAbstractTask task, PickSplit pick)
     if (pick == PickSplit::MIN_HADD || pick == PickSplit::MAX_HADD) {
         additive_heuristic =
             std::make_unique<additive_heuristic::AdditiveHeuristic>(
+                "h^add within CEGAR abstractions",
+                utils::Verbosity::SILENT,
                 this->task,
                 this->task,
                 std::make_shared<IdentityStateMapping>(),
                 std::make_shared<IdentityOperatorMapping>(),
-                false,
-                "h^add within CEGAR abstractions",
-                utils::Verbosity::SILENT);
+                false);
         additive_heuristic->compute_heuristic_for_cegar(
             get_init(this->task).get_initial_state());
     }

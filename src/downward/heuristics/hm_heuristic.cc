@@ -14,18 +14,18 @@ using namespace std;
 
 namespace downward::hm_heuristic {
 HMHeuristic::HMHeuristic(
-    int m,
+    const string& description,
+    utils::Verbosity verbosity,
     SharedAbstractTask original_task,
     TaskTransformationResult transformation_result,
     bool cache_estimates,
-    const string& description,
-    utils::Verbosity verbosity)
+    int m)
     : Heuristic(
+          description,
+          verbosity,
           std::move(original_task),
           std::move(transformation_result),
-          cache_estimates,
-          description,
-          verbosity)
+          cache_estimates)
     , m(m)
     , has_cond_effects(
           task_properties::has_conditional_effects(
@@ -44,19 +44,19 @@ HMHeuristic::HMHeuristic(
 }
 
 HMHeuristic::HMHeuristic(
-    int m,
+    const std::string& description,
+    utils::Verbosity verbosity,
     SharedAbstractTask original_task,
     const std::shared_ptr<TaskTransformation>& transformation,
     bool cache_estimates,
-    const std::string& description,
-    utils::Verbosity verbosity)
+    int m)
     : HMHeuristic(
-          m,
+          description,
+          verbosity,
           original_task,
           transformation->transform(original_task),
           cache_estimates,
-          description,
-          verbosity)
+          m)
 {
 }
 

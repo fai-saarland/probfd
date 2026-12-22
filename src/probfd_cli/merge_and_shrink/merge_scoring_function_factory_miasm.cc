@@ -23,11 +23,47 @@ using namespace language;
 using namespace language::plugins;
 
 namespace {
+constexpr auto create_merge_scoring_function_miasm =
+    [](shared_ptr<ShrinkStrategy> shrink_strategy,
+       TransitionSystemSizeLimitArgs transition_system_size_limit_args,
+       bool use_caching) {
+        return make_shared_from_arg_tuples<MergeScoringFunctionFactoryMIASM>(
+            std::move(shrink_strategy),
+            std::move(transition_system_size_limit_args),
+            use_caching,
+            utils::get_log_for_verbosity(utils::Verbosity::NORMAL));
+    };
+
 class MergeScoringFunctionMIASMFeature
-    : public SharedTypedFeature<MergeScoringFunctionFactory> {
+    : public SharedFunctionFeature<
+          MergeScoringFunctionFactory,
+          create_merge_scoring_function_miasm> {
 public:
     MergeScoringFunctionMIASMFeature()
-        : TypedFeature("psf_miasm")
+        : FunctionFeature(
+              "psf_miasm",
+              Argument(
+                  "shrink_strategy",
+                  "We recommend setting this to match the shrink strategy "
+                  "configuration "
+                  "given to {{{merge_and_shrink}}}, see note below."),
+              get_transition_system_size_limit_arguments(),
+              Argument(
+                  "use_caching",
+                  "Cache scores for merge candidates. IMPORTANT! This only "
+                  "works "
+                  "under the assumption that the merge-and-shrink algorithm "
+                  "only "
+                  "uses exact label reduction and does not (non-exactly) "
+                  "shrink "
+                  "factors other than those being merged in the current "
+                  "iteration. "
+                  "In this setting, the MIASM score of a merge candidate is "
+                  "constant "
+                  "over merge-and-shrink iterations. If caching is enabled, "
+                  "only the "
+                  "scores for the new merge candidates need to be computed.",
+                  "true"))
     {
         document_title("MIASM");
         document_synopsis(
@@ -63,12 +99,6 @@ public:
         // TODO: use shrink strategy and limit options from
         // MergeAndShrinkHeuristic instead of having the identical options here
         // again.
-        add_option<shared_ptr<ShrinkStrategy>>(
-            "shrink_strategy",
-            "We recommend setting this to match the shrink strategy "
-            "configuration "
-            "given to {{{merge_and_shrink}}}, see note below.");
-        add_transition_system_size_limit_options_to_feature(*this);
 
         document_note(
             "Note",
@@ -99,42 +129,6 @@ public:
             "to "
             "use full pruning, i.e. {{{prune_unreachable_states=true}}} and {{{"
             "prune_irrelevant_states=true}}} (the default).");
-
-        add_option<bool>(
-            "use_caching",
-            "Cache scores for merge candidates. IMPORTANT! This only works "
-            "under the assumption that the merge-and-shrink algorithm only "
-            "uses exact label reduction and does not (non-exactly) shrink "
-            "factors other than those being merged in the current iteration. "
-            "In this setting, the MIASM score of a merge candidate is constant "
-            "over merge-and-shrink iterations. If caching is enabled, only the "
-            "scores for the new merge candidates need to be computed.",
-            "true");
-    }
-
-    shared_ptr<MergeScoringFunctionFactory>
-    create_component(const Options& options, const Context& context)
-        const override
-    {
-        auto size_args =
-            get_transition_system_size_limit_arguments_from_options(
-                context,
-                options);
-
-        int& max_states = std::get<0>(size_args);
-        int& max_states_before_merge = std::get<1>(size_args);
-        int& threshold = std::get<2>(size_args);
-
-        handle_shrink_limit_options_defaults(
-            max_states,
-            max_states_before_merge,
-            threshold,
-            context);
-
-        return make_shared_from_arg_tuples<MergeScoringFunctionFactoryMIASM>(
-            options.get<bool>(context, "use_caching"),
-            options.get<shared_ptr<ShrinkStrategy>>(context, "shrink_strategy"),
-            size_args);
     }
 };
 } // namespace

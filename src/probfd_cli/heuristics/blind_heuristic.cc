@@ -16,21 +16,16 @@ using namespace language::plugins;
 
 namespace {
 class BlindHeuristicFactoryFeature
-    : public SharedTypedFeature<TaskHeuristicFactory> {
+    : public SharedFunctionFeature<
+          TaskHeuristicFactory,
+          make_shared_from_arg_tuples<BlindHeuristicFactory>> {
 public:
     BlindHeuristicFactoryFeature()
-        : TypedFeature("blind_heuristic")
+        : FunctionFeature("blind_heuristic")
     {
         document_title("Blind Heuristic");
         document_synopsis(
             "This heuristic always returns an estimate of 0 for every state.");
-    }
-
-    [[nodiscard]]
-    std::shared_ptr<TaskHeuristicFactory>
-    create_component(const Options&, const Context&) const override
-    {
-        return std::make_shared<BlindHeuristicFactory>();
     }
 };
 } // namespace

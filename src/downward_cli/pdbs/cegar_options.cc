@@ -8,7 +8,7 @@ using namespace language;
 
 namespace downward::cli::pdbs {
 
-void add_cegar_implementation_notes_to_feature(plugins::Feature& feature)
+void document_cegar_implementation_notes(plugins::Feature& feature)
 {
     feature.document_note(
         "Short description of the CEGAR algorithm",
@@ -84,21 +84,17 @@ void add_cegar_implementation_notes_to_feature(plugins::Feature& feature)
         true);
 }
 
-void add_cegar_wildcard_option_to_feature(plugins::Feature& feature)
+plugins::ArgumentGroup<std::tuple_size_v<CEGARWildcardArgs>>
+get_cegar_wildcard_argument()
 {
-    feature.add_option<bool>(
-        "use_wildcard_plans",
-        "if true, compute wildcard plans which are sequences of sets of "
-        "operators that induce the same transition; otherwise compute regular "
-        "plans which are sequences of single operators",
-        "true");
-}
-
-tuple<bool> get_cegar_wildcard_arguments_from_options(
-    const Context& context,
-    const plugins::Options& opts)
-{
-    return make_tuple(opts.get<bool>(context, "use_wildcard_plans"));
+    return plugins::join_arguments(
+        plugins::Argument(
+            "use_wildcard_plans",
+            "if true, compute wildcard plans which are sequences of sets of "
+            "operators that induce the same transition; otherwise compute "
+            "regular "
+            "plans which are sequences of single operators",
+            "true"));
 }
 
 } // namespace downward::cli::pdbs

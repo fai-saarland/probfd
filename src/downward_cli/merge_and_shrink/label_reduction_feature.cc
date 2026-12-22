@@ -20,14 +20,50 @@ using namespace downward::merge_and_shrink;
 using namespace language;
 using namespace language::plugins;
 
-using downward::cli::utils::add_rng_options_to_feature;
-using downward::cli::utils::get_rng_arguments_from_options;
+using downward::cli::utils::get_rng_arguments;
+using downward::cli::utils::RNGArgs;
 
 namespace {
-class LabelReductionFeature : public SharedTypedFeature<LabelReduction> {
+class LabelReductionFeature
+    : public SharedFunctionFeature<
+          LabelReduction,
+          make_shared_from_arg_tuples<
+              LabelReduction,
+              bool,
+              bool,
+              LabelReductionMethod,
+              LabelReductionSystemOrder,
+              RNGArgs>> {
 public:
     LabelReductionFeature()
-        : TypedFeature("exact")
+        : FunctionFeature(
+              "exact",
+              Argument(
+                  "before_shrinking",
+                  "apply label reduction before shrinking"),
+              Argument(
+                  "before_merging",
+                  "apply label reduction before merging"),
+              Argument(
+                  "method",
+                  "Label reduction method. See the AAAI14 paper by "
+                  "Sievers et al. for explanation of the default label "
+                  "reduction method and the 'combinable relation' ."
+                  "Also note that you must set at least one of the "
+                  "options reduce_labels_before_shrinking or "
+                  "reduce_labels_before_merging in order to use "
+                  "the chosen label reduction configuration.",
+                  "all_transition_systems_with_fixpoint"),
+              Argument(
+                  "system_order",
+                  "Order of transition systems for the label reduction "
+                  "methods that iterate over the set of all transition "
+                  "systems. Only useful for the choices "
+                  "all_transition_systems and "
+                  "all_transition_systems_with_fixpoint for the option "
+                  "label_reduction_method.",
+                  "random"),
+              get_rng_arguments())
     {
         document_title("Exact generalized label reduction");
         document_synopsis(
@@ -43,53 +79,7 @@ public:
                 "AAAI Press",
                 "2014"));
 
-        add_option<bool>(
-            "before_shrinking",
-            "apply label reduction before shrinking");
-        add_option<bool>(
-            "before_merging",
-            "apply label reduction before merging");
-
-        add_option<LabelReductionMethod>(
-            "method",
-            "Label reduction method. See the AAAI14 paper by "
-            "Sievers et al. for explanation of the default label "
-            "reduction method and the 'combinable relation' ."
-            "Also note that you must set at least one of the "
-            "options reduce_labels_before_shrinking or "
-            "reduce_labels_before_merging in order to use "
-            "the chosen label reduction configuration.",
-            "all_transition_systems_with_fixpoint");
-
-        add_option<LabelReductionSystemOrder>(
-            "system_order",
-            "Order of transition systems for the label reduction "
-            "methods that iterate over the set of all transition "
-            "systems. Only useful for the choices "
-            "all_transition_systems and "
-            "all_transition_systems_with_fixpoint for the option "
-            "label_reduction_method.",
-            "random");
         // Add random_seed option.
-        add_rng_options_to_feature(*this);
-    }
-
-    shared_ptr<LabelReduction>
-    create_component(const Options& opts, const Context& context) const override
-    {
-        bool lr_before_shrinking = opts.get<bool>(context, "before_shrinking");
-        bool lr_before_merging = opts.get<bool>(context, "before_merging");
-        if (!lr_before_shrinking && !lr_before_merging) {
-            context.error(
-                "Please turn on at least one of the options "
-                "before_shrinking or before_merging!");
-        }
-        return make_shared_from_arg_tuples<LabelReduction>(
-            opts.get<bool>(context, "before_shrinking"),
-            opts.get<bool>(context, "before_merging"),
-            opts.get<LabelReductionMethod>(context, "method"),
-            opts.get<LabelReductionSystemOrder>(context, "system_order"),
-            get_rng_arguments_from_options(context, opts));
     }
 };
 } // namespace

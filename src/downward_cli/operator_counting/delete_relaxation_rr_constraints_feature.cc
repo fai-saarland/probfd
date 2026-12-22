@@ -18,10 +18,44 @@ using namespace language::plugins;
 
 namespace {
 class DeleteRelaxationRRConstraintsFeature
-    : public SharedTypedFeature<ConstraintGenerator> {
+    : public SharedFunctionFeature<
+          ConstraintGenerator,
+          make_shared_from_arg_tuples<
+              DeleteRelaxationRRConstraints,
+              AcyclicityType,
+              bool>> {
 public:
     DeleteRelaxationRRConstraintsFeature()
-        : TypedFeature("delete_relaxation_rr_constraints")
+        : FunctionFeature(
+              "delete_relaxation_rr_constraints",
+              Argument(
+                  "acyclicity_type",
+                  "The most relaxed version of this constraint only enforces "
+                  "that "
+                  "achievers of facts are picked in such a way that all goal "
+                  "facts "
+                  "have an achiever, and the preconditions all achievers are "
+                  "either "
+                  "true in the current state or have achievers themselves. In "
+                  "this "
+                  "version, cycles in the achiever relation can occur. Such "
+                  "cycles "
+                  "can be excluded with additional auxilliary varibles and "
+                  "constraints.",
+                  "vertex_elimination"),
+              Argument(
+                  "use_integer_vars",
+                  "restrict auxiliary variables to integer values. These "
+                  "variables "
+                  "encode whether facts are reached, which operator first "
+                  "achieves "
+                  "which fact, and (depending on the acyclicity_type) in which "
+                  "order "
+                  "the operators are used. Restricting them to integers "
+                  "generally "
+                  "improves the heuristic value at the cost of increased "
+                  "runtime.",
+                  "false"))
     {
         document_title(
             "Delete relaxation constraints from Rankooh and Rintanen");
@@ -45,25 +79,6 @@ public:
                 "71-79",
                 "2022"));
 
-        add_option<AcyclicityType>(
-            "acyclicity_type",
-            "The most relaxed version of this constraint only enforces that "
-            "achievers of facts are picked in such a way that all goal facts "
-            "have an achiever, and the preconditions all achievers are either "
-            "true in the current state or have achievers themselves. In this "
-            "version, cycles in the achiever relation can occur. Such cycles "
-            "can be excluded with additional auxilliary varibles and "
-            "constraints.",
-            "vertex_elimination");
-        add_option<bool>(
-            "use_integer_vars",
-            "restrict auxiliary variables to integer values. These variables "
-            "encode whether facts are reached, which operator first achieves "
-            "which fact, and (depending on the acyclicity_type) in which order "
-            "the operators are used. Restricting them to integers generally "
-            "improves the heuristic value at the cost of increased runtime.",
-            "false");
-
         document_note(
             "Example",
             "To compute the optimal delete-relaxation heuristic h^+^, use"
@@ -80,14 +95,6 @@ public:
             "recommend using this formulation as it can generally be solved "
             "more efficiently, in particular in case of the h^+^ "
             "configuration, and some relaxations offer tighter bounds.\n");
-    }
-
-    std::shared_ptr<ConstraintGenerator>
-    create_component(const Options& opts, const Context& context) const override
-    {
-        return std::make_shared<DeleteRelaxationRRConstraints>(
-            opts.get<AcyclicityType>(context, "acyclicity_type"),
-            opts.get<bool>(context, "use_integer_vars"));
     }
 };
 } // namespace

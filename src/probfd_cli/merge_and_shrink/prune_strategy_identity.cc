@@ -12,19 +12,16 @@ using namespace language;
 using namespace language::plugins;
 
 namespace {
-class PruneStrategyIdentityFeature : public SharedTypedFeature<PruneStrategy> {
+class PruneStrategyIdentityFeature
+    : public SharedFunctionFeature<
+          PruneStrategy,
+          make_shared_from_arg_tuples<PruneStrategyIdentity>> {
 public:
     PruneStrategyIdentityFeature()
-        : TypedFeature("prune_identity")
+        : FunctionFeature("prune_identity")
     {
         document_title("Identity prune strategy");
         document_synopsis("This prune strategy leaves the TS unchanged.");
-    }
-
-    std::shared_ptr<PruneStrategy>
-    create_component(const Options&, const Context&) const override
-    {
-        return std::make_shared<PruneStrategyIdentity>();
     }
 };
 } // namespace

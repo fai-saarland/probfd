@@ -173,8 +173,8 @@ TaskTransformations GoalDecomposition::get_subtasks(
 LandmarkDecomposition::LandmarkDecomposition(
     std::shared_ptr<TaskDependentFactory<MutexInformation>> mutex_factory,
     FactOrder order,
-    bool combine_facts,
-    std::shared_ptr<utils::RandomNumberGenerator> rng)
+    std::shared_ptr<utils::RandomNumberGenerator> rng,
+    bool combine_facts)
     : mutex_factory(std::move(mutex_factory))
     , fact_order_(order)
     , combine_facts_(combine_facts)

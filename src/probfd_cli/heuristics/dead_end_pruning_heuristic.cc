@@ -15,10 +15,14 @@ using namespace language::plugins;
 
 namespace {
 class DeadEndPruningHeuristicFactoryFeature
-    : public SharedTypedFeature<TaskHeuristicFactory> {
+    : public SharedFunctionFeature<
+          TaskHeuristicFactory,
+          make_shared_from_arg_tuples<
+              DeadEndPruningHeuristicFactory,
+              std::shared_ptr<downward::TaskDependentFactory<Evaluator>>>> {
 public:
     DeadEndPruningHeuristicFactoryFeature()
-        : TypedFeature("prune_dead_ends")
+        : FunctionFeature("prune_dead_ends", Argument("evaluator"))
     {
         document_title("Dead-End Pruning Heuristic");
         document_synopsis(
@@ -27,21 +31,6 @@ public:
             "The estimate for a state s returned by this heuristic is infinity "
             "if h(s) is infinity in the all-outcomes determinization. "
             "Otherwise, the heuristic value is 0.");
-
-        add_option<std::shared_ptr<downward::TaskDependentFactory<Evaluator>>>(
-            "evaluator");
-    }
-
-protected:
-    std::shared_ptr<TaskHeuristicFactory>
-    create_component(const Options& options, const Context& context)
-        const override
-    {
-        return std::make_shared<DeadEndPruningHeuristicFactory>(
-            options.get<
-                std::shared_ptr<downward::TaskDependentFactory<Evaluator>>>(
-                context,
-                "evaluator"));
     }
 };
 } // namespace

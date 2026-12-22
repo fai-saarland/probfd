@@ -21,52 +21,38 @@ namespace downward::cli::merge_and_shrink {
 
 namespace {
 class MergeUpdateStrategyUseFirstFeature
-    : public SharedTypedFeature<MergeUpdateStrategy> {
+    : public SharedFunctionFeature<
+          MergeUpdateStrategy,
+          create_merge_update_strategy_use_first> {
 public:
     MergeUpdateStrategyUseFirstFeature()
-        : TypedFeature("use_first")
+        : FunctionFeature("use_first")
     {
         document_title("First node survives");
-    }
-
-    std::shared_ptr<MergeUpdateStrategy>
-    create_component(const Options&, const Context&) const override
-    {
-        return create_merge_update_strategy_use_first();
     }
 };
 
 class MergeUpdateStrategyUseSecondFeature
-    : public SharedTypedFeature<MergeUpdateStrategy> {
+    : public SharedFunctionFeature<
+          MergeUpdateStrategy,
+          create_merge_update_strategy_use_second> {
 public:
     MergeUpdateStrategyUseSecondFeature()
-        : TypedFeature("use_second")
+        : FunctionFeature("use_second")
     {
         document_title("Second node survives");
-    }
-
-    std::shared_ptr<MergeUpdateStrategy>
-    create_component(const Options&, const Context&) const override
-    {
-        return create_merge_update_strategy_use_second();
     }
 };
 
 class MergeUpdateStrategyUseRandomFeature
-    : public SharedTypedFeature<MergeUpdateStrategy> {
+    : public SharedFunctionFeature<
+          MergeUpdateStrategy,
+          create_merge_update_strategy_use_random> {
 public:
     MergeUpdateStrategyUseRandomFeature()
-        : TypedFeature("use_random")
+        : FunctionFeature("use_random", utils::get_rng_arguments())
     {
         document_title("Random node survives");
-        utils::add_rng_options_to_feature(*this);
-    }
-
-    std::shared_ptr<MergeUpdateStrategy>
-    create_component(const Options& opts, const Context& context) const override
-    {
-        return create_merge_update_strategy_use_random(
-            get<0>(utils::get_rng_arguments_from_options(context, opts)));
     }
 };
 } // namespace

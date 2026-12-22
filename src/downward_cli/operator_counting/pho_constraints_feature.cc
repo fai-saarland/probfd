@@ -16,10 +16,20 @@ using namespace language;
 using namespace language::plugins;
 
 namespace {
-class PhOConstraintsFeature : public SharedTypedFeature<ConstraintGenerator> {
+class PhOConstraintsFeature
+    : public SharedFunctionFeature<
+          ConstraintGenerator,
+          make_shared_from_arg_tuples<
+              PhOConstraints,
+              shared_ptr<PatternCollectionGenerator>>> {
 public:
     PhOConstraintsFeature()
-        : TypedFeature("downward_pho_constraints")
+        : FunctionFeature(
+              "downward_pho_constraints",
+              Argument(
+                  "patterns",
+                  "pattern generation method",
+                  "systematic(2)"))
     {
         document_title("Posthoc optimization constraints");
         document_synopsis(
@@ -36,20 +46,6 @@ public:
                 "2357-2364",
                 "AAAI Press",
                 "2013"));
-
-        add_option<shared_ptr<PatternCollectionGenerator>>(
-            "patterns",
-            "pattern generation method",
-            "systematic(2)");
-    }
-
-    shared_ptr<ConstraintGenerator>
-    create_component(const Options& opts, const Context& context) const override
-    {
-        return make_shared_from_arg_tuples<PhOConstraints>(
-            opts.get<shared_ptr<PatternCollectionGenerator>>(
-                context,
-                "patterns"));
     }
 };
 } // namespace

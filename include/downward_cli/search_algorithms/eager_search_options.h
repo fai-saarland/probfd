@@ -1,6 +1,8 @@
 #ifndef DOWNWARD_PLUGINS_SEARCH_ALGORITHMS_EAGER_SEARCH_H
 #define DOWNWARD_PLUGINS_SEARCH_ALGORITHMS_EAGER_SEARCH_H
 
+#include "language/plugins/argument.h"
+
 #include "downward/utils/timer.h"
 
 #include <memory>
@@ -18,31 +20,18 @@ namespace downward::utils {
 enum class Verbosity;
 }
 
-namespace language {
-class Context;
-}
-
-namespace language::plugins {
-class Feature;
-class Options;
-} // namespace language::plugins
-
 namespace downward::cli::eager_search {
 
-extern void add_eager_search_options_to_feature(
-    language::plugins::Feature& feature,
-    const std::string& description);
-
-extern std::tuple<
+using EagerSearchArgs = std::tuple<
     std::shared_ptr<PruningMethod>,
     OperatorCost,
     int,
     downward::utils::FSeconds,
     std::string,
-    utils::Verbosity>
-get_eager_search_arguments_from_options(
-    const language::Context& context,
-    const language::plugins::Options& opts);
+    utils::Verbosity>;
+
+extern language::plugins::ArgumentGroup<std::tuple_size_v<EagerSearchArgs>>
+get_eager_search_arguments(const std::string& description);
 
 } // namespace downward::cli::eager_search
 

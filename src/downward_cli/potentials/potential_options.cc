@@ -27,9 +27,27 @@ string get_admissible_potentials_reference()
                "2015");
 }
 
-void add_admissible_potentials_options_to_feature(
-    plugins::Feature& feature,
-    const string& description)
+plugins::ArgumentGroup<std::tuple_size_v<AdmissiblePotentialArgs>>
+get_admissible_potentials_arguments(const string& description)
+{
+    return plugins::join_arguments(
+        plugins::Argument(
+            "max_potential",
+            "Bound potentials by this number. Using the bound {{{infinity}}} "
+            "disables the bounds. In some domains this makes the computation "
+            "of "
+            "weights unbounded in which case no weights can be extracted. "
+            "Using "
+            "very high weights can cause numerical instability in the LP "
+            "solver, "
+            "while using very low weights limits the choice of potential "
+            "heuristics. For details, see the ICAPS paper cited above.",
+            "1e8"),
+        downward::cli::lp::get_lp_solver_argument(),
+        get_heuristic_arguments(description));
+}
+
+void document_admissible_potentials_notes(plugins::Feature& feature)
 {
     feature.document_language_support("action costs", "supported");
     feature.document_language_support("conditional effects", "not supported");
@@ -38,34 +56,7 @@ void add_admissible_potentials_options_to_feature(
     feature.document_property("consistent", "yes");
     feature.document_property("safe", "yes");
     feature.document_property("preferred operators", "no");
-    feature.add_option<double>(
-        "max_potential",
-        "Bound potentials by this number. Using the bound {{{infinity}}} "
-        "disables the bounds. In some domains this makes the computation of "
-        "weights unbounded in which case no weights can be extracted. Using "
-        "very high weights can cause numerical instability in the LP solver, "
-        "while using very low weights limits the choice of potential "
-        "heuristics. For details, see the ICAPS paper cited above.",
-        "1e8");
-    downward::cli::lp::add_lp_solver_option_to_feature(feature);
-    add_heuristic_options_to_feature(feature, description);
-}
-
-tuple<
-    double,
-    downward::lp::LPSolverType,
-    shared_ptr<TaskTransformation>,
-    bool,
-    string,
-    utils::Verbosity>
-get_admissible_potential_arguments_from_options(
-    const Context& context,
-    const plugins::Options& opts)
-{
-    return tuple_cat(
-        make_tuple(opts.get<double>(context, "max_potential")),
-        lp::get_lp_solver_arguments_from_options(context, opts),
-        get_heuristic_arguments_from_options(context, opts));
+    downward::cli::lp::document_lp_solver_notes(feature);
 }
 
 } // namespace downward::cli::potentials

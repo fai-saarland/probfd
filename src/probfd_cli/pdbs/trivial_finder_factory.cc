@@ -15,17 +15,13 @@ using namespace language::plugins;
 
 namespace {
 class TrivialFinderFactoryFeature
-    : public SharedTypedFeature<SubCollectionFinderFactory> {
+    : public SharedFunctionFeature<
+          SubCollectionFinderFactory,
+          make_shared_from_arg_tuples<TrivialFinderFactory>> {
 public:
     TrivialFinderFactoryFeature()
-        : TypedFeature("finder_trivial_factory")
+        : FunctionFeature("finder_trivial_factory")
     {
-    }
-
-    std::shared_ptr<SubCollectionFinderFactory>
-    create_component(const Options&, const Context&) const override
-    {
-        return std::make_shared<TrivialFinderFactory>();
     }
 };
 } // namespace

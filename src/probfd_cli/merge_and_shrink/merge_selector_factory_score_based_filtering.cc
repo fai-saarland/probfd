@@ -16,10 +16,19 @@ using namespace language::plugins;
 
 namespace {
 class MergeSelectorScoreBasedFilteringFeature
-    : public SharedTypedFeature<MergeSelectorFactory> {
+    : public SharedFunctionFeature<
+          MergeSelectorFactory,
+          make_shared_from_arg_tuples<
+              MergeSelectorFactoryScoreBasedFiltering,
+              std::vector<std::shared_ptr<MergeScoringFunctionFactory>>>> {
 public:
     MergeSelectorScoreBasedFilteringFeature()
-        : TypedFeature("pscore_based_filtering")
+        : FunctionFeature(
+              "pscore_based_filtering",
+              Argument(
+                  "scoring_functions",
+                  "The list of scoring functions used to compute scores for "
+                  "candidates."))
     {
         document_title("Score based filtering merge selector");
         document_synopsis(
@@ -28,21 +37,6 @@ public:
             "iteratively to compute scores for merge candidates, "
             "keeping the best "
             "ones (with minimal scores) until only one is left.");
-
-        add_list_option<shared_ptr<MergeScoringFunctionFactory>>(
-            "scoring_functions",
-            "The list of scoring functions used to compute scores for "
-            "candidates.");
-    }
-
-    shared_ptr<MergeSelectorFactory>
-    create_component(const Options& options, const Context& context)
-        const override
-    {
-        return std::make_shared<MergeSelectorFactoryScoreBasedFiltering>(
-            options.get_list<std::shared_ptr<MergeScoringFunctionFactory>>(
-                context,
-                "scoring_functions"));
     }
 };
 } // namespace

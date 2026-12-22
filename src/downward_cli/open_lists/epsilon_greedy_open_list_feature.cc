@@ -20,21 +20,35 @@ using namespace downward::epsilon_greedy_open_list;
 using namespace language;
 using namespace language::plugins;
 
-using downward::cli::add_open_list_options_to_feature;
-using downward::cli::get_open_list_arguments_from_options;
+using downward::cli::get_open_list_arguments;
+using downward::cli::OpenListArgs;
 
-using downward::cli::utils::add_rng_options_to_feature;
-using downward::cli::utils::get_rng_arguments_from_options;
+using downward::cli::utils::get_rng_arguments;
+using downward::cli::utils::RNGArgs;
 
 namespace {
 template <typename T>
 class EpsilonGreedyOpenListFeature
-    : public SharedTypedFeature<
-          downward::TaskDependentFactory<downward::OpenList<T>>> {
+    : public SharedFunctionFeature<
+          downward::TaskDependentFactory<downward::OpenList<T>>,
+          make_shared_from_arg_tuples<
+              EpsilonGreedyOpenListFactory<T>,
+              shared_ptr<downward::TaskDependentFactory<downward::Evaluator>>,
+              double,
+              RNGArgs,
+              OpenListArgs>> {
 public:
     EpsilonGreedyOpenListFeature()
         requires(std::same_as<T, downward::StateOpenListEntry>)
-        : EpsilonGreedyOpenListFeature::TypedFeature("state_epsilon_greedy")
+        : EpsilonGreedyOpenListFeature::FunctionFeature(
+              "state_epsilon_greedy",
+              Argument("eval", "evaluator"),
+              Argument(
+                  "epsilon",
+                  "probability for choosing the next entry randomly",
+                  "0.2"),
+              get_rng_arguments(),
+              get_open_list_arguments())
     {
         this->document_title("Epsilon-greedy state open list");
         this->document_synopsis(
@@ -55,22 +69,19 @@ public:
                 "375-379",
                 "AAAI Press",
                 "2014"));
-
-        this->template add_option<
-            shared_ptr<downward::TaskDependentFactory<downward::Evaluator>>>(
-            "eval",
-            "evaluator");
-        this->template add_option<double>(
-            "epsilon",
-            "probability for choosing the next entry randomly",
-            "0.2");
-        add_rng_options_to_feature(*this);
-        add_open_list_options_to_feature(*this);
     }
 
     EpsilonGreedyOpenListFeature()
         requires(std::same_as<T, downward::EdgeOpenListEntry>)
-        : EpsilonGreedyOpenListFeature::TypedFeature("edge_epsilon_greedy")
+        : EpsilonGreedyOpenListFeature::FunctionFeature(
+              "edge_epsilon_greedy",
+              Argument("eval", "evaluator"),
+              Argument(
+                  "epsilon",
+                  "probability for choosing the next entry randomly",
+                  "0.2"),
+              get_rng_arguments(),
+              get_open_list_arguments())
     {
         this->document_title("Epsilon-greedy edge open list");
         this->document_synopsis(
@@ -91,30 +102,6 @@ public:
                 "375-379",
                 "AAAI Press",
                 "2014"));
-
-        this->template add_option<
-            shared_ptr<downward::TaskDependentFactory<downward::Evaluator>>>(
-            "eval",
-            "evaluator");
-        this->template add_option<double>(
-            "epsilon",
-            "probability for choosing the next entry randomly",
-            "0.2");
-        add_rng_options_to_feature(*this);
-        add_open_list_options_to_feature(*this);
-    }
-
-    shared_ptr<downward::TaskDependentFactory<downward::OpenList<T>>>
-    create_component(const Options& opts, const Context& context) const override
-    {
-        return make_shared_from_arg_tuples<EpsilonGreedyOpenListFactory<T>>(
-            opts.get<shared_ptr<
-                downward::TaskDependentFactory<downward::Evaluator>>>(
-                context,
-                "eval"),
-            opts.get<double>(context, "epsilon"),
-            get_rng_arguments_from_options(context, opts),
-            get_open_list_arguments_from_options(context, opts));
     }
 };
 } // namespace

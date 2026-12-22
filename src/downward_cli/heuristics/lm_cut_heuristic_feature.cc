@@ -20,8 +20,8 @@ using namespace downward::utils;
 using namespace language;
 using namespace language::plugins;
 
-using downward::cli::add_heuristic_options_to_feature;
-using downward::cli::get_heuristic_arguments_from_options;
+using downward::cli::get_heuristic_arguments;
+using downward::cli::HeuristicArgs;
 
 namespace {
 class LMCutHeuristicFactory : public TaskDependentFactory<Evaluator> {
@@ -47,23 +47,23 @@ public:
     {
         auto transformation_result = transformation->transform(task);
         return std::make_unique<LandmarkCutHeuristic>(
+            description,
+            verbosity,
             task,
             std::move(transformation_result),
-            cache_estimates,
-            description,
-            verbosity);
+            cache_estimates);
     }
 };
 
 class LandmarkCutHeuristicFeature
-    : public SharedTypedFeature<TaskDependentFactory<Evaluator>> {
+    : public SharedFunctionFeature<
+          TaskDependentFactory<Evaluator>,
+          make_shared_from_arg_tuples<LMCutHeuristicFactory, HeuristicArgs>> {
 public:
     LandmarkCutHeuristicFeature()
-        : TypedFeature("lmcut")
+        : FunctionFeature("lmcut", get_heuristic_arguments("lmcut"))
     {
         document_title("Landmark-cut heuristic");
-
-        add_heuristic_options_to_feature(*this, "lmcut");
 
         document_language_support("action costs", "supported");
         document_language_support("conditional effects", "not supported");
@@ -73,13 +73,6 @@ public:
         document_property("consistent", "no");
         document_property("safe", "yes");
         document_property("preferred operators", "no");
-    }
-
-    shared_ptr<TaskDependentFactory<Evaluator>>
-    create_component(const Options& opts, const Context& context) const override
-    {
-        return make_shared_from_arg_tuples<LMCutHeuristicFactory>(
-            get_heuristic_arguments_from_options(context, opts));
     }
 };
 } // namespace

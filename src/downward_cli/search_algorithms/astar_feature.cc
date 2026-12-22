@@ -27,7 +27,7 @@ class AStarFactory : public TaskDependentFactory<SearchAlgorithm> {
     OperatorCost cost_type;
     int bound;
     utils::FSeconds max_time;
-    const std::string& description;
+    std::string description;
     utils::Verbosity verbosity;
 
 public:
@@ -38,7 +38,7 @@ public:
         OperatorCost cost_type,
         int bound,
         utils::FSeconds max_time,
-        const std::string& description,
+        std::string description,
         utils::Verbosity verbosity)
         : eval_factory(std::move(eval_factory))
         , lazy_evaluator_factory(std::move(lazy_evaluator_factory))
@@ -46,7 +46,7 @@ public:
         , cost_type(cost_type)
         , bound(bound)
         , max_time(max_time)
-        , description(description)
+        , description(std::move(description))
         , verbosity(verbosity)
     {
     }
@@ -66,41 +66,52 @@ public:
                                    : nullptr;
 
         return std::make_unique<EagerSearch>(
-            std::move(open_list),
-            true,
-            std::move(f_eval),
-            vector<shared_ptr<Evaluator>>{},
-            std::move(lazy_evaluator),
-            pruning,
             task,
             cost_type,
             bound,
             max_time,
             description,
-            verbosity);
+            verbosity,
+            std::move(open_list),
+            true,
+            std::move(f_eval),
+            vector<shared_ptr<Evaluator>>{},
+            std::move(lazy_evaluator),
+            pruning);
     }
 };
 
+constexpr auto create_a_star_search =
+    [](shared_ptr<TaskDependentFactory<Evaluator>> eval,
+       std::optional<shared_ptr<TaskDependentFactory<Evaluator>>>
+           lazy_evaluator,
+       EagerSearchArgs eager_search_args) {
+        return make_shared_from_arg_tuples<AStarFactory>(
+            std::move(eval),
+            lazy_evaluator.value_or(nullptr),
+            std::move(eager_search_args));
+    };
+
 class AStarSearchFeature
-    : public SharedTypedFeature<TaskDependentFactory<SearchAlgorithm>> {
+    : public SharedFunctionFeature<
+          TaskDependentFactory<SearchAlgorithm>,
+          create_a_star_search> {
 public:
     AStarSearchFeature()
-        : TypedFeature("astar")
+        : FunctionFeature(
+              "astar",
+              Argument("eval", "evaluator for h-value"),
+              Argument(
+                  "lazy_evaluator",
+                  "An evaluator that re-evaluates a state before it is "
+                  "expanded."),
+              get_eager_search_arguments("astar"))
     {
         document_title("A* search (eager)");
         document_synopsis(
             "A* is a special case of eager best first search that uses g+h "
             "as f-function. "
             "We break ties using the evaluator. Closed nodes are re-opened.");
-
-        add_option<shared_ptr<TaskDependentFactory<Evaluator>>>(
-            "eval",
-            "evaluator for h-value");
-        add_option<shared_ptr<TaskDependentFactory<Evaluator>>>(
-            "lazy_evaluator",
-            "An evaluator that re-evaluates a state before it is expanded.",
-            ArgumentInfo::NO_DEFAULT);
-        add_eager_search_options_to_feature(*this, "astar");
 
         document_note(
             "lazy_evaluator",
@@ -120,20 +131,6 @@ public:
             "               reopen_closed=true, f_eval=sum([g(), h]))\n"
             "```\n",
             true);
-    }
-
-    shared_ptr<TaskDependentFactory<SearchAlgorithm>>
-    create_component(const Options& opts, const Context& context) const override
-    {
-        return make_shared_from_arg_tuples<AStarFactory>(
-            opts.get<shared_ptr<TaskDependentFactory<Evaluator>>>(
-                context,
-                "eval"),
-            opts.get<shared_ptr<TaskDependentFactory<Evaluator>>>(
-                context,
-                "lazy_evaluator",
-                nullptr),
-            get_eager_search_arguments_from_options(context, opts));
     }
 };
 } // namespace

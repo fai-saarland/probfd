@@ -40,13 +40,13 @@ public:
     explicit SortFactsByIncreasingHaddValues(const SharedAbstractTask& task)
         : hadd(
               std::make_unique<additive_heuristic::AdditiveHeuristic>(
+                  "h^add within CEGAR abstractions",
+                  utils::Verbosity::SILENT,
                   task,
                   task,
                   std::make_shared<IdentityStateMapping>(),
                   std::make_shared<IdentityOperatorMapping>(),
-                  false,
-                  "h^add within CEGAR abstractions",
-                  utils::Verbosity::SILENT))
+                  false))
     {
         const State state = get_shared_init(task)->get_initial_state();
         hadd->compute_heuristic_for_cegar(state);

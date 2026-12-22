@@ -11,21 +11,15 @@ using namespace language::plugins;
 
 namespace downward::cli {
 
-void add_cost_type_options_to_feature(Feature& feature)
+ArgumentGroup<tuple_size_v<CostTypeArgs>> get_cost_type_arguments()
 {
-    feature.add_option<OperatorCost>(
+    return join_arguments(Argument(
         "cost_type",
         "Operator cost adjustment type. "
         "No matter what this setting is, axioms will always be considered "
-        "as actions of cost 0 by the heuristics that treat axioms as actions.",
-        "normal");
-}
-
-tuple<OperatorCost> get_cost_type_arguments_from_options(
-    const Context& context,
-    const Options& opts)
-{
-    return make_tuple(opts.get<OperatorCost>(context, "cost_type"));
+        "as actions of cost 0 by the heuristics that treat axioms as "
+        "actions.",
+        "normal"));
 }
 
 TypedEnumPlugin<OperatorCost> _enum_plugin(

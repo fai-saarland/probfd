@@ -8,6 +8,7 @@
 #include "downward/utils/collections.h"
 #include "downward/utils/rng.h"
 #include "downward/utils/rng_options.h"
+#include "downward/utils/validation.h"
 
 #include <memory>
 #include <set>
@@ -175,6 +176,7 @@ public:
         : evaluators(evaluators)
         , rng(std::move(rng))
     {
+        utils::validate_param_non_empty("evaluators", this->evaluators);
     }
 
     std::unique_ptr<OpenList<T>>

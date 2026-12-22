@@ -15,8 +15,8 @@ protected:
 
 public:
     MergeStrategyFactoryStateless(
-        const std::shared_ptr<MergeSelector>& merge_selector,
-        utils::Verbosity verbosity);
+        utils::Verbosity verbosity,
+        const std::shared_ptr<MergeSelector>& merge_selector);
 
     std::unique_ptr<MergeStrategy> compute_merge_strategy(
         const AbstractTaskTuple& task,

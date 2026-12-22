@@ -37,18 +37,18 @@ protected:
 
 public:
     HSPMaxHeuristic(
+        const std::string& description,
+        utils::Verbosity verbosity,
         SharedAbstractTask original_task,
         TaskTransformationResult transformation_result,
-        bool cache_estimates,
-        const std::string& description,
-        utils::Verbosity verbosity);
+        bool cache_estimates);
 
     HSPMaxHeuristic(
+        const std::string& description,
+        utils::Verbosity verbosity,
         SharedAbstractTask original_task,
         const std::shared_ptr<TaskTransformation>& transformation,
-        bool cache_estimates,
-        const std::string& description,
-        utils::Verbosity verbosity);
+        bool cache_estimates);
 };
 } // namespace max_heuristic
 

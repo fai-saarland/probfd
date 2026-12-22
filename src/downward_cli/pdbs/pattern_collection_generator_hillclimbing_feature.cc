@@ -23,11 +23,10 @@ using namespace downward::cli::pdbs;
 using namespace language;
 using namespace language::plugins;
 
-using downward::cli::pdbs::add_generator_options_to_feature;
-using downward::cli::pdbs::get_generator_arguments_from_options;
+using downward::cli::pdbs::GeneratorArgs;
+using downward::cli::pdbs::get_generator_arguments;
 
-using downward::cli::add_heuristic_options_to_feature;
-using downward::cli::get_heuristic_arguments_from_options;
+using downward::cli::get_heuristic_arguments;
 
 namespace {
 std::string paper_references()
@@ -61,10 +60,18 @@ std::string paper_references()
 }
 
 class PatternCollectionGeneratorHillclimbingFeature
-    : public SharedTypedFeature<PatternCollectionGenerator> {
+    : public SharedFunctionFeature<
+          PatternCollectionGenerator,
+          make_shared_from_arg_tuples<
+              PatternCollectionGeneratorHillclimbing,
+              GeneratorArgs,
+              HillclimbingArgs>> {
 public:
     PatternCollectionGeneratorHillclimbingFeature()
-        : TypedFeature("hillclimbing")
+        : FunctionFeature(
+              "hillclimbing",
+              get_generator_arguments(),
+              get_hillclimbing_arguments())
     {
         document_title("Hill climbing");
         document_synopsis(
@@ -73,24 +80,7 @@ public:
             "described "
             "in the following paper:" +
             paper_references());
-        add_hillclimbing_options_to_feature(*this);
-        add_generator_options_to_feature(*this);
-    }
-
-    shared_ptr<PatternCollectionGenerator>
-    create_component(const Options& opts, const Context& context) const override
-    {
-        if (opts.get<int>(context, "min_improvement") >
-            opts.get<int>(context, "num_samples")) {
-            context.error(
-                "Minimum improvement must not be higher than number "
-                "of samples");
-        }
-
-        return make_shared_from_arg_tuples<
-            PatternCollectionGeneratorHillclimbing>(
-            get_hillclimbing_arguments_from_options(context, opts),
-            get_generator_arguments_from_options(context, opts));
+        document_hillclimbing_notes(*this);
     }
 };
 } // namespace

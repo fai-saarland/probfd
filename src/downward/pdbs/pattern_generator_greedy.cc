@@ -17,8 +17,8 @@ using namespace std;
 
 namespace downward::pdbs {
 PatternGeneratorGreedy::PatternGeneratorGreedy(
-    int max_states,
-    utils::Verbosity verbosity)
+    utils::Verbosity verbosity,
+    int max_states)
     : PatternGenerator(verbosity)
     , max_states(max_states)
 {

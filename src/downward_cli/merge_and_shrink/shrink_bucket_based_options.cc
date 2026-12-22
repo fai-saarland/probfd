@@ -10,17 +10,10 @@ using namespace language;
 
 namespace downward::cli::merge_and_shrink {
 
-void add_shrink_bucket_options_to_feature(plugins::Feature& feature)
+plugins::ArgumentGroup<std::tuple_size_v<ShrinkBucketArgs>>
+get_shrink_bucket_arguments()
 {
-    utils::add_rng_options_to_feature(feature);
-}
-
-tuple<shared_ptr<downward::utils::RandomNumberGenerator>>
-get_shrink_bucket_arguments_from_options(
-    const Context& context,
-    const plugins::Options& opts)
-{
-    return utils::get_rng_arguments_from_options(context, opts);
+    return plugins::join_arguments(utils::get_rng_arguments());
 }
 
 } // namespace downward::cli::merge_and_shrink

@@ -21,18 +21,53 @@ using namespace downward::cli::pdbs;
 using namespace language;
 using namespace language::plugins;
 
-using downward::cli::pdbs::add_generator_options_to_feature;
-using downward::cli::pdbs::get_generator_arguments_from_options;
+using downward::cli::pdbs::GeneratorArgs;
+using downward::cli::pdbs::get_generator_arguments;
 
-using downward::cli::utils::add_rng_options_to_feature;
-using downward::cli::utils::get_rng_arguments_from_options;
+using downward::cli::utils::get_rng_arguments;
+using downward::cli::utils::RNGArgs;
 
 namespace {
 class PatternCollectionGeneratorGeneticFeature
-    : public SharedTypedFeature<PatternCollectionGenerator> {
+    : public SharedFunctionFeature<
+          PatternCollectionGenerator,
+          make_shared_from_arg_tuples<
+              PatternCollectionGeneratorGenetic,
+              GeneratorArgs,
+              int,
+              int,
+              int,
+              double,
+              bool,
+              RNGArgs>> {
 public:
     PatternCollectionGeneratorGeneticFeature()
-        : TypedFeature("genetic")
+        : FunctionFeature(
+              "genetic",
+              get_generator_arguments(),
+              Argument(
+                  "pdb_max_size",
+                  "maximal number of states per pattern database ",
+                  "50000"),
+              Argument(
+                  "num_collections",
+                  "number of pattern collections to maintain in the genetic "
+                  "algorithm (population size)",
+                  "5"),
+              Argument(
+                  "num_episodes",
+                  "number of episodes for the genetic algorithm",
+                  "30"),
+              Argument(
+                  "mutation_probability",
+                  "probability for flipping a bit in the genetic algorithm",
+                  "0.01"),
+              Argument(
+                  "disjoint",
+                  "consider a pattern collection invalid (giving it very low "
+                  "fitness) if its patterns are not disjoint",
+                  "false"),
+              get_rng_arguments())
     {
         document_title("Genetic Algorithm Patterns");
         document_synopsis(
@@ -57,31 +92,6 @@ public:
                 "35-50",
                 "AAAI Press",
                 "2007"));
-
-        add_option<int>(
-            "pdb_max_size",
-            "maximal number of states per pattern database ",
-            "50000");
-        add_option<int>(
-            "num_collections",
-            "number of pattern collections to maintain in the genetic "
-            "algorithm (population size)",
-            "5");
-        add_option<int>(
-            "num_episodes",
-            "number of episodes for the genetic algorithm",
-            "30");
-        add_option<double>(
-            "mutation_probability",
-            "probability for flipping a bit in the genetic algorithm",
-            "0.01");
-        add_option<bool>(
-            "disjoint",
-            "consider a pattern collection invalid (giving it very low "
-            "fitness) if its patterns are not disjoint",
-            "false");
-        add_rng_options_to_feature(*this);
-        add_generator_options_to_feature(*this);
 
         document_note(
             "Note",
@@ -133,19 +143,6 @@ public:
         document_language_support("action costs", "supported");
         document_language_support("conditional effects", "not supported");
         document_language_support("axioms", "not supported");
-    }
-
-    shared_ptr<PatternCollectionGenerator>
-    create_component(const Options& opts, const Context& context) const override
-    {
-        return make_shared_from_arg_tuples<PatternCollectionGeneratorGenetic>(
-            opts.get<int>(context, "pdb_max_size"),
-            opts.get<int>(context, "num_collections"),
-            opts.get<int>(context, "num_episodes"),
-            opts.get<double>(context, "mutation_probability"),
-            opts.get<bool>(context, "disjoint"),
-            get_rng_arguments_from_options(context, opts),
-            get_generator_arguments_from_options(context, opts));
     }
 };
 } // namespace

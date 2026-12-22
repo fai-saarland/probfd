@@ -22,15 +22,38 @@ using namespace downward::cli::pdbs;
 using namespace language;
 using namespace language::plugins;
 
-using downward::cli::utils::add_rng_options_to_feature;
-using downward::cli::utils::get_rng_arguments_from_options;
+using downward::cli::utils::get_rng_arguments;
+using downward::cli::utils::RNGArgs;
 
 namespace {
 class PatternGeneratorCEGARFeature
-    : public SharedTypedFeature<PatternGenerator> {
+    : public SharedFunctionFeature<
+          PatternGenerator,
+          make_shared_from_arg_tuples<
+              PatternGeneratorCEGAR,
+              GeneratorArgs,
+              int,
+              FSeconds,
+              CEGARWildcardArgs,
+              RNGArgs>> {
 public:
     PatternGeneratorCEGARFeature()
-        : TypedFeature("cegar_pattern")
+        : FunctionFeature(
+              "cegar_pattern",
+              get_generator_arguments(),
+              Argument(
+                  "max_pdb_size",
+                  "maximum number of states in the final pattern database "
+                  "(possibly "
+                  "ignored by a singleton pattern consisting of a single goal "
+                  "variable)",
+                  "1000000"),
+              Argument(
+                  "max_time",
+                  "maximum time in seconds for the pattern generation",
+                  "infinity"),
+              get_cegar_wildcard_argument(),
+              get_rng_arguments())
     {
         document_title("CEGAR");
         document_synopsis(
@@ -41,32 +64,7 @@ public:
             "paper " +
             get_rovner_et_al_reference());
 
-        add_option<int>(
-            "max_pdb_size",
-            "maximum number of states in the final pattern database (possibly "
-            "ignored by a singleton pattern consisting of a single goal "
-            "variable)",
-            "1000000");
-        add_option<double>(
-            "max_time",
-            "maximum time in seconds for the pattern generation",
-            "infinity");
-        add_cegar_wildcard_option_to_feature(*this);
-        add_rng_options_to_feature(*this);
-        add_generator_options_to_feature(*this);
-
-        add_cegar_implementation_notes_to_feature(*this);
-    }
-
-    shared_ptr<PatternGenerator>
-    create_component(const Options& opts, const Context& context) const override
-    {
-        return make_shared_from_arg_tuples<PatternGeneratorCEGAR>(
-            opts.get<int>(context, "max_pdb_size"),
-            opts.get<FSeconds>(context, "max_time"),
-            get_cegar_wildcard_arguments_from_options(context, opts),
-            get_rng_arguments_from_options(context, opts),
-            get_generator_arguments_from_options(context, opts));
+        document_cegar_implementation_notes(*this);
     }
 };
 } // namespace

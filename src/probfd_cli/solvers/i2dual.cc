@@ -25,8 +25,9 @@ using namespace probfd::cli::solvers;
 using namespace language;
 using namespace language::plugins;
 
-using downward::cli::lp::add_lp_solver_option_to_feature;
-using downward::cli::lp::get_lp_solver_arguments_from_options;
+using downward::cli::lp::document_lp_solver_notes;
+using downward::cli::lp::get_lp_solver_argument;
+using downward::cli::lp::LPSolverArgs;
 
 namespace {
 class I2DualSolver : public StatisticalMDPAlgorithmFactory {
@@ -63,39 +64,41 @@ public:
     }
 };
 
-class I2DualSolverFeature : public SharedTypedFeature<TaskSolverFactory> {
+constexpr auto create_i2_dual_solver =
+    [](bool disable_hpom,
+       bool incremental_updates,
+       LPSolverArgs lp_solver_args,
+       double fp_epsilon,
+       MDPSolverNoAlgorithmArgs mdp_solver_no_algorithm_args) {
+        return make_shared_from_arg_tuples<MDPSolver>(
+            make_shared_from_arg_tuples<I2DualSolver>(
+                disable_hpom,
+                incremental_updates,
+                std::move(lp_solver_args),
+                fp_epsilon),
+            std::move(mdp_solver_no_algorithm_args));
+    };
+
+class I2DualSolverFeature
+    : public SharedFunctionFeature<TaskSolverFactory, create_i2_dual_solver> {
 public:
     I2DualSolverFeature()
-        : TypedFeature("i2dual")
+        : FunctionFeature(
+              "i2dual",
+              Argument("disable_hpom", "", "false"),
+              Argument("incremental_updates", "", "true"),
+              get_lp_solver_argument(),
+              Argument(
+                  "fp_epsilon",
+                  "The tolerance to use when checking for non-zero values in "
+                  "an LP "
+                  "solution.",
+                  "0.0001"),
+              get_base_solver_arguments_except_algorithm())
     {
         document_title("i^2-dual");
 
-        add_option<bool>("disable_hpom", "", "false");
-        add_option<bool>("incremental_updates", "", "true");
-
-        add_lp_solver_option_to_feature(*this);
-
-        add_option<double>(
-            "fp_epsilon",
-            "The tolerance to use when checking for non-zero values in an LP "
-            "solution.",
-            "0.0001");
-
-        add_base_solver_options_except_algorithm_to_feature(*this);
-    }
-
-protected:
-    std::shared_ptr<TaskSolverFactory>
-    create_component(const Options& options, const Context& context)
-        const override
-    {
-        return make_shared_from_arg_tuples<MDPSolver>(
-            make_shared_from_arg_tuples<I2DualSolver>(
-                options.get<bool>(context, "disable_hpom"),
-                options.get<bool>(context, "incremental_updates"),
-                get_lp_solver_arguments_from_options(context, options),
-                options.get<double>(context, "fp_epsilon")),
-            get_base_solver_args_no_algorithm_from_options(context, options));
+        document_lp_solver_notes(*this);
     }
 };
 } // namespace

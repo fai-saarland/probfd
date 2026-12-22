@@ -14,39 +14,35 @@ using namespace downward::utils;
 using namespace language;
 using namespace language::plugins;
 
-using downward::cli::landmarks::add_use_orders_option_to_feature;
-using downward::cli::landmarks::get_use_orders_arguments_from_options;
+using downward::cli::landmarks::get_use_orders_argument;
 
-using downward::cli::landmarks::add_landmark_factory_options_to_feature;
-using downward::cli::landmarks::get_landmark_factory_arguments_from_options;
+using downward::cli::landmarks::get_landmark_factory_arguments;
+using downward::cli::landmarks::LandmarkFactoryArgs;
 
 namespace {
 class LandmarkFactoryZhuGivanFeature
-    : public SharedTypedFeature<LandmarkFactory> {
+    : public SharedFunctionFeature<
+          LandmarkFactory,
+          make_shared_from_arg_tuples<
+              LandmarkFactoryZhuGivan,
+              LandmarkFactoryArgs,
+              bool>> {
 public:
     LandmarkFactoryZhuGivanFeature()
-        : TypedFeature("lm_zg")
+        : FunctionFeature(
+              "lm_zg",
+              get_landmark_factory_arguments(),
+              get_use_orders_argument())
     {
         document_title("Zhu/Givan Landmarks");
         document_synopsis(
             "The landmark generation method introduced by "
             "Zhu & Givan (ICAPS 2003 Doctoral Consortium).");
 
-        add_use_orders_option_to_feature(*this);
-        add_landmark_factory_options_to_feature(*this);
-
         // TODO: Make sure that conditional effects are indeed supported.
         document_language_support(
             "conditional_effects",
             "We think they are supported, but this is not 100% sure.");
-    }
-
-    shared_ptr<LandmarkFactory>
-    create_component(const Options& opts, const Context& context) const override
-    {
-        return make_shared_from_arg_tuples<LandmarkFactoryZhuGivan>(
-            get_use_orders_arguments_from_options(context, opts),
-            get_landmark_factory_arguments_from_options(context, opts));
     }
 };
 } // namespace

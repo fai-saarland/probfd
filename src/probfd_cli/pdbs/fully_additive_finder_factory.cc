@@ -15,17 +15,13 @@ using namespace language::plugins;
 
 namespace {
 class FullyAdditiveFinderFactoryFeature
-    : public SharedTypedFeature<SubCollectionFinderFactory> {
+    : public SharedFunctionFeature<
+          SubCollectionFinderFactory,
+          make_shared_from_arg_tuples<FullyAdditiveFinderFactory>> {
 public:
     FullyAdditiveFinderFactoryFeature()
-        : TypedFeature("fully_additive_factory")
+        : FunctionFeature("fully_additive_factory")
     {
-    }
-
-    std::shared_ptr<SubCollectionFinderFactory>
-    create_component(const Options&, const Context&) const override
-    {
-        return std::make_shared<FullyAdditiveFinderFactory>();
     }
 };
 } // namespace

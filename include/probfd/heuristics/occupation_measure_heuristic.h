@@ -29,8 +29,8 @@ protected:
 
 public:
     OccupationMeasureHeuristic(
-        const SharedProbabilisticTask& task,
         downward::lp::LPSolverType solver_type,
+        const SharedProbabilisticTask& task,
         std::shared_ptr<occupation_measures::ConstraintGenerator>
             constraint_generator);
 

@@ -5,8 +5,6 @@
 
 #include "downward/mutexes/from_file_mutex_factory.h"
 
-#include <filesystem>
-
 using namespace std;
 
 using namespace downward;
@@ -17,27 +15,17 @@ using namespace language::plugins;
 
 namespace {
 class FromFileMutexFactoryFeature
-    : public SharedTypedFeature<TaskDependentFactory<MutexInformation>> {
+    : public SharedFunctionFeature<
+          TaskDependentFactory<MutexInformation>,
+          make_shared_from_arg_tuples<FromFileMutexFactory, std::string>> {
 public:
     FromFileMutexFactoryFeature()
-        : TypedFeature("mutexes_from_file")
+        : FunctionFeature(
+              "mutexes_from_file",
+              Argument("file", "The mutex file"))
     {
         document_title("Mutexes from a mutex file");
         document_synopsis("Produces pre-computed mutexes as read from a file.");
-
-        add_option<std::string>("file", "The mutex file");
-    }
-
-    shared_ptr<TaskDependentFactory<MutexInformation>>
-    create_component(const Options& opts, const Context& context) const override
-    {
-        const auto filename = opts.get<std::string>(context, "file");
-
-        if (!std::filesystem::exists(filename)) {
-            context.error("The mutex file {} does not exist!", filename);
-        }
-
-        return make_shared_from_arg_tuples<FromFileMutexFactory>(filename);
     }
 };
 } // namespace

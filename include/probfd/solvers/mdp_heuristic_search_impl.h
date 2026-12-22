@@ -71,10 +71,10 @@ MDPHeuristicSearch<false, false, State, Action>::MDPHeuristicSearch(
 
 template <typename State, typename Action>
 MDPHeuristicSearch<false, true, State, Action>::MDPHeuristicSearch(
-    bool fret_on_policy,
     value_t convergence_epsilon,
     bool dual_bounds,
-    std::shared_ptr<PolicyPicker> policy)
+    std::shared_ptr<PolicyPicker> policy,
+    bool fret_on_policy)
     : MDPHeuristicSearchBase<false, true, State, Action>(
           convergence_epsilon,
           dual_bounds,

@@ -25,87 +25,76 @@ using namespace probfd::pdbs::cegar;
 using namespace language;
 using namespace language::plugins;
 
-using downward::cli::utils::add_log_options_to_feature;
-using downward::cli::utils::get_log_arguments_from_options;
+using downward::cli::utils::get_log_arguments;
 
-using downward::cli::utils::add_rng_options_to_feature;
-using downward::cli::utils::get_rng_arguments_from_options;
+using downward::cli::utils::get_rng_arguments;
+using downward::cli::utils::RNGArgs;
 
 using namespace probfd::cli::pdbs;
 
 namespace {
 
-void add_pattern_collection_generator_cegar_options_to_feature(Feature& feature)
+ArgumentGroup<7> get_pattern_collection_generator_cegar_arguments()
 {
-    feature.add_option<bool>(
-        "single_goal",
-        "whether to compute only a single abstraction from a random goal",
-        "false");
-    feature.add_option<int>(
-        "max_pdb_size",
-        "maximum allowed number of states in a pdb (not applied to initial "
-        "goal variable pattern(s))",
-        "1000000");
-    feature.add_option<int>(
-        "max_collection_size",
-        "limit for the total number of PDB entries across all PDBs (not "
-        "applied to initial goal variable pattern(s))",
-        "infinity");
-    feature.add_option<utils::FSeconds>(
-        "max_time",
-        "maximum time in seconds for CEGAR pattern generation. "
-        "This includes the creation of the initial PDB collection"
-        " as well as the creation of the correlation matrix.",
-        "infinity");
-    feature.add_option<std::shared_ptr<SubCollectionFinderFactory>>(
-        "subcollection_finder_factory",
-        "The subcollection finder factory.",
-        "finder_trivial_factory()");
-    feature.add_option<std::shared_ptr<FlawFindingStrategy>>(
-        "flaw_strategy",
-        "strategy used to find flaws in a policy",
-        "pucs_flaw_finder()");
-
-    add_pattern_collection_generator_options_to_feature(feature);
-    add_cegar_wildcard_option_to_feature(feature);
+    return join_arguments(
+        Argument(
+            "single_goal",
+            "whether to compute only a single abstraction from a random goal",
+            "false"),
+        Argument(
+            "max_pdb_size",
+            "maximum allowed number of states in a pdb (not applied to initial "
+            "goal variable pattern(s))",
+            "1000000"),
+        Argument(
+            "max_collection_size",
+            "limit for the total number of PDB entries across all PDBs (not "
+            "applied to initial goal variable pattern(s))",
+            "infinity"),
+        Argument(
+            "max_time",
+            "maximum time in seconds for CEGAR pattern generation. "
+            "This includes the creation of the initial PDB collection"
+            " as well as the creation of the correlation matrix.",
+            "infinity"),
+        Argument(
+            "subcollection_finder_factory",
+            "The subcollection finder factory.",
+            "finder_trivial_factory()"),
+        Argument(
+            "flaw_strategy",
+            "strategy used to find flaws in a policy",
+            "pucs_flaw_finder()"),
+        get_cegar_wildcard_argument());
 }
 
 class PatternCollectionGeneratorDisjointCEGARFeature
-    : public SharedTypedFeature<PatternCollectionGenerator> {
+    : public SharedFunctionFeature<
+          PatternCollectionGenerator,
+          make_shared_from_arg_tuples<
+              PatternCollectionGeneratorDisjointCegar,
+              PatternCollectionGeneratorArgs,
+              value_t,
+              bool,
+              int,
+              int,
+              utils::FSeconds,
+              std::shared_ptr<SubCollectionFinderFactory>,
+              std::shared_ptr<FlawFindingStrategy>,
+              CEGARArgs,
+              RNGArgs>> {
 public:
     PatternCollectionGeneratorDisjointCEGARFeature()
-        : TypedFeature("ppdbs_disjoint_cegar")
+        : FunctionFeature(
+              "ppdbs_disjoint_cegar",
+              get_pattern_collection_generator_arguments(),
+              Argument(
+                  "convergence_epsilon",
+                  "The tolerance for convergence checks.",
+                  "10e-4"),
+              get_pattern_collection_generator_cegar_arguments(),
+              get_rng_arguments())
     {
-        add_option<value_t>(
-            "convergence_epsilon",
-            "The tolerance for convergence checks.",
-            "10e-4");
-
-        add_pattern_collection_generator_cegar_options_to_feature(*this);
-        add_rng_options_to_feature(*this);
-    }
-
-    shared_ptr<PatternCollectionGenerator>
-    create_component(const Options& opts, const Context& context) const override
-    {
-        return make_shared_from_arg_tuples<
-            PatternCollectionGeneratorDisjointCegar>(
-            opts.get<value_t>(context, "convergence_epsilon"),
-            get_cegar_wildcard_arguments_from_options(context, opts),
-            opts.get<bool>(context, "single_goal"),
-            opts.get<int>(context, "max_pdb_size"),
-            opts.get<int>(context, "max_collection_size"),
-            opts.get<utils::FSeconds>(context, "max_time"),
-            get_rng_arguments_from_options(context, opts),
-            opts.get<std::shared_ptr<SubCollectionFinderFactory>>(
-                context,
-                "subcollection_finder_factory"),
-            opts.get<std::shared_ptr<FlawFindingStrategy>>(
-                context,
-                "flaw_strategy"),
-            get_pattern_collection_generator_arguments_from_options(
-                context,
-                opts));
     }
 };
 } // namespace

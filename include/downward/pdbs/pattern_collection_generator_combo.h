@@ -15,7 +15,7 @@ class PatternCollectionGeneratorCombo : public PatternCollectionGenerator {
     compute_patterns(const SharedAbstractTask& task) override;
 
 public:
-    PatternCollectionGeneratorCombo(int max_states, utils::Verbosity verbosity);
+    PatternCollectionGeneratorCombo(utils::Verbosity verbosity, int max_states);
 };
 } // namespace pdbs
 

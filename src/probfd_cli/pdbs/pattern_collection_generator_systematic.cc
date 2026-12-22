@@ -15,15 +15,33 @@ using namespace probfd::pdbs;
 using namespace language;
 using namespace language::plugins;
 
-using downward::cli::utils::add_log_options_to_feature;
-using downward::cli::utils::get_log_arguments_from_options;
+using downward::cli::utils::get_log_arguments;
+using downward::cli::utils::LogArgs;
 
 namespace {
 class PatternCollectionGeneratorSystematicFeature
-    : public SharedTypedFeature<PatternCollectionGenerator> {
+    : public SharedFunctionFeature<
+          PatternCollectionGenerator,
+          make_shared_from_arg_tuples<
+              PatternCollectionGeneratorSystematic,
+              LogArgs,
+              int,
+              bool>> {
 public:
     PatternCollectionGeneratorSystematicFeature()
-        : TypedFeature("psystematic")
+        : FunctionFeature(
+              "psystematic",
+              get_log_arguments(),
+              Argument(
+                  "pattern_max_size",
+                  "max number of variables per pattern",
+                  "1"),
+              Argument(
+                  "only_interesting_patterns",
+                  "Only consider the union of two disjoint patterns if the "
+                  "union has "
+                  "more information than the individual patterns.",
+                  "true"))
     {
         document_title("Systematically generated patterns");
         document_synopsis(
@@ -40,27 +58,6 @@ public:
                 "2357-2364",
                 "AAAI Press",
                 "2013"));
-
-        add_option<int>(
-            "pattern_max_size",
-            "max number of variables per pattern",
-            "1");
-        add_option<bool>(
-            "only_interesting_patterns",
-            "Only consider the union of two disjoint patterns if the union has "
-            "more information than the individual patterns.",
-            "true");
-        add_log_options_to_feature(*this);
-    }
-
-    std::shared_ptr<PatternCollectionGenerator>
-    create_component(const Options& opts, const Context& context) const override
-    {
-        return make_shared_from_arg_tuples<
-            PatternCollectionGeneratorSystematic>(
-            opts.get<int>(context, "pattern_max_size"),
-            opts.get<bool>(context, "only_interesting_patterns"),
-            get_log_arguments_from_options(context, opts));
     }
 };
 } // namespace

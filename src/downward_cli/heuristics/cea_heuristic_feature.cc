@@ -20,8 +20,8 @@ using namespace downward::utils;
 using namespace language;
 using namespace language::plugins;
 
-using downward::cli::add_heuristic_options_to_feature;
-using downward::cli::get_heuristic_arguments_from_options;
+using downward::cli::get_heuristic_arguments;
+using downward::cli::HeuristicArgs;
 
 namespace {
 class ContextEnhancedAdditiveHeuristicFactory
@@ -48,23 +48,25 @@ public:
     {
         auto transformation_result = transformation->transform(task);
         return std::make_unique<ContextEnhancedAdditiveHeuristic>(
+            description,
+            verbosity,
             task,
             std::move(transformation_result),
-            cache_estimates,
-            description,
-            verbosity);
+            cache_estimates);
     }
 };
 
 class ContextEnhancedAdditiveHeuristicFeature
-    : public SharedTypedFeature<TaskDependentFactory<Evaluator>> {
+    : public SharedFunctionFeature<
+          TaskDependentFactory<Evaluator>,
+          make_shared_from_arg_tuples<
+              ContextEnhancedAdditiveHeuristicFactory,
+              HeuristicArgs>> {
 public:
     ContextEnhancedAdditiveHeuristicFeature()
-        : TypedFeature("cea")
+        : FunctionFeature("cea", get_heuristic_arguments("cea"))
     {
         document_title("Context-enhanced additive heuristic");
-
-        add_heuristic_options_to_feature(*this, "cea");
 
         document_language_support("action costs", "supported");
         document_language_support("conditional effects", "supported");
@@ -78,14 +80,6 @@ public:
         document_property("consistent", "no");
         document_property("safe", "no");
         document_property("preferred operators", "yes");
-    }
-
-    shared_ptr<TaskDependentFactory<Evaluator>>
-    create_component(const Options& opts, const Context& context) const override
-    {
-        return make_shared_from_arg_tuples<
-            ContextEnhancedAdditiveHeuristicFactory>(
-            get_heuristic_arguments_from_options(context, opts));
     }
 };
 } // namespace

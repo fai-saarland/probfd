@@ -10,10 +10,10 @@ using namespace std;
 namespace downward::weighted_evaluator {
 
 WeightedEvaluator::WeightedEvaluator(
-    const shared_ptr<Evaluator>& eval,
-    int weight,
     const string& description,
-    utils::Verbosity verbosity)
+    utils::Verbosity verbosity,
+    const shared_ptr<Evaluator>& eval,
+    int weight)
     : Evaluator(false, false, false, description, verbosity)
     , evaluator(eval)
     , weight(weight)

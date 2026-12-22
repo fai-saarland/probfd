@@ -18,8 +18,8 @@ using namespace downward::utils;
 using namespace language;
 using namespace language::plugins;
 
-using downward::cli::add_heuristic_options_to_feature;
-using downward::cli::get_heuristic_arguments_from_options;
+using downward::cli::get_heuristic_arguments;
+using downward::cli::HeuristicArgs;
 
 namespace {
 class HMaxHeuristicFactory : public TaskDependentFactory<Evaluator> {
@@ -45,23 +45,23 @@ public:
     {
         auto transformation_result = transformation->transform(task);
         return std::make_unique<HSPMaxHeuristic>(
+            description,
+            verbosity,
             task,
             std::move(transformation_result),
-            cache_estimates,
-            description,
-            verbosity);
+            cache_estimates);
     }
 };
 
 class HSPMaxHeuristicFeature
-    : public SharedTypedFeature<TaskDependentFactory<Evaluator>> {
+    : public SharedFunctionFeature<
+          TaskDependentFactory<Evaluator>,
+          make_shared_from_arg_tuples<HMaxHeuristicFactory, HeuristicArgs>> {
 public:
     HSPMaxHeuristicFeature()
-        : TypedFeature("hmax")
+        : FunctionFeature("hmax", get_heuristic_arguments("hmax"))
     {
         document_title("Max heuristic");
-
-        add_heuristic_options_to_feature(*this, "hmax");
 
         document_language_support("action costs", "supported");
         document_language_support("conditional effects", "supported");
@@ -75,13 +75,6 @@ public:
         document_property("consistent", "yes for tasks without axioms");
         document_property("safe", "yes for tasks without axioms");
         document_property("preferred operators", "no");
-    }
-
-    shared_ptr<TaskDependentFactory<Evaluator>>
-    create_component(const Options& opts, const Context& context) const override
-    {
-        return make_shared_from_arg_tuples<HMaxHeuristicFactory>(
-            get_heuristic_arguments_from_options(context, opts));
     }
 };
 } // namespace

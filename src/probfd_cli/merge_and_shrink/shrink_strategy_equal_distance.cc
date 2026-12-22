@@ -21,37 +21,30 @@ using namespace language::plugins;
 
 namespace {
 class ShrinkStrategyEqualDistanceFeature
-    : public SharedTypedFeature<ShrinkStrategy> {
+    : public SharedFunctionFeature<
+          ShrinkStrategy,
+          make_shared_from_arg_tuples<
+              ShrinkStrategyEqualDistance,
+              BucketBasedShrinkArgs,
+              ShrinkStrategyEqualDistance::Priority>> {
 public:
     ShrinkStrategyEqualDistanceFeature()
-        : TypedFeature("shrink_equal_distance")
+        : FunctionFeature(
+              "shrink_equal_distance",
+              get_bucket_based_shrink_arguments(),
+              Argument(
+                  "priority",
+                  "in which direction the distance based shrink priority is "
+                  "ordered",
+                  "low"))
     {
         document_title("distance-preserving shrink strategy");
-
-        add_bucket_based_shrink_options_to_feature(*this);
-
-        add_option<ShrinkStrategyEqualDistance::Priority>(
-            "priority",
-            "in which direction the distance based shrink priority is ordered",
-            "low");
 
         document_note(
             "Note",
             "The strategy first partitions all states according to their "
             "h-values. States sorted last are shrinked together until reaching "
             "max_states.");
-    }
-
-protected:
-    shared_ptr<ShrinkStrategy>
-    create_component(const Options& options, const Context& context)
-        const override
-    {
-        return make_shared_from_arg_tuples<ShrinkStrategyEqualDistance>(
-            get_bucket_based_shrink_args_from_options(context, options),
-            options.get<ShrinkStrategyEqualDistance::Priority>(
-                context,
-                "priority"));
     }
 };
 } // namespace

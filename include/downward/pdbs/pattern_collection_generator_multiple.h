@@ -69,6 +69,7 @@ class PatternCollectionGeneratorMultiple : public PatternCollectionGenerator {
 
 public:
     PatternCollectionGeneratorMultiple(
+        utils::Verbosity verbosity,
         int max_pdb_size,
         int max_collection_size,
         utils::FSeconds pattern_generation_max_time,
@@ -76,8 +77,7 @@ public:
         utils::FSeconds stagnation_limit,
         double blacklist_trigger_percentage,
         bool enable_blacklist_on_stagnation,
-        std::shared_ptr<utils::RandomNumberGenerator> rng,
-        utils::Verbosity verbosity);
+        std::shared_ptr<utils::RandomNumberGenerator> rng);
 };
 
 } // namespace downward::pdbs

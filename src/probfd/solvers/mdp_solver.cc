@@ -85,16 +85,19 @@ MDPSolver::MDPSolver(
     std::shared_ptr<StatisticalMDPAlgorithmFactory> algorithm_factory,
     std::shared_ptr<TaskStateSpaceFactory> task_state_space_factory,
     std::shared_ptr<TaskHeuristicFactory> heuristic_factory,
-    Verbosity verbosity,
-    std::optional<std::string> policy_filename,
-    bool print_fact_names,
     std::optional<value_t> report_epsilon,
-    bool report_enabled)
+    bool report_enabled,
+    std::string policy_filename,
+    bool discard_policy,
+    bool print_fact_names,
+    Verbosity verbosity)
     : algorithm_factory_(std::move(algorithm_factory))
     , task_state_space_factory_(std::move(task_state_space_factory))
     , heuristic_factory_(std::move(heuristic_factory))
     , log_(get_log_for_verbosity(verbosity))
-    , policy_filename(std::move(policy_filename))
+    , policy_filename(
+          discard_policy ? std::nullopt
+                         : std::optional(std::move(policy_filename)))
     , print_fact_names(print_fact_names)
     , report_epsilon(report_epsilon)
     , report_enabled(report_enabled)

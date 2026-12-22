@@ -13,16 +13,10 @@ using namespace downward::cli::utils;
 
 namespace downward::cli::merge_and_shrink {
 
-void add_merge_strategy_options_to_feature(Feature& feature)
+ArgumentGroup<std::tuple_size_v<MergeStrategyArgs>>
+get_merge_strategy_arguments()
 {
-    add_log_options_to_feature(feature);
-}
-
-tuple<downward::utils::Verbosity> get_merge_strategy_arguments_from_options(
-    const Context& context,
-    const Options& opts)
-{
-    return get_log_arguments_from_options(context, opts);
+    return join_arguments(get_log_arguments());
 }
 
 } // namespace downward::cli::merge_and_shrink

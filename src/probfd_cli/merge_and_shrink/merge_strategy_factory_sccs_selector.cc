@@ -29,10 +29,24 @@ using namespace language::plugins;
 
 namespace {
 class MergeStrategyFactorySCCsSelectorFeature
-    : public SharedTypedFeature<MergeStrategyFactory> {
+    : public SharedFunctionFeature<
+          MergeStrategyFactory,
+          make_shared_from_arg_tuples<
+              MergeStrategyFactorySCCsSelector,
+              downward::cli::utils::LogArgs,
+              MergeStrategySCCsArgs,
+              shared_ptr<MergeSelectorFactory>>> {
 public:
     MergeStrategyFactorySCCsSelectorFeature()
-        : TypedFeature("pmerge_sccs_selector")
+        : FunctionFeature(
+              "pmerge_sccs_selector",
+              get_merge_strategy_arguments(),
+              get_merge_strategy_sccs_arguments(),
+              Argument(
+                  "merge_selector",
+                  "the fallback merge strategy to use if a stateless strategy "
+                  "should "
+                  "be used."))
     {
         document_title("Merge strategy SCCs-Selector");
         document_synopsis(
@@ -58,28 +72,6 @@ public:
             "form "
             "the final abstraction, again using the specified fallback merge "
             "strategy and the configurable order of the SCCs.");
-
-        add_merge_strategy_options_to_feature(*this);
-        add_merge_strategy_sccs_options_to_feature(*this);
-        add_option<shared_ptr<MergeSelectorFactory>>(
-            "merge_selector",
-            "the fallback merge strategy to use if a stateless strategy should "
-            "be used.",
-            ArgumentInfo::NO_DEFAULT);
-    }
-
-    shared_ptr<MergeStrategyFactory>
-    create_component(const Options& options, const Context& context)
-        const override
-    {
-        return make_shared_from_arg_tuples<MergeStrategyFactorySCCsSelector>(
-            downward::cli::utils::get_log_arguments_from_options(
-                context,
-                options),
-            get_merge_strategy_sccs_args_from_options(context, options),
-            options.get<shared_ptr<MergeSelectorFactory>>(
-                context,
-                "merge_selector"));
     }
 };
 } // namespace

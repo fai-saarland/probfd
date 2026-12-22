@@ -13,18 +13,12 @@ using downward::utils::Verbosity;
 
 namespace downward::cli::utils {
 
-void add_log_options_to_feature(Feature& feature)
+ArgumentGroup<tuple_size_v<LogArgs>> get_log_arguments()
 {
-    feature.add_option<Verbosity>(
+    return join_arguments(Argument(
         "verbosity",
         "Option to specify the verbosity level.",
-        "normal");
-}
-
-tuple<Verbosity>
-get_log_arguments_from_options(const Context& context, const Options& opts)
-{
-    return make_tuple<Verbosity>(opts.get<Verbosity>(context, "verbosity"));
+        "normal"));
 }
 
 } // namespace downward::cli::utils

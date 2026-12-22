@@ -54,31 +54,30 @@ public:
     }
 };
 
-class IntervalIterationSolverFeature
-    : public SharedTypedFeature<TaskSolverFactory> {
-public:
-    IntervalIterationSolverFeature()
-        : TypedFeature("interval_iteration")
-    {
-        document_title("Interval Iteration");
-
-        add_base_solver_options_except_algorithm_to_feature(*this);
-
-        add_option<value_t>(
-            "convergence_epsilon",
-            "The tolerance for convergence checks.",
-            "10e-4");
-    }
-
-protected:
-    std::shared_ptr<TaskSolverFactory>
-    create_component(const Options& options, const Context& context)
-        const override
-    {
+constexpr auto create_interval_iteration_solver =
+    [](MDPSolverNoAlgorithmArgs mdp_solver_no_algorithm_args,
+       value_t convergence_epsilon) {
         return make_shared_from_arg_tuples<MDPSolver>(
             make_shared_from_arg_tuples<IntervalIterationSolver>(
-                options.get<value_t>(context, "convergence_epsilon")),
-            get_base_solver_args_no_algorithm_from_options(context, options));
+                convergence_epsilon),
+            std::move(mdp_solver_no_algorithm_args));
+    };
+
+class IntervalIterationSolverFeature
+    : public SharedFunctionFeature<
+          TaskSolverFactory,
+          create_interval_iteration_solver> {
+public:
+    IntervalIterationSolverFeature()
+        : FunctionFeature(
+              "interval_iteration",
+              get_base_solver_arguments_except_algorithm(),
+              Argument(
+                  "convergence_epsilon",
+                  "The tolerance for convergence checks.",
+                  "10e-4"))
+    {
+        document_title("Interval Iteration");
     }
 };
 } // namespace

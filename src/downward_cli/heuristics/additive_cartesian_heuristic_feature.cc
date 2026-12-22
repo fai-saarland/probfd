@@ -29,8 +29,8 @@ using namespace downward::cli;
 using namespace language;
 using namespace language::plugins;
 
-using downward::cli::utils::add_rng_options_to_feature;
-using downward::cli::utils::get_rng_arguments_from_options;
+using downward::cli::utils::get_rng_arguments;
+using downward::cli::utils::RNGArgs;
 
 namespace {
 class AdditiveCartesianHeuristicFactory
@@ -49,17 +49,17 @@ class AdditiveCartesianHeuristicFactory
 
 public:
     AdditiveCartesianHeuristicFactory(
-        shared_ptr<TaskTransformation> transformation,
-        bool cache_estimates,
-        string description,
-        Verbosity verbosity,
         std::vector<std::shared_ptr<SubtaskGenerator>> subtasks,
         int max_states,
         int max_transitions,
         FSeconds max_time,
         PickSplit pick,
         bool use_general_costs,
-        std::shared_ptr<downward::utils::RandomNumberGenerator> rng)
+        std::shared_ptr<downward::utils::RandomNumberGenerator> rng,
+        shared_ptr<TaskTransformation> transformation,
+        bool cache_estimates,
+        string description,
+        Verbosity verbosity)
         : transformation(std::move(transformation))
         , cache_estimates(cache_estimates)
         , description(std::move(description))
@@ -81,26 +81,65 @@ public:
     {
         auto transformation_result = transformation->transform(task);
         return std::make_unique<AdditiveCartesianHeuristic>(
+            description,
+            verbosity,
+            task,
+            std::move(transformation_result),
+            cache_estimates,
             std::move(subtasks),
             max_states,
             max_transitions,
             max_time,
             pick,
             use_general_costs,
-            *rng,
-            task,
-            std::move(transformation_result),
-            cache_estimates,
-            description,
-            verbosity);
+            *rng);
     }
 };
 
 class AdditiveCartesianHeuristicFeature
-    : public SharedTypedFeature<TaskDependentFactory<Evaluator>> {
+    : public SharedFunctionFeature<
+          TaskDependentFactory<Evaluator>,
+          make_shared_from_arg_tuples<
+              AdditiveCartesianHeuristicFactory,
+              std::vector<shared_ptr<SubtaskGenerator>>,
+              int,
+              int,
+              FSeconds,
+              PickSplit,
+              bool,
+              RNGArgs,
+              HeuristicArgs>> {
 public:
     AdditiveCartesianHeuristicFeature()
-        : TypedFeature("cegar")
+        : FunctionFeature(
+              "cegar",
+              Argument(
+                  "subtasks",
+                  "subtask generators",
+                  "[landmarks(),goals()]"),
+              Argument(
+                  "max_states",
+                  "maximum sum of abstract states over all abstractions",
+                  "infinity"),
+              Argument(
+                  "max_transitions",
+                  "maximum sum of real transitions (excluding self-loops) over "
+                  " all abstractions",
+                  "1M"),
+              Argument(
+                  "max_time",
+                  "maximum time in seconds for building abstractions",
+                  "infinity"),
+              Argument(
+                  "pick",
+                  "how to choose on which variable to split the flaw state",
+                  "max_refined"),
+              Argument(
+                  "use_general_costs",
+                  "allow negative costs in cost partitioning",
+                  "true"),
+              get_rng_arguments(),
+              get_heuristic_arguments("cegar"))
     {
         document_title("Additive CEGAR heuristic");
         document_synopsis(
@@ -138,34 +177,6 @@ public:
                 "535-577",
                 "2018"));
 
-        add_list_option<shared_ptr<SubtaskGenerator>>(
-            "subtasks",
-            "subtask generators",
-            "[landmarks(),goals()]");
-        add_option<int>(
-            "max_states",
-            "maximum sum of abstract states over all abstractions",
-            "infinity");
-        add_option<int>(
-            "max_transitions",
-            "maximum sum of real transitions (excluding self-loops) over "
-            " all abstractions",
-            "1M");
-        add_option<FSeconds>(
-            "max_time",
-            "maximum time in seconds for building abstractions",
-            "infinity");
-        add_option<PickSplit>(
-            "pick",
-            "how to choose on which variable to split the flaw state",
-            "max_refined");
-        add_option<bool>(
-            "use_general_costs",
-            "allow negative costs in cost partitioning",
-            "true");
-        add_rng_options_to_feature(*this);
-        add_heuristic_options_to_feature(*this, "cegar");
-
         document_language_support("action costs", "supported");
         document_language_support("conditional effects", "not supported");
         document_language_support("axioms", "not supported");
@@ -174,20 +185,6 @@ public:
         document_property("consistent", "yes");
         document_property("safe", "yes");
         document_property("preferred operators", "no");
-    }
-
-    shared_ptr<TaskDependentFactory<Evaluator>>
-    create_component(const Options& opts, const Context& context) const override
-    {
-        return make_shared_from_arg_tuples<AdditiveCartesianHeuristicFactory>(
-            get_heuristic_arguments_from_options(context, opts),
-            opts.get_list<shared_ptr<SubtaskGenerator>>(context, "subtasks"),
-            opts.get<int>(context, "max_states"),
-            opts.get<int>(context, "max_transitions"),
-            opts.get<FSeconds>(context, "max_time"),
-            opts.get<PickSplit>(context, "pick"),
-            opts.get<bool>(context, "use_general_costs"),
-            get_rng_arguments_from_options(context, opts));
     }
 };
 } // namespace

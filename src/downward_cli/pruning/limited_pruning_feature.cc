@@ -20,10 +20,34 @@ using namespace language::plugins;
 
 namespace {
 class LimitedPruningFeature
-    : public SharedTypedFeature<downward::PruningMethod> {
+    : public SharedFunctionFeature<
+          downward::PruningMethod,
+          make_shared_from_arg_tuples<
+              LimitedPruning,
+              PruningArgs,
+              shared_ptr<downward::PruningMethod>,
+              double,
+              int>> {
 public:
     LimitedPruningFeature()
-        : TypedFeature("limited_pruning")
+        : FunctionFeature(
+              "limited_pruning",
+              get_pruning_arguments(),
+              Argument(
+                  "pruning",
+                  "the underlying pruning method to be applied"),
+              Argument(
+                  "min_required_pruning_ratio",
+                  "disable pruning if the pruning ratio is lower than this "
+                  "value "
+                  "after"
+                  " 'expansions_before_checking_pruning_ratio' expansions",
+                  "0.2"),
+              Argument(
+                  "expansions_before_checking_pruning_ratio",
+                  "number of expansions before deciding whether to disable "
+                  "pruning",
+                  "1000"))
     {
         document_title("Limited pruning");
         document_synopsis(
@@ -35,21 +59,7 @@ public:
             "divided by the sum of all operators before pruning, considering "
             "all "
             "previous expansions.");
-
-        add_option<shared_ptr<downward::PruningMethod>>(
-            "pruning",
-            "the underlying pruning method to be applied");
-        add_option<double>(
-            "min_required_pruning_ratio",
-            "disable pruning if the pruning ratio is lower than this value "
-            "after"
-            " 'expansions_before_checking_pruning_ratio' expansions",
-            "0.2");
-        add_option<int>(
-            "expansions_before_checking_pruning_ratio",
-            "number of expansions before deciding whether to disable pruning",
-            "1000");
-        add_pruning_options_to_feature(*this);
+        document_pruning_notes(*this);
 
         document_note(
             "Example",
@@ -58,16 +68,6 @@ public:
             "min_required_pruning_ratio=0.2,expansions_before_checking_pruning_"
             "ratio=1000)\n}}}\n"
             "in an eager search such as astar.");
-    }
-
-    shared_ptr<downward::PruningMethod>
-    create_component(const Options& opts, const Context& context) const override
-    {
-        return make_shared_from_arg_tuples<LimitedPruning>(
-            opts.get<shared_ptr<downward::PruningMethod>>(context, "pruning"),
-            opts.get<double>(context, "min_required_pruning_ratio"),
-            opts.get<int>(context, "expansions_before_checking_pruning_ratio"),
-            get_pruning_arguments_from_options(context, opts));
     }
 };
 } // namespace

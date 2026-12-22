@@ -4,9 +4,9 @@ using namespace std;
 
 namespace downward::const_evaluator {
 ConstEvaluator::ConstEvaluator(
-    int value,
     const string& description,
-    utils::Verbosity verbosity)
+    utils::Verbosity verbosity,
+    int value)
     : Evaluator(false, false, false, description, verbosity)
     , value(value)
 {

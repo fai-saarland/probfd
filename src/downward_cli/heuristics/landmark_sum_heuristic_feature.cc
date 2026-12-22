@@ -20,8 +20,9 @@ using namespace downward::utils;
 using namespace language;
 using namespace language::plugins;
 
-using downward::cli::landmarks::add_landmark_heuristic_options_to_feature;
-using downward::cli::landmarks::get_landmark_heuristic_arguments_from_options;
+using downward::cli::landmarks::document_landmark_heuristic_notes;
+using downward::cli::landmarks::get_landmark_heuristic_arguments;
+using downward::cli::landmarks::LandmarkHeuristicArgs;
 
 namespace {
 class LandmarkSumHeuristicFactory : public TaskDependentFactory<Evaluator> {
@@ -37,15 +38,15 @@ class LandmarkSumHeuristicFactory : public TaskDependentFactory<Evaluator> {
 
 public:
     LandmarkSumHeuristicFactory(
-        shared_ptr<TaskTransformation> transformation,
-        bool cache_estimates,
-        string description,
-        utils::Verbosity verbosity,
         shared_ptr<LandmarkFactory> landmark_factory,
         bool pref,
         bool prog_goal,
         bool prog_gn,
-        bool prog_r)
+        bool prog_r,
+        shared_ptr<TaskTransformation> transformation,
+        bool cache_estimates,
+        string description,
+        utils::Verbosity verbosity)
         : transformation(std::move(transformation))
         , cache_estimates(cache_estimates)
         , description(std::move(description))
@@ -62,24 +63,30 @@ public:
     {
         auto transformation_result = transformation->transform(task);
         return std::make_unique<LandmarkSumHeuristic>(
-            landmark_factory,
-            pref,
-            prog_goal,
-            prog_gn,
-            prog_r,
+            description,
+            verbosity,
             task,
             std::move(transformation_result),
             cache_estimates,
-            description,
-            verbosity);
+            pref,
+            landmark_factory,
+            prog_goal,
+            prog_gn,
+            prog_r);
     }
 };
 
 class LandmarkSumHeuristicFeature
-    : public SharedTypedFeature<TaskDependentFactory<Evaluator>> {
+    : public SharedFunctionFeature<
+          TaskDependentFactory<Evaluator>,
+          make_shared_from_arg_tuples<
+              LandmarkSumHeuristicFactory,
+              LandmarkHeuristicArgs>> {
 public:
     LandmarkSumHeuristicFeature()
-        : TypedFeature("landmark_sum")
+        : FunctionFeature(
+              "landmark_sum",
+              get_landmark_heuristic_arguments("landmark_sum_heuristic"))
     {
         document_title("Landmark sum heuristic");
         document_synopsis(
@@ -106,9 +113,7 @@ public:
                 "127-177",
                 "2010"));
 
-        add_landmark_heuristic_options_to_feature(
-            *this,
-            "landmark_sum_heuristic");
+        document_landmark_heuristic_notes(*this);
 
         document_note(
             "Note on performance for satisficing planning",
@@ -164,13 +169,6 @@ public:
             "yes except on tasks with axioms or on tasks with "
             "conditional effects when using a LandmarkFactory "
             "not supporting them");
-    }
-
-    shared_ptr<TaskDependentFactory<Evaluator>>
-    create_component(const Options& opts, const Context& context) const override
-    {
-        return make_shared_from_arg_tuples<LandmarkSumHeuristicFactory>(
-            get_landmark_heuristic_arguments_from_options(context, opts));
     }
 };
 } // namespace

@@ -7,10 +7,10 @@ using namespace std;
 
 namespace downward::sum_evaluator {
 SumEvaluator::SumEvaluator(
-    const vector<shared_ptr<Evaluator>>& evals,
     const string& description,
-    utils::Verbosity verbosity)
-    : CombiningEvaluator(evals, description, verbosity)
+    utils::Verbosity verbosity,
+    const vector<shared_ptr<Evaluator>>& evals)
+    : CombiningEvaluator(description, verbosity, evals)
 {
 }
 

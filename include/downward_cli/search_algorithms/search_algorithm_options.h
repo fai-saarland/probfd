@@ -1,6 +1,8 @@
 #ifndef DOWNWARD_PLUGINS_SEARCH_ALGORITHM_H
 #define DOWNWARD_PLUGINS_SEARCH_ALGORITHM_H
 
+#include "language/plugins/argument.h"
+
 #include "downward/utils/timer.h"
 
 #include <memory>
@@ -16,12 +18,7 @@ namespace downward::utils {
 enum class Verbosity;
 }
 
-namespace language {
-class Context;
-}
-
 namespace language::plugins {
-class Options;
 class Feature;
 } // namespace language::plugins
 
@@ -31,36 +28,29 @@ class RandomNumberGenerator;
 
 namespace downward::cli {
 
-extern void
-add_search_pruning_options_to_feature(language::plugins::Feature& feature);
+using SearchPruningArgs = std::tuple<std::shared_ptr<PruningMethod>>;
 
-extern std::tuple<std::shared_ptr<PruningMethod>>
-get_search_pruning_arguments_from_options(
-    const language::Context& context,
-    const language::plugins::Options& opts);
+extern language::plugins::ArgumentGroup<std::tuple_size_v<SearchPruningArgs>>
+get_search_pruning_arguments();
 
-extern void add_search_algorithm_options_to_feature(
-    language::plugins::Feature& feature,
-    const std::string& description);
-
-extern std::tuple<
+using SearchAlgorithmArgs = std::tuple<
     OperatorCost,
     int,
     downward::utils::FSeconds,
     std::string,
-    utils::Verbosity>
-get_search_algorithm_arguments_from_options(
-    const language::Context& context,
-    const language::plugins::Options& opts);
+    utils::Verbosity>;
+
+extern language::plugins::ArgumentGroup<std::tuple_size_v<SearchAlgorithmArgs>>
+get_search_algorithm_arguments(const std::string& description);
 
 extern void
-add_successors_order_options_to_feature(language::plugins::Feature& feature);
+document_successors_order_notes(language::plugins::Feature& feature);
 
-extern std::
-    tuple<bool, bool, std::shared_ptr<downward::utils::RandomNumberGenerator>>
-    get_successors_order_arguments_from_options(
-        const language::Context& context,
-        const language::plugins::Options& opts);
+using SuccessorsOrderArgs = std::
+    tuple<bool, bool, std::shared_ptr<downward::utils::RandomNumberGenerator>>;
+
+extern language::plugins::ArgumentGroup<std::tuple_size_v<SuccessorsOrderArgs>>
+get_successors_order_arguments();
 
 } // namespace downward::cli
 

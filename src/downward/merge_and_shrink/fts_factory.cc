@@ -477,7 +477,7 @@ FTSFactory::create_mas_representations() const
     for (int var_id = 0; var_id < num_variables; ++var_id) {
         int range = variables[var_id].get_domain_size();
         result.push_back(
-            std::make_unique<MergeAndShrinkRepresentationLeaf>(var_id, range));
+            std::make_unique<MergeAndShrinkRepresentationLeaf>(range, var_id));
     }
 
     return result;

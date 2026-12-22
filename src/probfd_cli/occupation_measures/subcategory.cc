@@ -35,17 +35,25 @@ using namespace probfd::occupation_measures;
 using namespace language;
 using namespace language::plugins;
 
-using downward::cli::utils::add_log_options_to_feature;
-using downward::cli::utils::get_log_arguments_from_options;
+using downward::cli::utils::get_log_arguments;
 
-using downward::cli::lp::add_lp_solver_option_to_feature;
-using downward::cli::lp::get_lp_solver_arguments_from_options;
+using downward::cli::lp::document_lp_solver_notes;
+using downward::cli::lp::get_lp_solver_argument;
+using downward::cli::lp::LPSolverArgs;
 
 namespace {
-class HROCFactoryFeature : public SharedTypedFeature<TaskHeuristicFactory> {
+constexpr auto create_hroc_factory = [](downward::utils::Verbosity,
+                                        LPSolverArgs lp_solver_args) {
+    return make_shared_from_arg_tuples<OccupationMeasureHeuristicFactory>(
+        std::move(lp_solver_args),
+        std::make_shared<ROCConstraintGeneratorFactory>());
+};
+
+class HROCFactoryFeature
+    : public SharedFunctionFeature<TaskHeuristicFactory, create_hroc_factory> {
 public:
     HROCFactoryFeature()
-        : TypedFeature("hroc")
+        : FunctionFeature("hroc", get_log_arguments(), get_lp_solver_argument())
     {
         document_title("Regrouped operator-counting heuristic");
         document_synopsis(
@@ -66,24 +74,22 @@ public:
         document_property("admissible", "yes");
         document_property("consistent", "yes");
 
-        add_log_options_to_feature(*this);
-        add_lp_solver_option_to_feature(*this);
-    }
-
-    std::shared_ptr<TaskHeuristicFactory>
-    create_component(const Options& options, const Context& context)
-        const override
-    {
-        return make_shared_from_arg_tuples<OccupationMeasureHeuristicFactory>(
-            get_lp_solver_arguments_from_options(context, options),
-            std::make_shared<ROCConstraintGeneratorFactory>());
+        document_lp_solver_notes(*this);
     }
 };
 
-class HPOMFactoryFeature : public SharedTypedFeature<TaskHeuristicFactory> {
+constexpr auto create_hpom_factory = [](downward::utils::Verbosity,
+                                        LPSolverArgs lp_solver_args) {
+    return make_shared_from_arg_tuples<OccupationMeasureHeuristicFactory>(
+        std::move(lp_solver_args),
+        std::make_shared<POMConstraintGeneratorFactory>());
+};
+
+class HPOMFactoryFeature
+    : public SharedFunctionFeature<TaskHeuristicFactory, create_hpom_factory> {
 public:
     HPOMFactoryFeature()
-        : TypedFeature("hpom")
+        : FunctionFeature("hpom", get_log_arguments(), get_lp_solver_argument())
     {
         document_title("Projection Occupation Measure Heuristic");
 
@@ -106,24 +112,30 @@ public:
         document_property("admissible", "yes");
         document_property("consistent", "yes");
 
-        add_log_options_to_feature(*this);
-        add_lp_solver_option_to_feature(*this);
-    }
-
-    std::shared_ptr<TaskHeuristicFactory>
-    create_component(const Options& options, const Context& context)
-        const override
-    {
-        return make_shared_from_arg_tuples<OccupationMeasureHeuristicFactory>(
-            get_lp_solver_arguments_from_options(context, options),
-            std::make_shared<POMConstraintGeneratorFactory>());
+        document_lp_solver_notes(*this);
     }
 };
 
-class HOHPOMFactoryFeature : public SharedTypedFeature<TaskHeuristicFactory> {
+constexpr auto create_hohpom_factory = [](downward::utils::Verbosity,
+                                          LPSolverArgs lp_solver_args,
+                                          int projection_size) {
+    return make_shared_from_arg_tuples<OccupationMeasureHeuristicFactory>(
+        std::move(lp_solver_args),
+        std::make_shared<HigherOrderPOMConstraintGeneratorFactory>(
+            projection_size));
+};
+
+class HOHPOMFactoryFeature
+    : public SharedFunctionFeature<
+          TaskHeuristicFactory,
+          create_hohpom_factory> {
 public:
     HOHPOMFactoryFeature()
-        : TypedFeature("hpom_ho")
+        : FunctionFeature(
+              "hpom_ho",
+              get_log_arguments(),
+              get_lp_solver_argument(),
+              Argument("projection_size", "The size of the projections", "1"))
     {
         document_title("Higher-Order Projection Occupation Measure Heuristic");
         document_synopsis(
@@ -147,27 +159,35 @@ public:
         document_property("admissible", "yes");
         document_property("consistent", "yes");
 
-        add_log_options_to_feature(*this);
-        add_lp_solver_option_to_feature(*this);
-
-        add_option<int>("projection_size", "The size of the projections", "1");
-    }
-
-    std::shared_ptr<TaskHeuristicFactory>
-    create_component(const Options& options, const Context& context)
-        const override
-    {
-        return make_shared_from_arg_tuples<OccupationMeasureHeuristicFactory>(
-            get_lp_solver_arguments_from_options(context, options),
-            std::make_shared<HigherOrderPOMConstraintGeneratorFactory>(
-                options.get<int>(context, "projection_size")));
+        document_lp_solver_notes(*this);
     }
 };
 
-class HPHOFactoryFeature : public SharedTypedFeature<TaskHeuristicFactory> {
+constexpr auto create_hpho_factory =
+    [](downward::utils::Verbosity,
+       LPSolverArgs lp_solver_args,
+       std::shared_ptr<PatternCollectionGenerator> patterns) {
+        return make_shared_from_arg_tuples<OccupationMeasureHeuristicFactory>(
+            std::move(lp_solver_args),
+            std::make_shared<PHOConstraintGeneratorFactory>(
+                std::move(patterns),
+                false));
+    };
+
+class HPHOFactoryFeature
+    : public SharedFunctionFeature<TaskHeuristicFactory, create_hpho_factory> {
 public:
     HPHOFactoryFeature()
-        : TypedFeature("hpho")
+        : FunctionFeature(
+              "hpho",
+              get_log_arguments(),
+              get_lp_solver_argument(),
+              Argument(
+                  "patterns",
+                  "The pattern generator used to construct the PDB collection "
+                  "which "
+                  "is subject to post-hoc optimization.",
+                  "psystematic(pattern_max_size=2)"))
     {
         document_title("Post-hoc Optimization Heuristic");
 
@@ -177,34 +197,35 @@ public:
         document_property("admissible", "yes");
         document_property("consistent", "yes");
 
-        add_log_options_to_feature(*this);
-        add_lp_solver_option_to_feature(*this);
-
-        add_option<std::shared_ptr<probfd::pdbs::PatternCollectionGenerator>>(
-            "patterns",
-            "The pattern generator used to construct the PDB collection which "
-            "is subject to post-hoc optimization.",
-            "psystematic(pattern_max_size=2)");
-    }
-
-    std::shared_ptr<TaskHeuristicFactory>
-    create_component(const Options& options, const Context& context)
-        const override
-    {
-        return make_shared_from_arg_tuples<OccupationMeasureHeuristicFactory>(
-            get_lp_solver_arguments_from_options(context, options),
-            std::make_shared<PHOConstraintGeneratorFactory>(
-                options.get<std::shared_ptr<PatternCollectionGenerator>>(
-                    context,
-                    "patterns"),
-                false));
+        document_lp_solver_notes(*this);
     }
 };
 
-class HSPHOFactoryFeature : public SharedTypedFeature<TaskHeuristicFactory> {
+constexpr auto create_hspho_factory =
+    [](downward::utils::Verbosity,
+       LPSolverArgs lp_solver_args,
+       std::shared_ptr<PatternCollectionGenerator> patterns) {
+        return make_shared_from_arg_tuples<OccupationMeasureHeuristicFactory>(
+            std::move(lp_solver_args),
+            std::make_shared<PHOConstraintGeneratorFactory>(
+                std::move(patterns),
+                true));
+    };
+
+class HSPHOFactoryFeature
+    : public SharedFunctionFeature<TaskHeuristicFactory, create_hspho_factory> {
 public:
     HSPHOFactoryFeature()
-        : TypedFeature("hspho")
+        : FunctionFeature(
+              "hspho",
+              get_log_arguments(),
+              get_lp_solver_argument(),
+              Argument(
+                  "patterns",
+                  "The pattern generator used to construct the PDB collection "
+                  "which "
+                  "is subject to post-hoc optimization.",
+                  "psystematic(pattern_max_size=2)"))
     {
         document_title("Saturated Post-hoc Optimization Heuristic");
 
@@ -214,166 +235,124 @@ public:
         document_property("admissible", "yes");
         document_property("consistent", "yes");
 
-        add_log_options_to_feature(*this);
-        add_lp_solver_option_to_feature(*this);
-
-        add_option<std::shared_ptr<probfd::pdbs::PatternCollectionGenerator>>(
-            "patterns",
-            "The pattern generator used to construct the PDB collection which "
-            "is subject to post-hoc optimization.",
-            "psystematic(pattern_max_size=2)");
-    }
-
-    std::shared_ptr<TaskHeuristicFactory>
-    create_component(const Options& options, const Context& context)
-        const override
-    {
-        return make_shared_from_arg_tuples<OccupationMeasureHeuristicFactory>(
-            get_lp_solver_arguments_from_options(context, options),
-            std::make_shared<PHOConstraintGeneratorFactory>(
-                options.get<std::shared_ptr<PatternCollectionGenerator>>(
-                    context,
-                    "patterns"),
-                true));
+        document_lp_solver_notes(*this);
     }
 };
 
-class HOCMFactoryFeature : public SharedTypedFeature<TaskHeuristicFactory> {
+constexpr auto create_hocm_factory =
+    [](downward::utils::Verbosity,
+       LPSolverArgs lp_solver_args,
+       std::shared_ptr<ConstraintGeneratorFactory> constraints) {
+        return make_shared_from_arg_tuples<OccupationMeasureHeuristicFactory>(
+            std::move(lp_solver_args),
+            std::move(constraints));
+    };
+
+class HOCMFactoryFeature
+    : public SharedFunctionFeature<TaskHeuristicFactory, create_hocm_factory> {
 public:
     HOCMFactoryFeature()
-        : TypedFeature("hocm")
+        : FunctionFeature(
+              "hocm",
+              get_log_arguments(),
+              get_lp_solver_argument(),
+              Argument("constraints", "The constraints factory."))
     {
         document_title("Configurable occupation measure heuristic");
 
-        add_log_options_to_feature(*this);
-        add_lp_solver_option_to_feature(*this);
-
-        add_option<std::shared_ptr<ConstraintGeneratorFactory>>(
-            "constraints",
-            "The constraints factory.",
-            ArgumentInfo::NO_DEFAULT);
-    }
-
-    std::shared_ptr<TaskHeuristicFactory>
-    create_component(const Options& options, const Context& context)
-        const override
-    {
-        return make_shared_from_arg_tuples<OccupationMeasureHeuristicFactory>(
-            get_lp_solver_arguments_from_options(context, options),
-            options.get<std::shared_ptr<ConstraintGeneratorFactory>>(
-                context,
-                "constraints"));
+        document_lp_solver_notes(*this);
     }
 };
 
 class POMConstraintsFeature
-    : public SharedTypedFeature<ConstraintGeneratorFactory> {
+    : public SharedFunctionFeature<
+          ConstraintGeneratorFactory,
+          make_shared_from_arg_tuples<POMConstraintGeneratorFactory>> {
 public:
     POMConstraintsFeature()
-        : TypedFeature("pom_constraints")
+        : FunctionFeature("pom_constraints")
     {
         document_title("pom constraints factory");
-    }
-
-    std::shared_ptr<ConstraintGeneratorFactory>
-    create_component(const Options&, const Context&) const override
-    {
-        return std::make_shared<POMConstraintGeneratorFactory>();
     }
 };
 
 class ROCConstraintsFeature
-    : public SharedTypedFeature<ConstraintGeneratorFactory> {
+    : public SharedFunctionFeature<
+          ConstraintGeneratorFactory,
+          make_shared_from_arg_tuples<ROCConstraintGeneratorFactory>> {
 public:
     ROCConstraintsFeature()
-        : TypedFeature("roc_constraints")
+        : FunctionFeature("roc_constraints")
     {
         document_title("roc constraints factory");
     }
-
-    std::shared_ptr<ConstraintGeneratorFactory>
-    create_component(const Options&, const Context&) const override
-    {
-        return std::make_shared<ROCConstraintGeneratorFactory>();
-    }
 };
+
+constexpr auto create_pho_constraints =
+    [](std::shared_ptr<PatternCollectionGenerator> patterns) {
+        return std::make_shared<PHOConstraintGeneratorFactory>(
+            std::move(patterns),
+            false);
+    };
 
 class PHOConstraintsFeature
-    : public SharedTypedFeature<ConstraintGeneratorFactory> {
+    : public SharedFunctionFeature<
+          ConstraintGeneratorFactory,
+          create_pho_constraints> {
 public:
     PHOConstraintsFeature()
-        : TypedFeature("pho_constraints")
+        : FunctionFeature(
+              "pho_constraints",
+              Argument(
+                  "patterns",
+                  "The pattern generator used to construct the PDB collection "
+                  "which "
+                  "is subject to post-hoc optimization.",
+                  "psystematic(pattern_max_size=2)"))
     {
         document_title("pho constraints factory");
-
-        add_option<std::shared_ptr<probfd::pdbs::PatternCollectionGenerator>>(
-            "patterns",
-            "The pattern generator used to construct the PDB collection which "
-            "is subject to post-hoc optimization.",
-            "psystematic(pattern_max_size=2)");
-    }
-
-    std::shared_ptr<ConstraintGeneratorFactory>
-    create_component(const Options& options, const Context& context)
-        const override
-    {
-        return std::make_shared<PHOConstraintGeneratorFactory>(
-            options.get<std::shared_ptr<PatternCollectionGenerator>>(
-                context,
-                "patterns"),
-            false);
     }
 };
 
+constexpr auto create_spho_constraints =
+    [](std::shared_ptr<PatternCollectionGenerator> patterns) {
+        return std::make_shared<PHOConstraintGeneratorFactory>(
+            std::move(patterns),
+            true);
+    };
+
 class SPHOConstraintsFeature
-    : public SharedTypedFeature<ConstraintGeneratorFactory> {
+    : public SharedFunctionFeature<
+          ConstraintGeneratorFactory,
+          create_spho_constraints> {
 public:
     SPHOConstraintsFeature()
-        : TypedFeature("spho_constraints")
+        : FunctionFeature(
+              "spho_constraints",
+              Argument(
+                  "patterns",
+                  "The pattern generator used to construct the PDB collection "
+                  "which "
+                  "is subject to post-hoc optimization.",
+                  "psystematic(pattern_max_size=2)"))
     {
         document_title("spho constraints factory");
-
-        add_option<std::shared_ptr<probfd::pdbs::PatternCollectionGenerator>>(
-            "patterns",
-            "The pattern generator used to construct the PDB collection which "
-            "is subject to post-hoc optimization.",
-            "psystematic(pattern_max_size=2)");
-    }
-
-    std::shared_ptr<ConstraintGeneratorFactory>
-    create_component(const Options& options, const Context& context)
-        const override
-    {
-        return std::make_shared<PHOConstraintGeneratorFactory>(
-            options.get<std::shared_ptr<PatternCollectionGenerator>>(
-                context,
-                "patterns"),
-            true);
     }
 };
 
 class UnionConstraintsFeature
-    : public SharedTypedFeature<ConstraintGeneratorFactory> {
+    : public SharedFunctionFeature<
+          ConstraintGeneratorFactory,
+          make_shared_from_arg_tuples<
+              UnionConstraintGeneratorFactory,
+              std::vector<std::shared_ptr<ConstraintGeneratorFactory>>>> {
 public:
     UnionConstraintsFeature()
-        : TypedFeature("union_constraints")
+        : FunctionFeature(
+              "union_constraints",
+              Argument("factories", "Nested factories."))
     {
         document_title("union of constraints factory");
-
-        add_list_option<std::shared_ptr<ConstraintGeneratorFactory>>(
-            "factories",
-            "Nested factories.",
-            ArgumentInfo::NO_DEFAULT);
-    }
-
-    std::shared_ptr<ConstraintGeneratorFactory>
-    create_component(const Options& options, const Context& context)
-        const override
-    {
-        return std::make_shared<UnionConstraintGeneratorFactory>(
-            options.get_list<std::shared_ptr<ConstraintGeneratorFactory>>(
-                context,
-                "factories"));
     }
 };
 

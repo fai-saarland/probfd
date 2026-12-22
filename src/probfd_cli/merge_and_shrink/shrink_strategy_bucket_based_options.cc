@@ -17,19 +17,10 @@ using namespace language::plugins;
 
 namespace probfd::cli::merge_and_shrink {
 
-void add_bucket_based_shrink_options_to_feature(Feature& feature)
+ArgumentGroup<std::tuple_size_v<BucketBasedShrinkArgs>>
+get_bucket_based_shrink_arguments()
 {
-    downward::cli::utils::add_rng_options_to_feature(feature);
-}
-
-tuple<std::shared_ptr<downward::utils::RandomNumberGenerator>>
-get_bucket_based_shrink_args_from_options(
-    const Context& context,
-    const Options& options)
-{
-    return downward::cli::utils::get_rng_arguments_from_options(
-        context,
-        options);
+    return join_arguments(downward::cli::utils::get_rng_arguments());
 }
 
 } // namespace probfd::cli::merge_and_shrink

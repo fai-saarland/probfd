@@ -18,6 +18,7 @@
 
 #include <cassert>
 #include <iostream>
+#include <stdexcept>
 #include <unordered_map>
 
 using namespace std;
@@ -36,6 +37,11 @@ LabelReduction::LabelReduction(
     , lr_system_order(system_order)
     , rng(std::move(rng))
 {
+    if (!lr_before_shrinking && !lr_before_merging) {
+        throw std::invalid_argument(
+            "Please turn on at least one of the options "
+            "before_shrinking or before_merging!");
+    }
 }
 
 bool LabelReduction::initialized() const

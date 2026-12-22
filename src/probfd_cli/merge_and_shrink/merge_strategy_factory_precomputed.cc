@@ -22,10 +22,18 @@ using namespace probfd::cli::merge_and_shrink;
 
 namespace {
 class MergeStrategyFactoryPrecomputedFeature
-    : public SharedTypedFeature<MergeStrategyFactory> {
+    : public SharedFunctionFeature<
+          MergeStrategyFactory,
+          make_shared_from_arg_tuples<
+              MergeStrategyFactoryPrecomputed,
+              MergeStrategyArgs,
+              shared_ptr<MergeTreeFactory>>> {
 public:
     MergeStrategyFactoryPrecomputedFeature()
-        : TypedFeature("pmerge_precomputed")
+        : FunctionFeature(
+              "pmerge_precomputed",
+              get_merge_strategy_arguments(),
+              Argument("merge_tree", "The precomputed merge tree."))
     {
         document_title("Precomputed merge strategy");
         document_synopsis(
@@ -38,12 +46,6 @@ public:
             "given "
             "by the merge tree.");
 
-        add_option<shared_ptr<MergeTreeFactory>>(
-            "merge_tree",
-            "The precomputed merge tree.");
-
-        add_merge_strategy_options_to_feature(*this);
-
         document_note(
             "Note",
             "An example of a precomputed merge startegy is a linear merge "
@@ -53,16 +55,6 @@ public:
             "merge_strategy=merge_precomputed(merge_tree=linear(<variable_"
             "order>))"
             "\n}}}");
-    }
-
-protected:
-    shared_ptr<MergeStrategyFactory>
-    create_component(const Options& options, const Context& context)
-        const override
-    {
-        return make_shared_from_arg_tuples<MergeStrategyFactoryPrecomputed>(
-            get_merge_strategy_args_from_options(context, options),
-            options.get<shared_ptr<MergeTreeFactory>>(context, "merge_tree"));
     }
 };
 } // namespace

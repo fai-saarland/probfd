@@ -21,10 +21,24 @@ using namespace language::plugins;
 
 namespace {
 class ProbabilityAwarePDBHeuristicFactoryFeature
-    : public SharedTypedFeature<TaskHeuristicFactory> {
+    : public SharedFunctionFeature<
+          TaskHeuristicFactory,
+          make_shared_from_arg_tuples<
+              ProbabilityAwarePDBHeuristicFactory,
+              std::shared_ptr<PatternCollectionGenerator>,
+              utils::FSeconds,
+              downward::cli::utils::LogArgs>> {
 public:
     ProbabilityAwarePDBHeuristicFactoryFeature()
-        : TypedFeature("ppdbs")
+        : FunctionFeature(
+              "ppdbs",
+              Argument(
+                  "patterns",
+                  "",
+                  "classical_generator(generator=systematic(pattern_max_size=2)"
+                  ")"),
+              Argument("max_time_dominance_pruning", "", "0.0"),
+              downward::cli::utils::get_log_arguments())
     {
         document_title("Probability-aware Pattern database heuristic");
         document_synopsis(
@@ -38,26 +52,6 @@ public:
         document_property("admissible", "yes");
         document_property("consistent", "yes");
         document_property("safe", "yes");
-
-        add_option<std::shared_ptr<PatternCollectionGenerator>>(
-            "patterns",
-            "",
-            "classical_generator(generator=systematic(pattern_max_size=2))");
-        add_option<double>("max_time_dominance_pruning", "", "0.0");
-        downward::cli::utils::add_log_options_to_feature(*this);
-    }
-
-    std::shared_ptr<TaskHeuristicFactory>
-    create_component(const Options& opts, const Context& context) const override
-    {
-        return make_shared_from_arg_tuples<ProbabilityAwarePDBHeuristicFactory>(
-            opts.get<std::shared_ptr<PatternCollectionGenerator>>(
-                context,
-                "patterns"),
-            opts.get<utils::FSeconds>(context, "max_time_dominance_pruning"),
-            downward::cli::utils::get_log_arguments_from_options(
-                context,
-                opts));
     }
 };
 } // namespace

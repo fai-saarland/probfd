@@ -16,22 +16,27 @@ using namespace downward::utils;
 using namespace language;
 using namespace language::plugins;
 
-using downward::cli::landmarks::add_landmark_factory_options_to_feature;
-using downward::cli::landmarks::get_landmark_factory_arguments_from_options;
+using downward::cli::landmarks::get_landmark_factory_arguments;
+using downward::cli::landmarks::LandmarkFactoryArgs;
 
 namespace {
 class LandmarkFactoryMergedFeature
-    : public SharedTypedFeature<LandmarkFactory> {
+    : public SharedFunctionFeature<
+          LandmarkFactory,
+          make_shared_from_arg_tuples<
+              LandmarkFactoryMerged,
+              LandmarkFactoryArgs,
+              std::vector<shared_ptr<LandmarkFactory>>>> {
 public:
     LandmarkFactoryMergedFeature()
-        : TypedFeature("lm_merged")
+        : FunctionFeature(
+              "lm_merged",
+              get_landmark_factory_arguments(),
+              Argument("lm_factories"))
     {
         document_title("Merged Landmarks");
         document_synopsis(
             "Merges the landmarks and orderings from the parameter landmarks");
-
-        add_list_option<shared_ptr<LandmarkFactory>>("lm_factories");
-        add_landmark_factory_options_to_feature(*this);
 
         document_note(
             "Precedence",
@@ -45,18 +50,6 @@ public:
         document_language_support(
             "conditional_effects",
             "supported if all components support them");
-    }
-
-    shared_ptr<LandmarkFactory>
-    create_component(const Options& opts, const Context& context) const override
-    {
-        verify_list_non_empty<shared_ptr<LandmarkFactory>>(
-            context,
-            opts,
-            "lm_factories");
-        return make_shared_from_arg_tuples<LandmarkFactoryMerged>(
-            opts.get_list<shared_ptr<LandmarkFactory>>(context, "lm_factories"),
-            get_landmark_factory_arguments_from_options(context, opts));
     }
 };
 } // namespace

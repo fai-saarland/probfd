@@ -24,6 +24,7 @@
 #include <cassert>
 #include <iostream>
 #include <limits>
+#include <stdexcept>
 #include <string>
 
 using namespace std;
@@ -117,13 +118,13 @@ static vector<vector<int>> compute_relevant_neighbours(
 }
 
 PatternCollectionGeneratorHillclimbing::PatternCollectionGeneratorHillclimbing(
+    utils::Verbosity verbosity,
     int pdb_max_size,
     int collection_max_size,
     int num_samples,
     int min_improvement,
     utils::FSeconds max_time,
-    std::shared_ptr<utils::RandomNumberGenerator> rng,
-    utils::Verbosity verbosity)
+    std::shared_ptr<utils::RandomNumberGenerator> rng)
     : PatternCollectionGenerator(verbosity)
     , pdb_max_size(pdb_max_size)
     , collection_max_size(collection_max_size)
@@ -139,6 +140,11 @@ PatternCollectionGeneratorHillclimbing::PatternCollectionGeneratorHillclimbing(
     utils::validate_param_geq("num_samples", num_samples, 1);
     utils::validate_param_geq("min_improvement", min_improvement, 1);
     utils::validate_param_non_negative("max_time", max_time.count());
+
+    if (min_improvement > num_samples) {
+        throw std::invalid_argument(
+            "Minimum improvement must not be higher than number of samples");
+    }
 }
 
 PatternCollectionGeneratorHillclimbing::

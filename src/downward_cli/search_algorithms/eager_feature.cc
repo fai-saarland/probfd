@@ -30,7 +30,7 @@ class EagerSearchFactory : public TaskDependentFactory<SearchAlgorithm> {
     OperatorCost cost_type;
     int bound;
     utils::FSeconds max_time;
-    const std::string& description;
+    std::string description;
     utils::Verbosity verbosity;
 
 public:
@@ -44,7 +44,7 @@ public:
         OperatorCost cost_type,
         int bound,
         utils::FSeconds max_time,
-        const std::string& description,
+        std::string description,
         utils::Verbosity verbosity)
         : open_list_factory(std::move(open_list_factory))
         , reopen_closed(reopen_closed)
@@ -54,7 +54,7 @@ public:
         , cost_type(cost_type)
         , bound(bound)
         , max_time(max_time)
-        , description(description)
+        , description(std::move(description))
         , verbosity(verbosity)
     {
     }
@@ -69,63 +69,59 @@ public:
         }
 
         return std::make_unique<EagerSearch>(
-            open_list_factory->create_object(task),
-            reopen_closed,
-            f_eval_factory ? f_eval_factory->create_object(task) : nullptr,
-            std::move(preferred),
-            nullptr,
-            pruning,
             task,
             cost_type,
             bound,
             max_time,
             description,
-            verbosity);
+            verbosity,
+            open_list_factory->create_object(task),
+            reopen_closed,
+            f_eval_factory ? f_eval_factory->create_object(task) : nullptr,
+            std::move(preferred),
+            nullptr,
+            pruning);
     }
 };
 
+constexpr auto create_eager_search =
+    [](shared_ptr<TaskDependentFactory<StateOpenList>> open,
+       bool reopen_closed,
+       std::optional<shared_ptr<TaskDependentFactory<Evaluator>>> f_eval,
+       std::vector<shared_ptr<TaskDependentFactory<Evaluator>>> preferred,
+       EagerSearchArgs eager_search_args) {
+        return make_shared_from_arg_tuples<EagerSearchFactory>(
+            std::move(open),
+            reopen_closed,
+            f_eval.value_or(nullptr),
+            std::move(preferred),
+            std::move(eager_search_args));
+    };
+
 class EagerSearchFeature
-    : public SharedTypedFeature<TaskDependentFactory<SearchAlgorithm>> {
+    : public SharedFunctionFeature<
+          TaskDependentFactory<SearchAlgorithm>,
+          create_eager_search> {
 public:
     EagerSearchFeature()
-        : TypedFeature("eager")
+        : FunctionFeature(
+              "eager",
+              Argument("open", "open list"),
+              Argument("reopen_closed", "reopen closed nodes", "false"),
+              Argument(
+                  "f_eval",
+                  "set evaluator for jump statistics. "
+                  "(Optional; if no evaluator is used, jump statistics will "
+                  "not be "
+                  "displayed.)"),
+              Argument(
+                  "preferred",
+                  "use preferred operators of these evaluators",
+                  "[]"),
+              get_eager_search_arguments("eager"))
     {
         document_title("Eager best-first search");
         document_synopsis("");
-
-        add_option<shared_ptr<TaskDependentFactory<StateOpenList>>>(
-            "open",
-            "open list");
-        add_option<bool>("reopen_closed", "reopen closed nodes", "false");
-        add_option<shared_ptr<TaskDependentFactory<Evaluator>>>(
-            "f_eval",
-            "set evaluator for jump statistics. "
-            "(Optional; if no evaluator is used, jump statistics will not be "
-            "displayed.)",
-            ArgumentInfo::NO_DEFAULT);
-        add_list_option<shared_ptr<TaskDependentFactory<Evaluator>>>(
-            "preferred",
-            "use preferred operators of these evaluators",
-            "[]");
-        add_eager_search_options_to_feature(*this, "eager");
-    }
-
-    shared_ptr<TaskDependentFactory<SearchAlgorithm>>
-    create_component(const Options& opts, const Context& context) const override
-    {
-        return make_shared_from_arg_tuples<EagerSearchFactory>(
-            opts.get<shared_ptr<TaskDependentFactory<StateOpenList>>>(
-                context,
-                "open"),
-            opts.get<bool>(context, "reopen_closed"),
-            opts.get<shared_ptr<TaskDependentFactory<Evaluator>>>(
-                context,
-                "f_eval",
-                nullptr),
-            opts.get_list<shared_ptr<TaskDependentFactory<Evaluator>>>(
-                context,
-                "preferred"),
-            get_eager_search_arguments_from_options(context, opts));
     }
 };
 } // namespace

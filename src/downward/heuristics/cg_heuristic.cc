@@ -21,18 +21,18 @@ using namespace downward::domain_transition_graph;
 
 namespace downward::cg_heuristic {
 CGHeuristic::CGHeuristic(
-    int max_cache_size,
+    const string& description,
+    utils::Verbosity verbosity,
     SharedAbstractTask original_task,
     TaskTransformationResult transformation_result,
     bool cache_estimates,
-    const string& description,
-    utils::Verbosity verbosity)
+    int max_cache_size)
     : Heuristic(
+          description,
+          verbosity,
           std::move(original_task),
           std::move(transformation_result),
-          cache_estimates,
-          description,
-          verbosity)
+          cache_estimates)
     , cache_hits(0)
     , cache_misses(0)
     , helpful_transition_extraction_counter(0)
@@ -72,19 +72,19 @@ CGHeuristic::CGHeuristic(
 }
 
 CGHeuristic::CGHeuristic(
-    int max_cache_size,
+    const std::string& description,
+    utils::Verbosity verbosity,
     SharedAbstractTask original_task,
     const std::shared_ptr<TaskTransformation>& transformation,
     bool cache_estimates,
-    const std::string& description,
-    utils::Verbosity verbosity)
+    int max_cache_size)
     : CGHeuristic(
-          max_cache_size,
+          description,
+          verbosity,
           original_task,
           transformation->transform(original_task),
           cache_estimates,
-          description,
-          verbosity)
+          max_cache_size)
 {
 }
 

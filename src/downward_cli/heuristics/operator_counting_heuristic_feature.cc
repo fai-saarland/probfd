@@ -13,6 +13,7 @@
 
 #include "downward/task_dependent_factory.h"
 #include "downward/task_transformation.h"
+#include "downward/utils/validation.h"
 
 using namespace std;
 using namespace downward;
@@ -22,11 +23,12 @@ using namespace downward::operator_counting;
 using namespace language;
 using namespace language::plugins;
 
-using downward::cli::add_heuristic_options_to_feature;
-using downward::cli::get_heuristic_arguments_from_options;
+using downward::cli::get_heuristic_arguments;
+using downward::cli::HeuristicArgs;
 
-using downward::cli::lp::add_lp_solver_option_to_feature;
-using downward::cli::lp::get_lp_solver_arguments_from_options;
+using downward::cli::lp::document_lp_solver_notes;
+using downward::cli::lp::get_lp_solver_argument;
+using downward::cli::lp::LPSolverArgs;
 
 namespace {
 class OperatorCountingHeuristicFactory
@@ -41,13 +43,13 @@ class OperatorCountingHeuristicFactory
 
 public:
     OperatorCountingHeuristicFactory(
+        std::vector<std::shared_ptr<ConstraintGenerator>> constraint_generators,
+        bool use_integer_operator_counts,
+        lp::LPSolverType lp_solver,
         shared_ptr<TaskTransformation> transformation,
         bool cache_estimates,
         string description,
-        utils::Verbosity verbosity,
-        std::vector<std::shared_ptr<ConstraintGenerator>> constraint_generators,
-        bool use_integer_operator_counts,
-        lp::LPSolverType lp_solver)
+        utils::Verbosity verbosity)
         : transformation(std::move(transformation))
         , cache_estimates(cache_estimates)
         , description(std::move(description))
@@ -56,28 +58,58 @@ public:
         , use_integer_operator_counts(use_integer_operator_counts)
         , lp_solver(lp_solver)
     {
+        downward::utils::validate_param_non_empty(
+            "constraint_generators",
+            this->constraint_generators);
     }
 
     unique_ptr<Evaluator> create_object(const SharedAbstractTask& task) override
     {
         auto transformation_result = transformation->transform(task);
         return std::make_unique<OperatorCountingHeuristic>(
-            constraint_generators,
-            use_integer_operator_counts,
-            lp_solver,
+            description,
+            verbosity,
             task,
             std::move(transformation_result),
             cache_estimates,
-            description,
-            verbosity);
+            constraint_generators,
+            use_integer_operator_counts,
+            lp_solver);
     }
 };
 
 class OperatorCountingHeuristicFeature
-    : public SharedTypedFeature<TaskDependentFactory<Evaluator>> {
+    : public SharedFunctionFeature<
+          TaskDependentFactory<Evaluator>,
+          make_shared_from_arg_tuples<
+              OperatorCountingHeuristicFactory,
+              std::vector<shared_ptr<ConstraintGenerator>>,
+              bool,
+              LPSolverArgs,
+              HeuristicArgs>> {
 public:
     OperatorCountingHeuristicFeature()
-        : TypedFeature("operatorcounting")
+        : FunctionFeature(
+              "operatorcounting",
+              Argument(
+                  "constraint_generators",
+                  "methods that generate constraints over operator-counting "
+                  "variables"),
+              Argument(
+                  "use_integer_operator_counts",
+                  "restrict operator-counting variables to integer values. "
+                  "Computing "
+                  "the "
+                  "heuristic with integer variables can produce higher values "
+                  "but "
+                  "requires solving a MIP instead of an LP which is generally "
+                  "more "
+                  "computationally expensive. Turning this option on can thus "
+                  "drastically "
+                  "increase the runtime.",
+                  "false"),
+              get_lp_solver_argument(),
+              get_heuristic_arguments("operatorcounting"))
     {
         document_title("Operator-counting heuristic");
         document_synopsis(
@@ -107,22 +139,7 @@ public:
                 "AAAI Press",
                 "2014"));
 
-        add_list_option<shared_ptr<ConstraintGenerator>>(
-            "constraint_generators",
-            "methods that generate constraints over operator-counting "
-            "variables");
-        add_option<bool>(
-            "use_integer_operator_counts",
-            "restrict operator-counting variables to integer values. Computing "
-            "the "
-            "heuristic with integer variables can produce higher values but "
-            "requires solving a MIP instead of an LP which is generally more "
-            "computationally expensive. Turning this option on can thus "
-            "drastically "
-            "increase the runtime.",
-            "false");
-        add_lp_solver_option_to_feature(*this);
-        add_heuristic_options_to_feature(*this, "operatorcounting");
+        document_lp_solver_notes(*this);
 
         document_language_support("action costs", "supported");
         document_language_support(
@@ -142,22 +159,6 @@ public:
         document_property("safe", "yes");
         // TODO: prefer operators that are non-zero in the solution.
         document_property("preferred operators", "no");
-    }
-
-    shared_ptr<TaskDependentFactory<Evaluator>>
-    create_component(const Options& opts, const Context& context) const override
-    {
-        verify_list_non_empty<shared_ptr<ConstraintGenerator>>(
-            context,
-            opts,
-            "constraint_generators");
-        return make_shared_from_arg_tuples<OperatorCountingHeuristicFactory>(
-            get_heuristic_arguments_from_options(context, opts),
-            opts.get_list<shared_ptr<ConstraintGenerator>>(
-                context,
-                "constraint_generators"),
-            opts.get<bool>(context, "use_integer_operator_counts"),
-            get_lp_solver_arguments_from_options(context, opts));
     }
 };
 } // namespace

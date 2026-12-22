@@ -27,18 +27,18 @@ class EagerSearch : public IterativeSearchAlgorithm<EagerSearch> {
 
 public:
     explicit EagerSearch(
-        std::unique_ptr<StateOpenList> open,
-        bool reopen_closed,
-        std::shared_ptr<Evaluator> f_eval,
-        std::vector<std::shared_ptr<Evaluator>> preferred,
-        std::shared_ptr<Evaluator> lazy_evaluator,
-        std::shared_ptr<PruningMethod> pruning,
         SharedAbstractTask task,
         OperatorCost cost_type,
         int bound,
         utils::FSeconds max_time,
         const std::string& description,
-        utils::Verbosity verbosity);
+        utils::Verbosity verbosity,
+        std::unique_ptr<StateOpenList> open,
+        bool reopen_closed,
+        std::shared_ptr<Evaluator> f_eval,
+        std::vector<std::shared_ptr<Evaluator>> preferred,
+        std::shared_ptr<Evaluator> lazy_evaluator,
+        std::shared_ptr<PruningMethod> pruning);
 
     virtual void print_statistics() const override;
 

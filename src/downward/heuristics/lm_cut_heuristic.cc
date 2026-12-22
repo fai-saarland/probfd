@@ -15,17 +15,17 @@ using namespace std;
 
 namespace downward::lm_cut_heuristic {
 LandmarkCutHeuristic::LandmarkCutHeuristic(
+    const string& description,
+    utils::Verbosity verbosity,
     SharedAbstractTask original_task,
     TaskTransformationResult transformation_result,
-    bool cache_estimates,
-    const string& description,
-    utils::Verbosity verbosity)
+    bool cache_estimates)
     : Heuristic(
+          description,
+          verbosity,
           std::move(original_task),
           std::move(transformation_result),
-          cache_estimates,
-          description,
-          verbosity)
+          cache_estimates)
     , landmark_generator(std::make_unique<LandmarkCutLandmarks>(transformed_task))
 {
     if (log.is_at_least_normal()) {
@@ -34,17 +34,17 @@ LandmarkCutHeuristic::LandmarkCutHeuristic(
 }
 
 LandmarkCutHeuristic::LandmarkCutHeuristic(
+    const std::string& description,
+    utils::Verbosity verbosity,
     SharedAbstractTask original_task,
     const std::shared_ptr<TaskTransformation>& transformation,
-    bool cache_estimates,
-    const std::string& description,
-    utils::Verbosity verbosity)
+    bool cache_estimates)
     : Heuristic(
+          description,
+          verbosity,
           original_task,
           transformation->transform(original_task),
-          cache_estimates,
-          description,
-          verbosity)
+          cache_estimates)
 {
 }
 

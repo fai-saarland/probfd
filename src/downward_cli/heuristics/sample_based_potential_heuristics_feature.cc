@@ -49,14 +49,14 @@ class PotentialMaxHeuristicFactory : public TaskDependentFactory<Evaluator> {
 
 public:
     PotentialMaxHeuristicFactory(
+        int num_heuristics,
+        int num_samples,
+        double max_potential,
+        lp::LPSolverType lp_solver,
         shared_ptr<TaskTransformation> transformation,
         bool cache_estimates,
         string description,
         utils::Verbosity verbosity,
-        int num_samples,
-        int num_heuristics,
-        double max_potential,
-        lp::LPSolverType lp_solver,
         std::shared_ptr<utils::RandomNumberGenerator> rng)
         : transformation(std::move(transformation))
         , cache_estimates(cache_estimates)
@@ -102,20 +102,49 @@ public:
         }
 
         return std::make_unique<PotentialMaxHeuristic>(
-            std::move(functions),
+            description,
+            verbosity,
             task,
             std::move(transformation_result),
             cache_estimates,
-            description,
-            verbosity);
+            std::move(functions));
     }
 };
 
+constexpr auto create_sample_based_potential_max_heuristic =
+    [](int num_heuristics,
+       int num_samples,
+       double max_potential,
+       downward::lp::LPSolverType lpsolver,
+       shared_ptr<TaskTransformation> transform,
+       bool cache_estimates,
+       string description,
+       Verbosity verbosity,
+       RNGArgs rng_args) {
+        return make_shared<PotentialMaxHeuristicFactory>(
+            num_heuristics,
+            num_samples,
+            max_potential,
+            lpsolver,
+            std::move(transform),
+            cache_estimates,
+            std::move(description),
+            verbosity,
+            std::get<0>(std::move(rng_args)));
+    };
+
 class SampleBasedPotentialMaxHeuristicFeature
-    : public SharedTypedFeature<TaskDependentFactory<Evaluator>> {
+    : public SharedFunctionFeature<
+          TaskDependentFactory<Evaluator>,
+          create_sample_based_potential_max_heuristic> {
 public:
     SampleBasedPotentialMaxHeuristicFeature()
-        : TypedFeature("sample_based_potentials")
+        : FunctionFeature(
+              "sample_based_potentials",
+              Argument("num_heuristics", "number of potential heuristics", "1"),
+              Argument("num_samples", "Number of states to sample", "1000"),
+              get_admissible_potentials_arguments("sample_based_potentials"),
+              get_rng_arguments())
     {
         document_subcategory("heuristics_potentials");
         document_title("Sample-based potential heuristics");
@@ -123,33 +152,7 @@ public:
             "Maximum over multiple potential heuristics optimized for "
             "samples. " +
             get_admissible_potentials_reference());
-        add_option<int>(
-            "num_heuristics",
-            "number of potential heuristics",
-            "1");
-        add_option<int>(
-            "num_samples",
-            "Number of states to sample",
-            "1000");
-        add_admissible_potentials_options_to_feature(
-            *this,
-            "sample_based_potentials");
-        add_rng_options_to_feature(*this);
-    }
-
-    shared_ptr<TaskDependentFactory<Evaluator>>
-    create_component(const Options& opts, const Context& context) const override
-    {
-        return make_shared<PotentialMaxHeuristicFactory>(
-            opts.get<shared_ptr<TaskTransformation>>(context, "transform"),
-            opts.get<bool>(context, "cache_estimates"),
-            opts.get<string>(context, "description"),
-            opts.get<Verbosity>(context, "verbosity"),
-            opts.get<int>(context, "num_samples"),
-            opts.get<int>(context, "num_heuristics"),
-            opts.get<double>(context, "max_potential"),
-            opts.get<downward::lp::LPSolverType>(context, "lpsolver"),
-            get_rng(opts.get<int>(context, "random_seed")));
+        document_admissible_potentials_notes(*this);
     }
 };
 } // namespace

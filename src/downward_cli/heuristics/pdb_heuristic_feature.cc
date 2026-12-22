@@ -18,8 +18,8 @@ using namespace downward::pdbs;
 using namespace language;
 using namespace language::plugins;
 
-using downward::cli::add_heuristic_options_to_feature;
-using downward::cli::get_heuristic_arguments_from_options;
+using downward::cli::get_heuristic_arguments;
+using downward::cli::HeuristicArgs;
 
 namespace {
 class PDBHeuristicFactory : public TaskDependentFactory<Evaluator> {
@@ -31,11 +31,11 @@ class PDBHeuristicFactory : public TaskDependentFactory<Evaluator> {
 
 public:
     PDBHeuristicFactory(
+        std::shared_ptr<PatternGenerator> generator,
         shared_ptr<TaskTransformation> transformation,
         bool cache_estimates,
         string description,
-        utils::Verbosity verbosity,
-        std::shared_ptr<PatternGenerator> generator)
+        utils::Verbosity verbosity)
         : transformation(std::move(transformation))
         , cache_estimates(cache_estimates)
         , description(std::move(description))
@@ -49,30 +49,32 @@ public:
         auto transformation_result = transformation->transform(task);
 
         return std::make_unique<PDBHeuristic>(
-            std::move(generator),
+            description,
+            verbosity,
             task,
             std::move(transformation_result),
             cache_estimates,
-            description,
-            verbosity);
+            std::move(generator));
     }
 };
 
 class PDBHeuristicFeature
-    : public SharedTypedFeature<TaskDependentFactory<Evaluator>> {
+    : public SharedFunctionFeature<
+          TaskDependentFactory<Evaluator>,
+          make_shared_from_arg_tuples<
+              PDBHeuristicFactory,
+              shared_ptr<PatternGenerator>,
+              HeuristicArgs>> {
 public:
     PDBHeuristicFeature()
-        : TypedFeature("pdb")
+        : FunctionFeature(
+              "pdb",
+              Argument("pattern", "pattern generation method", "greedy()"),
+              get_heuristic_arguments("pdb"))
     {
         document_subcategory("heuristics_pdb");
         document_title("Pattern database heuristic");
         document_synopsis("TODO");
-
-        add_option<shared_ptr<PatternGenerator>>(
-            "pattern",
-            "pattern generation method",
-            "greedy()");
-        add_heuristic_options_to_feature(*this, "pdb");
 
         document_language_support("action costs", "supported");
         document_language_support("conditional effects", "not supported");
@@ -82,14 +84,6 @@ public:
         document_property("consistent", "yes");
         document_property("safe", "yes");
         document_property("preferred operators", "no");
-    }
-
-    shared_ptr<TaskDependentFactory<Evaluator>>
-    create_component(const Options& opts, const Context& context) const override
-    {
-        return make_shared_from_arg_tuples<PDBHeuristicFactory>(
-            get_heuristic_arguments_from_options(context, opts),
-            opts.get<shared_ptr<PatternGenerator>>(context, "pattern"));
     }
 };
 } // namespace

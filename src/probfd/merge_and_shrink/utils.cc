@@ -11,6 +11,8 @@
 
 #include <cassert>
 #include <cmath>
+#include <limits>
+#include <stdexcept>
 
 using namespace std;
 using namespace downward;
@@ -203,6 +205,66 @@ bool is_goal_relevant(const TransitionSystem& ts)
     return std::ranges::any_of(std::views::iota(0, num_states), [&](int state) {
         return !ts.is_goal_state(state);
     });
+}
+
+void handle_shrink_limit_options_defaults(
+    int& max_states,
+    int& max_states_before_merge,
+    int& threshold_before_merge,
+    utils::LogProxy& log)
+{
+    // If none of the two state limits has been set: set default limit.
+    if (max_states == -1 && max_states_before_merge == -1) {
+        max_states = 50000;
+    }
+
+    // If exactly one of the max_states options has been set, set the other
+    // so that it imposes no further limits.
+    if (max_states_before_merge == -1) {
+        max_states_before_merge = max_states;
+    } else if (max_states == -1) {
+        int n = max_states_before_merge;
+        if (utils::is_product_within_limit(
+                n,
+                n,
+                std::numeric_limits<int>::max())) {
+            max_states = n * n;
+        } else {
+            max_states = std::numeric_limits<int>::max();
+        }
+    }
+
+    if (max_states_before_merge > max_states) {
+        if (log.is_warning()) {
+            log.println(
+                "warning: max_states_before_merge exceeds max_states, "
+                "correcting.");
+        }
+        max_states_before_merge = max_states;
+    }
+
+    if (max_states < 1) {
+        throw std::invalid_argument(
+            "Transition system size must be at least 1");
+    }
+
+    if (max_states_before_merge < 1) {
+        throw std::invalid_argument(
+            "Transition system size before merge must be at least 1");
+    }
+
+    if (threshold_before_merge == -1) {
+        threshold_before_merge = max_states_before_merge;
+    }
+    if (threshold_before_merge < 1) {
+        throw std::invalid_argument("Threshold must be at least 1");
+    }
+    if (threshold_before_merge > max_states) {
+        if (log.is_warning()) {
+            log.println("warning: threshold exceeds max_states, correcting");
+        }
+        threshold_before_merge = max_states;
+    }
 }
 
 } // namespace probfd::merge_and_shrink

@@ -15,29 +15,27 @@ using namespace probfd::cartesian_abstractions;
 
 namespace {
 class ILAOFlawGeneratorFactoryFeature
-    : public SharedTypedFeature<FlawGeneratorFactory> {
+    : public SharedFunctionFeature<
+          FlawGeneratorFactory,
+          make_shared_from_arg_tuples<
+              ILAOFlawGeneratorFactory,
+              probfd::value_t,
+              int>> {
 public:
     ILAOFlawGeneratorFactoryFeature()
-        : TypedFeature("flaws_ilao")
+        : FunctionFeature(
+              "flaws_ilao",
+              Argument(
+                  "convergence_epsilon",
+                  "The tolerance for convergence checks.",
+                  "10e-4"),
+              Argument(
+                  "max_search_states",
+                  "maximum number of concrete states allowed to be generated "
+                  "during "
+                  "flaw search before giving up",
+                  "infinity"))
     {
-        add_option<probfd::value_t>(
-            "convergence_epsilon",
-            "The tolerance for convergence checks.",
-            "10e-4");
-
-        add_option<int>(
-            "max_search_states",
-            "maximum number of concrete states allowed to be generated during "
-            "flaw search before giving up",
-            "infinity");
-    }
-
-    std::shared_ptr<FlawGeneratorFactory>
-    create_component(const Options& opts, const Context& context) const override
-    {
-        return std::make_shared<ILAOFlawGeneratorFactory>(
-            opts.get<probfd::value_t>(context, "convergence_epsilon"),
-            opts.get<int>(context, "max_search_states"));
     }
 };
 } // namespace

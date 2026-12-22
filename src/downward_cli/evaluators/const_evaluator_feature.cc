@@ -20,8 +20,8 @@ using namespace downward::const_evaluator;
 using namespace language;
 using namespace language::plugins;
 
-using downward::cli::add_evaluator_options_to_feature;
-using downward::cli::get_evaluator_arguments_from_options;
+using downward::cli::EvaluatorArgs;
+using downward::cli::get_evaluator_arguments;
 
 namespace {
 class ConstEvaluatorFactory : public TaskDependentFactory<Evaluator> {
@@ -31,9 +31,9 @@ class ConstEvaluatorFactory : public TaskDependentFactory<Evaluator> {
 
 public:
     ConstEvaluatorFactory(
+        int value,
         std::string description,
-        Verbosity verbosity,
-        int value)
+        Verbosity verbosity)
         : description(std::move(description))
         , verbosity(verbosity)
         , value(value)
@@ -43,30 +43,27 @@ public:
 
     unique_ptr<Evaluator> create_object(const SharedAbstractTask&) override
     {
-        return std::make_unique<ConstEvaluator>(value, description, verbosity);
+        return std::make_unique<ConstEvaluator>(description, verbosity, value);
     }
 };
 
 class ConstEvaluatorFeature
-    : public SharedTypedFeature<TaskDependentFactory<Evaluator>> {
+    : public SharedFunctionFeature<
+          TaskDependentFactory<Evaluator>,
+          make_shared_from_arg_tuples<
+              ConstEvaluatorFactory,
+              int,
+              EvaluatorArgs>> {
 public:
     ConstEvaluatorFeature()
-        : TypedFeature("const")
+        : FunctionFeature(
+              "const",
+              Argument("value", "the constant value", "1"),
+              get_evaluator_arguments("const"))
     {
         document_subcategory("evaluators_basic");
         document_title("Constant evaluator");
         document_synopsis("Returns a constant value.");
-
-        add_option<int>("value", "the constant value", "1");
-        add_evaluator_options_to_feature(*this, "const");
-    }
-
-    shared_ptr<TaskDependentFactory<Evaluator>>
-    create_component(const Options& opts, const Context& context) const override
-    {
-        return make_shared_from_arg_tuples<ConstEvaluatorFactory>(
-            get_evaluator_arguments_from_options(context, opts),
-            opts.get<int>(context, "value"));
     }
 };
 } // namespace

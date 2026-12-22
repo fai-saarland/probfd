@@ -12,8 +12,8 @@ using namespace std;
 
 namespace downward::pdbs {
 PatternCollectionGeneratorManual::PatternCollectionGeneratorManual(
-    const vector<Pattern>& patterns,
-    utils::Verbosity verbosity)
+    utils::Verbosity verbosity,
+    const vector<Pattern>& patterns)
     : PatternCollectionGenerator(verbosity)
     , patterns(make_shared<PatternCollection>(patterns))
 {

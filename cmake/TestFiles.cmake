@@ -35,6 +35,17 @@ create_library(
 )
 
 create_library(
+    NAME function_feature_tests
+    HELP "Enables function feature tests"
+    SOURCES
+        tests/function_feature_tests
+    DEPENDS
+        GTest::gtest
+        plugins
+    TARGET probfd_tests
+)
+
+create_library(
     NAME test_utils
     SOURCES
         tests/tasks/blocksworld

@@ -21,35 +21,29 @@ using namespace language::plugins;
 
 namespace {
 class PatternCollectionGeneratorMultipleCegarFeature
-    : public SharedTypedFeature<PatternCollectionGenerator> {
+    : public SharedFunctionFeature<
+          PatternCollectionGenerator,
+          make_shared_from_arg_tuples<
+              PatternCollectionGeneratorMultipleCegar,
+              PatternCollectionGeneratorMultipleArgs,
+              probfd::value_t,
+              std::shared_ptr<cegar::FlawFindingStrategy>,
+              CEGARArgs>> {
 public:
     PatternCollectionGeneratorMultipleCegarFeature()
-        : TypedFeature("ppdbs_multiple_cegar")
+        : FunctionFeature(
+              "ppdbs_multiple_cegar",
+              get_multiple_arguments(),
+              Argument(
+                  "convergence_epsilon",
+                  "The tolerance for convergence checks.",
+                  "10e-8"),
+              Argument(
+                  "flaw_strategy",
+                  "strategy used to find flaws in a policy",
+                  "pucs_flaw_finder()"),
+              get_cegar_wildcard_argument())
     {
-        add_option<probfd::value_t>(
-            "convergence_epsilon",
-            "The tolerance for convergence checks.",
-            "10e-8");
-
-        add_option<std::shared_ptr<cegar::FlawFindingStrategy>>(
-            "flaw_strategy",
-            "strategy used to find flaws in a policy",
-            "pucs_flaw_finder()");
-        add_cegar_wildcard_option_to_feature(*this);
-        add_multiple_options_to_feature(*this);
-    }
-
-    std::shared_ptr<PatternCollectionGenerator>
-    create_component(const Options& opts, const Context& context) const override
-    {
-        return make_shared_from_arg_tuples<
-            PatternCollectionGeneratorMultipleCegar>(
-            opts.get<probfd::value_t>(context, "convergence_epsilon"),
-            opts.get<std::shared_ptr<cegar::FlawFindingStrategy>>(
-                context,
-                "flaw_strategy"),
-            get_cegar_wildcard_arguments_from_options(context, opts),
-            get_multiple_arguments_from_options(context, opts));
     }
 };
 } // namespace

@@ -15,17 +15,13 @@ using namespace language::plugins;
 
 namespace {
 class AStarFlawGeneratorFactoryFeature
-    : public SharedTypedFeature<FlawGeneratorFactory> {
+    : public SharedFunctionFeature<
+          FlawGeneratorFactory,
+          make_shared_from_arg_tuples<AStarFlawGeneratorFactory>> {
 public:
     AStarFlawGeneratorFactoryFeature()
-        : TypedFeature("flaws_astar")
+        : FunctionFeature("flaws_astar")
     {
-    }
-
-    std::shared_ptr<FlawGeneratorFactory>
-    create_component(const Options&, const Context&) const override
-    {
-        return std::make_shared<AStarFlawGeneratorFactory>();
     }
 };
 } // namespace

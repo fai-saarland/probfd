@@ -69,19 +69,19 @@ static CanonicalPDBs get_canonical_pdbs(
 }
 
 CanonicalPDBsHeuristic::CanonicalPDBsHeuristic(
-    const shared_ptr<PatternCollectionGenerator>& patterns,
-    utils::FSeconds max_time_dominance_pruning,
+    const string& description,
+    utils::Verbosity verbosity,
     SharedAbstractTask original_task,
     TaskTransformationResult transformation_result,
     bool cache_estimates,
-    const string& description,
-    utils::Verbosity verbosity)
+    const shared_ptr<PatternCollectionGenerator>& patterns,
+    utils::FSeconds max_time_dominance_pruning)
     : Heuristic(
+          description,
+          verbosity,
           std::move(original_task),
           std::move(transformation_result),
-          cache_estimates,
-          description,
-          verbosity)
+          cache_estimates)
     , canonical_pdbs(get_canonical_pdbs(
           transformed_task,
           patterns,
@@ -91,21 +91,21 @@ CanonicalPDBsHeuristic::CanonicalPDBsHeuristic(
 }
 
 CanonicalPDBsHeuristic::CanonicalPDBsHeuristic(
-    const std::shared_ptr<PatternCollectionGenerator>& patterns,
-    utils::FSeconds max_time_dominance_pruning,
+    const std::string& description,
+    utils::Verbosity verbosity,
     SharedAbstractTask original_task,
     const std::shared_ptr<TaskTransformation>& transformation,
     bool cache_estimates,
-    const std::string& description,
-    utils::Verbosity verbosity)
+    const std::shared_ptr<PatternCollectionGenerator>& patterns,
+    utils::FSeconds max_time_dominance_pruning)
     : CanonicalPDBsHeuristic(
-          patterns,
-          max_time_dominance_pruning,
+          description,
+          verbosity,
           original_task,
           transformation->transform(original_task),
           cache_estimates,
-          description,
-          verbosity)
+          patterns,
+          max_time_dominance_pruning)
 {
 }
 

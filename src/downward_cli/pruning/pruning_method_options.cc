@@ -12,9 +12,13 @@ using namespace language;
 
 namespace downward::cli {
 
-void add_pruning_options_to_feature(plugins::Feature& feature)
+plugins::ArgumentGroup<std::tuple_size_v<PruningArgs>> get_pruning_arguments()
 {
-    utils::add_log_options_to_feature(feature);
+    return plugins::join_arguments(utils::get_log_arguments());
+}
+
+void document_pruning_notes(plugins::Feature& feature)
+{
     feature.document_note(
         "Note on verbosity parameter",
         "Setting verbosity to verbose or higher enables time measurements "
@@ -22,13 +26,6 @@ void add_pruning_options_to_feature(plugins::Feature& feature)
         "significant overhead, up to 30% in configurations like blind search "
         "with the no pruning method (`null`). We recommend using at most "
         "normal verbosity for running experiments.");
-}
-
-tuple<downward::utils::Verbosity> get_pruning_arguments_from_options(
-    const Context& context,
-    const plugins::Options& opts)
-{
-    return utils::get_log_arguments_from_options(context, opts);
 }
 
 } // namespace downward::cli

@@ -23,6 +23,11 @@ using downward::utils::ExitCode;
 namespace downward::merge_and_shrink {
 
 MergeAndShrinkHeuristic::MergeAndShrinkHeuristic(
+    const string& description,
+    utils::Verbosity verbosity,
+    SharedAbstractTask original_task,
+    TaskTransformationResult transformation_result,
+    bool cache_estimates,
     const shared_ptr<MergeStrategyFactory>& merge_strategy,
     const shared_ptr<ShrinkStrategy>& shrink_strategy,
     const shared_ptr<LabelReduction>& label_reduction,
@@ -31,18 +36,13 @@ MergeAndShrinkHeuristic::MergeAndShrinkHeuristic(
     int max_states,
     int max_states_before_merge,
     int threshold_before_merge,
-    utils::FSeconds main_loop_max_time,
-    SharedAbstractTask original_task,
-    TaskTransformationResult transformation_result,
-    bool cache_estimates,
-    const string& description,
-    utils::Verbosity verbosity)
+    utils::FSeconds main_loop_max_time)
     : Heuristic(
+          description,
+          verbosity,
           std::move(original_task),
           std::move(transformation_result),
-          cache_estimates,
-          description,
-          verbosity)
+          cache_estimates)
 {
     log << "Initializing merge-and-shrink heuristic..." << endl;
     MergeAndShrinkAlgorithm algorithm(
@@ -63,6 +63,11 @@ MergeAndShrinkHeuristic::MergeAndShrinkHeuristic(
 }
 
 MergeAndShrinkHeuristic::MergeAndShrinkHeuristic(
+    const std::string& description,
+    utils::Verbosity verbosity,
+    SharedAbstractTask original_task,
+    const std::shared_ptr<TaskTransformation>& transformation,
+    bool cache_estimates,
     const std::shared_ptr<MergeStrategyFactory>& merge_strategy,
     const std::shared_ptr<ShrinkStrategy>& shrink_strategy,
     const std::shared_ptr<LabelReduction>& label_reduction,
@@ -71,13 +76,13 @@ MergeAndShrinkHeuristic::MergeAndShrinkHeuristic(
     int max_states,
     int max_states_before_merge,
     int threshold_before_merge,
-    utils::FSeconds main_loop_max_time,
-    SharedAbstractTask original_task,
-    const std::shared_ptr<TaskTransformation>& transformation,
-    bool cache_estimates,
-    const std::string& description,
-    utils::Verbosity verbosity)
+    utils::FSeconds main_loop_max_time)
     : MergeAndShrinkHeuristic(
+          description,
+          verbosity,
+          original_task,
+          transformation->transform(original_task),
+          cache_estimates,
           merge_strategy,
           shrink_strategy,
           label_reduction,
@@ -86,12 +91,7 @@ MergeAndShrinkHeuristic::MergeAndShrinkHeuristic(
           max_states,
           max_states_before_merge,
           threshold_before_merge,
-          main_loop_max_time,
-          original_task,
-          transformation->transform(original_task),
-          cache_estimates,
-          description,
-          verbosity)
+          main_loop_max_time)
 {
 }
 

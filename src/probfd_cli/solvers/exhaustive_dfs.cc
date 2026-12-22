@@ -89,47 +89,42 @@ public:
     }
 };
 
-class ExhaustiveDFSSolverFeature
-    : public SharedTypedFeature<TaskSolverFactory> {
-public:
-    ExhaustiveDFSSolverFeature()
-        : TypedFeature("exhaustive_dfs")
-    {
-        document_title("Exhaustive Depth-First Search");
-
-        add_option<value_t>(
-            "convergence_epsilon",
-            "The tolerance for convergence checks.",
-            "10e-4");
-
-        add_option<std::shared_ptr<FDRTransitionSorter>>(
-            "order",
-            "",
-            ArgumentInfo::NO_DEFAULT);
-
-        add_option<bool>("dual_bounds", "", "false");
-        add_option<bool>("reverse_path_updates", "", "true");
-        add_option<bool>("only_propagate_when_changed", "", "true");
-
-        add_base_solver_options_except_algorithm_to_feature(*this);
-    }
-
-protected:
-    std::shared_ptr<TaskSolverFactory>
-    create_component(const Options& options, const Context& context)
-        const override
-    {
+constexpr auto create_exhaustive_dfs_solver =
+    [](value_t convergence_epsilon,
+       std::optional<std::shared_ptr<FDRTransitionSorter>> order,
+       bool dual_bounds,
+       bool reverse_path_updates,
+       bool only_propagate_when_changed,
+       MDPSolverNoAlgorithmArgs mdp_solver_no_algorithm_args) {
         return make_shared_from_arg_tuples<MDPSolver>(
             make_shared_from_arg_tuples<ExhaustiveDFSSolver>(
-                options.get<value_t>(context, "convergence_epsilon"),
-                options.get<std::shared_ptr<FDRTransitionSorter>>(
-                    context,
-                    "order",
-                    nullptr),
-                options.get<bool>(context, "dual_bounds"),
-                options.get<bool>(context, "reverse_path_updates"),
-                options.get<bool>(context, "only_propagate_when_changed")),
-            get_base_solver_args_no_algorithm_from_options(context, options));
+                convergence_epsilon,
+                order.value_or(nullptr),
+                dual_bounds,
+                reverse_path_updates,
+                only_propagate_when_changed),
+            std::move(mdp_solver_no_algorithm_args));
+    };
+
+class ExhaustiveDFSSolverFeature
+    : public SharedFunctionFeature<
+          TaskSolverFactory,
+          create_exhaustive_dfs_solver> {
+public:
+    ExhaustiveDFSSolverFeature()
+        : FunctionFeature(
+              "exhaustive_dfs",
+              Argument(
+                  "convergence_epsilon",
+                  "The tolerance for convergence checks.",
+                  "10e-4"),
+              Argument("order", ""),
+              Argument("dual_bounds", "", "false"),
+              Argument("reverse_path_updates", "", "true"),
+              Argument("only_propagate_when_changed", "", "true"),
+              get_base_solver_arguments_except_algorithm())
+    {
+        document_title("Exhaustive Depth-First Search");
     }
 };
 } // namespace

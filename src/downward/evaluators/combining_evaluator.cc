@@ -8,9 +8,9 @@ using namespace std;
 namespace downward::combining_evaluator {
 
 CombiningEvaluator::CombiningEvaluator(
-    const vector<shared_ptr<Evaluator>>& evals,
     const string& description,
-    utils::Verbosity verbosity)
+    utils::Verbosity verbosity,
+    const vector<shared_ptr<Evaluator>>& evals)
     : Evaluator(false, false, false, description, verbosity)
     , subevaluators(evals)
 {

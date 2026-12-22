@@ -28,9 +28,9 @@ using PatternCollectionGeneratorMultipleAdditionalArgs = std::tuple<
     bool>;
 
 using PatternCollectionGeneratorMultipleArgs = TupleCatType<
+    PatternCollectionGeneratorArgs,
     PatternCollectionGeneratorMultipleAdditionalArgs,
-    std::tuple<std::shared_ptr<downward::utils::RandomNumberGenerator>>,
-    PatternCollectionGeneratorArgs>;
+    std::tuple<std::shared_ptr<downward::utils::RandomNumberGenerator>>>;
 
 } // namespace probfd::cli::pdbs
 

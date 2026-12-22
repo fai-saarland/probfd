@@ -17,26 +17,26 @@ using namespace std;
 
 namespace downward::landmarks {
 LandmarkCostPartitioningHeuristic::LandmarkCostPartitioningHeuristic(
-    const shared_ptr<LandmarkFactory>& lm_factory,
-    bool pref,
-    bool prog_goal,
-    bool prog_gn,
-    bool prog_r,
+    const string& description,
+    utils::Verbosity verbosity,
     SharedAbstractTask original_task,
     TaskTransformationResult transformation_result,
     bool cache_estimates,
-    const string& description,
-    utils::Verbosity verbosity,
+    bool pref,
+    const shared_ptr<LandmarkFactory>& lm_factory,
+    bool prog_goal,
+    bool prog_gn,
+    bool prog_r,
     CostPartitioningMethod cost_partitioning,
     bool alm,
     lp::LPSolverType lpsolver)
     : LandmarkHeuristic(
-          pref,
+          description,
+          verbosity,
           std::move(original_task),
           std::move(transformation_result),
           cache_estimates,
-          description,
-          verbosity)
+          pref)
 {
     if (log.is_at_least_normal()) {
         log << "Initializing landmark cost partitioning heuristic..." << endl;
@@ -47,30 +47,30 @@ LandmarkCostPartitioningHeuristic::LandmarkCostPartitioningHeuristic(
 }
 
 LandmarkCostPartitioningHeuristic::LandmarkCostPartitioningHeuristic(
-    const std::shared_ptr<LandmarkFactory>& lm_factory,
-    bool pref,
-    bool prog_goal,
-    bool prog_gn,
-    bool prog_r,
+    const std::string& description,
+    utils::Verbosity verbosity,
     SharedAbstractTask original_task,
     const std::shared_ptr<TaskTransformation>& transformation,
     bool cache_estimates,
-    const std::string& description,
-    utils::Verbosity verbosity,
+    bool pref,
+    const std::shared_ptr<LandmarkFactory>& lm_factory,
+    bool prog_goal,
+    bool prog_gn,
+    bool prog_r,
     CostPartitioningMethod cost_partitioning,
     bool alm,
     lp::LPSolverType lpsolver)
     : LandmarkCostPartitioningHeuristic(
-          lm_factory,
-          pref,
-          prog_goal,
-          prog_gn,
-          prog_r,
+          description,
+          verbosity,
           original_task,
           transformation->transform(original_task),
           cache_estimates,
-          description,
-          verbosity,
+          pref,
+          lm_factory,
+          prog_goal,
+          prog_gn,
+          prog_r,
           cost_partitioning,
           alm,
           lpsolver)

@@ -16,19 +16,13 @@ using namespace language::plugins;
 
 namespace probfd::cli::merge_and_shrink {
 
-void add_merge_strategy_sccs_options_to_feature(Feature& feature)
+ArgumentGroup<std::tuple_size_v<MergeStrategySCCsArgs>>
+get_merge_strategy_sccs_arguments()
 {
-    feature.add_option<OrderOfSCCs>(
+    return join_arguments(Argument(
         "order_of_sccs",
         "how the SCCs should be ordered",
-        "topological");
-}
-
-std::tuple<OrderOfSCCs> get_merge_strategy_sccs_args_from_options(
-    const Context& context,
-    const Options& options)
-{
-    return options.get<OrderOfSCCs>(context, "order_of_sccs");
+        "topological"));
 }
 
 } // namespace probfd::cli::merge_and_shrink

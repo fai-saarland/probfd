@@ -24,13 +24,13 @@ using namespace std;
 
 namespace downward::pdbs {
 PatternCollectionGeneratorGenetic::PatternCollectionGeneratorGenetic(
+    utils::Verbosity verbosity,
     int pdb_max_size,
     int num_collections,
     int num_episodes,
     double mutation_probability,
     bool disjoint,
-    std::shared_ptr<utils::RandomNumberGenerator> rng,
-    utils::Verbosity verbosity)
+    std::shared_ptr<utils::RandomNumberGenerator> rng)
     : PatternCollectionGenerator(verbosity)
     , pdb_max_size(pdb_max_size)
     , num_collections(num_collections)

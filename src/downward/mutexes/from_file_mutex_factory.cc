@@ -8,9 +8,12 @@
 #include "downward/utils/collections.h"
 #include "downward/utils/system.h"
 
+#include <filesystem>
+#include <format>
 #include <fstream>
 #include <memory>
 #include <set>
+#include <stdexcept>
 #include <vector>
 
 namespace downward {
@@ -112,6 +115,10 @@ bool ExplicitMutexInformation::are_facts_mutex(
 FromFileMutexFactory::FromFileMutexFactory(std::string filename)
     : filename(std::move(filename))
 {
+    if (!std::filesystem::exists(this->filename)) {
+        throw std::invalid_argument(
+            std::format("The mutex file {} does not exist!", this->filename));
+    }
 }
 
 std::unique_ptr<MutexInformation>

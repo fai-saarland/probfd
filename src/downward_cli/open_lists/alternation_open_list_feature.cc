@@ -15,59 +15,46 @@ using namespace language::plugins;
 namespace {
 template <typename T>
 class AlternationOpenListFeature
-    : public SharedTypedFeature<
-          downward::TaskDependentFactory<downward::OpenList<T>>> {
+    : public SharedFunctionFeature<
+          downward::TaskDependentFactory<downward::OpenList<T>>,
+          make_shared_from_arg_tuples<
+              AlternationOpenListFactory<T>,
+              std::vector<shared_ptr<
+                  downward::TaskDependentFactory<downward::OpenList<T>>>>,
+              int>> {
 public:
     AlternationOpenListFeature()
         requires(std::same_as<T, downward::StateOpenListEntry>)
-        : AlternationOpenListFeature::TypedFeature("state_alt")
+        : AlternationOpenListFeature::FunctionFeature(
+              "state_alt",
+              Argument(
+                  "sublists",
+                  "open lists between which this one alternates"),
+              Argument(
+                  "boost",
+                  "boost value for contained open lists that are restricted "
+                  "to preferred successors",
+                  "0"))
     {
         this->document_title("Alternation state open list");
         this->document_synopsis("alternates between several open lists.");
-
-        this->template add_list_option<
-            shared_ptr<downward::TaskDependentFactory<downward::OpenList<T>>>>(
-            "sublists",
-            "open lists between which this one alternates");
-        this->template add_option<int>(
-            "boost",
-            "boost value for contained open lists that are restricted "
-            "to preferred successors",
-            "0");
     }
 
     AlternationOpenListFeature()
         requires(std::same_as<T, downward::EdgeOpenListEntry>)
-        : AlternationOpenListFeature::TypedFeature("edge_alt")
+        : AlternationOpenListFeature::FunctionFeature(
+              "edge_alt",
+              Argument(
+                  "sublists",
+                  "open lists between which this one alternates"),
+              Argument(
+                  "boost",
+                  "boost value for contained open lists that are restricted "
+                  "to preferred successors",
+                  "0"))
     {
         this->document_title("Alternation edge open list");
         this->document_synopsis("alternates between several open lists.");
-
-        this->template add_list_option<
-            shared_ptr<downward::TaskDependentFactory<downward::OpenList<T>>>>(
-            "sublists",
-            "open lists between which this one alternates");
-        this->template add_option<int>(
-            "boost",
-            "boost value for contained open lists that are restricted "
-            "to preferred successors",
-            "0");
-    }
-
-    shared_ptr<downward::TaskDependentFactory<downward::OpenList<T>>>
-    create_component(const Options& opts, const Context& context) const override
-    {
-        verify_list_non_empty<
-            shared_ptr<downward::TaskDependentFactory<downward::OpenList<T>>>>(
-            context,
-            opts,
-            "sublists");
-        return make_shared_from_arg_tuples<AlternationOpenListFactory<T>>(
-            opts.get_list<shared_ptr<
-                downward::TaskDependentFactory<downward::OpenList<T>>>>(
-                context,
-                "sublists"),
-            opts.get<int>(context, "boost"));
     }
 };
 } // namespace

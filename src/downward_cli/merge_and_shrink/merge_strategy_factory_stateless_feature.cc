@@ -14,16 +14,23 @@ using namespace downward::utils;
 using namespace language;
 using namespace language::plugins;
 
-using downward::cli::merge_and_shrink::add_merge_strategy_options_to_feature;
-using downward::cli::merge_and_shrink::
-    get_merge_strategy_arguments_from_options;
+using downward::cli::merge_and_shrink::get_merge_strategy_arguments;
+using downward::cli::merge_and_shrink::MergeStrategyArgs;
 
 namespace {
 class MergeStrategyFactoryStatelessFeature
-    : public SharedTypedFeature<MergeStrategyFactory> {
+    : public SharedFunctionFeature<
+          MergeStrategyFactory,
+          make_shared_from_arg_tuples<
+              MergeStrategyFactoryStateless,
+              MergeStrategyArgs,
+              shared_ptr<MergeSelector>>> {
 public:
     MergeStrategyFactoryStatelessFeature()
-        : TypedFeature("merge_stateless")
+        : FunctionFeature(
+              "merge_stateless",
+              get_merge_strategy_arguments(),
+              Argument("merge_selector", "The merge selector to be used."))
     {
         document_title("Stateless merge strategy");
         document_synopsis(
@@ -31,11 +38,6 @@ public:
             "merge only depending on the current state of the factored "
             "transition "
             "system, not requiring any additional information.");
-
-        add_option<shared_ptr<MergeSelector>>(
-            "merge_selector",
-            "The merge selector to be used.");
-        add_merge_strategy_options_to_feature(*this);
 
         document_note(
             "Note",
@@ -56,14 +58,6 @@ public:
             "scoring_functions=[sf_miasm(<shrinking_options>),total_order(<"
             "order_option>)]"
             "\n}}}");
-    }
-
-    shared_ptr<MergeStrategyFactory>
-    create_component(const Options& opts, const Context& context) const override
-    {
-        return make_shared_from_arg_tuples<MergeStrategyFactoryStateless>(
-            opts.get<shared_ptr<MergeSelector>>(context, "merge_selector"),
-            get_merge_strategy_arguments_from_options(context, opts));
     }
 };
 } // namespace

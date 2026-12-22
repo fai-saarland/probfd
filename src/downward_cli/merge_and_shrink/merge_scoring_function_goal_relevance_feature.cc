@@ -14,10 +14,12 @@ using namespace language::plugins;
 
 namespace {
 class MergeScoringFunctionGoalRelevanceFeature
-    : public SharedTypedFeature<MergeScoringFunction> {
+    : public SharedFunctionFeature<
+          MergeScoringFunction,
+          make_shared_from_arg_tuples<MergeScoringFunctionGoalRelevance>> {
 public:
     MergeScoringFunctionGoalRelevanceFeature()
-        : TypedFeature("goal_relevance")
+        : FunctionFeature("goal_relevance")
     {
         document_title("Goal relevance scoring");
         document_synopsis(
@@ -27,12 +29,6 @@ public:
             "goal relevant in the sense that there is an abstract non-goal "
             "state. "
             "All other candidates get a score of positive infinity.");
-    }
-
-    shared_ptr<MergeScoringFunction>
-    create_component(const Options&, const Context&) const override
-    {
-        return make_shared<MergeScoringFunctionGoalRelevance>();
     }
 };
 } // namespace

@@ -19,8 +19,8 @@ using namespace downward::enforced_hill_climbing_search;
 using namespace language;
 using namespace language::plugins;
 
-using downward::cli::add_search_algorithm_options_to_feature;
-using downward::cli::get_search_algorithm_arguments_from_options;
+using downward::cli::get_search_algorithm_arguments;
+using downward::cli::SearchAlgorithmArgs;
 
 namespace {
 class EnforcedHillClimbingSearchFactory
@@ -31,7 +31,7 @@ class EnforcedHillClimbingSearchFactory
     OperatorCost cost_type;
     int bound;
     utils::FSeconds max_time;
-    const std::string& description;
+    std::string description;
     utils::Verbosity verbosity;
 
 public:
@@ -42,7 +42,7 @@ public:
         OperatorCost cost_type,
         int bound,
         utils::FSeconds max_time,
-        const std::string& description,
+        std::string description,
         utils::Verbosity verbosity)
         : h_factory(std::move(h_factory))
         , preferred_usage(preferred_usage)
@@ -50,7 +50,7 @@ public:
         , cost_type(cost_type)
         , bound(bound)
         , max_time(max_time)
-        , description(description)
+        , description(std::move(description))
         , verbosity(verbosity)
     {
     }
@@ -65,51 +65,44 @@ public:
         }
 
         return std::make_unique<EnforcedHillClimbingSearch>(
-            h_factory->create_object(task),
-            preferred_usage,
-            std::move(preferred),
             task,
             cost_type,
             bound,
             max_time,
             description,
-            verbosity);
+            verbosity,
+            h_factory->create_object(task),
+            preferred_usage,
+            std::move(preferred));
     }
 };
 
 class EnforcedHillClimbingSearchFeature
-    : public SharedTypedFeature<TaskDependentFactory<SearchAlgorithm>> {
+    : public SharedFunctionFeature<
+          TaskDependentFactory<SearchAlgorithm>,
+          make_shared_from_arg_tuples<
+              EnforcedHillClimbingSearchFactory,
+              shared_ptr<TaskDependentFactory<Evaluator>>,
+              PreferredUsage,
+              std::vector<shared_ptr<TaskDependentFactory<Evaluator>>>,
+              SearchAlgorithmArgs>> {
 public:
     EnforcedHillClimbingSearchFeature()
-        : TypedFeature("ehc")
+        : FunctionFeature(
+              "ehc",
+              Argument("h", "heuristic"),
+              Argument(
+                  "preferred_usage",
+                  "preferred operator usage",
+                  "prune_by_preferred"),
+              Argument(
+                  "preferred",
+                  "use preferred operators of these evaluators",
+                  "[]"),
+              get_search_algorithm_arguments("ehc"))
     {
         document_title("Lazy enforced hill-climbing");
         document_synopsis("");
-
-        add_option<shared_ptr<TaskDependentFactory<Evaluator>>>(
-            "h",
-            "heuristic");
-        add_option<PreferredUsage>(
-            "preferred_usage",
-            "preferred operator usage",
-            "prune_by_preferred");
-        add_list_option<shared_ptr<TaskDependentFactory<Evaluator>>>(
-            "preferred",
-            "use preferred operators of these evaluators",
-            "[]");
-        add_search_algorithm_options_to_feature(*this, "ehc");
-    }
-
-    shared_ptr<TaskDependentFactory<SearchAlgorithm>>
-    create_component(const Options& opts, const Context& context) const override
-    {
-        return make_shared_from_arg_tuples<EnforcedHillClimbingSearchFactory>(
-            opts.get<shared_ptr<TaskDependentFactory<Evaluator>>>(context, "h"),
-            opts.get<PreferredUsage>(context, "preferred_usage"),
-            opts.get_list<shared_ptr<TaskDependentFactory<Evaluator>>>(
-                context,
-                "preferred"),
-            get_search_algorithm_arguments_from_options(context, opts));
     }
 };
 } // namespace

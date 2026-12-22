@@ -28,9 +28,9 @@ class PatternCollectionGeneratorSystematic
 
 public:
     PatternCollectionGeneratorSystematic(
+        downward::utils::Verbosity verbosity,
         int pattern_max_size,
-        bool only_interesting_patterns,
-        downward::utils::Verbosity verbosity);
+        bool only_interesting_patterns);
 
     PatternCollectionInformation
     generate(const SharedProbabilisticTask& task) override;

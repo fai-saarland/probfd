@@ -16,8 +16,8 @@ class PatternCollectionGeneratorManual : public PatternCollectionGenerator {
 
 public:
     explicit PatternCollectionGeneratorManual(
-        const std::vector<Pattern>& patterns,
-        utils::Verbosity verbosity);
+        utils::Verbosity verbosity,
+        const std::vector<Pattern>& patterns);
 };
 } // namespace downward::pdbs
 

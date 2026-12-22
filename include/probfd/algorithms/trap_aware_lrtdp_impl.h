@@ -54,8 +54,8 @@ TALRTDPImpl<State, Action, UseInterval>::DFSExplorationState::get_successor()
 
 template <typename State, typename Action, bool UseInterval>
 TALRTDPImpl<State, Action, UseInterval>::TALRTDPImpl(
-    value_t epsilon,
     std::shared_ptr<QuotientPolicyPicker> policy_chooser,
+    value_t epsilon,
     TrialTerminationCondition stop_consistent,
     bool reexpand_traps,
     std::shared_ptr<QuotientSuccessorSampler> succ_sampler)
@@ -470,8 +470,8 @@ TALRTDP<State, Action, UseInterval>::TALRTDP(
     bool reexpand_traps,
     std::shared_ptr<QuotientSuccessorSampler> succ_sampler)
     : algorithm_(
-          epsilon,
           policy_chooser,
+          epsilon,
           stop_consistent,
           reexpand_traps,
           succ_sampler)

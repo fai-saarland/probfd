@@ -114,13 +114,13 @@ class PatternCollectionGeneratorGenetic : public PatternCollectionGenerator {
 
 public:
     PatternCollectionGeneratorGenetic(
+        utils::Verbosity verbosity,
         int pdb_max_size,
         int num_collections,
         int num_episodes,
         double mutation_probability,
         bool disjoint,
-        std::shared_ptr<utils::RandomNumberGenerator> rng,
-        utils::Verbosity verbosity);
+        std::shared_ptr<utils::RandomNumberGenerator> rng);
 };
 } // namespace downward::pdbs
 

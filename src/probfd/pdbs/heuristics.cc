@@ -89,18 +89,18 @@ IncrementalPPDBEvaluator::IncrementalPPDBEvaluator(
 }
 
 NonOwningIncrementalPPDBEvaluator::NonOwningIncrementalPPDBEvaluator(
-    const std::vector<value_t>& value_table,
     const StateRankingFunction& mapper,
-    int add_var)
+    int add_var,
+    const std::vector<value_t>& value_table)
     : IncrementalPPDBEvaluator(mapper, add_var)
     , value_table_(value_table)
 {
 }
 
 OwningIncrementalPPDBEvaluator::OwningIncrementalPPDBEvaluator(
-    std::vector<value_t> value_table,
     const StateRankingFunction& mapper,
-    int add_var)
+    int add_var,
+    std::vector<value_t> value_table)
     : IncrementalPPDBEvaluator(mapper, add_var)
     , value_table_(std::move(value_table))
 {

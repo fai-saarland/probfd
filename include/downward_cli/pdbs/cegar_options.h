@@ -1,28 +1,23 @@
 #ifndef DOWNWARD_PLUGINS_PDBS_CEGAR_H
 #define DOWNWARD_PLUGINS_PDBS_CEGAR_H
 
-#include <tuple>
+#include "language/plugins/argument.h"
 
-namespace language {
-class Context;
-}
+#include <tuple>
 
 namespace language::plugins {
 class Feature;
-class Options;
 } // namespace language::plugins
 
 namespace downward::cli::pdbs {
 
 extern void
-add_cegar_implementation_notes_to_feature(language::plugins::Feature& feature);
+document_cegar_implementation_notes(language::plugins::Feature& feature);
 
-extern void
-add_cegar_wildcard_option_to_feature(language::plugins::Feature& feature);
+using CEGARWildcardArgs = std::tuple<bool>;
 
-std::tuple<bool> get_cegar_wildcard_arguments_from_options(
-    const language::Context& context,
-    const language::plugins::Options& opts);
+extern language::plugins::ArgumentGroup<std::tuple_size_v<CEGARWildcardArgs>>
+get_cegar_wildcard_argument();
 
 } // namespace downward::cli::pdbs
 

@@ -21,8 +21,8 @@ using namespace downward::utils;
 using namespace language;
 using namespace language::plugins;
 
-using downward::cli::add_heuristic_options_to_feature;
-using downward::cli::get_heuristic_arguments_from_options;
+using downward::cli::get_heuristic_arguments;
+using downward::cli::HeuristicArgs;
 
 namespace {
 class HMHeuristicFactory : public TaskDependentFactory<Evaluator> {
@@ -34,11 +34,11 @@ class HMHeuristicFactory : public TaskDependentFactory<Evaluator> {
 
 public:
     HMHeuristicFactory(
+        int m,
         shared_ptr<TaskTransformation> transformation,
         bool cache_estimates,
         string description,
-        utils::Verbosity verbosity,
-        int m)
+        utils::Verbosity verbosity)
         : transformation(std::move(transformation))
         , cache_estimates(cache_estimates)
         , description(std::move(description))
@@ -52,25 +52,27 @@ public:
     {
         auto transformation_result = transformation->transform(task);
         return std::make_unique<HMHeuristic>(
-            m,
+            description,
+            verbosity,
             task,
             std::move(transformation_result),
             cache_estimates,
-            description,
-            verbosity);
+            m);
     }
 };
 
 class HMHeuristicFeature
-    : public SharedTypedFeature<TaskDependentFactory<Evaluator>> {
+    : public SharedFunctionFeature<
+          TaskDependentFactory<Evaluator>,
+          make_shared_from_arg_tuples<HMHeuristicFactory, int, HeuristicArgs>> {
 public:
     HMHeuristicFeature()
-        : TypedFeature("hm")
+        : FunctionFeature(
+              "hm",
+              Argument("m", "subset size", "2"),
+              get_heuristic_arguments("hm"))
     {
         document_title("h^m heuristic");
-
-        add_option<int>("m", "subset size", "2");
-        add_heuristic_options_to_feature(*this, "hm");
 
         document_language_support("action costs", "supported");
         document_language_support("conditional effects", "ignored");
@@ -86,14 +88,6 @@ public:
             "safe",
             "yes for tasks without conditional effects or axioms");
         document_property("preferred operators", "no");
-    }
-
-    shared_ptr<TaskDependentFactory<Evaluator>>
-    create_component(const Options& opts, const Context& context) const override
-    {
-        return make_shared_from_arg_tuples<HMHeuristicFactory>(
-            get_heuristic_arguments_from_options(context, opts),
-            opts.get<int>(context, "m"));
     }
 };
 } // namespace

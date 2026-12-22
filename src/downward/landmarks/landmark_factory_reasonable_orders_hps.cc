@@ -16,9 +16,9 @@ using namespace std;
 
 namespace downward::landmarks {
 LandmarkFactoryReasonableOrdersHPS::LandmarkFactoryReasonableOrdersHPS(
+    utils::Verbosity verbosity,
     const shared_ptr<LandmarkFactory>& lm_factory,
-    std::shared_ptr<TaskDependentFactory<MutexInformation>> mutex_factory,
-    utils::Verbosity verbosity)
+    std::shared_ptr<TaskDependentFactory<MutexInformation>> mutex_factory)
     : LandmarkFactory(verbosity)
     , lm_factory(lm_factory)
     , mutex_factory(std::move(mutex_factory))

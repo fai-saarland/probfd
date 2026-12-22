@@ -5,6 +5,7 @@
 
 #include "downward/utils/logging.h"
 #include "downward/utils/system.h"
+#include "downward/utils/validation.h"
 
 #include <algorithm>
 #include <set>
@@ -16,11 +17,12 @@ namespace downward::landmarks {
 class LandmarkNode;
 
 LandmarkFactoryMerged::LandmarkFactoryMerged(
-    const vector<shared_ptr<LandmarkFactory>>& lm_factories,
-    utils::Verbosity verbosity)
+    utils::Verbosity verbosity,
+    const vector<shared_ptr<LandmarkFactory>>& lm_factories)
     : LandmarkFactory(verbosity)
     , lm_factories(lm_factories)
 {
+    utils::validate_param_non_empty("lm_factories", this->lm_factories);
 }
 
 LandmarkNode*

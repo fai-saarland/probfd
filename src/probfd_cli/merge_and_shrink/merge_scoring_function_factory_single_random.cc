@@ -18,29 +18,22 @@ using namespace language::plugins;
 
 namespace {
 class MergeScoringFunctionSingleRandomFeature
-    : public SharedTypedFeature<MergeScoringFunctionFactory> {
+    : public SharedFunctionFeature<
+          MergeScoringFunctionFactory,
+          make_shared_from_arg_tuples<
+              MergeScoringFunctionFactorySingleRandom,
+              downward::cli::utils::RNGArgs>> {
 public:
     MergeScoringFunctionSingleRandomFeature()
-        : TypedFeature("psingle_random")
+        : FunctionFeature(
+              "psingle_random",
+              downward::cli::utils::get_rng_arguments())
     {
         document_title("Single random");
         document_synopsis(
             "This scoring function assigns exactly one merge "
             "candidate a score of "
             "0, chosen randomly, and infinity to all others.");
-
-        downward::cli::utils::add_rng_options_to_feature(*this);
-    }
-
-    shared_ptr<MergeScoringFunctionFactory>
-    create_component(const Options& options, const Context& context)
-        const override
-    {
-        return make_shared_from_arg_tuples<
-            MergeScoringFunctionFactorySingleRandom>(
-            downward::cli::utils::get_rng_arguments_from_options(
-                context,
-                options));
     }
 };
 } // namespace

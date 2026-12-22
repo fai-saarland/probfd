@@ -15,10 +15,10 @@ class LimitedPruning : public PruningMethod {
 
 public:
     explicit LimitedPruning(
+        utils::Verbosity verbosity,
         const std::shared_ptr<PruningMethod>& pruning,
         double min_required_pruning_ratio,
-        int expansions_before_checking_pruning_ratio,
-        utils::Verbosity verbosity);
+        int expansions_before_checking_pruning_ratio);
 
     void initialize(const SharedAbstractTask&) override;
 };

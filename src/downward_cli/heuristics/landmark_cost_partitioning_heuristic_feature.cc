@@ -21,11 +21,13 @@ using namespace downward::landmarks;
 using namespace language;
 using namespace language::plugins;
 
-using downward::cli::landmarks::add_landmark_heuristic_options_to_feature;
-using downward::cli::landmarks::get_landmark_heuristic_arguments_from_options;
+using downward::cli::landmarks::document_landmark_heuristic_notes;
+using downward::cli::landmarks::get_landmark_heuristic_arguments;
+using downward::cli::landmarks::LandmarkHeuristicArgs;
 
-using downward::cli::lp::add_lp_solver_option_to_feature;
-using downward::cli::lp::get_lp_solver_arguments_from_options;
+using downward::cli::lp::document_lp_solver_notes;
+using downward::cli::lp::get_lp_solver_argument;
+using downward::cli::lp::LPSolverArgs;
 
 namespace {
 class LandmarkCostPartitioningHeuristicFactory
@@ -45,15 +47,15 @@ class LandmarkCostPartitioningHeuristicFactory
 
 public:
     LandmarkCostPartitioningHeuristicFactory(
-        shared_ptr<TaskTransformation> transformation,
-        bool cache_estimates,
-        string description,
-        utils::Verbosity verbosity,
         shared_ptr<LandmarkFactory> landmark_factory,
         bool pref,
         bool prog_goal,
         bool prog_gn,
         bool prog_r,
+        shared_ptr<TaskTransformation> transformation,
+        bool cache_estimates,
+        string description,
+        utils::Verbosity verbosity,
         CostPartitioningMethod cost_partitioning_method,
         bool alm,
         lp::LPSolverType lp_solver_type)
@@ -76,16 +78,16 @@ public:
     {
         auto transformation_result = transformation->transform(task);
         return std::make_unique<LandmarkCostPartitioningHeuristic>(
-            landmark_factory,
-            pref,
-            prog_goal,
-            prog_gn,
-            prog_r,
+            description,
+            verbosity,
             task,
             std::move(transformation_result),
             cache_estimates,
-            description,
-            verbosity,
+            pref,
+            landmark_factory,
+            prog_goal,
+            prog_gn,
+            prog_r,
             cost_partitioning_method,
             alm,
             lp_solver_type);
@@ -93,10 +95,25 @@ public:
 };
 
 class LandmarkCostPartitioningHeuristicFeature
-    : public SharedTypedFeature<TaskDependentFactory<Evaluator>> {
+    : public SharedFunctionFeature<
+          TaskDependentFactory<Evaluator>,
+          make_shared_from_arg_tuples<
+              LandmarkCostPartitioningHeuristicFactory,
+              LandmarkHeuristicArgs,
+              CostPartitioningMethod,
+              bool,
+              LPSolverArgs>> {
 public:
     LandmarkCostPartitioningHeuristicFeature()
-        : TypedFeature("landmark_cost_partitioning")
+        : FunctionFeature(
+              "landmark_cost_partitioning",
+              get_landmark_heuristic_arguments("landmark_cost_partitioning"),
+              Argument(
+                  "cost_partitioning",
+                  "strategy for partitioning operator costs among landmarks",
+                  "uniform"),
+              Argument("alm", "use action landmarks", "true"),
+              get_lp_solver_argument())
     {
         document_title("Landmark cost partitioning heuristic");
         document_synopsis(
@@ -130,15 +147,8 @@ public:
           before the more specific arguments like the used LP solver in
           the case of an optimal cost partitioning heuristic.
         */
-        add_landmark_heuristic_options_to_feature(
-            *this,
-            "landmark_cost_partitioning");
-        add_option<CostPartitioningMethod>(
-            "cost_partitioning",
-            "strategy for partitioning operator costs among landmarks",
-            "uniform");
-        add_option<bool>("alm", "use action landmarks", "true");
-        add_lp_solver_option_to_feature(*this);
+        document_landmark_heuristic_notes(*this);
+        document_lp_solver_notes(*this);
 
         document_note(
             "Usage with A*",
@@ -178,17 +188,6 @@ public:
             "consistent",
             "no; see document note about consistency");
         document_property("safe", "yes");
-    }
-
-    shared_ptr<TaskDependentFactory<Evaluator>>
-    create_component(const Options& opts, const Context& context) const override
-    {
-        return make_shared_from_arg_tuples<
-            LandmarkCostPartitioningHeuristicFactory>(
-            get_landmark_heuristic_arguments_from_options(context, opts),
-            opts.get<CostPartitioningMethod>(context, "cost_partitioning"),
-            opts.get<bool>(context, "alm"),
-            get_lp_solver_arguments_from_options(context, opts));
     }
 };
 } // namespace

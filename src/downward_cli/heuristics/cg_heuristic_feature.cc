@@ -21,8 +21,8 @@ using namespace downward::utils;
 using namespace language;
 using namespace language::plugins;
 
-using downward::cli::add_heuristic_options_to_feature;
-using downward::cli::get_heuristic_arguments_from_options;
+using downward::cli::get_heuristic_arguments;
+using downward::cli::HeuristicArgs;
 
 namespace {
 class CGHeuristicFactory : public TaskDependentFactory<Evaluator> {
@@ -34,11 +34,11 @@ class CGHeuristicFactory : public TaskDependentFactory<Evaluator> {
 
 public:
     CGHeuristicFactory(
+        int max_cache_size,
         shared_ptr<TaskTransformation> transformation,
         bool cache_estimates,
         string description,
-        utils::Verbosity verbosity,
-        int max_cache_size)
+        utils::Verbosity verbosity)
         : transformation(std::move(transformation))
         , cache_estimates(cache_estimates)
         , description(std::move(description))
@@ -52,29 +52,31 @@ public:
     {
         auto transformation_result = transformation->transform(task);
         return std::make_unique<CGHeuristic>(
-            max_cache_size,
+            description,
+            verbosity,
             task,
             std::move(transformation_result),
             cache_estimates,
-            description,
-            verbosity);
+            max_cache_size);
     }
 };
 
 class CGHeuristicFeature
-    : public SharedTypedFeature<TaskDependentFactory<Evaluator>> {
+    : public SharedFunctionFeature<
+          TaskDependentFactory<Evaluator>,
+          make_shared_from_arg_tuples<CGHeuristicFactory, int, HeuristicArgs>> {
 public:
     CGHeuristicFeature()
-        : TypedFeature("cg")
+        : FunctionFeature(
+              "cg",
+              Argument(
+                  "max_cache_size",
+                  "maximum number of cached entries per variable (set to 0 to "
+                  "disable cache)",
+                  "1000000"),
+              get_heuristic_arguments("cg"))
     {
         document_title("Causal graph heuristic");
-
-        add_option<int>(
-            "max_cache_size",
-            "maximum number of cached entries per variable (set to 0 to "
-            "disable cache)",
-            "1000000");
-        add_heuristic_options_to_feature(*this, "cg");
 
         document_language_support("action costs", "supported");
         document_language_support("conditional effects", "supported");
@@ -88,14 +90,6 @@ public:
         document_property("consistent", "no");
         document_property("safe", "no");
         document_property("preferred operators", "yes");
-    }
-
-    shared_ptr<TaskDependentFactory<Evaluator>>
-    create_component(const Options& opts, const Context& context) const override
-    {
-        return make_shared_from_arg_tuples<CGHeuristicFactory>(
-            get_heuristic_arguments_from_options(context, opts),
-            opts.get<int>(context, "max_cache_size"));
     }
 };
 } // namespace

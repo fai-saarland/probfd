@@ -11,12 +11,12 @@ using namespace std;
 namespace downward::pdbs {
 PatternCollectionGeneratorDisjointCegar::
     PatternCollectionGeneratorDisjointCegar(
+        utils::Verbosity verbosity,
         int max_pdb_size,
         int max_collection_size,
         utils::FSeconds max_time,
         bool use_wildcard_plans,
-        std::shared_ptr<utils::RandomNumberGenerator> rng,
-        utils::Verbosity verbosity)
+        std::shared_ptr<utils::RandomNumberGenerator> rng)
     : PatternCollectionGenerator(verbosity)
     , max_pdb_size(max_pdb_size)
     , max_collection_size(max_collection_size)

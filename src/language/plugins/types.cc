@@ -1,5 +1,6 @@
 #include "language/plugins/types.h"
 
+#include "language/context.h"
 #include "language/plugins/plugin.h"
 #include "language/plugins/registry.h"
 

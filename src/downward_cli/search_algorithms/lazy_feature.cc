@@ -17,17 +17,18 @@ using namespace downward::lazy_search;
 using namespace language;
 using namespace language::plugins;
 
-using downward::cli::add_search_algorithm_options_to_feature;
-using downward::cli::add_successors_order_options_to_feature;
-using downward::cli::get_search_algorithm_arguments_from_options;
-using downward::cli::get_successors_order_arguments_from_options;
+using downward::cli::document_successors_order_notes;
+using downward::cli::get_search_algorithm_arguments;
+using downward::cli::get_successors_order_arguments;
+using downward::cli::SearchAlgorithmArgs;
+using downward::cli::SuccessorsOrderArgs;
 
 namespace {
 class LazySearchFactory : public TaskDependentFactory<SearchAlgorithm> {
     OperatorCost cost_type;
     int bound;
     utils::FSeconds max_time;
-    const std::string& description;
+    std::string description;
     utils::Verbosity verbosity;
     shared_ptr<TaskDependentFactory<EdgeOpenList>> open_list_factory;
     bool reopen_closed;
@@ -38,21 +39,21 @@ class LazySearchFactory : public TaskDependentFactory<SearchAlgorithm> {
 
 public:
     explicit LazySearchFactory(
-        OperatorCost cost_type,
-        int bound,
-        utils::FSeconds max_time,
-        const std::string& description,
-        utils::Verbosity verbosity,
         shared_ptr<TaskDependentFactory<EdgeOpenList>> open_list_factory,
         bool reopen_closed,
         vector<shared_ptr<TaskDependentFactory<Evaluator>>> preferred_factories,
         bool randomize_successors,
         bool preferred_successors_first,
-        std::shared_ptr<downward::utils::RandomNumberGenerator> rng)
+        std::shared_ptr<downward::utils::RandomNumberGenerator> rng,
+        OperatorCost cost_type,
+        int bound,
+        utils::FSeconds max_time,
+        std::string description,
+        utils::Verbosity verbosity)
         : cost_type(cost_type)
         , bound(bound)
         , max_time(max_time)
-        , description(description)
+        , description(std::move(description))
         , verbosity(verbosity)
         , open_list_factory(std::move(open_list_factory))
         , reopen_closed(reopen_closed)
@@ -73,55 +74,48 @@ public:
         }
 
         return std::make_unique<LazySearch>(
-            open_list_factory->create_object(task),
-            reopen_closed,
-            std::move(preferred),
-            randomize_successors,
-            preferred_successors_first,
-            rng,
             task,
             cost_type,
             bound,
             max_time,
             description,
-            verbosity);
+            verbosity,
+            open_list_factory->create_object(task),
+            reopen_closed,
+            std::move(preferred),
+            randomize_successors,
+            preferred_successors_first,
+            rng);
     }
 };
 
 class LazySearchFeature
-    : public SharedTypedFeature<TaskDependentFactory<SearchAlgorithm>> {
+    : public SharedFunctionFeature<
+          TaskDependentFactory<SearchAlgorithm>,
+          make_shared_from_arg_tuples<
+              LazySearchFactory,
+              shared_ptr<TaskDependentFactory<EdgeOpenList>>,
+              bool,
+              std::vector<shared_ptr<TaskDependentFactory<Evaluator>>>,
+              SuccessorsOrderArgs,
+              SearchAlgorithmArgs>> {
 public:
     LazySearchFeature()
-        : TypedFeature("lazy")
+        : FunctionFeature(
+              "lazy",
+              Argument("open", "open list"),
+              Argument("reopen_closed", "reopen closed nodes", "false"),
+              Argument(
+                  "preferred",
+                  "use preferred operators of these evaluators",
+                  "[]"),
+              get_successors_order_arguments(),
+              get_search_algorithm_arguments("lazy"))
     {
         document_title("Lazy best-first search");
         document_synopsis("");
 
-        add_option<shared_ptr<TaskDependentFactory<EdgeOpenList>>>(
-            "open",
-            "open list");
-        add_option<bool>("reopen_closed", "reopen closed nodes", "false");
-        add_list_option<shared_ptr<TaskDependentFactory<Evaluator>>>(
-            "preferred",
-            "use preferred operators of these evaluators",
-            "[]");
-        add_successors_order_options_to_feature(*this);
-        add_search_algorithm_options_to_feature(*this, "lazy");
-    }
-
-    shared_ptr<TaskDependentFactory<SearchAlgorithm>>
-    create_component(const Options& opts, const Context& context) const override
-    {
-        return make_shared_from_arg_tuples<LazySearchFactory>(
-            get_search_algorithm_arguments_from_options(context, opts),
-            opts.get<shared_ptr<TaskDependentFactory<EdgeOpenList>>>(
-                context,
-                "open"),
-            opts.get<bool>(context, "reopen_closed"),
-            opts.get_list<shared_ptr<TaskDependentFactory<Evaluator>>>(
-                context,
-                "preferred"),
-            get_successors_order_arguments_from_options(context, opts));
+        document_successors_order_notes(*this);
     }
 };
 } // namespace

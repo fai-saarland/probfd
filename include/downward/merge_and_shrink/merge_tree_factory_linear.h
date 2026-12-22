@@ -22,9 +22,9 @@ protected:
 
 public:
     MergeTreeFactoryLinear(
+        std::shared_ptr<MergeUpdateStrategy> merge_update_strategy,
         std::shared_ptr<variable_order::TaskVariableOrderFactory>
-            variable_order_factory,
-        std::shared_ptr<MergeUpdateStrategy> merge_update_strategy);
+            variable_order_factory);
 
     std::unique_ptr<MergeTree>
     compute_merge_tree(const AbstractTaskTuple& task) override;

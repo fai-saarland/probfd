@@ -19,11 +19,11 @@ class PatternGeneratorRandom : public PatternGenerator {
 
 public:
     PatternGeneratorRandom(
+        utils::Verbosity verbosity,
         int max_pdb_size,
         utils::FSeconds max_time,
         bool bidirectional,
-        std::shared_ptr<utils::RandomNumberGenerator> rng,
-        utils::Verbosity verbosity);
+        std::shared_ptr<utils::RandomNumberGenerator> rng);
 };
 } // namespace downward::pdbs
 

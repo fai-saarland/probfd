@@ -14,8 +14,8 @@ using namespace probfd::occupation_measures;
 namespace probfd::heuristics {
 
 OccupationMeasureHeuristic::OccupationMeasureHeuristic(
-    const SharedProbabilisticTask& task,
     lp::LPSolverType solver_type,
+    const SharedProbabilisticTask& task,
     std::shared_ptr<ConstraintGenerator> constraint_generator)
     : LPHeuristic(solver_type)
     , constraint_generator_(std::move(constraint_generator))
@@ -70,8 +70,8 @@ std::unique_ptr<FDRHeuristic> OccupationMeasureHeuristicFactory::create_object(
         constraint_generator_factory_->construct_constraint_generator(task);
 
     return std::make_unique<OccupationMeasureHeuristic>(
-        task,
         lp_solver_type_,
+        task,
         std::move(constraints));
 }
 

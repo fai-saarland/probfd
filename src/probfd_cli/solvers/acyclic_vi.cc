@@ -83,23 +83,24 @@ public:
     }
 };
 
-class AcyclicVISolverFeature : public SharedTypedFeature<TaskSolverFactory> {
-public:
-    AcyclicVISolverFeature()
-        : TypedFeature("acyclic_value_iteration")
-    {
-        document_title("Acyclic Value Iteration");
-        add_base_solver_options_except_algorithm_to_feature(*this);
-    }
-
-protected:
-    std::shared_ptr<TaskSolverFactory>
-    create_component(const Options& options, const Context& context)
-        const override
-    {
+constexpr auto create_acyclic_vi_solver =
+    [](MDPSolverNoAlgorithmArgs mdp_solver_no_algorithm_args) {
         return make_shared_from_arg_tuples<MDPSolver>(
             std::make_shared<AcyclicVISolver>(),
-            get_base_solver_args_no_algorithm_from_options(context, options));
+            std::move(mdp_solver_no_algorithm_args));
+    };
+
+class AcyclicVISolverFeature
+    : public SharedFunctionFeature<
+          TaskSolverFactory,
+          create_acyclic_vi_solver> {
+public:
+    AcyclicVISolverFeature()
+        : FunctionFeature(
+              "acyclic_value_iteration",
+              get_base_solver_arguments_except_algorithm())
+    {
+        document_title("Acyclic Value Iteration");
     }
 };
 } // namespace

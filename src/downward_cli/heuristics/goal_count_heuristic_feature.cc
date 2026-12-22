@@ -21,8 +21,8 @@ using namespace downward;
 using namespace language;
 using namespace language::plugins;
 
-using downward::cli::add_heuristic_options_to_feature;
-using downward::cli::get_heuristic_arguments_from_options;
+using downward::cli::get_heuristic_arguments;
+using downward::cli::HeuristicArgs;
 
 namespace {
 class GoalCountHeuristicFactory : public TaskDependentFactory<Evaluator> {
@@ -48,23 +48,25 @@ public:
     {
         auto transformation_result = transformation->transform(task);
         return std::make_unique<GoalCountHeuristic>(
+            description,
+            verbosity,
             task,
             std::move(transformation_result),
-            cache_estimates,
-            description,
-            verbosity);
+            cache_estimates);
     }
 };
 
 class GoalCountHeuristicFeature
-    : public SharedTypedFeature<TaskDependentFactory<Evaluator>> {
+    : public SharedFunctionFeature<
+          TaskDependentFactory<Evaluator>,
+          make_shared_from_arg_tuples<
+              GoalCountHeuristicFactory,
+              HeuristicArgs>> {
 public:
     GoalCountHeuristicFeature()
-        : TypedFeature("goalcount")
+        : FunctionFeature("goalcount", get_heuristic_arguments("goalcount"))
     {
         document_title("Goal count heuristic");
-
-        add_heuristic_options_to_feature(*this, "goalcount");
 
         document_language_support("action costs", "ignored by design");
         document_language_support("conditional effects", "supported");
@@ -74,13 +76,6 @@ public:
         document_property("consistent", "no");
         document_property("safe", "yes");
         document_property("preferred operators", "no");
-    }
-
-    shared_ptr<TaskDependentFactory<Evaluator>>
-    create_component(const Options& opts, const Context& context) const override
-    {
-        return make_shared_from_arg_tuples<GoalCountHeuristicFactory>(
-            get_heuristic_arguments_from_options(context,opts));
     }
 };
 } // namespace

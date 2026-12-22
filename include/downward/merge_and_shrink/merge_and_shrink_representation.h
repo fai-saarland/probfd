@@ -47,7 +47,7 @@ class MergeAndShrinkRepresentationLeaf : public MergeAndShrinkRepresentation {
 
     std::vector<int> lookup_table;
 public:
-    MergeAndShrinkRepresentationLeaf(int var_id, int domain_size);
+    MergeAndShrinkRepresentationLeaf(int domain_size, int var_id);
     virtual ~MergeAndShrinkRepresentationLeaf() = default;
 
     virtual void set_distances(const Distances &) override;

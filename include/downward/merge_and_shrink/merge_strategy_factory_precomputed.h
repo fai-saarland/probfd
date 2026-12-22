@@ -15,8 +15,8 @@ protected:
 
 public:
     MergeStrategyFactoryPrecomputed(
-        const std::shared_ptr<MergeTreeFactory>& merge_tree,
-        utils::Verbosity verbosity);
+        utils::Verbosity verbosity,
+        const std::shared_ptr<MergeTreeFactory>& merge_tree);
 
     std::unique_ptr<MergeStrategy> compute_merge_strategy(
         const AbstractTaskTuple& task,

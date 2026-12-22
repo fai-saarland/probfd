@@ -2,6 +2,8 @@
 
 #include "language/ast/declaration.h"
 
+#include "language/context.h"
+
 #include "language/plugins/options.h"
 #include "language/plugins/plugin.h"
 #include "language/plugins/types.h"
@@ -291,12 +293,32 @@ DecoratedFunctionCallExpression::construct(ConstructContext& context) const
 {
     TraceBlock _(context, "Constructing feature '{}'", feature->get_key());
 
-    plugins::Options opts;
+    const std::vector<plugins::ArgumentInfo>& argument_infos =
+        feature->get_arguments();
+    std::vector<std::any> values(argument_infos.size());
     for (const auto& [key, arg] : arguments) {
         TraceBlock _(context, "Constructing argument '{}'", key);
-        opts.set(key, arg.get_value().construct(context));
+        const auto it =
+            std::ranges::find(argument_infos, key, &plugins::ArgumentInfo::key);
+        assert(it != argument_infos.end());
+        values[it - argument_infos.begin()] =
+            arg.get_value().construct(context);
     }
-    return feature->construct(opts, context);
+    const plugins::Options opts(argument_infos, std::move(values));
+
+    /*
+      The constructors of the constructed objects report invalid arguments by
+      throwing an exception. Report it here, within the trace block, so that
+      the error message shows the trace to this feature. Errors from nested
+      features already carry their trace.
+    */
+    try {
+        return feature->construct(opts);
+    } catch (const ContextError&) {
+        throw;
+    } catch (const std::exception& e) {
+        context.error("{}", e.what());
+    }
 }
 
 void DecoratedFunctionCallExpression::print(

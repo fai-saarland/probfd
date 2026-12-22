@@ -34,9 +34,9 @@ class PatternCollectionGeneratorClassical
 
 public:
     explicit PatternCollectionGeneratorClassical(
+        downward::utils::Verbosity verbosity,
         std::shared_ptr<downward::pdbs::PatternCollectionGenerator> gen,
-        std::shared_ptr<SubCollectionFinderFactory> finder_factory,
-        downward::utils::Verbosity verbosity);
+        std::shared_ptr<SubCollectionFinderFactory> finder_factory);
 
     PatternCollectionInformation
     generate(const SharedProbabilisticTask& task) override;

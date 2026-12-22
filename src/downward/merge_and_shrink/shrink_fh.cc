@@ -17,9 +17,9 @@ using namespace std;
 
 namespace downward::merge_and_shrink {
 ShrinkFH::ShrinkFH(
+    std::shared_ptr<utils::RandomNumberGenerator> rng,
     HighLow shrink_f,
-    HighLow shrink_h,
-    std::shared_ptr<utils::RandomNumberGenerator> rng)
+    HighLow shrink_h)
     : ShrinkBucketBased(std::move(rng))
     , f_start(shrink_f)
     , h_start(shrink_h)

@@ -61,14 +61,14 @@ class NonOwningIncrementalPPDBEvaluator : public IncrementalPPDBEvaluator {
 
 public:
     explicit NonOwningIncrementalPPDBEvaluator(
-        const std::vector<value_t>& value_table,
         const StateRankingFunction& mapper,
-        int add_var);
+        int add_var,
+        const std::vector<value_t>& value_table);
 
     explicit NonOwningIncrementalPPDBEvaluator(
-        std::vector<value_t>&& value_table,
         const StateRankingFunction& mapper,
-        int add_var) = delete;
+        int add_var,
+        std::vector<value_t>&& value_table) = delete;
 
     [[nodiscard]]
     value_t evaluate(StateRank state) const override;
@@ -79,9 +79,9 @@ class OwningIncrementalPPDBEvaluator : public IncrementalPPDBEvaluator {
 
 public:
     explicit OwningIncrementalPPDBEvaluator(
-        std::vector<value_t> value_table,
         const StateRankingFunction& mapper,
-        int add_var);
+        int add_var,
+        std::vector<value_t> value_table);
 
     [[nodiscard]]
     value_t evaluate(StateRank state) const override;

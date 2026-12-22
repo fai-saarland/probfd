@@ -15,19 +15,18 @@ using namespace language::plugins;
 
 namespace {
 
-class VDiffSorterFeature : public SharedTypedFeature<FDRTransitionSorter> {
+constexpr auto create_vdiff_sorter = [](bool prefer_large_gaps) {
+    return std::make_shared<VDiffSorter>(prefer_large_gaps);
+};
+
+class VDiffSorterFeature
+    : public SharedFunctionFeature<FDRTransitionSorter, create_vdiff_sorter> {
 public:
     VDiffSorterFeature()
-        : TypedFeature("value_gap_sort")
+        : FunctionFeature(
+              "value_gap_sort",
+              Argument("prefer_large_gaps", "", "false"))
     {
-        add_option<bool>("prefer_large_gaps", "", "false");
-    }
-
-    std::shared_ptr<FDRTransitionSorter>
-    create_component(const Options& opts, const Context& context) const override
-    {
-        return std::make_shared<VDiffSorter>(
-            opts.get<bool>(context, "prefer_large_gaps"));
     }
 };
 } // namespace

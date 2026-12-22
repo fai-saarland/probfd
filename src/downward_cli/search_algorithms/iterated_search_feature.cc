@@ -10,6 +10,7 @@
 #include "downward/task_dependent_factory.h"
 
 #include "downward/utils/logging.h"
+#include "downward/utils/validation.h"
 
 using namespace std;
 using namespace downward;
@@ -18,13 +19,14 @@ using namespace downward::iterated_search;
 using namespace language;
 using namespace language::plugins;
 
-using downward::cli::add_search_algorithm_options_to_feature;
+using downward::cli::get_search_algorithm_arguments;
 
 namespace {
 class IteratedSearchFactory : public TaskDependentFactory<SearchAlgorithm> {
     OperatorCost cost_type;
     int bound;
     utils::FSeconds max_time;
+    std::string description;
     utils::Verbosity verbosity;
     std::vector<std::shared_ptr<TaskDependentFactory<SearchAlgorithm>>>
         algorithm_configs;
@@ -35,19 +37,21 @@ class IteratedSearchFactory : public TaskDependentFactory<SearchAlgorithm> {
 
 public:
     explicit IteratedSearchFactory(
-        OperatorCost cost_type,
-        int bound,
-        utils::FSeconds max_time,
-        utils::Verbosity verbosity,
         std::vector<std::shared_ptr<TaskDependentFactory<SearchAlgorithm>>>
             algorithm_configs,
         bool pass_bound,
         bool repeat_last,
         bool continue_on_fail,
-        bool continue_on_solve)
+        bool continue_on_solve,
+        OperatorCost cost_type,
+        int bound,
+        utils::FSeconds max_time,
+        std::string description,
+        utils::Verbosity verbosity)
         : cost_type(cost_type)
         , bound(bound)
         , max_time(max_time)
+        , description(std::move(description))
         , verbosity(verbosity)
         , algorithm_configs(std::move(algorithm_configs))
         , pass_bound(pass_bound)
@@ -55,6 +59,9 @@ public:
         , continue_on_fail(continue_on_fail)
         , continue_on_solve(continue_on_solve)
     {
+        downward::utils::validate_param_non_empty(
+            "algorithm_configs",
+            this->algorithm_configs);
     }
 
     unique_ptr<SearchAlgorithm>
@@ -65,6 +72,7 @@ public:
             cost_type,
             bound,
             max_time,
+            description,
             verbosity,
             algorithm_configs,
             pass_bound,
@@ -74,36 +82,66 @@ public:
     }
 };
 
+constexpr auto create_iterated_search =
+    [](vector<shared_ptr<TaskDependentFactory<SearchAlgorithm>>>
+           algorithm_configs,
+       bool pass_bound,
+       bool repeat_last,
+       bool continue_on_fail,
+       bool continue_on_solve,
+       OperatorCost cost_type,
+       int bound,
+       utils::FSeconds max_time,
+       string description,
+       utils::Verbosity verbosity) {
+        return make_shared<IteratedSearchFactory>(
+            std::move(algorithm_configs),
+            pass_bound,
+            repeat_last,
+            continue_on_fail,
+            continue_on_solve,
+            cost_type,
+            bound,
+            max_time,
+            std::move(description),
+            verbosity);
+    };
+
 class IteratedSearchFeature
-    : public SharedTypedFeature<TaskDependentFactory<SearchAlgorithm>> {
+    : public SharedFunctionFeature<
+          TaskDependentFactory<SearchAlgorithm>,
+          create_iterated_search> {
 public:
     IteratedSearchFeature()
-        : TypedFeature("iterated")
+        : FunctionFeature(
+              "iterated",
+              Argument(
+                  "algorithm_configs",
+                  "list of search algorithms for each phase",
+                  ""),
+              Argument(
+                  "pass_bound",
+                  "use the bound of iterated search as a bound for its "
+                  "component "
+                  "search algorithms, unless these already have a lower bound "
+                  "set. "
+                  "The iterated search bound is tightened whenever a component "
+                  "finds "
+                  "a cheaper plan.",
+                  "true"),
+              Argument("repeat_last", "repeat last phase of search", "false"),
+              Argument(
+                  "continue_on_fail",
+                  "continue search after no solution found",
+                  "false"),
+              Argument(
+                  "continue_on_solve",
+                  "continue search after solution found",
+                  "true"),
+              get_search_algorithm_arguments("iterated"))
     {
         document_title("Iterated search");
         document_synopsis("");
-
-        add_list_option<shared_ptr<TaskDependentFactory<SearchAlgorithm>>>(
-            "algorithm_configs",
-            "list of search algorithms for each phase",
-            "");
-        add_option<bool>(
-            "pass_bound",
-            "use the bound of iterated search as a bound for its component "
-            "search algorithms, unless these already have a lower bound set. "
-            "The iterated search bound is tightened whenever a component finds "
-            "a cheaper plan.",
-            "true");
-        add_option<bool>("repeat_last", "repeat last phase of search", "false");
-        add_option<bool>(
-            "continue_on_fail",
-            "continue search after no solution found",
-            "false");
-        add_option<bool>(
-            "continue_on_solve",
-            "continue search after solution found",
-            "true");
-        add_search_algorithm_options_to_feature(*this, "iterated");
 
         document_note(
             "Note 1",
@@ -125,31 +163,6 @@ public:
             "lazy_wastar([h],w=5), lazy_wastar([h],w=3), lazy_wastar([h],w=2), "
             "lazy_wastar([h],w=1)]))\"\n"
             "```");
-    }
-
-    shared_ptr<TaskDependentFactory<SearchAlgorithm>>
-    create_component(const Options& options, const Context& context)
-        const override
-    {
-        verify_list_non_empty<
-            std::shared_ptr<TaskDependentFactory<SearchAlgorithm>>>(
-            context,
-            options,
-            "algorithm_configs");
-
-        return make_shared<IteratedSearchFactory>(
-            options.get<OperatorCost>(context, "cost_type"),
-            options.get<int>(context, "bound"),
-            options.get<utils::FSeconds>(context, "max_time"),
-            options.get<utils::Verbosity>(context, "verbosity"),
-            options.get_list<
-                std::shared_ptr<TaskDependentFactory<SearchAlgorithm>>>(
-                context,
-                "algorithm_configs"),
-            options.get<bool>(context, "pass_bound"),
-            options.get<bool>(context, "repeat_last"),
-            options.get<bool>(context, "continue_on_fail"),
-            options.get<bool>(context, "continue_on_solve"));
     }
 };
 } // namespace

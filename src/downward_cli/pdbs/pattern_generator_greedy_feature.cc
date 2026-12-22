@@ -18,24 +18,22 @@ using namespace language::plugins;
 
 namespace {
 class PatternGeneratorGreedyFeature
-    : public SharedTypedFeature<PatternGenerator> {
+    : public SharedFunctionFeature<
+          PatternGenerator,
+          make_shared_from_arg_tuples<
+              PatternGeneratorGreedy,
+              GeneratorArgs,
+              int>> {
 public:
     PatternGeneratorGreedyFeature()
-        : TypedFeature("greedy")
+        : FunctionFeature(
+              "greedy",
+              get_generator_arguments(),
+              Argument(
+                  "max_states",
+                  "maximal number of abstract states in the pattern database.",
+                  "1000000"))
     {
-        add_option<int>(
-            "max_states",
-            "maximal number of abstract states in the pattern database.",
-            "1000000");
-        add_generator_options_to_feature(*this);
-    }
-
-    shared_ptr<PatternGenerator>
-    create_component(const Options& opts, const Context& context) const override
-    {
-        return make_shared_from_arg_tuples<PatternGeneratorGreedy>(
-            opts.get<int>(context, "max_states"),
-            get_generator_arguments_from_options(context, opts));
     }
 };
 } // namespace

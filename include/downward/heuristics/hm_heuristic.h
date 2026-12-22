@@ -63,20 +63,20 @@ protected:
 
 public:
     HMHeuristic(
-        int m,
+        const std::string& description,
+        utils::Verbosity verbosity,
         SharedAbstractTask original_task,
         TaskTransformationResult transformation_result,
         bool cache_estimates,
-        const std::string& description,
-        utils::Verbosity verbosity);
+        int m);
 
     HMHeuristic(
-        int m,
+        const std::string& description,
+        utils::Verbosity verbosity,
         SharedAbstractTask original_task,
         const std::shared_ptr<TaskTransformation>& transformation,
         bool cache_estimates,
-        const std::string& description,
-        utils::Verbosity verbosity);
+        int m);
 
     bool dead_ends_are_reliable() const override;
 };

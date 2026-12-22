@@ -20,10 +20,12 @@ using namespace language::plugins;
 
 namespace {
 class NullPruningMethodFeature
-    : public SharedTypedFeature<downward::PruningMethod> {
+    : public SharedFunctionFeature<
+          downward::PruningMethod,
+          make_shared_from_arg_tuples<NullPruningMethod, PruningArgs>> {
 public:
     NullPruningMethodFeature()
-        : TypedFeature("null")
+        : FunctionFeature("null", get_pruning_arguments())
     {
         // document_group("");
         document_title("No pruning");
@@ -32,14 +34,7 @@ public:
             "i.e., "
             "all applicable operators are applied in all expanded states. ");
 
-        add_pruning_options_to_feature(*this);
-    }
-
-    shared_ptr<downward::PruningMethod>
-    create_component(const Options& opts, const Context& context) const override
-    {
-        return make_shared_from_arg_tuples<NullPruningMethod>(
-            get_pruning_arguments_from_options(context, opts));
+        document_pruning_notes(*this);
     }
 };
 } // namespace

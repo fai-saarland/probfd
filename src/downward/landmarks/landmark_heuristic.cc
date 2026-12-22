@@ -14,37 +14,37 @@ using namespace std;
 
 namespace downward::landmarks {
 LandmarkHeuristic::LandmarkHeuristic(
-    bool use_preferred_operators,
+    const string& description,
+    utils::Verbosity verbosity,
     SharedAbstractTask original_task,
     TaskTransformationResult transformation_result,
     bool cache_estimates,
-    const string& description,
-    utils::Verbosity verbosity)
+    bool use_preferred_operators)
     : Heuristic(
+          description,
+          verbosity,
           std::move(original_task),
           std::move(transformation_result),
-          cache_estimates,
-          description,
-          verbosity)
+          cache_estimates)
     , use_preferred_operators(use_preferred_operators)
     , successor_generator(nullptr)
 {
 }
 
 LandmarkHeuristic::LandmarkHeuristic(
-    bool use_preferred_operators,
+    const std::string& description,
+    utils::Verbosity verbosity,
     SharedAbstractTask original_task,
     const std::shared_ptr<TaskTransformation>& transformation,
     bool cache_estimates,
-    const std::string& description,
-    utils::Verbosity verbosity)
+    bool use_preferred_operators)
     : LandmarkHeuristic(
-          use_preferred_operators,
+          description,
+          verbosity,
           original_task,
           transformation->transform(original_task),
           cache_estimates,
-          description,
-          verbosity)
+          use_preferred_operators)
 {
 }
 

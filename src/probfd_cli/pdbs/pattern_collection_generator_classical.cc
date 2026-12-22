@@ -18,14 +18,30 @@ using namespace probfd::cli::pdbs;
 using namespace language;
 using namespace language::plugins;
 
-using downward::cli::utils::get_log_arguments_from_options;
+using downward::cli::utils::LogArgs;
 
 namespace {
 class PatternCollectionGeneratorClassicalFeature
-    : public SharedTypedFeature<PatternCollectionGenerator> {
+    : public SharedFunctionFeature<
+          PatternCollectionGenerator,
+          make_shared_from_arg_tuples<
+              PatternCollectionGeneratorClassical,
+              LogArgs,
+              std::shared_ptr<::pdbs::PatternCollectionGenerator>,
+              std::shared_ptr<SubCollectionFinderFactory>>> {
 public:
     PatternCollectionGeneratorClassicalFeature()
-        : TypedFeature("classical_generator")
+        : FunctionFeature(
+              "classical_generator",
+              get_pattern_collection_generator_arguments(),
+              Argument(
+                  "generator",
+                  "The classical pattern collection generator.",
+                  "systematic()"),
+              Argument(
+                  "subcollection_finder_factory",
+                  "The subcollection finder factory.",
+                  "finder_trivial_factory()"))
     {
         document_title("Classical Pattern Generation Adapter");
         document_synopsis(
@@ -33,31 +49,6 @@ public:
             "of the input task. If classical PDBs are constructed by the "
             "generation algorithm, they are used as a heuristic to compute the "
             "corresponding probability-aware PDBs.");
-
-        add_pattern_collection_generator_options_to_feature(*this);
-
-        add_option<std::shared_ptr<::pdbs::PatternCollectionGenerator>>(
-            "generator",
-            "The classical pattern collection generator.",
-            "systematic()");
-
-        add_option<std::shared_ptr<SubCollectionFinderFactory>>(
-            "subcollection_finder_factory",
-            "The subcollection finder factory.",
-            "finder_trivial_factory()");
-    }
-
-    std::shared_ptr<PatternCollectionGenerator>
-    create_component(const Options& opts, const Context& context) const override
-    {
-        return make_shared_from_arg_tuples<PatternCollectionGeneratorClassical>(
-            opts.get<std::shared_ptr<::pdbs::PatternCollectionGenerator>>(
-                context,
-                "generator"),
-            opts.get<std::shared_ptr<SubCollectionFinderFactory>>(
-                context,
-                "subcollection_finder_factory"),
-            get_log_arguments_from_options(context, opts));
     }
 };
 } // namespace

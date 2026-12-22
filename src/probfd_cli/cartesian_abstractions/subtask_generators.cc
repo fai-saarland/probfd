@@ -17,78 +17,67 @@ using namespace language::plugins;
 
 using namespace probfd::cartesian_abstractions;
 
-using downward::cli::utils::add_rng_options_to_feature;
-using downward::cli::utils::get_rng_arguments_from_options;
+using downward::cli::utils::get_rng_arguments;
+using downward::cli::utils::RNGArgs;
 
 namespace {
-class TaskDuplicatorFeature : public SharedTypedFeature<SubtaskGenerator> {
+class TaskDuplicatorFeature
+    : public SharedFunctionFeature<
+          SubtaskGenerator,
+          make_shared_from_arg_tuples<TaskDuplicator, int>> {
 public:
     TaskDuplicatorFeature()
-        : TypedFeature("pcegar_original")
+        : FunctionFeature(
+              "pcegar_original",
+              Argument("copies", "number of task copies", "1"))
     {
-        add_option<int>("copies", "number of task copies", "1");
-    }
-
-    std::shared_ptr<SubtaskGenerator>
-    create_component(const Options& opts, const Context& context) const override
-    {
-        return make_shared_from_arg_tuples<TaskDuplicator>(
-            opts.get<int>(context, "copies"));
     }
 };
 
-class GoalDecompositionFeature : public SharedTypedFeature<SubtaskGenerator> {
+class GoalDecompositionFeature
+    : public SharedFunctionFeature<
+          SubtaskGenerator,
+          make_shared_from_arg_tuples<GoalDecomposition, FactOrder, RNGArgs>> {
 public:
     GoalDecompositionFeature()
-        : TypedFeature("pcegar_goals")
+        : FunctionFeature(
+              "pcegar_goals",
+              Argument(
+                  "order",
+                  "ordering of goal or landmark facts",
+                  "hadd_down"),
+              get_rng_arguments())
     {
-        add_option<FactOrder>(
-            "order",
-            "ordering of goal or landmark facts",
-            "hadd_down");
-        add_rng_options_to_feature(*this);
-    }
-
-    std::shared_ptr<SubtaskGenerator>
-    create_component(const Options& opts, const Context& context) const override
-    {
-        return make_shared_from_arg_tuples<GoalDecomposition>(
-            opts.get<FactOrder>(context, "order"),
-            get_rng_arguments_from_options(context, opts));
     }
 };
 
 class LandmarkDecompositionFeature
-    : public SharedTypedFeature<SubtaskGenerator> {
+    : public SharedFunctionFeature<
+          SubtaskGenerator,
+          make_shared_from_arg_tuples<
+              LandmarkDecomposition,
+              std::shared_ptr<TaskDependentFactory<MutexInformation>>,
+              FactOrder,
+              RNGArgs,
+              bool>> {
 public:
     LandmarkDecompositionFeature()
-        : TypedFeature("pcegar_landmarks")
+        : FunctionFeature(
+              "pcegar_landmarks",
+              Argument(
+                  "mutexes",
+                  "factory for mutexes",
+                  "mutexes_from_file(\"output.mutexes\")"),
+              Argument(
+                  "order",
+                  "ordering of goal or landmark facts",
+                  "hadd_down"),
+              get_rng_arguments(),
+              Argument(
+                  "combine_facts",
+                  "combine landmark facts with domain abstraction",
+                  "true"))
     {
-        add_option<std::shared_ptr<TaskDependentFactory<MutexInformation>>>(
-            "mutexes",
-            "factory for mutexes",
-            "mutexes_from_file(\"output.mutexes\")");
-        add_option<FactOrder>(
-            "order",
-            "ordering of goal or landmark facts",
-            "hadd_down");
-        add_rng_options_to_feature(*this);
-        add_option<bool>(
-            "combine_facts",
-            "combine landmark facts with domain abstraction",
-            "true");
-    }
-
-    std::shared_ptr<SubtaskGenerator>
-    create_component(const Options& opts, const Context& context) const override
-    {
-        return make_shared_from_arg_tuples<LandmarkDecomposition>(
-            opts.get<std::shared_ptr<TaskDependentFactory<MutexInformation>>>(
-                context,
-                "mutexes"),
-            opts.get<FactOrder>(context, "order"),
-            opts.get<bool>(context, "combine_facts"),
-            get_rng_arguments_from_options(context, opts));
     }
 };
 
