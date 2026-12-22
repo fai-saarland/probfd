@@ -3,7 +3,6 @@
 
 #include "language/plugins/registry_types.h"
 
-#include <any>
 #include <string>
 #include <typeindex>
 #include <vector>
@@ -224,9 +223,15 @@ public:
     const Type& get_result_type() const;
 };
 
-extern std::any convert(
-    const std::any& value,
+/*
+  Constructs the value of type to_type in the storage to that the value from of
+  type from_type converts into. The value is moved out of from, but not
+  destroyed.
+*/
+extern void convert(
+    void* from,
     const Type& from_type,
+    void* to,
     const Type& to_type,
     Context& context);
 

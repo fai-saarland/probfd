@@ -10,7 +10,9 @@
 #include <chrono>
 #include <cstdlib>
 #include <format>
+#include <limits>
 #include <memory>
+#include <new>
 #include <ranges>
 #include <regex>
 #include <sstream>
@@ -422,65 +424,141 @@ const Type& FunctionType::get_result_type() const
     return result_type;
 }
 
-std::any convert(
-    const std::any& value,
+namespace {
+/*
+  Aligned storage for one value. The value in it is destroyed together with the
+  storage once it is marked as constructed.
+*/
+class TemporaryValue {
+    const ValueOperations& operations;
+    void* data;
+    bool constructed = false;
+
+public:
+    explicit TemporaryValue(const ValueOperations& operations)
+        : operations(operations)
+        , data(
+              ::operator new(
+                  operations.size,
+                  align_val_t(operations.alignment)))
+    {
+    }
+
+    ~TemporaryValue()
+    {
+        if (constructed) {
+            operations.destroy(data);
+        }
+        ::operator delete(data, align_val_t(operations.alignment));
+    }
+
+    TemporaryValue(const TemporaryValue&) = delete;
+    TemporaryValue& operator=(const TemporaryValue&) = delete;
+
+    void* get() const
+    {
+        return data;
+    }
+
+    void mark_constructed()
+    {
+        constructed = true;
+    }
+};
+
+bool is_basic_type(const Type& type, const type_info& type_info)
+{
+    return type.is_basic_type() &&
+           static_cast<const BasicType&>(type).get_basic_type_index() ==
+               type_info;
+}
+
+// Converts the elements of the list from one by one into the list to.
+void convert_list(
+    void* from,
+    const ListType& from_type,
+    void* to,
+    const ListType& to_type,
+    Context& context)
+{
+    const ListOperations& from_list = *from_type.get_value_operations()->list;
+    const ValueOperations& to_operations = *to_type.get_value_operations();
+    const ListOperations& to_list = *to_operations.list;
+
+    const size_t size = from_list.size(from);
+    to_list.construct_empty(to, size);
+
+    try {
+        for (size_t i = 0; i != size; ++i) {
+            TemporaryValue element(*from_list.element);
+            from_list.move_element(from, i, element.get());
+            element.mark_constructed();
+
+            TemporaryValue converted(*to_list.element);
+            convert(
+                element.get(),
+                from_type.get_nested_type(),
+                converted.get(),
+                to_type.get_nested_type(),
+                context);
+            converted.mark_constructed();
+
+            to_list.append(to, converted.get());
+        }
+    } catch (...) {
+        to_operations.destroy(to);
+        throw;
+    }
+}
+} // namespace
+
+void convert(
+    void* from,
     const Type& from_type,
+    void* to,
     const Type& to_type,
     Context& context)
 {
     if (from_type == to_type) {
-        return value;
+        from_type.get_value_operations()->move_construct(to, from);
+        return;
     }
 
-    if (from_type.is_basic_type() &&
-        static_cast<const BasicType&>(from_type).get_basic_type_index() ==
-            typeid(int) &&
-        to_type.is_basic_type() &&
-        static_cast<const BasicType&>(to_type).get_basic_type_index() ==
-            typeid(double)) {
-        const int int_value = any_cast<int>(value);
+    if (is_basic_type(from_type, typeid(int)) &&
+        is_basic_type(to_type, typeid(double))) {
+        const int int_value = *static_cast<const int*>(from);
+        double double_value = static_cast<double>(int_value);
         if (int_value == numeric_limits<int>::max()) {
-            return std::any(numeric_limits<double>::infinity());
+            double_value = numeric_limits<double>::infinity();
+        } else if (int_value == numeric_limits<int>::min()) {
+            double_value = -numeric_limits<double>::infinity();
         }
 
-        if (int_value == numeric_limits<int>::min()) {
-            return std::any(-numeric_limits<double>::infinity());
-        }
-
-        return std::any(static_cast<double>(int_value));
+        ::new (to) double(double_value);
+        return;
     }
 
     if (from_type.is_symbol_type() && to_type.is_enum_type()) {
-        const auto str_value = any_cast<string>(value);
-        return std::any(
-            static_cast<const EnumType&>(to_type).get_enum_index(
-                str_value,
-                context));
+        const int index = static_cast<const EnumType&>(to_type).get_enum_index(
+            *static_cast<const string*>(from),
+            context);
+        to_type.get_value_operations()->construct_enum(to, index);
+        return;
     }
 
-    if (from_type.is_list_type() && to_type.is_list_type()) {
+    if (from_type.is_list_type() && to_type.is_list_type() &&
+        !to_type.is_empty_list_type()) {
         if (from_type.is_empty_list_type()) {
-            return value;
+            to_type.get_value_operations()->list->construct_empty(to, 0);
+            return;
         }
 
-        const Type& from_nested_type =
-            static_cast<const ListType&>(from_type).get_nested_type();
-        const Type& to_nested_type =
-            static_cast<const ListType&>(to_type).get_nested_type();
-
-        if (from_nested_type.can_convert_into(to_nested_type)) {
-            const vector<std::any>& elements =
-                any_cast<vector<std::any>>(value);
-            vector<std::any> converted_elements;
-            converted_elements.reserve(elements.size());
-            for (const std::any& element : elements) {
-                converted_elements.push_back(convert(
-                    element,
-                    from_nested_type,
-                    to_nested_type,
-                    context));
-            }
-            return std::any(converted_elements);
+        const auto& from_list_type = static_cast<const ListType&>(from_type);
+        const auto& to_list_type = static_cast<const ListType&>(to_type);
+        if (from_list_type.get_nested_type().can_convert_into(
+                to_list_type.get_nested_type())) {
+            convert_list(from, from_list_type, to, to_list_type, context);
+            return;
         }
     }
 

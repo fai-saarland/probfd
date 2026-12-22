@@ -17,9 +17,10 @@
 #include "language/plugins/raw_registry.h"
 #include "language/plugins/registry.h"
 
-#include <any>
+#include <memory>
 #include <stdexcept>
 #include <string>
+#include <vector>
 
 using namespace language;
 
@@ -55,6 +56,66 @@ public:
     }
 };
 
+// A move-only value, which counts the boxes that are alive.
+struct Box {
+    static inline int alive = 0;
+
+    int value;
+
+    explicit Box(int value)
+        : value(value)
+    {
+        ++alive;
+    }
+
+    ~Box()
+    {
+        --alive;
+    }
+
+    Box(const Box&) = delete;
+    Box& operator=(const Box&) = delete;
+};
+
+constexpr auto box = [](int value) { return std::make_unique<Box>(value); };
+
+// box(value) returns the box of the value.
+class BoxFeature : public plugins::FunctionFeature<std::unique_ptr<Box>, box> {
+public:
+    BoxFeature()
+        : FunctionFeature("box", plugins::Argument("value"))
+    {
+    }
+};
+
+constexpr auto unbox = [](std::unique_ptr<Box> box) { return box->value; };
+
+// unbox(box) returns the value of the box.
+class UnboxFeature : public plugins::FunctionFeature<int, unbox> {
+public:
+    UnboxFeature()
+        : FunctionFeature("unbox", plugins::Argument("box"))
+    {
+    }
+};
+
+constexpr auto sum = [](std::vector<std::unique_ptr<Box>> boxes) {
+    int result = 0;
+    for (const auto& box : boxes) {
+        result += box->value;
+    }
+    return result;
+};
+
+// sum(boxes) returns the sum of the values of the boxes.
+class SumFeature : public plugins::FunctionFeature<int, sum> {
+public:
+    SumFeature()
+        : FunctionFeature("sum", plugins::Argument("boxes"))
+    {
+    }
+};
+
 enum class Clash { COMBINE };
 
 plugins::RawRegistry make_registry()
@@ -62,6 +123,9 @@ plugins::RawRegistry make_registry()
     plugins::RawRegistry raw_registry;
     raw_registry.insert_feature_plugin<CombineFeature>();
     raw_registry.insert_feature_plugin<WrapFeature>();
+    raw_registry.insert_feature_plugin<BoxFeature>();
+    raw_registry.insert_feature_plugin<UnboxFeature>();
+    raw_registry.insert_feature_plugin<SumFeature>();
     return raw_registry;
 }
 
@@ -70,7 +134,7 @@ int evaluate(const std::string& expression)
     const auto parsed = parser::tokenize_and_parse(expression);
     const auto decorated = ast::decorate(*parsed, make_registry());
     const bytecode::Program program = bytecode::compile(*decorated);
-    return std::any_cast<int>(bytecode::execute(program));
+    return bytecode::execute<int>(program);
 }
 
 // The message of the ContextError thrown by the evaluation.
@@ -260,5 +324,82 @@ TEST(ConditionalTests, test_else_branch_is_required)
     EXPECT_NE(
         message.find("Parsing 'else' after then-branch."),
         std::string::npos)
+        << message;
+}
+
+namespace {
+// Checks that every box is destroyed.
+class MoveOnlyTests : public ::testing::Test {
+protected:
+    void TearDown() override
+    {
+        EXPECT_EQ(Box::alive, 0);
+    }
+};
+
+// Expects that the expression uses the variable b with a box twice.
+void expect_second_use_error(const std::string& expression)
+{
+    const std::string message = get_error(expression);
+    EXPECT_NE(
+        message.find("The value of the variable 'b' of type"),
+        std::string::npos)
+        << message;
+    EXPECT_NE(
+        message.find("cannot be copied, so the variable can only be used once"),
+        std::string::npos)
+        << message;
+}
+} // namespace
+
+TEST_F(MoveOnlyTests, test_move_only_value_is_passed_on)
+{
+    EXPECT_EQ(evaluate("unbox(box(5))"), 5);
+}
+
+TEST_F(MoveOnlyTests, test_variable_with_move_only_value)
+{
+    EXPECT_EQ(evaluate("let b := box(5) in unbox(b)"), 5);
+    EXPECT_EQ(evaluate("let b := box(5), c := b in unbox(c)"), 5);
+}
+
+TEST_F(MoveOnlyTests, test_list_of_move_only_values)
+{
+    EXPECT_EQ(evaluate("let b := box(2) in sum([box(1), b])"), 3);
+}
+
+TEST_F(MoveOnlyTests, test_function_value_with_move_only_values)
+{
+    EXPECT_EQ(evaluate("let f := unbox in f(box(3))"), 3);
+}
+
+TEST_F(MoveOnlyTests, test_move_only_variable_can_only_be_used_once)
+{
+    expect_second_use_error("let b := box(5) in combine(unbox(b), unbox(b))");
+    expect_second_use_error(
+        "let b := box(5) in combine(if true then unbox(b) else 0, unbox(b))");
+}
+
+TEST_F(MoveOnlyTests, test_variable_moved_in_one_branch)
+{
+    EXPECT_EQ(evaluate("let b := box(5) in if true then unbox(b) else 0"), 5);
+    EXPECT_EQ(evaluate("let b := box(5) in if false then unbox(b) else 0"), 0);
+}
+
+TEST_F(MoveOnlyTests, test_variable_moved_in_both_branches)
+{
+    EXPECT_EQ(
+        evaluate(
+            "let b := box(5) in "
+            "if false then unbox(b) else combine(unbox(b))"),
+        52);
+}
+
+TEST_F(MoveOnlyTests, test_values_are_destroyed_after_error)
+{
+    // The box of b is in the list when combine fails.
+    const std::string message =
+        get_error("let b := box(5) in sum([b, box(combine(-1))])");
+    EXPECT_NE(message.find("a must not be negative"), std::string::npos)
         << message;
 }

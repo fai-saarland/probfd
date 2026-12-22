@@ -42,13 +42,14 @@
 #include "downward/operator_cost_function.h"
 #include "downward/variable_space.h"
 
-#include <any>
 #include <charconv>
 #include <filesystem>
 #include <iostream>
 #include <limits>
 #include <print>
 #include <stdexcept>
+#include <typeindex>
+#include <typeinfo>
 #include <vector>
 
 #include <argparse/argparse.hpp>
@@ -114,15 +115,15 @@ construct_solver(const DecoratedExpression& decorated)
 
     const language::bytecode::Program program =
         language::bytecode::compile(decorated);
-    std::any constructed = language::bytecode::execute(program);
 
-    try {
-        return std::any_cast<shared_ptr<TaskSolverFactory>>(constructed);
-    } catch (const std::bad_any_cast&) {
+    if (const std::type_index type = program.result.operations->type;
+        type != typeid(shared_ptr<TaskSolverFactory>)) {
         throw InputError(
             "Expression is of type {}, not TaskSolverFactory.",
-            constructed.type().name());
+            type.name());
     }
+
+    return language::bytecode::execute<shared_ptr<TaskSolverFactory>>(program);
 }
 
 static auto construct_solver(const argparse::ArgumentParser& parser)

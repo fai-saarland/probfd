@@ -3,23 +3,27 @@
 
 #include "language/bytecode/program.h"
 
+#include "language/ast/decorated_expression.h"
+
 #include "language/context.h"
 
-#include <any>
 #include <cstddef>
+#include <functional>
 #include <map>
 #include <memory>
 #include <string>
+#include <type_traits>
 #include <unordered_map>
+#include <utility>
 #include <vector>
 
 namespace language::ast {
-class DecoratedExpression;
 struct VariableDefinition;
 } // namespace language::ast
 
 namespace language::plugins {
 class Feature;
+class Type;
 } // namespace language::plugins
 
 namespace language::bytecode {
@@ -30,28 +34,64 @@ namespace language::bytecode {
  * The emitter is the context of the emission. Errors found during the
  * emission are reported with the trace of the blocks entered so far, and every
  * emitted instruction is annotated with that trace.
+ *
+ * The emitter fixes the layout of the buffer of the virtual machine. It keeps
+ * a stack of the values that the emitted instructions construct, like the
+ * operand stack of a stack machine, and places every value above all values
+ * that are alive when it is constructed. The value of a variable stays where it
+ * was constructed. The last use of a variable moves its value, the uses before
+ * copy it.
  */
 class Emitter : public Context {
+    struct LocalVariable {
+        Slot slot;
+        std::size_t remaining_uses;
+        bool alive;
+    };
+
+    // The part of the emitter that the branches of a conditional start from.
+    struct State {
+        // The values that are alive, ordered by their offsets.
+        std::vector<Slot> allocations;
+
+        // The values that are pushed and not consumed yet.
+        std::vector<Slot> operands;
+
+        std::unordered_map<const ast::VariableDefinition*, LocalVariable>
+            locals;
+    };
+
     Program program;
     std::map<std::vector<std::string>, std::size_t> trace_indices;
-    std::unordered_map<const ast::VariableDefinition*, std::size_t> local_slots;
-    std::size_t num_live_locals = 0;
+    State state;
 
 public:
-    void emit_constant(std::any value);
+    template <typename T>
+    void emit_constant(T value)
+    {
+        static_assert(
+            std::is_copy_constructible_v<T>,
+            "Constants are copied whenever the program is executed.");
+        emit_constant(Constant(std::move(value)));
+    }
 
-    /// Assigns a slot to the variable and emits the instruction that stores
-    /// the value on top of the stack in it.
-    void emit_store_local(const ast::VariableDefinition& definition);
+    void emit_constant(Constant constant);
 
+    /// Turns the value on top of the stack into the value of the variable,
+    /// which is used the given number of times.
+    void define_local(
+        const ast::VariableDefinition& definition,
+        std::size_t num_uses);
+
+    /// Emits the use of the variable, which moves the value of the variable if
+    /// it is the last use and copies it otherwise.
     void emit_load_local(const ast::VariableDefinition& definition);
 
-    /// Emits the instruction that destroys the value of the variable and frees
-    /// its slot. Variables must be cleared in the reverse order in which they
-    /// were stored.
-    void emit_clear_local(const ast::VariableDefinition& definition);
+    /// Emits the destruction of the value of the variable, unless its last use
+    /// moved it.
+    void emit_end_local(const ast::VariableDefinition& definition);
 
-    void emit_make_list(std::size_t num_elements);
+    void emit_make_list(std::size_t num_elements, const plugins::Type& type);
 
     void emit_negate();
 
@@ -64,22 +104,44 @@ public:
 
     /// Emits the call of a function value, which is pushed before its
     /// arguments.
-    void emit_call_indirect(std::size_t num_arguments);
+    void emit_call_indirect(
+        std::size_t num_arguments,
+        const plugins::Type& result_type);
 
-    /// Emits a jump that is taken if the popped bool is false, and returns
-    /// it. Its target is set with set_jump_target.
-    std::size_t emit_jump_if_false();
-
-    /// Emits a jump and returns it. Its target is set with set_jump_target.
-    std::size_t emit_jump();
-
-    /// Sets the target of the jump to the next emitted instruction.
-    void set_jump_target(std::size_t jump);
+    /**
+     * @brief Emits a conditional with the value of the given type, whose
+     * condition is on top of the stack.
+     *
+     * The uses give the number of uses of the variables in each branch.
+     * Both branches move their value into the same slot, and destroy the
+     * variables that are no longer used after the conditional.
+     */
+    void emit_conditional(
+        const plugins::Type& type,
+        const ast::VariableUses& then_uses,
+        const ast::VariableUses& else_uses,
+        const std::function<void()>& emit_then,
+        const std::function<void()>& emit_else);
 
     Program release_program();
 
 private:
-    void emit(OpCode op_code, std::size_t operand);
+    const plugins::ValueOperations&
+    get_value_operations(const plugins::Type& type) const;
+
+    Slot allocate(const plugins::ValueOperations& operations);
+
+    void free(const Slot& slot);
+
+    Slot pop();
+
+    // The values of the topmost operands, in the order in which they were
+    // pushed.
+    std::vector<Slot> pop(std::size_t num_operands);
+
+    void finish_branch(const State& start, const Slot& result);
+
+    void emit(Instruction instruction);
 };
 
 /// Compiles a decorated expression into a program that constructs its value.

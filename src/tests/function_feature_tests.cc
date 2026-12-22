@@ -4,8 +4,8 @@
 #include "language/plugins/plugin.h"
 #include "language/plugins/plugin_info.h"
 #include "language/plugins/type_registry.h"
+#include "language/plugins/value_operations.h"
 
-#include <any>
 #include <memory>
 #include <optional>
 #include <stdexcept>
@@ -121,50 +121,72 @@ TEST(FunctionFeatureTests, test_parameter_without_default_is_required)
 }
 
 namespace {
-// Calls the VM function of the feature with the values.
-std::any call_vm_function(const Feature& feature, std::vector<std::any> values)
+// The argument with the value.
+template <typename T>
+ArgumentValue argument(T& value)
 {
-    return feature.get_vm_function()(values);
+    return {&value, &get_value_operations<T>()};
+}
+
+constexpr ArgumentValue NO_VALUE{nullptr, nullptr};
+
+// Calls the VM function of the feature, which constructs an int.
+int call_vm_function(
+    const Feature& feature,
+    const std::vector<ArgumentValue>& arguments)
+{
+    int result;
+    feature.get_vm_function()(arguments, &result);
+    return result;
 }
 } // namespace
 
 TEST(FunctionFeatureTests, test_read_arguments_in_declared_order)
 {
     EncodeFeature feature;
-    const std::any result = call_vm_function(
-        feature,
-        {std::any(1), std::any(2), std::any(3), std::any(4)});
+    int a = 1, b = 2, c = 3, d = 4;
 
-    EXPECT_EQ(std::any_cast<int>(result), 1234);
+    EXPECT_EQ(
+        call_vm_function(
+            feature,
+            {argument(a), argument(b), argument(c), argument(d)}),
+        1234);
 }
 
 TEST(FunctionFeatureTests, test_read_missing_optional_argument)
 {
     EncodeFeature feature;
-    const std::any result = call_vm_function(
-        feature,
-        {std::any(1), std::any(2), std::any(), std::any(4)});
+    int a = 1, b = 2, d = 4;
 
-    EXPECT_EQ(std::any_cast<int>(result), 1294);
+    EXPECT_EQ(
+        call_vm_function(
+            feature,
+            {argument(a), argument(b), NO_VALUE, argument(d)}),
+        1294);
 }
 
 TEST(FunctionFeatureTests, test_missing_required_value_throws)
 {
     EncodeFeature feature;
+    int a = 1, b = 2, c = 3;
+
     EXPECT_THROW(
         call_vm_function(
             feature,
-            {std::any(1), std::any(2), std::any(3), std::any()}),
+            {argument(a), argument(b), argument(c), NO_VALUE}),
         std::out_of_range);
 }
 
 TEST(FunctionFeatureTests, test_wrong_value_type_throws)
 {
     EncodeFeature feature;
+    int a = 1, c = 3, d = 4;
+    bool b = true;
+
     EXPECT_THROW(
         call_vm_function(
             feature,
-            {std::any(1), std::any(true), std::any(3), std::any(4)}),
+            {argument(a), argument(b), argument(c), argument(d)}),
         std::invalid_argument);
 }
 

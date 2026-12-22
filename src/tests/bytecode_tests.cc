@@ -12,11 +12,12 @@
 #include "language/plugins/argument.h"
 #include "language/plugins/plugin.h"
 #include "language/plugins/type_registry.h"
+#include "language/plugins/types.h"
 
-#include <any>
 #include <limits>
 #include <memory>
 #include <optional>
+#include <stdexcept>
 #include <string>
 #include <tuple>
 #include <vector>
@@ -47,9 +48,30 @@ public:
     }
 };
 
+constexpr auto fail = [](int) -> int { throw std::invalid_argument("failed"); };
+
+class FailFeature : public plugins::FunctionFeature<int, fail> {
+public:
+    FailFeature()
+        : FunctionFeature("fail", plugins::Argument("x"))
+    {
+    }
+};
+
+struct alignas(64) Aligned {
+    int value;
+};
+
+template <typename T>
+const plugins::Type& get_type()
+{
+    return plugins::TypeRegistry::instance()->get_type<T>();
+}
+
+template <typename T>
 ast::VariableDefinition make_variable(std::string name)
 {
-    return ast::VariableDefinition(std::move(name), nullptr);
+    return ast::VariableDefinition(std::move(name), nullptr, get_type<T>());
 }
 
 } // namespace
@@ -59,7 +81,7 @@ TEST(BytecodeTests, test_constant)
     Emitter emitter;
     emitter.emit_constant(42);
 
-    EXPECT_EQ(std::any_cast<int>(execute(emitter.release_program())), 42);
+    EXPECT_EQ(execute<int>(emitter.release_program()), 42);
 }
 
 TEST(BytecodeTests, test_negate)
@@ -68,117 +90,132 @@ TEST(BytecodeTests, test_negate)
     emitter.emit_constant(42);
     emitter.emit_negate();
 
-    EXPECT_EQ(std::any_cast<int>(execute(emitter.release_program())), -42);
+    EXPECT_EQ(execute<int>(emitter.release_program()), -42);
 }
 
 TEST(BytecodeTests, test_list_keeps_order)
 {
     Emitter emitter;
     emitter.emit_constant(1);
+    emitter.emit_make_list(1, get_type<std::vector<int>>());
     emitter.emit_constant(2);
     emitter.emit_constant(3);
-    emitter.emit_make_list(2);
-    emitter.emit_make_list(2);
+    emitter.emit_make_list(2, get_type<std::vector<int>>());
+    emitter.emit_make_list(2, get_type<std::vector<std::vector<int>>>());
 
-    const auto list = std::any_cast<std::vector<std::any>>(
-        execute(emitter.release_program()));
-
-    ASSERT_EQ(list.size(), 2);
-    EXPECT_EQ(std::any_cast<int>(list[0]), 1);
-
-    const auto nested = std::any_cast<std::vector<std::any>>(list[1]);
-    ASSERT_EQ(nested.size(), 2);
-    EXPECT_EQ(std::any_cast<int>(nested[0]), 2);
-    EXPECT_EQ(std::any_cast<int>(nested[1]), 3);
+    EXPECT_EQ(
+        execute<std::vector<std::vector<int>>>(emitter.release_program()),
+        (std::vector<std::vector<int>>{{1}, {2, 3}}));
 }
 
 TEST(BytecodeTests, test_empty_list)
 {
     Emitter emitter;
-    emitter.emit_make_list(0);
+    emitter.emit_make_list(0, plugins::TypeRegistry::EMPTY_LIST_TYPE);
+    emitter.emit_convert(
+        plugins::TypeRegistry::EMPTY_LIST_TYPE,
+        get_type<std::vector<int>>());
 
-    const auto list = std::any_cast<std::vector<std::any>>(
-        execute(emitter.release_program()));
-
-    EXPECT_TRUE(list.empty());
+    EXPECT_TRUE(execute<std::vector<int>>(emitter.release_program()).empty());
 }
 
-TEST(BytecodeTests, test_variable_uses_share_the_value)
+TEST(BytecodeTests, test_last_use_of_variable_moves_value)
 {
     const auto value = std::make_shared<int>(7);
-    const ast::VariableDefinition variable = make_variable("x");
+    const ast::VariableDefinition variable =
+        make_variable<std::shared_ptr<int>>("x");
 
     Emitter emitter;
     emitter.emit_constant(value);
-    emitter.emit_store_local(variable);
+    emitter.define_local(variable, 2);
     emitter.emit_load_local(variable);
     emitter.emit_load_local(variable);
-    emitter.emit_make_list(2);
-    emitter.emit_clear_local(variable);
+    emitter.emit_make_list(2, get_type<std::vector<std::shared_ptr<int>>>());
+    emitter.emit_end_local(variable);
 
     const Program program = emitter.release_program();
-    EXPECT_EQ(program.num_local_slots, 1);
-
-    const auto list = std::any_cast<std::vector<std::any>>(execute(program));
+    const auto list = execute<std::vector<std::shared_ptr<int>>>(program);
 
     ASSERT_EQ(list.size(), 2);
-    EXPECT_EQ(std::any_cast<std::shared_ptr<int>>(list[0]), value);
-    EXPECT_EQ(std::any_cast<std::shared_ptr<int>>(list[1]), value);
+    EXPECT_EQ(list[0], value);
+    EXPECT_EQ(list[1], value);
 
     // This test, the constant of the program and the two list elements hold
-    // the value. The local variable released it when it was cleared.
+    // the value: the first use copied it, the last use moved it.
     EXPECT_EQ(value.use_count(), 4);
 }
 
-TEST(BytecodeTests, test_freed_slots_are_reused)
+TEST(BytecodeTests, test_unused_variable_is_destroyed)
 {
-    const ast::VariableDefinition x = make_variable("x");
-    const ast::VariableDefinition y = make_variable("y");
-    const ast::VariableDefinition z = make_variable("z");
+    const auto value = std::make_shared<int>(7);
+    const ast::VariableDefinition variable =
+        make_variable<std::shared_ptr<int>>("x");
 
     Emitter emitter;
+    emitter.emit_constant(value);
+    emitter.define_local(variable, 0);
     emitter.emit_constant(1);
-    emitter.emit_store_local(x);
-    emitter.emit_constant(2);
-    emitter.emit_store_local(y);
-    emitter.emit_clear_local(y);
-    emitter.emit_constant(3);
-    emitter.emit_store_local(z);
-    emitter.emit_load_local(x);
-    emitter.emit_load_local(z);
-    emitter.emit_make_list(2);
-    emitter.emit_clear_local(z);
-    emitter.emit_clear_local(x);
+    emitter.emit_end_local(variable);
 
     const Program program = emitter.release_program();
-    EXPECT_EQ(program.num_local_slots, 2);
+    EXPECT_EQ(execute<int>(program), 1);
+    EXPECT_EQ(value.use_count(), 2);
+}
 
-    const auto list = std::any_cast<std::vector<std::any>>(execute(program));
+TEST(BytecodeTests, test_values_are_aligned)
+{
+    Emitter emitter;
+    emitter.emit_constant(true);
+    emitter.emit_constant(Aligned{3});
 
-    ASSERT_EQ(list.size(), 2);
-    EXPECT_EQ(std::any_cast<int>(list[0]), 1);
-    EXPECT_EQ(std::any_cast<int>(list[1]), 3);
+    // The bool is consumed by the conditional, which selects the aligned value.
+    const Program program = [&] {
+        const ast::VariableDefinition variable = make_variable<Aligned>("a");
+        emitter.define_local(variable, 1);
+        emitter.emit_conditional(
+            get_type<Aligned>(),
+            {{&variable, 1}},
+            {},
+            [&] { emitter.emit_load_local(variable); },
+            [&] { emitter.emit_constant(Aligned{4}); });
+        emitter.emit_end_local(variable);
+        return emitter.release_program();
+    }();
+
+    EXPECT_EQ(program.buffer_alignment, 64);
+    EXPECT_EQ(program.result.offset % 64, 0);
+    EXPECT_EQ(execute<Aligned>(program).value, 3);
 }
 
 TEST(BytecodeTests, test_convert_int_to_double)
 {
-    plugins::TypeRegistry& registry = *plugins::TypeRegistry::instance();
-
     Emitter emitter;
     emitter.emit_constant(5);
-    emitter.emit_convert(registry.get_type<int>(), registry.get_type<double>());
+    emitter.emit_convert(get_type<int>(), get_type<double>());
     emitter.emit_constant(std::numeric_limits<int>::max());
-    emitter.emit_convert(registry.get_type<int>(), registry.get_type<double>());
-    emitter.emit_make_list(2);
+    emitter.emit_convert(get_type<int>(), get_type<double>());
+    emitter.emit_make_list(2, get_type<std::vector<double>>());
 
-    const auto list = std::any_cast<std::vector<std::any>>(
-        execute(emitter.release_program()));
+    const auto list = execute<std::vector<double>>(emitter.release_program());
 
     ASSERT_EQ(list.size(), 2);
-    EXPECT_EQ(std::any_cast<double>(list[0]), 5.0);
+    EXPECT_EQ(list[0], 5.0);
+    EXPECT_EQ(list[1], std::numeric_limits<double>::infinity());
+}
+
+TEST(BytecodeTests, test_convert_list_elements)
+{
+    Emitter emitter;
+    emitter.emit_constant(1);
+    emitter.emit_constant(2);
+    emitter.emit_make_list(2, get_type<std::vector<int>>());
+    emitter.emit_convert(
+        get_type<std::vector<int>>(),
+        get_type<std::vector<double>>());
+
     EXPECT_EQ(
-        std::any_cast<double>(list[1]),
-        std::numeric_limits<double>::infinity());
+        execute<std::vector<double>>(emitter.release_program()),
+        (std::vector<double>{1.0, 2.0}));
 }
 
 TEST(BytecodeTests, test_call_places_arguments_by_position)
@@ -190,7 +227,7 @@ TEST(BytecodeTests, test_call_places_arguments_by_position)
     emitter.emit_constant(2);
     emitter.emit_call(std::make_shared<EncodeFeature>(), {3, 0, 1});
 
-    EXPECT_EQ(std::any_cast<int>(execute(emitter.release_program())), 1294);
+    EXPECT_EQ(execute<int>(emitter.release_program()), 1294);
 }
 
 TEST(BytecodeTests, test_call_error_is_reported_with_trace)
@@ -208,7 +245,7 @@ TEST(BytecodeTests, test_call_error_is_reported_with_trace)
     const Program program = emitter.release_program();
 
     try {
-        execute(program);
+        execute<int>(program);
         FAIL() << "Expected a ContextError.";
     } catch (const ContextError& e) {
         const std::string message = e.what();
@@ -217,6 +254,38 @@ TEST(BytecodeTests, test_call_error_is_reported_with_trace)
             std::string::npos)
             << message;
     }
+}
+
+TEST(BytecodeTests, test_values_are_destroyed_after_error)
+{
+    const auto value = std::make_shared<int>(7);
+    const ast::VariableDefinition variable =
+        make_variable<std::shared_ptr<int>>("x");
+
+    // The variable is alive when the call fails.
+    Emitter emitter;
+    emitter.emit_constant(value);
+    emitter.define_local(variable, 0);
+    emitter.emit_constant(1);
+    emitter.emit_call(std::make_shared<FailFeature>(), {0});
+    emitter.emit_end_local(variable);
+
+    const Program program = emitter.release_program();
+
+    EXPECT_THROW(execute<int>(program), ContextError);
+
+    // This test and the constant of the program hold the value.
+    EXPECT_EQ(value.use_count(), 2);
+}
+
+TEST(BytecodeTests, test_wrong_result_type_throws)
+{
+    Emitter emitter;
+    emitter.emit_constant(1);
+
+    EXPECT_THROW(
+        execute<double>(emitter.release_program()),
+        std::invalid_argument);
 }
 
 TEST(BytecodeTests, test_instructions_share_traces)
@@ -230,7 +299,7 @@ TEST(BytecodeTests, test_instructions_share_traces)
             TraceBlock _(emitter, "inner");
             emitter.emit_constant(2);
         }
-        emitter.emit_make_list(2);
+        emitter.emit_make_list(2, get_type<std::vector<int>>());
     }
 
     const Program program = emitter.release_program();
