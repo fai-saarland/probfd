@@ -392,7 +392,7 @@ public:
   documentation and in messages.
 */
 class TypeInformation {
-    std::type_index pointer_type;
+    const ValueOperations& operations;
     std::string class_name;
 
     /*
@@ -411,7 +411,7 @@ class TypeInformation {
 
 protected:
     TypeInformation(
-        std::type_index pointer_type,
+        const ValueOperations& operations,
         const std::string& class_name,
         const std::string& category_name);
 
@@ -421,6 +421,7 @@ public:
     void document_synopsis(const std::string& synopsis);
 
     std::type_index get_pointer_type() const;
+    const ValueOperations& get_value_operations() const;
     std::string get_category_name() const;
     std::string get_class_name() const;
     std::string get_synopsis() const;
@@ -431,7 +432,7 @@ class TypedTypeInformation : public TypeInformation {
 public:
     explicit TypedTypeInformation(const std::string& category_name)
         : TypeInformation(
-              typeid(std::shared_ptr<T>),
+              plugins::get_value_operations<std::shared_ptr<T>>(),
               typeid(std::shared_ptr<T>).name(),
               category_name)
     {
@@ -459,18 +460,19 @@ public:
   are written as symbols. Without it, an enum type has no values.
 */
 class EnumInformation {
-    std::type_index type;
+    const ValueOperations& operations;
     std::string class_name;
     EnumInfo enum_info;
 
 protected:
     EnumInformation(
-        std::type_index type,
+        const ValueOperations& operations,
         const std::string& class_name,
         std::initializer_list<std::pair<std::string, std::string>> enum_values);
 
 public:
     std::type_index get_type() const;
+    const ValueOperations& get_value_operations() const;
     std::string get_class_name() const;
     const EnumInfo& get_enum_info() const;
 };
@@ -481,7 +483,7 @@ public:
     TypedEnumInformation(
         std::initializer_list<std::pair<std::string, std::string>> enum_values)
         : EnumInformation(
-              typeid(T),
+              plugins::get_value_operations<T>(),
               typeid(std::shared_ptr<T>).name(),
               enum_values)
     {

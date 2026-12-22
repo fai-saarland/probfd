@@ -105,10 +105,10 @@ void Feature::add_argument(
 }
 
 TypeInformation::TypeInformation(
-    type_index pointer_type,
+    const ValueOperations& operations,
     const string& class_name,
     const string& category_name)
-    : pointer_type(pointer_type)
+    : operations(operations)
     , class_name(class_name)
     , category_name(category_name)
 {
@@ -116,7 +116,12 @@ TypeInformation::TypeInformation(
 
 type_index TypeInformation::get_pointer_type() const
 {
-    return pointer_type;
+    return operations.type;
+}
+
+const ValueOperations& TypeInformation::get_value_operations() const
+{
+    return operations;
 }
 
 string TypeInformation::get_category_name() const
@@ -170,10 +175,10 @@ string SubcategoryPlugin::get_synopsis() const
 }
 
 EnumInformation::EnumInformation(
-    type_index type,
+    const ValueOperations& operations,
     const string& class_name,
     initializer_list<pair<string, string>> enum_values)
-    : type(type)
+    : operations(operations)
     , class_name(class_name)
     , enum_info(enum_values)
 {
@@ -181,7 +186,12 @@ EnumInformation::EnumInformation(
 
 type_index EnumInformation::get_type() const
 {
-    return type;
+    return operations.type;
+}
+
+const ValueOperations& EnumInformation::get_value_operations() const
+{
+    return operations;
 }
 
 string EnumInformation::get_class_name() const

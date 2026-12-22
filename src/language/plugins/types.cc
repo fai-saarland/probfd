@@ -1,8 +1,10 @@
 #include "language/plugins/types.h"
 
 #include "language/context.h"
+#include "language/plugins/function_value.h"
 #include "language/plugins/plugin.h"
 #include "language/plugins/registry.h"
+#include "language/plugins/value_operations.h"
 
 #include <algorithm>
 #include <chrono>
@@ -81,9 +83,13 @@ bool Type::can_convert_into(const Type& other) const
     return *this == other;
 }
 
-BasicType::BasicType(type_index type, const string& class_name)
+BasicType::BasicType(
+    type_index type,
+    const string& class_name,
+    const ValueOperations* operations)
     : type(type)
     , class_name(class_name)
+    , operations(operations)
 {
 }
 
@@ -121,16 +127,22 @@ size_t BasicType::get_hash() const
     return hash<type_index>()(type);
 }
 
-FeatureType::FeatureType(type_index pointer_type)
-    : pointer_type(pointer_type)
-    , type_name(get_readable_name(pointer_type))
+const ValueOperations* BasicType::get_value_operations() const
+{
+    return operations;
+}
+
+FeatureType::FeatureType(const ValueOperations& operations)
+    : operations(operations)
+    , type_name(get_readable_name(operations.type))
 {
 }
 
 bool FeatureType::operator==(const Type& other) const
 {
     const auto other_ptr = dynamic_cast<const FeatureType*>(&other);
-    return other_ptr != nullptr && pointer_type == other_ptr->pointer_type;
+    return other_ptr != nullptr &&
+           operations.type == other_ptr->operations.type;
 }
 
 void FeatureType::document(const string& type_name, const string& synopsis)
@@ -157,11 +169,30 @@ string FeatureType::name() const
 size_t FeatureType::get_hash() const
 {
     return hash<type_index>()(typeid(FeatureType)) ^
-           hash<type_index>()(pointer_type);
+           hash<type_index>()(operations.type);
 }
+
+const ValueOperations* FeatureType::get_value_operations() const
+{
+    return &operations;
+}
+
+namespace {
+// The operations of the lists of the type, if it has any.
+const ValueOperations* get_list_operations(const Type& nested_type)
+{
+    const ValueOperations* nested = nested_type.get_value_operations();
+    if (!nested || !nested->list_type) {
+        return nullptr;
+    }
+
+    return &nested->list_type();
+}
+} // namespace
 
 ListType::ListType(const Type& nested_type)
     : nested_type(nested_type)
+    , operations(get_list_operations(nested_type))
 {
 }
 
@@ -198,6 +229,11 @@ size_t ListType::get_hash() const
     return hash<type_index>()(typeid(ListType)) ^ nested_type.get_hash();
 }
 
+const ValueOperations* ListType::get_value_operations() const
+{
+    return operations;
+}
+
 bool EmptyListType::operator==(const Type& other) const
 {
     return dynamic_cast<const EmptyListType*>(&other) != nullptr;
@@ -228,15 +264,21 @@ size_t EmptyListType::get_hash() const
     return hash<type_index>()(typeid(EmptyListType));
 }
 
-EnumType::EnumType(type_index type)
-    : type(type)
+const ValueOperations* EmptyListType::get_value_operations() const
+{
+    return &plugins::get_value_operations<EmptyList>();
+}
+
+EnumType::EnumType(const ValueOperations& operations)
+    : operations(operations)
 {
 }
 
 bool EnumType::operator==(const Type& other) const
 {
     const auto other_ptr = dynamic_cast<const EnumType*>(&other);
-    return other_ptr != nullptr && type == other_ptr->type;
+    return other_ptr != nullptr &&
+           operations.type == other_ptr->operations.type;
 }
 
 void EnumType::define_values(const EnumInfo& documented_values)
@@ -275,14 +317,20 @@ const EnumInfo& EnumType::get_documented_enum_values() const
 
 string EnumType::name() const
 {
-    return get_readable_name(type);
+    return get_readable_name(operations.type);
 }
 
 size_t EnumType::get_hash() const
 {
     // The values are defined after the type is created, so they must not
     // change the hash.
-    return hash<type_index>()(typeid(EnumType)) ^ hash<type_index>()(type);
+    return hash<type_index>()(typeid(EnumType)) ^
+           hash<type_index>()(operations.type);
+}
+
+const ValueOperations* EnumType::get_value_operations() const
+{
+    return &operations;
 }
 
 bool SymbolType::operator==(const Type& other) const
@@ -308,6 +356,12 @@ string SymbolType::name() const
 size_t SymbolType::get_hash() const
 {
     return hash<type_index>()(typeid(SymbolType));
+}
+
+const ValueOperations* SymbolType::get_value_operations() const
+{
+    // Symbols are represented by their names.
+    return &plugins::get_value_operations<string>();
 }
 
 FunctionType::FunctionType(
@@ -351,6 +405,11 @@ size_t FunctionType::get_hash() const
         hash_value = hash_value * 31 + type->get_hash();
     }
     return hash_value;
+}
+
+const ValueOperations* FunctionType::get_value_operations() const
+{
+    return &plugins::get_value_operations<FunctionValue>();
 }
 
 const vector<const Type*>& FunctionType::get_parameter_types() const

@@ -13,6 +13,10 @@ class Context;
 }
 
 namespace language::plugins {
+struct ValueOperations;
+
+// The value of the empty list, whose type converts into every list type.
+struct EmptyList {};
 
 class Type {
 public:
@@ -39,14 +43,25 @@ public:
     virtual std::string name() const = 0;
 
     virtual size_t get_hash() const = 0;
+
+    /*
+      The operations on the C++ values that represent the values of this type,
+      or nullptr if the type has no values, like NO_TYPE, or if its values
+      cannot be represented, like lists that are nested too deeply.
+    */
+    virtual const ValueOperations* get_value_operations() const = 0;
 };
 
 class BasicType : public Type {
     std::type_index type;
     std::string class_name;
+    const ValueOperations* operations;
 
 public:
-    explicit BasicType(std::type_index type, const std::string& class_name);
+    BasicType(
+        std::type_index type,
+        const std::string& class_name,
+        const ValueOperations* operations);
 
     bool operator==(const Type& other) const override;
 
@@ -58,6 +73,8 @@ public:
 
     size_t get_hash() const override;
 
+    const ValueOperations* get_value_operations() const override;
+
     const std::type_index& get_basic_type_index() const;
 };
 
@@ -67,12 +84,12 @@ public:
   TypeInformation documents it.
 */
 class FeatureType : public Type {
-    std::type_index pointer_type;
+    const ValueOperations& operations;
     std::string type_name;
     std::string synopsis;
 
 public:
-    explicit FeatureType(std::type_index pointer_type);
+    explicit FeatureType(const ValueOperations& operations);
 
     bool operator==(const Type& other) const override;
 
@@ -84,11 +101,18 @@ public:
 
     size_t get_hash() const override;
 
+    const ValueOperations* get_value_operations() const override;
+
     std::string get_synopsis() const;
 };
 
+/*
+  The type of the lists of a type, represented as std::vector of the element
+  representation.
+*/
 class ListType : public Type {
     const Type& nested_type;
+    const ValueOperations* operations;
 
 public:
     explicit ListType(const Type& nested_type);
@@ -102,6 +126,8 @@ public:
     std::string name() const override;
 
     size_t get_hash() const override;
+
+    const ValueOperations* get_value_operations() const override;
 
     const Type& get_nested_type() const;
 };
@@ -119,6 +145,8 @@ public:
     std::string name() const override;
 
     size_t get_hash() const override;
+
+    const ValueOperations* get_value_operations() const override;
 };
 
 /*
@@ -127,12 +155,12 @@ public:
   EnumInformation defines them.
 */
 class EnumType : public Type {
-    std::type_index type;
+    const ValueOperations& operations;
     std::vector<std::string> values;
     EnumInfo documented_values;
 
 public:
-    explicit EnumType(std::type_index type);
+    explicit EnumType(const ValueOperations& operations);
 
     bool operator==(const Type& other) const override;
 
@@ -143,6 +171,8 @@ public:
     std::string name() const override;
 
     size_t get_hash() const override;
+
+    const ValueOperations* get_value_operations() const override;
 
     const EnumInfo& get_documented_enum_values() const;
 
@@ -160,6 +190,8 @@ public:
     std::string name() const override;
 
     size_t get_hash() const override;
+
+    const ValueOperations* get_value_operations() const override;
 };
 
 /*
@@ -184,6 +216,8 @@ public:
     std::string name() const override;
 
     size_t get_hash() const override;
+
+    const ValueOperations* get_value_operations() const override;
 
     const std::vector<const Type*>& get_parameter_types() const;
 

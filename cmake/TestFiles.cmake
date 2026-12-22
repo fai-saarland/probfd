@@ -70,6 +70,17 @@ create_library(
 )
 
 create_library(
+    NAME value_operations_tests
+    HELP "Enables value operations tests"
+    SOURCES
+        tests/value_operations_tests
+    DEPENDS
+        GTest::gtest
+        plugins
+    TARGET probfd_tests
+)
+
+create_library(
     NAME test_utils
     SOURCES
         tests/tasks/blocksworld

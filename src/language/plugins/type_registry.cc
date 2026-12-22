@@ -13,7 +13,7 @@ namespace language::plugins {
 
 SymbolType TypeRegistry::SYMBOL_TYPE;
 EmptyListType TypeRegistry::EMPTY_LIST_TYPE;
-BasicType TypeRegistry::NO_TYPE = BasicType(typeid(void), "<no type>");
+BasicType TypeRegistry::NO_TYPE = BasicType(typeid(void), "<no type>", nullptr);
 
 TypeRegistry::TypeRegistry()
 {
@@ -44,13 +44,14 @@ void TypeRegistry::insert_basic_type()
         name = type.name();
     }
 
-    registered_types[type] = std::make_unique<BasicType>(type, name);
+    registered_types[type] =
+        std::make_unique<BasicType>(type, name, &get_value_operations<T>());
 }
 
 const FeatureType&
 TypeRegistry::document_feature_type(const TypeInformation& information)
 {
-    Type& type = get_or_create_feature_type(information.get_pointer_type());
+    Type& type = get_or_create_feature_type(information.get_value_operations());
     auto* feature_type = dynamic_cast<FeatureType*>(&type);
     if (!feature_type) {
         throw RegistryError<std::runtime_error>(
@@ -69,7 +70,7 @@ TypeRegistry::document_feature_type(const TypeInformation& information)
 const EnumType&
 TypeRegistry::define_enum_type(const EnumInformation& information)
 {
-    Type& type = get_or_create_enum_type(information.get_type());
+    Type& type = get_or_create_enum_type(information.get_value_operations());
     auto* enum_type = dynamic_cast<EnumType*>(&type);
     if (!enum_type) {
         throw RegistryError<std::runtime_error>(
@@ -117,20 +118,21 @@ const Type& TypeRegistry::find_type(type_index type) const
     return *registered_types.at(type);
 }
 
-Type& TypeRegistry::get_or_create_enum_type(type_index type)
+Type& TypeRegistry::get_or_create_enum_type(const ValueOperations& operations)
 {
-    unique_ptr<Type>& registered = registered_types[type];
+    unique_ptr<Type>& registered = registered_types[operations.type];
     if (!registered) {
-        registered = make_unique<EnumType>(type);
+        registered = make_unique<EnumType>(operations);
     }
     return *registered;
 }
 
-Type& TypeRegistry::get_or_create_feature_type(type_index type)
+Type& TypeRegistry::get_or_create_feature_type(
+    const ValueOperations& operations)
 {
-    unique_ptr<Type>& registered = registered_types[type];
+    unique_ptr<Type>& registered = registered_types[operations.type];
     if (!registered) {
-        registered = make_unique<FeatureType>(type);
+        registered = make_unique<FeatureType>(operations);
     }
     return *registered;
 }

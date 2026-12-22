@@ -2,6 +2,7 @@
 #define LANGUAGE_PLUGINS_TYPE_REGISTRY_H
 
 #include "language/plugins/types.h"
+#include "language/plugins/value_operations.h"
 
 #include <memory>
 #include <type_traits>
@@ -108,20 +109,20 @@ private:
     template <typename T>
     void insert_basic_type();
 
-    Type& get_or_create_enum_type(std::type_index type);
+    Type& get_or_create_enum_type(const ValueOperations& operations);
 
-    Type& get_or_create_feature_type(std::type_index type);
+    Type& get_or_create_feature_type(const ValueOperations& operations);
 };
 
 template <typename T>
 const Type& TypeRegistry::TypeOf<T>::value(TypeRegistry& registry)
 {
     if constexpr (std::is_enum_v<T>) {
-        return registry.get_or_create_enum_type(typeid(T));
+        return registry.get_or_create_enum_type(get_value_operations<T>());
     } else if constexpr (std::is_arithmetic_v<T>) {
         return registry.find_type(typeid(T));
     } else {
-        return registry.get_or_create_feature_type(typeid(T));
+        return registry.get_or_create_feature_type(get_value_operations<T>());
     }
 }
 
