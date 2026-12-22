@@ -288,6 +288,7 @@ create_library(
     DEPENDS
     probability_aware_pdbs
     padbs_pattern_generators
+    lp_based_heuristic
 )
 
 create_library(
