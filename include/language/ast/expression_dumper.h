@@ -42,6 +42,8 @@ public:
     void
     visit_parenthesized(const ParenthesizedExpression& expression) override;
 
+    void visit_conditional(const ConditionalExpression& expression) override;
+
 private:
     // Dumps the expression with the given indentation.
     void dump(const Expression& expression, std::string nested_indent);

@@ -101,6 +101,19 @@ void ExpressionDumper::visit_parenthesized(
     dump(expression.get_expression(), std::format("| {}", indent));
 }
 
+void ExpressionDumper::visit_conditional(
+    const ConditionalExpression& expression)
+{
+    const std::string nested_indent = std::format("| {}", indent);
+
+    std::cout << indent << "IF:" << std::endl;
+    dump(expression.get_condition(), nested_indent);
+    std::cout << indent << "THEN:" << std::endl;
+    dump(expression.get_then_branch(), nested_indent);
+    std::cout << indent << "ELSE:" << std::endl;
+    dump(expression.get_else_branch(), nested_indent);
+}
+
 void ExpressionDumper::dump(
     const Expression& expression,
     std::string nested_indent)

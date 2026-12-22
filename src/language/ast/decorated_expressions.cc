@@ -399,6 +399,74 @@ void DecoratedFeatureExpression::print(
         indent + feature->get_key().size());
 }
 
+DecoratedConditionalExpression::DecoratedConditionalExpression(
+    std::unique_ptr<DecoratedExpression> condition,
+    std::unique_ptr<DecoratedExpression> then_branch,
+    std::unique_ptr<DecoratedExpression> else_branch)
+    : condition(std::move(condition))
+    , then_branch(std::move(then_branch))
+    , else_branch(std::move(else_branch))
+{
+}
+
+void DecoratedConditionalExpression::remove_variable_usages()
+{
+    condition->remove_variable_usages();
+    then_branch->remove_variable_usages();
+    else_branch->remove_variable_usages();
+}
+
+DecoratedExpression* DecoratedConditionalExpression::compress()
+{
+    for (auto* expression : {&condition, &then_branch, &else_branch}) {
+        if (auto* p = (*expression)->compress(); p != expression->get()) {
+            expression->reset(p);
+        }
+    }
+
+    return this;
+}
+
+void DecoratedConditionalExpression::emit(bytecode::Emitter& emitter) const
+{
+    TraceBlock _(emitter, "Constructing conditional");
+
+    {
+        TraceBlock _(emitter, "Constructing condition");
+        condition->emit(emitter);
+    }
+
+    const std::size_t jump_to_else = emitter.emit_jump_if_false();
+
+    {
+        TraceBlock _(emitter, "Constructing then-branch");
+        then_branch->emit(emitter);
+    }
+
+    const std::size_t jump_to_end = emitter.emit_jump();
+    emitter.set_jump_target(jump_to_else);
+
+    {
+        TraceBlock _(emitter, "Constructing else-branch");
+        else_branch->emit(emitter);
+    }
+
+    emitter.set_jump_target(jump_to_end);
+}
+
+void DecoratedConditionalExpression::print(
+    std::ostream& out,
+    std::size_t indent,
+    bool print_default_args) const
+{
+    std::print(out, "{:>{}}", "if ", indent + 3);
+    condition->print(out, 0, print_default_args);
+    std::print(out, " then ");
+    then_branch->print(out, 0, print_default_args);
+    std::print(out, " else ");
+    else_branch->print(out, 0, print_default_args);
+}
+
 DecoratedListExpression::DecoratedListExpression(
     vector<std::unique_ptr<DecoratedExpression>>&& elements)
     : elements(std::move(elements))

@@ -29,9 +29,12 @@ namespace {
   Reserved words. 'infinity' is an integer literal; the literal expressions
   convert it to the largest int or to the double infinity.
 */
-constexpr array<pair<string_view, TokenType>, 5> keywords{
+constexpr array<pair<string_view, TokenType>, 8> keywords{
     {{"let", TokenType::LET},
      {"in", TokenType::IN},
+     {"if", TokenType::IF},
+     {"then", TokenType::THEN},
+     {"else", TokenType::ELSE},
      {"true", TokenType::TRUE},
      {"false", TokenType::FALSE},
      {"infinity", TokenType::INTEGER}}};

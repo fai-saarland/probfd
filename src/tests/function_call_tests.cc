@@ -179,3 +179,59 @@ TEST(FunctionCallTests, test_enum_value_must_not_be_named_like_a_feature)
             << message;
     }
 }
+
+TEST(ConditionalTests, test_condition_selects_branch)
+{
+    EXPECT_EQ(evaluate("if true then 1 else 2"), 1);
+    EXPECT_EQ(evaluate("let c := false in if c then 1 else 2"), 2);
+    EXPECT_EQ(evaluate("if true then if false then 1 else 2 else 3"), 2);
+}
+
+TEST(ConditionalTests, test_only_selected_branch_is_evaluated)
+{
+    EXPECT_EQ(evaluate("if true then combine(1) else combine(-1)"), 12);
+    EXPECT_EQ(evaluate("if false then combine(-1) else combine(1)"), 12);
+}
+
+TEST(ConditionalTests, test_branches_may_define_variables)
+{
+    EXPECT_EQ(
+        evaluate(
+            "if false then let x := 1 in combine(x) "
+            "else let y := 2 in combine(y, y)"),
+        22);
+}
+
+TEST(ConditionalTests, test_conditional_function_value)
+{
+    EXPECT_EQ(evaluate("(if true then combine else combine)(1, 3)"), 13);
+}
+
+TEST(ConditionalTests, test_condition_must_be_bool)
+{
+    const std::string message = get_error("if 1 then 1 else 2");
+    EXPECT_NE(
+        message.find("Cannot convert from type 'int' to type 'bool'"),
+        std::string::npos)
+        << message;
+}
+
+TEST(ConditionalTests, test_branches_must_have_compatible_types)
+{
+    const std::string message = get_error("if true then 1 else combine");
+    EXPECT_NE(
+        message.find(
+            "The branches of the conditional have the incompatible "
+            "types 'int' and '(int, int) -> int'."),
+        std::string::npos)
+        << message;
+}
+
+TEST(ConditionalTests, test_else_branch_is_required)
+{
+    const std::string message = get_error("if true then 1");
+    EXPECT_NE(
+        message.find("Parsing 'else' after then-branch."),
+        std::string::npos)
+        << message;
+}

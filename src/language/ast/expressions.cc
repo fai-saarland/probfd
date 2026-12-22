@@ -211,6 +211,42 @@ void PrefixExpression::do_accept(VoidExpressionVisitor& visitor) const
     visitor.visit_prefix(*this);
 }
 
+ConditionalExpression::ConditionalExpression(
+    std::unique_ptr<Expression> condition,
+    std::unique_ptr<Expression> then_branch,
+    std::unique_ptr<Expression> else_branch)
+    : condition(std::move(condition))
+    , then_branch(std::move(then_branch))
+    , else_branch(std::move(else_branch))
+{
+}
+
+const Expression& ConditionalExpression::get_condition() const
+{
+    return *condition;
+}
+
+const Expression& ConditionalExpression::get_then_branch() const
+{
+    return *then_branch;
+}
+
+const Expression& ConditionalExpression::get_else_branch() const
+{
+    return *else_branch;
+}
+
+void ConditionalExpression::do_accept(ExpressionVisitor& visitor, void* result)
+    const
+{
+    visitor.visit(*this, result);
+}
+
+void ConditionalExpression::do_accept(VoidExpressionVisitor& visitor) const
+{
+    visitor.visit_conditional(*this);
+}
+
 ParenthesizedExpression::ParenthesizedExpression(
     std::unique_ptr<Expression> expression)
     : expression(std::move(expression))

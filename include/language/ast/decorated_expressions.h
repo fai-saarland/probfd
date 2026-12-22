@@ -117,6 +117,31 @@ public:
         const override;
 };
 
+/*
+  A conditional whose branches have the same type. Only the branch that the
+  condition selects is evaluated.
+*/
+class DecoratedConditionalExpression : public DecoratedExpression {
+    std::unique_ptr<DecoratedExpression> condition;
+    std::unique_ptr<DecoratedExpression> then_branch;
+    std::unique_ptr<DecoratedExpression> else_branch;
+
+public:
+    DecoratedConditionalExpression(
+        std::unique_ptr<DecoratedExpression> condition,
+        std::unique_ptr<DecoratedExpression> then_branch,
+        std::unique_ptr<DecoratedExpression> else_branch);
+
+    void emit(bytecode::Emitter& emitter) const override;
+
+    void print(std::ostream& out, std::size_t indent, bool print_default_args)
+        const override;
+
+    void remove_variable_usages() override;
+
+    DecoratedExpression* compress() override;
+};
+
 class DecoratedListExpression : public DecoratedExpression {
     std::vector<std::unique_ptr<DecoratedExpression>> elements;
 

@@ -88,6 +88,26 @@ void Emitter::emit_call_indirect(std::size_t num_arguments)
     emit(OpCode::CALL_INDIRECT, num_arguments);
 }
 
+std::size_t Emitter::emit_jump_if_false()
+{
+    emit(OpCode::JUMP_IF_FALSE, 0);
+    return program.instructions.size() - 1;
+}
+
+std::size_t Emitter::emit_jump()
+{
+    emit(OpCode::JUMP, 0);
+    return program.instructions.size() - 1;
+}
+
+void Emitter::set_jump_target(std::size_t jump)
+{
+    assert(
+        program.instructions[jump].op_code == OpCode::JUMP_IF_FALSE ||
+        program.instructions[jump].op_code == OpCode::JUMP);
+    program.instructions[jump].operand = program.instructions.size();
+}
+
 Program Emitter::release_program()
 {
     assert(num_live_locals == 0);

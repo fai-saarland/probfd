@@ -151,6 +151,9 @@ public:
     TypedDecoratedExpressionPtr
     visit_parenthesized(const ParenthesizedExpression& expression);
 
+    TypedDecoratedExpressionPtr
+    visit_conditional(const ConditionalExpression& expression);
+
 private:
     TypedDecoratedExpressionPtr decorate_feature_call(
         std::shared_ptr<const plugins::Feature> feature,
@@ -734,6 +737,60 @@ TypedDecoratedExpressionPtr ExpressionDecorator::visit_parenthesized(
 {
     // The parentheses only group the expression and have no own value.
     return (*this)(expression.get_expression());
+}
+
+TypedDecoratedExpressionPtr
+ExpressionDecorator::visit_conditional(const ConditionalExpression& expression)
+{
+    TraceBlock block(context, "Checking Conditional");
+
+    std::unique_ptr<DecoratedExpression> condition;
+    {
+        TraceBlock _(context, "Checking condition");
+        condition = decorate_and_convert(
+            expression.get_condition(),
+            plugins::TypeRegistry::instance()->get_type<bool>());
+    }
+
+    TypedDecoratedExpressionPtr then_branch;
+    {
+        TraceBlock _(context, "Checking then-branch");
+        then_branch = (*this)(expression.get_then_branch());
+    }
+
+    TypedDecoratedExpressionPtr else_branch;
+    {
+        TraceBlock _(context, "Checking else-branch");
+        else_branch = (*this)(expression.get_else_branch());
+    }
+
+    // As for the elements of a list, one branch must convert into the type of
+    // the other.
+    const plugins::Type* type =
+        get_common_element_type({then_branch.type, else_branch.type});
+
+    if (!type) {
+        context.error(
+            "The branches of the conditional have the incompatible types '{}' "
+            "and '{}'.",
+            then_branch.type->name(),
+            else_branch.type->name());
+    }
+
+    for (TypedDecoratedExpressionPtr* branch : {&then_branch, &else_branch}) {
+        if (*branch->type != *type) {
+            branch->expression = std::make_unique<DecoratedConvertExpression>(
+                std::move(branch->expression),
+                *branch->type,
+                *type);
+        }
+    }
+
+    return {.expression = std::make_unique<DecoratedConditionalExpression>(
+                std::move(condition),
+                std::move(then_branch.expression),
+                std::move(else_branch.expression)),
+            .type = type};
 }
 
 std::unique_ptr<DecoratedExpression>

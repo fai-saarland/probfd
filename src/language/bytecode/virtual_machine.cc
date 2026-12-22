@@ -62,8 +62,9 @@ public:
 
     std::any run()
     {
-        for (std::size_t i = 0; i != program.instructions.size(); ++i) {
-            execute_instruction(i);
+        std::size_t next = 0;
+        while (next != program.instructions.size()) {
+            next = execute_instruction(next);
         }
 
         assert(stack.size() == 1);
@@ -84,7 +85,8 @@ private:
         return value;
     }
 
-    void execute_instruction(std::size_t instruction)
+    // Executes the instruction and returns the instruction to execute next.
+    std::size_t execute_instruction(std::size_t instruction)
     {
         const auto& [op_code, operand] = program.instructions[instruction];
 
@@ -102,7 +104,13 @@ private:
         case OpCode::CONVERT: convert(instruction, operand); break;
         case OpCode::CALL: call(instruction, operand); break;
         case OpCode::CALL_INDIRECT: call_indirect(instruction, operand); break;
+        case OpCode::JUMP_IF_FALSE:
+            if (!std::any_cast<bool>(pop())) return operand;
+            break;
+        case OpCode::JUMP: return operand;
         }
+
+        return instruction + 1;
     }
 
     void make_list(std::size_t num_elements)

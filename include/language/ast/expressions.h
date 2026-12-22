@@ -169,6 +169,33 @@ private:
 };
 
 /*
+  The conditional expression 'if condition then x else y'. Only the branch
+  that the condition selects is evaluated.
+*/
+class ConditionalExpression : public Expression {
+    std::unique_ptr<Expression> condition;
+    std::unique_ptr<Expression> then_branch;
+    std::unique_ptr<Expression> else_branch;
+
+public:
+    ConditionalExpression(
+        std::unique_ptr<Expression> condition,
+        std::unique_ptr<Expression> then_branch,
+        std::unique_ptr<Expression> else_branch);
+
+    const Expression& get_condition() const;
+
+    const Expression& get_then_branch() const;
+
+    const Expression& get_else_branch() const;
+
+private:
+    void do_accept(ExpressionVisitor& visitor, void* result) const override;
+
+    void do_accept(VoidExpressionVisitor& visitor) const override;
+};
+
+/*
   An expression in parentheses. It has the value of the enclosed expression,
   but is not an identifier, so (f)(...) is an indirect call.
 */

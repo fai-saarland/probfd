@@ -46,7 +46,12 @@ enum class OpCode : std::uint8_t {
     /// Pops as many arguments as given by the operand and then the function
     /// value that was pushed before them, calls the function value with the
     /// arguments, and pushes the result.
-    CALL_INDIRECT
+    CALL_INDIRECT,
+    /// Pops a bool and continues with the instruction given by the operand if
+    /// it is false.
+    JUMP_IF_FALSE,
+    /// Continues with the instruction given by the operand.
+    JUMP
 };
 
 struct Instruction {

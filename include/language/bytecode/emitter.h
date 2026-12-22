@@ -66,6 +66,16 @@ public:
     /// arguments.
     void emit_call_indirect(std::size_t num_arguments);
 
+    /// Emits a jump that is taken if the popped bool is false, and returns
+    /// it. Its target is set with set_jump_target.
+    std::size_t emit_jump_if_false();
+
+    /// Emits a jump and returns it. Its target is set with set_jump_target.
+    std::size_t emit_jump();
+
+    /// Sets the target of the jump to the next emitted instruction.
+    void set_jump_target(std::size_t jump);
+
     Program release_program();
 
 private:

@@ -152,6 +152,44 @@ parse_let(TokenStream& tokens, SyntaxAnalyzerContext& context)
         std::move(nested_value));
 }
 
+std::unique_ptr<Expression>
+parse_conditional(TokenStream& tokens, SyntaxAnalyzerContext& context)
+{
+    TraceBlock _(context, "Parsing Conditional");
+    tokens.pop(context);
+
+    std::unique_ptr<Expression> condition;
+    {
+        TraceBlock _(context, "Parsing condition");
+        condition = parse_expression(tokens, context);
+    }
+    {
+        TraceBlock _(context, "Parsing 'then' after condition.");
+        tokens.pop(context, TokenType::THEN);
+    }
+
+    std::unique_ptr<Expression> then_branch;
+    {
+        TraceBlock _(context, "Parsing then-branch");
+        then_branch = parse_expression(tokens, context);
+    }
+    {
+        TraceBlock _(context, "Parsing 'else' after then-branch.");
+        tokens.pop(context, TokenType::ELSE);
+    }
+
+    std::unique_ptr<Expression> else_branch;
+    {
+        TraceBlock _(context, "Parsing else-branch");
+        else_branch = parse_expression(tokens, context);
+    }
+
+    return std::make_unique<ConditionalExpression>(
+        std::move(condition),
+        std::move(then_branch),
+        std::move(else_branch));
+}
+
 void parse_sequence(
     TokenStream& tokens,
     SyntaxAnalyzerContext& context,
@@ -308,6 +346,7 @@ map<TokenType, PrefixParselet> prefix_parselets{
     {TokenType::OPENING_BRACKET, parse_list},
     {TokenType::OPENING_PARENTHESIS, parse_parenthesized_expression},
     {TokenType::LET, parse_let},
+    {TokenType::IF, parse_conditional},
     {TokenType::TRUE, parse_literal},
     {TokenType::FALSE, parse_literal},
     {TokenType::STRING, parse_literal},
