@@ -2,7 +2,8 @@
 #define LANGUAGE_PLUGINS_PLUGIN_H
 
 #include "language/plugins/argument.h"
-#include "language/plugins/options.h"
+#include "language/plugins/argument_caster.h"
+#include "language/plugins/function_value.h"
 #include "language/plugins/plugin_info.h"
 #include "language/plugins/type_registry.h"
 
@@ -10,14 +11,18 @@
 
 #include <any>
 #include <array>
+#include <cassert>
 #include <chrono>
 #include <cstddef>
 #include <format>
 #include <optional>
+#include <span>
+#include <stdexcept>
 #include <string>
 #include <tuple>
 #include <type_traits>
 #include <typeindex>
+#include <typeinfo>
 #include <utility>
 #include <vector>
 
@@ -25,6 +30,9 @@ namespace language::plugins {
 class Feature {
     const Type& type;
     std::vector<ArgumentInfo> arguments;
+
+    // The function that constructs the feature from all of its arguments.
+    VmFunction vm_function;
 
     std::string key;
     std::string title;
@@ -35,13 +43,11 @@ class Feature {
     std::vector<NoteInfo> notes;
 
 public:
-    Feature(const Type& type, const std::string& key);
+    Feature(const Type& type, const std::string& key, VmFunction vm_function);
 
     virtual ~Feature() = default;
 
     Feature(const Feature&) = delete;
-
-    virtual std::any construct(const Options& opts) const = 0;
 
     void document_subcategory(const std::string& subcategory);
     void document_title(const std::string& title);
@@ -57,6 +63,8 @@ public:
         bool long_text = false);
 
     const Type& get_type() const;
+
+    VmFunction get_vm_function() const;
     std::string get_key() const;
     std::string get_title() const;
     std::string get_synopsis() const;
@@ -73,25 +81,6 @@ protected:
         const Type& type,
         const std::string& default_value);
 };
-
-template <typename ReturnType>
-class TypedFeature : public Feature {
-public:
-    explicit TypedFeature(const std::string& key)
-        : Feature(TypeRegistry::instance()->get_type<ReturnType>(), key)
-    {
-    }
-
-    std::any construct(const Options& options) const override
-    {
-        return {this->create_component(options)};
-    }
-
-    virtual ReturnType create_component(const Options&) const = 0;
-};
-
-template <typename ReturnType>
-using SharedTypedFeature = TypedFeature<std::shared_ptr<ReturnType>>;
 
 namespace detail {
 // The type under which an argument of type T is declared.
@@ -117,19 +106,71 @@ struct ParameterInfo {
 };
 
 /*
-  Reads a function parameter of type T from the options, starting at the given
-  argument index. A parameter of type T reads one argument. A parameter of
-  type std::optional<T> reads one optional argument and is std::nullopt if the
-  argument has no value. A parameter of type std::tuple<T...> reads its
+  The arguments of a VM function, given for all arguments of the feature in
+  their declared order. An optional argument without a value is an empty
+  std::any. The values are moved out when they are read.
+*/
+class VmFunctionArguments {
+    std::span<std::any> values;
+
+public:
+    explicit VmFunctionArguments(std::span<std::any> values)
+        : values(values)
+    {
+    }
+
+    /*
+      Throws std::out_of_range if there is no value for the argument, and
+      std::invalid_argument if the value does not have type T.
+    */
+    template <typename T>
+    T get(std::size_t index) const
+    {
+        std::any value = std::move(values[index]);
+        if (!value.has_value()) {
+            throw std::out_of_range(
+                std::format(
+                    "Attempt to retrieve the non-existing argument {} "
+                    "(type: {})",
+                    index,
+                    typeid(T).name()));
+        }
+
+        try {
+            return ArgumentCaster<T>::cast(value);
+        } catch (const std::bad_any_cast&) {
+            throw std::invalid_argument(
+                std::format(
+                    "Invalid conversion while retrieving argument {}: it is "
+                    "not of type {} but of type {}",
+                    index,
+                    typeid(T).name(),
+                    value.type().name()));
+        }
+    }
+
+    template <typename T>
+    std::optional<T> get_optional(std::size_t index) const
+    {
+        if (!values[index].has_value()) return std::nullopt;
+        return get<T>(index);
+    }
+};
+
+/*
+  Reads a function parameter of type T from the arguments, starting at the
+  given argument index. A parameter of type T reads one argument. A parameter
+  of type std::optional<T> reads one optional argument and is std::nullopt if
+  the argument has no value. A parameter of type std::tuple<T...> reads its
   elements from consecutive arguments.
 */
 template <typename T>
 struct ParameterReader {
     static constexpr std::size_t width = 1;
 
-    static T read(const Options& options, std::size_t index)
+    static T read(const VmFunctionArguments& arguments, std::size_t index)
     {
-        return options.get<T>(index);
+        return arguments.get<T>(index);
     }
 
     static void collect(std::vector<ParameterInfo>& infos)
@@ -145,9 +186,10 @@ template <typename T>
 struct ParameterReader<std::optional<T>> {
     static constexpr std::size_t width = 1;
 
-    static std::optional<T> read(const Options& options, std::size_t index)
+    static std::optional<T>
+    read(const VmFunctionArguments& arguments, std::size_t index)
     {
-        return options.get_optional<T>(index);
+        return arguments.get_optional<T>(index);
     }
 
     static void collect(std::vector<ParameterInfo>& infos)
@@ -163,7 +205,8 @@ template <typename... T>
 struct ParameterReader<std::tuple<T...>> {
     static constexpr std::size_t width = (ParameterReader<T>::width + ... + 0);
 
-    static std::tuple<T...> read(const Options& options, std::size_t index)
+    static std::tuple<T...>
+    read(const VmFunctionArguments& arguments, std::size_t index)
     {
         static constexpr std::array<std::size_t, sizeof...(T)> offsets = [] {
             std::array<std::size_t, sizeof...(T)> result{};
@@ -179,7 +222,7 @@ struct ParameterReader<std::tuple<T...>> {
         // The braced initialization reads the arguments from left to right.
         return [&]<std::size_t... I>(std::index_sequence<I...>) {
             return std::tuple<T...>{
-                ParameterReader<T>::read(options, index + offsets[I])...};
+                ParameterReader<T>::read(arguments, index + offsets[I])...};
         }(std::index_sequence_for<T...>{});
     }
 
@@ -246,7 +289,7 @@ consteval bool declares_whole_parameters()
   detail::ParameterReader.
 */
 template <typename ReturnType, auto F>
-class FunctionFeature : public TypedFeature<ReturnType> {
+class FunctionFeature : public Feature {
     using Parameters =
         typename detail::FunctionSignature<decltype(F)>::Parameters;
     using Reader = detail::ParameterReader<Parameters>;
@@ -260,7 +303,10 @@ public:
     */
     template <detail::ArgumentDeclaration... D>
     explicit FunctionFeature(const std::string& key, D... declarations)
-        : TypedFeature<ReturnType>(key)
+        : Feature(
+              TypeRegistry::instance()->get_type<ReturnType>(),
+              key,
+              &construct_from_arguments)
     {
         constexpr std::size_t declared =
             (detail::argument_declaration_width<D> + ... + 0);
@@ -289,9 +335,14 @@ public:
         }
     }
 
-    ReturnType create_component(const Options& options) const final
+private:
+    static std::any construct_from_arguments(std::span<std::any> arguments)
     {
-        return std::apply(F, Reader::read(options, 0));
+        assert(arguments.size() == Reader::width);
+        ReturnType component = std::apply(
+            F,
+            Reader::read(detail::VmFunctionArguments(arguments), 0));
+        return component;
     }
 };
 
@@ -335,10 +386,12 @@ public:
 };
 
 /*
-  The CategoryPlugin class contains meta-information for a given
-  category of feature (e.g. "SearchAlgorithm" or "MergeStrategyFactory").
+  The TypeInformation class documents the type of the components created by
+  features, e.g. "SearchAlgorithm" or "MergeStrategyFactory". Features can
+  create components of any type: the information is only used for the
+  documentation and in messages.
 */
-class CategoryPlugin {
+class TypeInformation {
     std::type_index pointer_type;
     std::string class_name;
 
@@ -357,13 +410,13 @@ class CategoryPlugin {
     std::string synopsis;
 
 protected:
-    CategoryPlugin(
+    TypeInformation(
         std::type_index pointer_type,
         const std::string& class_name,
         const std::string& category_name);
 
 public:
-    virtual ~CategoryPlugin() = default;
+    virtual ~TypeInformation() = default;
 
     void document_synopsis(const std::string& synopsis);
 
@@ -374,10 +427,10 @@ public:
 };
 
 template <typename T>
-class TypedCategoryPlugin : public CategoryPlugin {
+class TypedTypeInformation : public TypeInformation {
 public:
-    explicit TypedCategoryPlugin(const std::string& category_name)
-        : CategoryPlugin(
+    explicit TypedTypeInformation(const std::string& category_name)
+        : TypeInformation(
               typeid(std::shared_ptr<T>),
               typeid(std::shared_ptr<T>).name(),
               category_name)
@@ -401,13 +454,17 @@ public:
     std::string get_synopsis() const;
 };
 
-class EnumPlugin {
+/*
+  The EnumInformation class defines and documents the values of an enum, which
+  are written as symbols. Without it, an enum type has no values.
+*/
+class EnumInformation {
     std::type_index type;
     std::string class_name;
     EnumInfo enum_info;
 
 protected:
-    EnumPlugin(
+    EnumInformation(
         std::type_index type,
         const std::string& class_name,
         std::initializer_list<std::pair<std::string, std::string>> enum_values);
@@ -419,11 +476,14 @@ public:
 };
 
 template <typename T>
-class TypedEnumPlugin : public EnumPlugin {
+class TypedEnumInformation : public EnumInformation {
 public:
-    TypedEnumPlugin(
+    TypedEnumInformation(
         std::initializer_list<std::pair<std::string, std::string>> enum_values)
-        : EnumPlugin(typeid(T), typeid(std::shared_ptr<T>).name(), enum_values)
+        : EnumInformation(
+              typeid(T),
+              typeid(std::shared_ptr<T>).name(),
+              enum_values)
     {
     }
 };

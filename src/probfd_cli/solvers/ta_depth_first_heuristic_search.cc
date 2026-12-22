@@ -71,9 +71,15 @@ public:
     {
     }
 
-    std::string get_algorithm_name() const override { return "tadfhs"; }
+    std::string get_algorithm_name() const override
+    {
+        return "tadfhs";
+    }
 
-    std::string get_heuristic_search_name() const override { return ""; }
+    std::string get_heuristic_search_name() const override
+    {
+        return "";
+    }
 
     std::unique_ptr<StatisticalMDPAlgorithm>
     create_algorithm(const SharedProbabilisticTask& task) override
@@ -298,7 +304,7 @@ void add_ta_depth_first_heuristic_search_feature(RawRegistry& raw_registry)
     raw_registry.insert_feature_plugin<TrapAwareLILAOSolverFeature>();
     raw_registry.insert_feature_plugin<TrapAwareHDPSolverFeature>();
 
-    raw_registry.insert_enum_plugin<BacktrackingUpdateType>(
+    raw_registry.insert_enum_information<BacktrackingUpdateType>(
         {{"disabled",
           "No update is performed when backtracking from a state during the "
           "dfs "

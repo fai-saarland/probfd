@@ -184,7 +184,7 @@ void add_merge_tree_factory_linear_feature(RawRegistry& raw_registry)
 {
     raw_registry.insert_feature_plugin<MergeTreeFactoryLinearFeature>();
 
-    raw_registry.insert_category_plugin<
+    raw_registry.insert_type_information<
         downward::variable_order::TaskVariableOrderFactory>(
         "TaskVariableOrderFactory");
 

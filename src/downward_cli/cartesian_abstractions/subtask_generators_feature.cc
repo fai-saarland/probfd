@@ -94,9 +94,9 @@ void add_subtask_generators_features(RawRegistry& raw_registry)
     raw_registry.insert_feature_plugin<GoalDecompositionFeature>();
     raw_registry.insert_feature_plugin<LandmarkDecompositionFeature>();
 
-    raw_registry.insert_enum_plugin<FactOrder>(
-        {{"original", "according to their (internal) variable index"},
-         {"random", "according to a random permutation"},
+    raw_registry.insert_enum_information<FactOrder>(
+        {{"enum_original", "according to their (internal) variable index"},
+         {"enum_random", "according to a random permutation"},
          {"hadd_up", "according to their h^add value, lowest first"},
          {"hadd_down", "according to their h^add value, highest first "}});
 }

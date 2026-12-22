@@ -1,7 +1,6 @@
 #ifndef LANGUAGE_AST_DECLARATION_H
 #define LANGUAGE_AST_DECLARATION_H
 
-#include <limits>
 #include <memory>
 #include <string>
 #include <vector>
@@ -25,7 +24,6 @@ struct Declaration {
 struct VariableDefinition : public Declaration {
     std::unique_ptr<DecoratedExpression> variable_expression;
     std::vector<DecoratedLocalIdentifierExpression*> usages;
-    mutable size_t stack_index = std::numeric_limits<std::size_t>::max();
 
     VariableDefinition(
         std::string variable_name,

@@ -16,29 +16,31 @@ FeatureTypes RawRegistry::collect_types(vector<string>& errors) const
     FeatureTypes feature_types;
     unordered_map<type_index, vector<string>> type_to_names;
 
-    for (const auto& enum_plugin : enum_plugins) {
-        vector<string>& names = type_to_names[enum_plugin->get_type()];
+    for (const auto& information : enum_information) {
+        vector<string>& names = type_to_names[information->get_type()];
         if (names.empty()) {
-            TypeRegistry::instance()->create_enum_type(*enum_plugin);
+            TypeRegistry::instance()->define_enum_type(*information);
         }
-        names.push_back("EnumPlugin(" + enum_plugin->get_class_name() + ")");
+        names.push_back(
+            std::format("EnumInformation({})", information->get_class_name()));
     }
 
-    for (const auto& category_plugin : category_plugins) {
-        vector<string>& names =
-            type_to_names[category_plugin->get_pointer_type()];
+    for (const auto& information : type_information) {
+        vector<string>& names = type_to_names[information->get_pointer_type()];
         if (names.empty()) {
             const FeatureType& type =
-                TypeRegistry::instance()->create_feature_type(*category_plugin);
+                TypeRegistry::instance()->document_feature_type(*information);
             feature_types.push_back(&type);
         }
         names.push_back(
-            "CategoryPlugin(" + category_plugin->get_class_name() + ", " +
-            category_plugin->get_category_name() + ")");
+            std::format(
+                "TypeInformation({}, {})",
+                information->get_class_name(),
+                information->get_category_name()));
     }
 
-    // Check that each type index is only used once for either an enum or a
-    // category.
+    // Check that each type index is only described once, either as an enum or
+    // as a feature type.
     for (const auto& names : type_to_names | views::values) {
         if (names.size() > 1) {
             errors.push_back(
@@ -54,9 +56,9 @@ void RawRegistry::validate_category_names(vector<string>& errors) const
 {
     unordered_map<string, vector<string>> category_name_to_class_names;
     unordered_map<string, vector<string>> class_name_to_category_names;
-    for (const auto& category_plugin : category_plugins) {
-        string class_name = category_plugin->get_class_name();
-        string category_name = category_plugin->get_category_name();
+    for (const auto& information : type_information) {
+        string class_name = information->get_class_name();
+        string category_name = information->get_category_name();
         category_name_to_class_names[category_name].push_back(class_name);
         class_name_to_category_names[class_name].push_back(category_name);
     }
@@ -66,7 +68,8 @@ void RawRegistry::validate_category_names(vector<string>& errors) const
         if (class_names.size() > 1) {
             errors.push_back(
                 std::format(
-                    "Multiple CategoryPlugins have the name '{}': {:s}.",
+                    "Multiple TypeInformation objects have the name '{}': "
+                    "{:s}.",
                     category_name,
                     std::views::join_with(class_names, ", ")));
         }
@@ -76,7 +79,8 @@ void RawRegistry::validate_category_names(vector<string>& errors) const
         if (category_names.size() > 1) {
             errors.push_back(
                 std::format(
-                    "Multiple CategoryPlugins are defined for the class '{}': "
+                    "Multiple TypeInformation objects are defined for the "
+                    "class '{}': "
                     "{:s}.",
                     class_name,
                     std::views::join_with(category_names, ", ")));
@@ -142,21 +146,28 @@ Features RawRegistry::collect_features(
         }
     }
 
-    // Check that all types used in features are defined
-    unordered_set<type_index> missing_types;
+    // Check that the types used in features are supported. Only the
+    // arithmetic types bool, int and double are.
     for (const auto& [feature_key, feature] : features) {
         const Type& type = feature->get_type();
         if (type == TypeRegistry::NO_TYPE) {
             errors.push_back(
-                "Missing Plugin for type of feature '" + feature_key + "'.");
+                std::format(
+                    "Unsupported type of feature '{}'. The supported "
+                    "arithmetic types are bool, int and double.",
+                    feature_key));
         }
 
         unordered_map<string, int> parameter_occurrences;
         for (const ArgumentInfo& arg_info : feature->get_arguments()) {
             if (arg_info.type == TypeRegistry::NO_TYPE) {
                 errors.push_back(
-                    "Missing Plugin for type of parameter '" + arg_info.key +
-                    "' of feature '" + feature_key + "'.");
+                    std::format(
+                        "Unsupported type of parameter '{}' of feature '{}'. "
+                        "The supported arithmetic types are bool, int and "
+                        "double.",
+                        arg_info.key,
+                        feature_key));
             }
             ++parameter_occurrences[arg_info.key];
         }
@@ -175,6 +186,28 @@ Features RawRegistry::collect_features(
     return features;
 }
 
+void RawRegistry::validate_enum_values(
+    const Features& features,
+    vector<string>& errors) const
+{
+    // A bare identifier names a feature or an enum value, so they must not
+    // have the same names.
+    for (const auto& information : enum_information) {
+        for (const string& value : information->get_enum_info() | views::keys) {
+            if (features.contains(value)) {
+                errors.push_back(
+                    std::format(
+                        "The value '{}' of the enum '{}' has the same name as "
+                        "a feature.",
+                        value,
+                        TypeRegistry::instance()
+                            ->find_type(information->get_type())
+                            .name()));
+            }
+        }
+    }
+}
+
 Registry RawRegistry::construct_registry() const
 {
     vector<string> errors;
@@ -183,6 +216,7 @@ Registry RawRegistry::construct_registry() const
     SubcategoryPlugins subcategory_plugins =
         collect_subcategory_plugins(errors);
     Features features = collect_features(subcategory_plugins, errors);
+    validate_enum_values(features, errors);
 
     if (!errors.empty()) {
         ranges::sort(errors);

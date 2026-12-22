@@ -122,7 +122,10 @@ public:
         check_arguments(fwup, bwup, cutoff_tip, cutoff_inconsistent, labeling);
     }
 
-    std::string get_heuristic_search_name() const override { return name_; }
+    std::string get_heuristic_search_name() const override
+    {
+        return name_;
+    }
 
     std::unique_ptr<StatisticalMDPAlgorithm>
     create_algorithm(const SharedProbabilisticTask& task) override
@@ -286,7 +289,7 @@ void add_depth_first_heuristic_search_features(RawRegistry& raw_registry)
     raw_registry.insert_feature_plugins<LILAOSolverFeature>();
     raw_registry.insert_feature_plugins<HDPSolverFeature>();
 
-    raw_registry.insert_enum_plugin<BacktrackingUpdateType>(
+    raw_registry.insert_enum_information<BacktrackingUpdateType>(
         {{"disabled",
           "No update is performed when backtracking from a state during the "
           "dfs "

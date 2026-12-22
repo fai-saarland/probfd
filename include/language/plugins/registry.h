@@ -39,11 +39,12 @@ public:
 };
 
 class Feature;
+
 class Registry {
     /*
-      List of FeatureType* for types of all features in use.
+      List of FeatureType* for the types documented by a TypeInformation.
 
-      The FeatureType objects contains the documentation of those types and is
+      The FeatureType objects contain the documentation of those types and are
       used to generate the complete help output.
     */
     FeatureTypes feature_types;

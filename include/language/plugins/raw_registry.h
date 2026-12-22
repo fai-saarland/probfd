@@ -31,9 +31,9 @@ template <template <bool...> typename T, bool... b>
 concept partial_specialization = !strict_suffix_instantiable<T, b...>;
 
 class RawRegistry {
-    std::vector<std::unique_ptr<CategoryPlugin>> category_plugins;
+    std::vector<std::unique_ptr<TypeInformation>> type_information;
     std::vector<std::unique_ptr<SubcategoryPlugin>> subcategory_plugins;
-    std::vector<std::unique_ptr<EnumPlugin>> enum_plugins;
+    std::vector<std::unique_ptr<EnumInformation>> enum_information;
     std::vector<std::unique_ptr<Plugin>> plugins;
 
     FeatureTypes collect_types(std::vector<std::string>& errors) const;
@@ -42,6 +42,9 @@ class RawRegistry {
     collect_subcategory_plugins(std::vector<std::string>& errors) const;
     Features collect_features(
         const SubcategoryPlugins& subcategory_plugins,
+        std::vector<std::string>& errors) const;
+    void validate_enum_values(
+        const Features& features,
         std::vector<std::string>& errors) const;
 
 public:
@@ -52,29 +55,29 @@ public:
     }
 
     template <typename T>
-    CategoryPlugin& insert_category_plugin(std::string name)
+    TypeInformation& insert_type_information(std::string name)
     {
-        return *category_plugins.emplace_back(
-            std::make_unique<TypedCategoryPlugin<T>>(std::move(name)));
+        return *type_information.emplace_back(
+            std::make_unique<TypedTypeInformation<T>>(std::move(name)));
     }
 
     template <template <bool...> typename T, bool... b>
-    void insert_category_plugins()
+    void insert_type_information_variants()
     {
         if constexpr (instantiable<T, b...>) {
-            category_plugins.push_back(std::make_unique<T<b...>>());
+            type_information.push_back(std::make_unique<T<b...>>());
         } else {
-            insert_category_plugins<T, b..., true>();
-            insert_category_plugins<T, b..., false>();
+            insert_type_information_variants<T, b..., true>();
+            insert_type_information_variants<T, b..., false>();
         }
     }
 
     template <typename T>
-    void insert_enum_plugin(
+    void insert_enum_information(
         std::initializer_list<std::pair<std::string, std::string>> enum_values)
     {
-        enum_plugins.emplace_back(
-            std::make_unique<TypedEnumPlugin<T>>(enum_values));
+        enum_information.emplace_back(
+            std::make_unique<TypedEnumInformation<T>>(enum_values));
     }
 
     template <typename T>

@@ -56,7 +56,7 @@ void add_rng_category(language::plugins::RawRegistry& raw_registry)
 {
     auto& category =
         raw_registry
-            .insert_category_plugin<downward::utils::RandomNumberGenerator>(
+            .insert_type_information<downward::utils::RandomNumberGenerator>(
                 "RandomNumberGenerator");
     category.document_synopsis("Represents a random number generator.");
 }

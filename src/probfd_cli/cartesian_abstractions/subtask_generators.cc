@@ -87,7 +87,7 @@ namespace probfd::cli::cartesian_abstractions {
 
 void add_subtask_generator_features(RawRegistry& raw_registry)
 {
-    auto& category = raw_registry.insert_category_plugin<SubtaskGenerator>(
+    auto& category = raw_registry.insert_type_information<SubtaskGenerator>(
         "PSubtaskGenerator");
     category.document_synopsis(
         "Subtask generator (used by the CEGAR heuristic).");
@@ -96,9 +96,9 @@ void add_subtask_generator_features(RawRegistry& raw_registry)
     raw_registry.insert_feature_plugin<GoalDecompositionFeature>();
     raw_registry.insert_feature_plugin<LandmarkDecompositionFeature>();
 
-    raw_registry.insert_enum_plugin<FactOrder>(
-        {{"original", "according to their (internal) variable index"},
-         {"random", "according to a random permutation"},
+    raw_registry.insert_enum_information<FactOrder>(
+        {{"enum_original", "according to their (internal) variable index"},
+         {"enum_random", "according to a random permutation"},
          {"hadd_up", "according to their h^add value, lowest first"},
          {"hadd_down", "according to their h^add value, highest first "}});
 }

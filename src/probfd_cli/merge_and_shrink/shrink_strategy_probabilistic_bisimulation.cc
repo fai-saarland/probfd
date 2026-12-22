@@ -54,12 +54,12 @@ void add_shrink_strategy_probabilistic_bisimulation_feature(
     raw_registry
         .insert_feature_plugin<ShrinkProbabilisticBisimulationFeature>();
 
-    raw_registry
-        .insert_enum_plugin<ShrinkStrategyProbabilisticBisimulation::AtLimit>(
-            {{"return", "stop without refining the equivalence class further"},
-             {"use_up",
-              "continue refining the equivalence class until "
-              "the size limit is hit"}});
+    raw_registry.insert_enum_information<
+        ShrinkStrategyProbabilisticBisimulation::AtLimit>(
+        {{"return", "stop without refining the equivalence class further"},
+         {"use_up",
+          "continue refining the equivalence class until "
+          "the size limit is hit"}});
 }
 
 } // namespace probfd::cli::merge_and_shrink

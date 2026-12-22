@@ -43,18 +43,11 @@ void LetExpression::do_accept(VoidExpressionVisitor& visitor) const
 }
 
 FunctionCallExpression::FunctionCallExpression(
-    std::unique_ptr<Expression> callee,
     vector<std::unique_ptr<Expression>>&& positional_arguments,
     unordered_map<string, std::unique_ptr<Expression>>&& keyword_arguments)
-    : callee(std::move(callee))
-    , positional_arguments(std::move(positional_arguments))
+    : positional_arguments(std::move(positional_arguments))
     , keyword_arguments(std::move(keyword_arguments))
 {
-}
-
-const Expression& FunctionCallExpression::get_callee() const
-{
-    return *callee;
 }
 
 const std::vector<std::unique_ptr<Expression>>&
@@ -69,15 +62,62 @@ FunctionCallExpression::get_keyword_arguments() const
     return keyword_arguments;
 }
 
-void FunctionCallExpression::do_accept(ExpressionVisitor& visitor, void* result)
-    const
+DirectFunctionCallExpression::DirectFunctionCallExpression(
+    Token callee,
+    vector<std::unique_ptr<Expression>>&& positional_arguments,
+    unordered_map<string, std::unique_ptr<Expression>>&& keyword_arguments)
+    : FunctionCallExpression(
+          std::move(positional_arguments),
+          std::move(keyword_arguments))
+    , callee(std::move(callee))
+{
+}
+
+const Token& DirectFunctionCallExpression::get_callee() const
+{
+    return callee;
+}
+
+void DirectFunctionCallExpression::do_accept(
+    ExpressionVisitor& visitor,
+    void* result) const
 {
     visitor.visit(*this, result);
 }
 
-void FunctionCallExpression::do_accept(VoidExpressionVisitor& visitor) const
+void DirectFunctionCallExpression::do_accept(
+    VoidExpressionVisitor& visitor) const
 {
-    visitor.visit_function_call(*this);
+    visitor.visit_direct_function_call(*this);
+}
+
+IndirectFunctionCallExpression::IndirectFunctionCallExpression(
+    std::unique_ptr<Expression> callee,
+    vector<std::unique_ptr<Expression>>&& positional_arguments,
+    unordered_map<string, std::unique_ptr<Expression>>&& keyword_arguments)
+    : FunctionCallExpression(
+          std::move(positional_arguments),
+          std::move(keyword_arguments))
+    , callee(std::move(callee))
+{
+}
+
+const Expression& IndirectFunctionCallExpression::get_callee() const
+{
+    return *callee;
+}
+
+void IndirectFunctionCallExpression::do_accept(
+    ExpressionVisitor& visitor,
+    void* result) const
+{
+    visitor.visit(*this, result);
+}
+
+void IndirectFunctionCallExpression::do_accept(
+    VoidExpressionVisitor& visitor) const
+{
+    visitor.visit_indirect_function_call(*this);
 }
 
 ListExpression::ListExpression(vector<std::unique_ptr<Expression>>&& elements)
@@ -169,6 +209,65 @@ void PrefixExpression::do_accept(ExpressionVisitor& visitor, void* result) const
 void PrefixExpression::do_accept(VoidExpressionVisitor& visitor) const
 {
     visitor.visit_prefix(*this);
+}
+
+ConditionalExpression::ConditionalExpression(
+    std::unique_ptr<Expression> condition,
+    std::unique_ptr<Expression> then_branch,
+    std::unique_ptr<Expression> else_branch)
+    : condition(std::move(condition))
+    , then_branch(std::move(then_branch))
+    , else_branch(std::move(else_branch))
+{
+}
+
+const Expression& ConditionalExpression::get_condition() const
+{
+    return *condition;
+}
+
+const Expression& ConditionalExpression::get_then_branch() const
+{
+    return *then_branch;
+}
+
+const Expression& ConditionalExpression::get_else_branch() const
+{
+    return *else_branch;
+}
+
+void ConditionalExpression::do_accept(ExpressionVisitor& visitor, void* result)
+    const
+{
+    visitor.visit(*this, result);
+}
+
+void ConditionalExpression::do_accept(VoidExpressionVisitor& visitor) const
+{
+    visitor.visit_conditional(*this);
+}
+
+ParenthesizedExpression::ParenthesizedExpression(
+    std::unique_ptr<Expression> expression)
+    : expression(std::move(expression))
+{
+}
+
+const Expression& ParenthesizedExpression::get_expression() const
+{
+    return *expression;
+}
+
+void ParenthesizedExpression::do_accept(
+    ExpressionVisitor& visitor,
+    void* result) const
+{
+    visitor.visit(*this, result);
+}
+
+void ParenthesizedExpression::do_accept(VoidExpressionVisitor& visitor) const
+{
+    visitor.visit_parenthesized(*this);
 }
 
 } // namespace language::ast

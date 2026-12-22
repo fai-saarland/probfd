@@ -10,11 +10,14 @@
 #include <utility>
 
 namespace language::ast {
-class FunctionCallExpression;
+class ConditionalExpression;
+class DirectFunctionCallExpression;
 class IdentifierExpression;
+class IndirectFunctionCallExpression;
 class LetExpression;
 class ListExpression;
 class LiteralExpression;
+class ParenthesizedExpression;
 class PrefixExpression;
 } // namespace language::ast
 
@@ -40,7 +43,10 @@ public:
     virtual void visit(const LetExpression& expression, void* result) = 0;
 
     virtual void
-    visit(const FunctionCallExpression& expression, void* result) = 0;
+    visit(const DirectFunctionCallExpression& expression, void* result) = 0;
+
+    virtual void
+    visit(const IndirectFunctionCallExpression& expression, void* result) = 0;
 
     virtual void visit(const ListExpression& expression, void* result) = 0;
 
@@ -50,6 +56,12 @@ public:
     virtual void visit(const LiteralExpression& expression, void* result) = 0;
 
     virtual void visit(const PrefixExpression& expression, void* result) = 0;
+
+    virtual void
+    visit(const ParenthesizedExpression& expression, void* result) = 0;
+
+    virtual void
+    visit(const ConditionalExpression& expression, void* result) = 0;
 };
 
 /*
@@ -59,11 +71,14 @@ public:
   the functions
 
     R visit_let(const LetExpression&);
-    R visit_function_call(const FunctionCallExpression&);
+    R visit_direct_function_call(const DirectFunctionCallExpression&);
+    R visit_indirect_function_call(const IndirectFunctionCallExpression&);
     R visit_list(const ListExpression&);
     R visit_identifier(const IdentifierExpression&);
     R visit_literal(const LiteralExpression&);
     R visit_prefix(const PrefixExpression&);
+    R visit_parenthesized(const ParenthesizedExpression&);
+    R visit_conditional(const ConditionalExpression&);
 
   as public members (or makes this class a friend). They are called without a
   virtual call, so the only virtual call per visited expression is the double
@@ -118,9 +133,16 @@ private:
         store(result, derived().visit_let(expression));
     }
 
-    void visit(const FunctionCallExpression& expression, void* result) final
+    void
+    visit(const DirectFunctionCallExpression& expression, void* result) final
     {
-        store(result, derived().visit_function_call(expression));
+        store(result, derived().visit_direct_function_call(expression));
+    }
+
+    void
+    visit(const IndirectFunctionCallExpression& expression, void* result) final
+    {
+        store(result, derived().visit_indirect_function_call(expression));
     }
 
     void visit(const ListExpression& expression, void* result) final
@@ -142,6 +164,16 @@ private:
     {
         store(result, derived().visit_prefix(expression));
     }
+
+    void visit(const ParenthesizedExpression& expression, void* result) final
+    {
+        store(result, derived().visit_parenthesized(expression));
+    }
+
+    void visit(const ConditionalExpression& expression, void* result) final
+    {
+        store(result, derived().visit_conditional(expression));
+    }
 };
 
 /*
@@ -161,8 +193,11 @@ public:
 
     virtual void visit_let(const LetExpression& expression) = 0;
 
-    virtual void
-    visit_function_call(const FunctionCallExpression& expression) = 0;
+    virtual void visit_direct_function_call(
+        const DirectFunctionCallExpression& expression) = 0;
+
+    virtual void visit_indirect_function_call(
+        const IndirectFunctionCallExpression& expression) = 0;
 
     virtual void visit_list(const ListExpression& expression) = 0;
 
@@ -171,6 +206,11 @@ public:
     virtual void visit_literal(const LiteralExpression& expression) = 0;
 
     virtual void visit_prefix(const PrefixExpression& expression) = 0;
+
+    virtual void
+    visit_parenthesized(const ParenthesizedExpression& expression) = 0;
+
+    virtual void visit_conditional(const ConditionalExpression& expression) = 0;
 };
 
 template <typename Derived, ExpressionVisitResult R>

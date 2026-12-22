@@ -62,7 +62,7 @@ public:
                   "all_transition_systems and "
                   "all_transition_systems_with_fixpoint for the option "
                   "label_reduction_method.",
-                  "random"),
+                  "enum_random"),
               get_rng_arguments())
     {
         document_title("Exact generalized label reduction");
@@ -89,14 +89,14 @@ namespace downward::cli::merge_and_shrink {
 void add_label_reduction_features(RawRegistry& raw_registry)
 {
     auto& category =
-        raw_registry.insert_category_plugin<LabelReduction>("LabelReduction");
+        raw_registry.insert_type_information<LabelReduction>("LabelReduction");
     category.document_synopsis(
         "This page describes the current single 'option' for "
         "label reduction.");
 
     raw_registry.insert_feature_plugin<LabelReductionFeature>();
 
-    raw_registry.insert_enum_plugin<LabelReductionMethod>(
+    raw_registry.insert_enum_information<LabelReductionMethod>(
         {{"two_transition_systems",
           "compute the 'combinable relation' only for the two transition "
           "systems being merged next"},
@@ -107,12 +107,12 @@ void add_label_reduction_features(RawRegistry& raw_registry)
           "keep computing the 'combinable relation' for labels iteratively "
           "for all transition systems until no more labels can be reduced"}});
 
-    raw_registry.insert_enum_plugin<LabelReductionSystemOrder>(
+    raw_registry.insert_enum_information<LabelReductionSystemOrder>(
         {{"regular",
           "transition systems are considered in the order given in the planner "
           "input if atomic and in the order of their creation if composite."},
          {"reverse", "inverse of regular"},
-         {"random", "random order"}});
+         {"enum_random", "random order"}});
 }
 
 } // namespace downward::cli::merge_and_shrink

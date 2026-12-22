@@ -25,7 +25,6 @@ VariableDefinition::VariableDefinition(VariableDefinition&& other) noexcept
     : Declaration(std::move(other.identifier))
     , variable_expression(std::move(other.variable_expression))
     , usages(std::move(other.usages))
-    , stack_index(other.stack_index)
 {
     for (DecoratedLocalIdentifierExpression* u : usages) {
         u->declaration = this;
@@ -38,7 +37,6 @@ VariableDefinition::operator=(VariableDefinition&& other) noexcept
     Declaration::operator=(std::move(other));
     variable_expression = std::move(other.variable_expression);
     usages = std::move(other.usages);
-    stack_index = other.stack_index;
 
     for (DecoratedLocalIdentifierExpression* u : usages) {
         u->declaration = this;
@@ -51,7 +49,6 @@ void swap(VariableDefinition& lhs, VariableDefinition& rhs) noexcept
 {
     std::swap(static_cast<Declaration&>(lhs), static_cast<Declaration&>(rhs));
     std::swap(lhs.usages, rhs.usages);
-    std::swap(lhs.stack_index, rhs.stack_index);
     std::swap(lhs.variable_expression, rhs.variable_expression);
 
     for (DecoratedLocalIdentifierExpression* u : rhs.usages) {

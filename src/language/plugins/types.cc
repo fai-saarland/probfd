@@ -4,14 +4,42 @@
 #include "language/plugins/plugin.h"
 #include "language/plugins/registry.h"
 
+#include <algorithm>
 #include <chrono>
+#include <cstdlib>
+#include <format>
+#include <memory>
 #include <ranges>
+#include <regex>
 #include <sstream>
+#include <string_view>
 #include <typeindex>
+
+#if __has_include(<cxxabi.h>)
+#include <cxxabi.h>
+#endif
 
 using namespace std;
 
 namespace language::plugins {
+
+namespace {
+// The name of the C++ type as written in the source code.
+string get_readable_name(const type_index& type)
+{
+#if __has_include(<cxxabi.h>)
+    int status = 0;
+    const unique_ptr<char, decltype(&free)> demangled(
+        abi::__cxa_demangle(type.name(), nullptr, nullptr, &status),
+        &free);
+    return status == 0 ? string(demangled.get()) : string(type.name());
+#else
+    // MSVC precedes the name of each class by its kind, e.g. "class X".
+    static const regex kind(R"(\b(class|struct|union|enum) )");
+    return regex_replace(type.name(), kind, "");
+#endif
+}
+} // namespace
 
 bool Type::is_basic_type() const
 {
@@ -39,6 +67,11 @@ bool Type::is_enum_type() const
 }
 
 bool Type::is_symbol_type() const
+{
+    return false;
+}
+
+bool Type::is_function_type() const
 {
     return false;
 }
@@ -88,13 +121,9 @@ size_t BasicType::get_hash() const
     return hash<type_index>()(type);
 }
 
-FeatureType::FeatureType(
-    type_index pointer_type,
-    const string& type_name,
-    const string& synopsis)
+FeatureType::FeatureType(type_index pointer_type)
     : pointer_type(pointer_type)
-    , type_name(type_name)
-    , synopsis(synopsis)
+    , type_name(get_readable_name(pointer_type))
 {
 }
 
@@ -102,6 +131,12 @@ bool FeatureType::operator==(const Type& other) const
 {
     const auto other_ptr = dynamic_cast<const FeatureType*>(&other);
     return other_ptr != nullptr && pointer_type == other_ptr->pointer_type;
+}
+
+void FeatureType::document(const string& type_name, const string& synopsis)
+{
+    this->type_name = type_name;
+    this->synopsis = synopsis;
 }
 
 bool FeatureType::is_feature_type() const
@@ -193,20 +228,25 @@ size_t EmptyListType::get_hash() const
     return hash<type_index>()(typeid(EmptyListType));
 }
 
-EnumType::EnumType(type_index type, const EnumInfo& documented_values)
+EnumType::EnumType(type_index type)
     : type(type)
-    , documented_values(documented_values)
 {
-    values.reserve(documented_values.size());
-    for (const auto& value : documented_values | views::keys) {
-        values.push_back(value);
-    }
 }
 
 bool EnumType::operator==(const Type& other) const
 {
     const auto other_ptr = dynamic_cast<const EnumType*>(&other);
     return other_ptr != nullptr && type == other_ptr->type;
+}
+
+void EnumType::define_values(const EnumInfo& documented_values)
+{
+    this->documented_values = documented_values;
+    values.clear();
+    values.reserve(documented_values.size());
+    for (const auto& value : documented_values | views::keys) {
+        values.push_back(value);
+    }
 }
 
 bool EnumType::is_enum_type() const
@@ -235,16 +275,14 @@ const EnumInfo& EnumType::get_documented_enum_values() const
 
 string EnumType::name() const
 {
-    return std::format("{{{:s}}}", std::views::join_with(values, ", "));
+    return get_readable_name(type);
 }
 
 size_t EnumType::get_hash() const
 {
-    size_t hash_value = 0;
-    for (const string& value : values) {
-        hash_value ^= hash<string>()(value);
-    }
-    return hash_value;
+    // The values are defined after the type is created, so they must not
+    // change the hash.
+    return hash<type_index>()(typeid(EnumType)) ^ hash<type_index>()(type);
 }
 
 bool SymbolType::operator==(const Type& other) const
@@ -270,6 +308,59 @@ string SymbolType::name() const
 size_t SymbolType::get_hash() const
 {
     return hash<type_index>()(typeid(SymbolType));
+}
+
+FunctionType::FunctionType(
+    vector<const Type*> parameter_types,
+    const Type& result_type)
+    : parameter_types(std::move(parameter_types))
+    , result_type(result_type)
+{
+}
+
+bool FunctionType::operator==(const Type& other) const
+{
+    const auto other_ptr = dynamic_cast<const FunctionType*>(&other);
+    return other_ptr != nullptr && result_type == other_ptr->result_type &&
+           ranges::equal(
+               parameter_types,
+               other_ptr->parameter_types,
+               [](const Type* t1, const Type* t2) { return *t1 == *t2; });
+}
+
+bool FunctionType::is_function_type() const
+{
+    return true;
+}
+
+string FunctionType::name() const
+{
+    return std::format(
+        "({:s}) -> {}",
+        parameter_types | views::transform([](const Type* type) {
+            return type->name();
+        }) | views::join_with(string_view(", ")),
+        result_type.name());
+}
+
+size_t FunctionType::get_hash() const
+{
+    size_t hash_value =
+        hash<type_index>()(typeid(FunctionType)) ^ result_type.get_hash();
+    for (const Type* type : parameter_types) {
+        hash_value = hash_value * 31 + type->get_hash();
+    }
+    return hash_value;
+}
+
+const vector<const Type*>& FunctionType::get_parameter_types() const
+{
+    return parameter_types;
+}
+
+const Type& FunctionType::get_result_type() const
+{
+    return result_type;
 }
 
 std::any convert(

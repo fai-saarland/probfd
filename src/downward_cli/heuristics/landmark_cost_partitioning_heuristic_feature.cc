@@ -199,7 +199,7 @@ void add_landmark_cost_partitioning_heuristic_feature(RawRegistry& raw_registry)
     raw_registry
         .insert_feature_plugin<LandmarkCostPartitioningHeuristicFeature>();
 
-    raw_registry.insert_enum_plugin<CostPartitioningMethod>({
+    raw_registry.insert_enum_information<CostPartitioningMethod>({
         {"optimal", "use optimal (LP-based) cost partitioning"},
         {"uniform",
          "partition operator costs uniformly among all landmarks "

@@ -99,7 +99,7 @@ void add_shrink_fh_feature(RawRegistry& raw_registry)
 {
     raw_registry.insert_feature_plugin<ShrinkFHFeature>();
 
-    raw_registry.insert_enum_plugin<ShrinkFH::HighLow>(
+    raw_registry.insert_enum_information<ShrinkFH::HighLow>(
         {{"high", "prefer shrinking states with high value"},
          {"low", "prefer shrinking states with low value"}});
 }

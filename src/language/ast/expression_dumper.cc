@@ -31,12 +31,24 @@ void ExpressionDumper::visit_let(const LetExpression& expression)
     dump(expression.get_nested_value(), std::format("| {}", nested_indent));
 }
 
-void ExpressionDumper::visit_function_call(
-    const FunctionCallExpression& expression)
+void ExpressionDumper::visit_direct_function_call(
+    const DirectFunctionCallExpression& expression)
+{
+    std::cout << indent << "FUNC: " << expression.get_callee().content
+              << std::endl;
+    dump_arguments(expression);
+}
+
+void ExpressionDumper::visit_indirect_function_call(
+    const IndirectFunctionCallExpression& expression)
 {
     std::cout << indent << "FUNC:" << std::endl;
     dump(expression.get_callee(), std::format("| {}", indent));
+    dump_arguments(expression);
+}
 
+void ExpressionDumper::dump_arguments(const FunctionCallExpression& expression)
+{
     const std::string nested_indent = std::format("| {}", indent);
 
     std::cout << nested_indent << "POSITIONAL ARGS:" << std::endl;
@@ -80,6 +92,26 @@ void ExpressionDumper::visit_prefix(const PrefixExpression& expression)
 {
     std::cout << indent << "UNARY: " << expression.get_operator().content
               << std::endl;
+}
+
+void ExpressionDumper::visit_parenthesized(
+    const ParenthesizedExpression& expression)
+{
+    std::cout << indent << "PARENTHESIZED:" << std::endl;
+    dump(expression.get_expression(), std::format("| {}", indent));
+}
+
+void ExpressionDumper::visit_conditional(
+    const ConditionalExpression& expression)
+{
+    const std::string nested_indent = std::format("| {}", indent);
+
+    std::cout << indent << "IF:" << std::endl;
+    dump(expression.get_condition(), nested_indent);
+    std::cout << indent << "THEN:" << std::endl;
+    dump(expression.get_then_branch(), nested_indent);
+    std::cout << indent << "ELSE:" << std::endl;
+    dump(expression.get_else_branch(), nested_indent);
 }
 
 void ExpressionDumper::dump(

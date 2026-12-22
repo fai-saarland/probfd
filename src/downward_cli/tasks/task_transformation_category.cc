@@ -11,10 +11,11 @@ namespace downward::cli::tasks {
 
 void add_task_transformation_category(RawRegistry& raw_registry)
 {
-    auto& category = raw_registry.insert_category_plugin<TaskTransformation>("TaskTransformation");
+    auto& category = raw_registry.insert_type_information<TaskTransformation>(
+        "TaskTransformation");
 
     // TODO: Replace empty string by synopsis for the wiki page.
     category.document_synopsis("");
 }
 
-} // namespace
+} // namespace downward::cli::tasks

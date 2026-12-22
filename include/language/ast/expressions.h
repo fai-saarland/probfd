@@ -34,26 +34,71 @@ private:
     void do_accept(VoidExpressionVisitor& visitor) const override;
 };
 
+/*
+  A call, with its arguments. The derived classes distinguish the calls by
+  their callee.
+*/
 class FunctionCallExpression : public Expression {
-    std::unique_ptr<Expression> callee;
     std::vector<std::unique_ptr<Expression>> positional_arguments;
     std::unordered_map<std::string, std::unique_ptr<Expression>>
         keyword_arguments;
 
-public:
+protected:
     FunctionCallExpression(
+        std::vector<std::unique_ptr<Expression>>&& positional_arguments,
+        std::unordered_map<std::string, std::unique_ptr<Expression>>&&
+            keyword_arguments);
+
+public:
+    const std::vector<std::unique_ptr<Expression>>&
+    get_positional_arguments() const;
+
+    const std::unordered_map<std::string, std::unique_ptr<Expression>>&
+    get_keyword_arguments() const;
+};
+
+/*
+  A call whose callee is an identifier, as in f(...). The identifier names the
+  innermost variable with this name or, if there is none, a feature. The call
+  of a feature is resolved statically, so its arguments may be passed by
+  keyword, and the arguments with a default value may be omitted. The call of
+  a variable calls its function value like an indirect call.
+*/
+class DirectFunctionCallExpression : public FunctionCallExpression {
+    Token callee;
+
+public:
+    DirectFunctionCallExpression(
+        Token callee,
+        std::vector<std::unique_ptr<Expression>>&& positional_arguments,
+        std::unordered_map<std::string, std::unique_ptr<Expression>>&&
+            keyword_arguments);
+
+    const Token& get_callee() const;
+
+private:
+    void do_accept(ExpressionVisitor& visitor, void* result) const override;
+
+    void do_accept(VoidExpressionVisitor& visitor) const override;
+};
+
+/*
+  A call whose callee is any other expression, as in f()(...) or (f)(...). The
+  callee is a function value, which is only known at run time. Its type does
+  not contain the names and default values of the parameters, so all arguments
+  must be passed by position.
+*/
+class IndirectFunctionCallExpression : public FunctionCallExpression {
+    std::unique_ptr<Expression> callee;
+
+public:
+    IndirectFunctionCallExpression(
         std::unique_ptr<Expression> callee,
         std::vector<std::unique_ptr<Expression>>&& positional_arguments,
         std::unordered_map<std::string, std::unique_ptr<Expression>>&&
             keyword_arguments);
 
     const Expression& get_callee() const;
-
-    const std::vector<std::unique_ptr<Expression>>&
-    get_positional_arguments() const;
-
-    const std::unordered_map<std::string, std::unique_ptr<Expression>>&
-    get_keyword_arguments() const;
 
 private:
     void do_accept(ExpressionVisitor& visitor, void* result) const override;
@@ -116,6 +161,51 @@ public:
     const Token& get_operator() const;
 
     const Expression& get_operand() const;
+
+private:
+    void do_accept(ExpressionVisitor& visitor, void* result) const override;
+
+    void do_accept(VoidExpressionVisitor& visitor) const override;
+};
+
+/*
+  The conditional expression 'if condition then x else y'. Only the branch
+  that the condition selects is evaluated.
+*/
+class ConditionalExpression : public Expression {
+    std::unique_ptr<Expression> condition;
+    std::unique_ptr<Expression> then_branch;
+    std::unique_ptr<Expression> else_branch;
+
+public:
+    ConditionalExpression(
+        std::unique_ptr<Expression> condition,
+        std::unique_ptr<Expression> then_branch,
+        std::unique_ptr<Expression> else_branch);
+
+    const Expression& get_condition() const;
+
+    const Expression& get_then_branch() const;
+
+    const Expression& get_else_branch() const;
+
+private:
+    void do_accept(ExpressionVisitor& visitor, void* result) const override;
+
+    void do_accept(VoidExpressionVisitor& visitor) const override;
+};
+
+/*
+  An expression in parentheses. It has the value of the enclosed expression,
+  but is not an identifier, so (f)(...) is an indirect call.
+*/
+class ParenthesizedExpression : public Expression {
+    std::unique_ptr<Expression> expression;
+
+public:
+    explicit ParenthesizedExpression(std::unique_ptr<Expression> expression);
+
+    const Expression& get_expression() const;
 
 private:
     void do_accept(ExpressionVisitor& visitor, void* result) const override;

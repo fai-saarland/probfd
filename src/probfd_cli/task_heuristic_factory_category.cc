@@ -11,8 +11,8 @@ namespace probfd::cli {
 
 void add_task_heuristic_factory_category(RawRegistry& raw_registry)
 {
-    raw_registry.insert_category_plugin<TaskHeuristicFactory>(
+    raw_registry.insert_type_information<TaskHeuristicFactory>(
         "TaskHeuristicFactory");
 }
 
-} // namespace probfd::cli::heuristics
+} // namespace probfd::cli

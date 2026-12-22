@@ -22,7 +22,7 @@ ArgumentGroup<tuple_size_v<CostTypeArgs>> get_cost_type_arguments()
         "normal"));
 }
 
-TypedEnumPlugin<OperatorCost> _enum_plugin(
+TypedEnumInformation<OperatorCost> _enum_information(
     {{"normal", "all actions are accounted for with their real cost"},
      {"one", "all actions are accounted for as unit cost"},
      {"plusone",

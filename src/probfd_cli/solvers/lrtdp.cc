@@ -90,7 +90,10 @@ public:
         }
     }
 
-    std::string get_heuristic_search_name() const override { return "lrtdp"; }
+    std::string get_heuristic_search_name() const override
+    {
+        return "lrtdp";
+    }
 
     std::unique_ptr<StatisticalMDPAlgorithm>
     create_algorithm(const SharedProbabilisticTask& task) override
@@ -152,7 +155,7 @@ void add_lrtdp_features(RawRegistry& raw_registry)
 {
     raw_registry.insert_feature_plugins<LRTDPSolverFeature>();
 
-    raw_registry.insert_enum_plugin<TrialTerminationCondition>(
+    raw_registry.insert_enum_information<TrialTerminationCondition>(
         {{"terminal", "Stop trials at terminal states"},
          {"consistent", "Stop trials at epsilon consistent states"},
          {"inconsistent", "Stop trials at epsilon inconsistent states"},

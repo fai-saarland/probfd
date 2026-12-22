@@ -7,8 +7,8 @@
 #include <vector>
 
 namespace language::plugins {
-class CategoryPlugin;
-class EnumPlugin;
+class TypeInformation;
+class EnumInformation;
 class Feature;
 class FeatureType;
 class Plugin;

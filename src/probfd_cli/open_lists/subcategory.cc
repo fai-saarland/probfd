@@ -38,11 +38,11 @@ template <bool Fret>
 using OpenList = Wrapped<OpenList, Fret>;
 
 template <bool Fret>
-class ProbfdOpenListCategoryPlugin
-    : public TypedCategoryPlugin<OpenList<Fret>> {
+class ProbfdOpenListTypeInformation
+    : public TypedTypeInformation<OpenList<Fret>> {
 public:
-    ProbfdOpenListCategoryPlugin()
-        : ProbfdOpenListCategoryPlugin::TypedCategoryPlugin(
+    ProbfdOpenListTypeInformation()
+        : ProbfdOpenListTypeInformation::TypedTypeInformation(
               add_mdp_type_to_category<false, Fret>("ProbFDOpenList"))
     {
         this->document_synopsis("Open list.");
@@ -80,7 +80,8 @@ namespace probfd::cli::open_lists {
 
 void add_open_list_features(RawRegistry& raw_registry)
 {
-    raw_registry.insert_category_plugins<ProbfdOpenListCategoryPlugin>();
+    raw_registry
+        .insert_type_information_variants<ProbfdOpenListTypeInformation>();
     raw_registry.insert_feature_plugins<FifoOpenListFeature>();
     raw_registry.insert_feature_plugins<LifoOpenListFeature>();
 }

@@ -60,11 +60,11 @@ template <bool Bisimulation, bool Fret>
 using PolicyPicker = Wrapper<algorithms::PolicyPicker, Bisimulation, Fret>;
 
 template <bool Bisimulation, bool Fret>
-class PolicyPickerCategoryPlugin
-    : public TypedCategoryPlugin<PolicyPicker<Bisimulation, Fret>> {
+class PolicyPickerTypeInformation
+    : public TypedTypeInformation<PolicyPicker<Bisimulation, Fret>> {
 public:
-    PolicyPickerCategoryPlugin()
-        : PolicyPickerCategoryPlugin::TypedCategoryPlugin(
+    PolicyPickerTypeInformation()
+        : PolicyPickerTypeInformation::TypedTypeInformation(
               add_mdp_type_to_category<Bisimulation, Fret>("PolicyPicker"))
     {
         this->document_synopsis("Tiebreaker for greedy actions.");
@@ -152,7 +152,8 @@ namespace probfd::cli::policy_pickers {
 
 void add_policy_picker_features(RawRegistry& raw_registry)
 {
-    raw_registry.insert_category_plugins<PolicyPickerCategoryPlugin>();
+    raw_registry
+        .insert_type_information_variants<PolicyPickerTypeInformation>();
 
     raw_registry.insert_feature_plugin<OperatorIDTieBreakerFeature>();
     raw_registry.insert_feature_plugins<ArbitraryTieBreakerFeature>();

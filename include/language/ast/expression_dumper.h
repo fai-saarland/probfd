@@ -6,6 +6,10 @@
 #include <string>
 
 namespace language::ast {
+class FunctionCallExpression;
+} // namespace language::ast
+
+namespace language::ast {
 
 /*
   Prints an expression to standard output as a tree, one node per line. Each
@@ -21,7 +25,11 @@ public:
 
     void visit_let(const LetExpression& expression) override;
 
-    void visit_function_call(const FunctionCallExpression& expression) override;
+    void visit_direct_function_call(
+        const DirectFunctionCallExpression& expression) override;
+
+    void visit_indirect_function_call(
+        const IndirectFunctionCallExpression& expression) override;
 
     void visit_list(const ListExpression& expression) override;
 
@@ -31,9 +39,17 @@ public:
 
     void visit_prefix(const PrefixExpression& expression) override;
 
+    void
+    visit_parenthesized(const ParenthesizedExpression& expression) override;
+
+    void visit_conditional(const ConditionalExpression& expression) override;
+
 private:
     // Dumps the expression with the given indentation.
     void dump(const Expression& expression, std::string nested_indent);
+
+    // Dumps the arguments of the call.
+    void dump_arguments(const FunctionCallExpression& expression);
 };
 
 } // namespace language::ast

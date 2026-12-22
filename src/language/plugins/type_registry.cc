@@ -48,43 +48,39 @@ void TypeRegistry::insert_basic_type()
 }
 
 const FeatureType&
-TypeRegistry::create_feature_type(const CategoryPlugin& plugin)
+TypeRegistry::document_feature_type(const TypeInformation& information)
 {
-    const type_index type = plugin.get_pointer_type();
-    if (registered_types.contains(type)) {
+    Type& type = get_or_create_feature_type(information.get_pointer_type());
+    auto* feature_type = dynamic_cast<FeatureType*>(&type);
+    if (!feature_type) {
         throw RegistryError<std::runtime_error>(
-            "Creating the FeatureType '{}' but the type '{}' already exists "
-            "and has the same type_index.",
-            plugin.get_class_name(),
-            registered_types[type]->name());
+            "Documenting the FeatureType '{}' but the type '{}' with the same "
+            "type_index is not a feature type.",
+            information.get_class_name(),
+            type.name());
     }
 
-    auto type_ptr = std::make_unique<FeatureType>(
-        plugin.get_pointer_type(),
-        plugin.get_category_name(),
-        plugin.get_synopsis());
-
-    const FeatureType& type_ref = *type_ptr;
-    registered_types[type] = move(type_ptr);
-    return type_ref;
+    feature_type->document(
+        information.get_category_name(),
+        information.get_synopsis());
+    return *feature_type;
 }
 
-const EnumType& TypeRegistry::create_enum_type(const EnumPlugin& plugin)
+const EnumType&
+TypeRegistry::define_enum_type(const EnumInformation& information)
 {
-    type_index type = plugin.get_type();
-    const EnumInfo& values = plugin.get_enum_info();
-    if (registered_types.contains(type)) {
+    Type& type = get_or_create_enum_type(information.get_type());
+    auto* enum_type = dynamic_cast<EnumType*>(&type);
+    if (!enum_type) {
         throw RegistryError<std::runtime_error>(
-            "Creating the EnumType '{}' but the type '{}' already exists and "
-            "has the same type_index.",
-            plugin.get_class_name(),
-            registered_types[type]->name());
+            "Defining the EnumType '{}' but the type '{}' with the same "
+            "type_index is not an enum type.",
+            information.get_class_name(),
+            type.name());
     }
 
-    auto type_ptr = std::make_unique<EnumType>(type, values);
-    const EnumType& type_ref = *type_ptr;
-    registered_types[type] = move(type_ptr);
-    return type_ref;
+    enum_type->define_values(information.get_enum_info());
+    return *enum_type;
 }
 
 const ListType& TypeRegistry::create_list_type(const Type& element_type)
@@ -97,10 +93,46 @@ const ListType& TypeRegistry::create_list_type(const Type& element_type)
     return *registered_list_types[key];
 }
 
-const Type& TypeRegistry::get_nonlist_type(type_index type) const
+const FunctionType& TypeRegistry::create_function_type(
+    vector<const Type*> parameter_types,
+    const Type& result_type)
 {
-    if (!registered_types.contains(type)) { return NO_TYPE; }
+    auto type =
+        std::make_unique<FunctionType>(std::move(parameter_types), result_type);
+    if (const auto it = registered_function_types.find(type.get());
+        it != registered_function_types.end()) {
+        return *it->second;
+    }
+
+    const FunctionType& type_ref = *type;
+    registered_function_types.emplace(&type_ref, std::move(type));
+    return type_ref;
+}
+
+const Type& TypeRegistry::find_type(type_index type) const
+{
+    if (!registered_types.contains(type)) {
+        return NO_TYPE;
+    }
     return *registered_types.at(type);
+}
+
+Type& TypeRegistry::get_or_create_enum_type(type_index type)
+{
+    unique_ptr<Type>& registered = registered_types[type];
+    if (!registered) {
+        registered = make_unique<EnumType>(type);
+    }
+    return *registered;
+}
+
+Type& TypeRegistry::get_or_create_feature_type(type_index type)
+{
+    unique_ptr<Type>& registered = registered_types[type];
+    if (!registered) {
+        registered = make_unique<FeatureType>(type);
+    }
+    return *registered;
 }
 
 } // namespace language::plugins

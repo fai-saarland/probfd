@@ -11,6 +11,7 @@
 #include "language/plugins/plugin.h"
 #include "language/plugins/raw_registry.h"
 #include "language/plugins/registry.h"
+#include "language/plugins/type_registry.h"
 #include "language/plugins/types.h"
 
 #include "language/context.h"
@@ -131,7 +132,10 @@ public:
     TypedDecoratedExpressionPtr visit_let(const LetExpression& expression);
 
     TypedDecoratedExpressionPtr
-    visit_function_call(const FunctionCallExpression& expression);
+    visit_direct_function_call(const DirectFunctionCallExpression& expression);
+
+    TypedDecoratedExpressionPtr visit_indirect_function_call(
+        const IndirectFunctionCallExpression& expression);
 
     TypedDecoratedExpressionPtr visit_list(const ListExpression& expression);
 
@@ -144,7 +148,21 @@ public:
     TypedDecoratedExpressionPtr
     visit_prefix(const PrefixExpression& expression);
 
+    TypedDecoratedExpressionPtr
+    visit_parenthesized(const ParenthesizedExpression& expression);
+
+    TypedDecoratedExpressionPtr
+    visit_conditional(const ConditionalExpression& expression);
+
 private:
+    TypedDecoratedExpressionPtr decorate_feature_call(
+        std::shared_ptr<const plugins::Feature> feature,
+        const FunctionCallExpression& expression);
+
+    TypedDecoratedExpressionPtr decorate_function_value_call(
+        TypedDecoratedExpressionPtr callee,
+        const FunctionCallExpression& expression);
+
     std::unique_ptr<DecoratedExpression> decorate_and_convert(
         const Expression& expression,
         const plugins::Type& target_type);
@@ -186,6 +204,19 @@ parse_expression(const string& definition, DecorateContext&)
 {
     TokenStream tokens = parser::split_tokens(definition);
     return parser::parse(tokens);
+}
+
+// The type of the function value of the feature.
+const plugins::FunctionType& get_function_type(const plugins::Feature& feature)
+{
+    vector<const plugins::Type*> parameter_types;
+    for (const plugins::ArgumentInfo& arg_info : feature.get_arguments()) {
+        parameter_types.push_back(&arg_info.type);
+    }
+
+    return plugins::TypeRegistry::instance()->create_function_type(
+        std::move(parameter_types),
+        feature.get_type());
 }
 
 const plugins::Type*
@@ -424,26 +455,54 @@ void ExpressionDecorator::collect_default_values(
     }
 }
 
-TypedDecoratedExpressionPtr ExpressionDecorator::visit_function_call(
-    const FunctionCallExpression& expression)
+TypedDecoratedExpressionPtr ExpressionDecorator::visit_direct_function_call(
+    const DirectFunctionCallExpression& expression)
 {
     TraceBlock block(context, "Checking Function Call");
 
-    const auto* callee =
-        dynamic_cast<const IdentifierExpression*>(&expression.get_callee());
+    const Token& callee = expression.get_callee();
+    const std::string& name = callee.content;
 
-    if (!callee) {
-        context.error("Callee is not a variable!");
+    // As in C++, a variable hides a feature with the same name.
+    if (context.get_typed_definition(name)) {
+        TypedDecoratedExpressionPtr decorated_callee;
+        {
+            TraceBlock _(context, "Checking callee");
+            decorated_callee = visit_identifier(IdentifierExpression(callee));
+        }
+        return decorate_function_value_call(
+            std::move(decorated_callee),
+            expression);
     }
-
-    const std::string& name = callee->get_identifier().content;
 
     const plugins::Registry& registry = context.get_registry();
     if (!registry.has_feature(name)) {
-        context.error("Plugin '{}' is not defined.", name);
+        context.error("Undeclared symbol '{}'.", name);
     }
 
-    shared_ptr<const plugins::Feature> feature = registry.get_feature(name);
+    return decorate_feature_call(registry.get_feature(name), expression);
+}
+
+TypedDecoratedExpressionPtr ExpressionDecorator::visit_indirect_function_call(
+    const IndirectFunctionCallExpression& expression)
+{
+    TraceBlock block(context, "Checking Function Call");
+
+    TypedDecoratedExpressionPtr decorated_callee;
+    {
+        TraceBlock _(context, "Checking callee");
+        decorated_callee = (*this)(expression.get_callee());
+    }
+
+    return decorate_function_value_call(
+        std::move(decorated_callee),
+        expression);
+}
+
+TypedDecoratedExpressionPtr ExpressionDecorator::decorate_feature_call(
+    std::shared_ptr<const plugins::Feature> feature,
+    const FunctionCallExpression& expression)
+{
     const vector<plugins::ArgumentInfo>& argument_infos =
         feature->get_arguments();
 
@@ -459,10 +518,61 @@ TypedDecoratedExpressionPtr ExpressionDecorator::visit_function_call(
         arguments.emplace_back(std::move(val));
     }
 
+    const plugins::Type& type = feature->get_type();
     return {.expression = std::make_unique<DecoratedFunctionCallExpression>(
-                feature,
+                std::move(feature),
                 std::move(arguments)),
-            .type = &feature->get_type()};
+            .type = &type};
+}
+
+TypedDecoratedExpressionPtr ExpressionDecorator::decorate_function_value_call(
+    TypedDecoratedExpressionPtr callee,
+    const FunctionCallExpression& expression)
+{
+    if (!callee.type->is_function_type()) {
+        context.error(
+            "The callee of type '{}' is not a function.",
+            callee.type->name());
+    }
+
+    const auto& function_type =
+        static_cast<const plugins::FunctionType&>(*callee.type);
+    const vector<const plugins::Type*>& parameter_types =
+        function_type.get_parameter_types();
+
+    if (const auto& keyword_arguments = expression.get_keyword_arguments();
+        !keyword_arguments.empty()) {
+        context.error(
+            "A function value of type '{}' cannot be called with keyword "
+            "arguments, but the keyword arguments {:n} were given.",
+            function_type.name(),
+            get_keys(keyword_arguments));
+    }
+
+    const auto& positional_arguments = expression.get_positional_arguments();
+    if (positional_arguments.size() != parameter_types.size()) {
+        context.error(
+            "A function value of type '{}' expects {} arguments, but {} were "
+            "given.",
+            function_type.name(),
+            parameter_types.size(),
+            positional_arguments.size());
+    }
+
+    vector<std::unique_ptr<DecoratedExpression>> arguments;
+    arguments.reserve(positional_arguments.size());
+    for (size_t i = 0; i != positional_arguments.size(); ++i) {
+        TraceBlock _(context, "Checking the {}. positional argument", i + 1);
+        arguments.push_back(decorate_and_convert(
+            *positional_arguments[i],
+            *parameter_types[i]));
+    }
+
+    return {.expression =
+                std::make_unique<DecoratedIndirectFunctionCallExpression>(
+                    std::move(callee.expression),
+                    std::move(arguments)),
+            .type = &function_type.get_result_type()};
 }
 
 TypedDecoratedExpressionPtr
@@ -538,6 +648,17 @@ TypedDecoratedExpressionPtr ExpressionDecorator::visit_identifier(
         return {.expression = std::move(n), .type = td->type};
     }
 
+    // A feature that is not called is its function value.
+    if (const plugins::Registry& registry = context.get_registry();
+        registry.has_feature(identifier.content)) {
+        shared_ptr<const plugins::Feature> feature =
+            registry.get_feature(identifier.content);
+        const plugins::Type& type = get_function_type(*feature);
+        return {.expression = std::make_unique<DecoratedFeatureExpression>(
+                    std::move(feature)),
+                .type = &type};
+    }
+
     return {.expression =
                 std::make_unique<DecoratedSymbolExpression>(identifier.content),
             .type = &plugins::TypeRegistry::SYMBOL_TYPE};
@@ -609,6 +730,67 @@ ExpressionDecorator::visit_prefix(const PrefixExpression& expression)
             "Unary expression expression has unexpected token type '{}'.",
             token_type_name(expr_operator.type));
     }
+}
+
+TypedDecoratedExpressionPtr ExpressionDecorator::visit_parenthesized(
+    const ParenthesizedExpression& expression)
+{
+    // The parentheses only group the expression and have no own value.
+    return (*this)(expression.get_expression());
+}
+
+TypedDecoratedExpressionPtr
+ExpressionDecorator::visit_conditional(const ConditionalExpression& expression)
+{
+    TraceBlock block(context, "Checking Conditional");
+
+    std::unique_ptr<DecoratedExpression> condition;
+    {
+        TraceBlock _(context, "Checking condition");
+        condition = decorate_and_convert(
+            expression.get_condition(),
+            plugins::TypeRegistry::instance()->get_type<bool>());
+    }
+
+    TypedDecoratedExpressionPtr then_branch;
+    {
+        TraceBlock _(context, "Checking then-branch");
+        then_branch = (*this)(expression.get_then_branch());
+    }
+
+    TypedDecoratedExpressionPtr else_branch;
+    {
+        TraceBlock _(context, "Checking else-branch");
+        else_branch = (*this)(expression.get_else_branch());
+    }
+
+    // As for the elements of a list, one branch must convert into the type of
+    // the other.
+    const plugins::Type* type =
+        get_common_element_type({then_branch.type, else_branch.type});
+
+    if (!type) {
+        context.error(
+            "The branches of the conditional have the incompatible types '{}' "
+            "and '{}'.",
+            then_branch.type->name(),
+            else_branch.type->name());
+    }
+
+    for (TypedDecoratedExpressionPtr* branch : {&then_branch, &else_branch}) {
+        if (*branch->type != *type) {
+            branch->expression = std::make_unique<DecoratedConvertExpression>(
+                std::move(branch->expression),
+                *branch->type,
+                *type);
+        }
+    }
+
+    return {.expression = std::make_unique<DecoratedConditionalExpression>(
+                std::move(condition),
+                std::move(then_branch.expression),
+                std::move(else_branch.expression)),
+            .type = type};
 }
 
 std::unique_ptr<DecoratedExpression>

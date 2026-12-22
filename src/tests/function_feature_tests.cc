@@ -1,12 +1,12 @@
 #include <gtest/gtest.h>
 
 #include "language/plugins/argument.h"
-#include "language/plugins/options.h"
 #include "language/plugins/plugin.h"
 #include "language/plugins/plugin_info.h"
 #include "language/plugins/type_registry.h"
 
 #include <any>
+#include <memory>
 #include <optional>
 #include <stdexcept>
 #include <string>
@@ -69,6 +69,10 @@ static_assert(detail::declares_whole_parameters<
               Argument,
               ArgumentGroup<0>>());
 
+struct UndocumentedComponent {};
+
+enum class UndefinedEnum { VALUE };
+
 } // namespace
 
 TEST(FunctionFeatureTests, test_join_arguments_keeps_order)
@@ -116,50 +120,86 @@ TEST(FunctionFeatureTests, test_parameter_without_default_is_required)
     EXPECT_FALSE(feature.get_arguments()[3].is_optional());
 }
 
+namespace {
+// Calls the VM function of the feature with the values.
+std::any call_vm_function(const Feature& feature, std::vector<std::any> values)
+{
+    return feature.get_vm_function()(values);
+}
+} // namespace
+
 TEST(FunctionFeatureTests, test_read_arguments_in_declared_order)
 {
     EncodeFeature feature;
-    const Options options(
-        feature.get_arguments(),
+    const std::any result = call_vm_function(
+        feature,
         {std::any(1), std::any(2), std::any(3), std::any(4)});
 
-    EXPECT_EQ(feature.create_component(options), 1234);
+    EXPECT_EQ(std::any_cast<int>(result), 1234);
 }
 
 TEST(FunctionFeatureTests, test_read_missing_optional_argument)
 {
     EncodeFeature feature;
-    const Options options(
-        feature.get_arguments(),
+    const std::any result = call_vm_function(
+        feature,
         {std::any(1), std::any(2), std::any(), std::any(4)});
 
-    EXPECT_EQ(feature.create_component(options), 1294);
+    EXPECT_EQ(std::any_cast<int>(result), 1294);
 }
 
 TEST(FunctionFeatureTests, test_missing_required_value_throws)
 {
     EncodeFeature feature;
-    const Options options(
-        feature.get_arguments(),
-        {std::any(1), std::any(2), std::any(3), std::any()});
-
-    EXPECT_THROW(feature.create_component(options), std::out_of_range);
+    EXPECT_THROW(
+        call_vm_function(
+            feature,
+            {std::any(1), std::any(2), std::any(3), std::any()}),
+        std::out_of_range);
 }
 
 TEST(FunctionFeatureTests, test_wrong_value_type_throws)
 {
     EncodeFeature feature;
-    const Options options(
-        feature.get_arguments(),
-        {std::any(1), std::any(true), std::any(3), std::any(4)});
-
-    EXPECT_THROW(feature.create_component(options), std::invalid_argument);
+    EXPECT_THROW(
+        call_vm_function(
+            feature,
+            {std::any(1), std::any(true), std::any(3), std::any(4)}),
+        std::invalid_argument);
 }
 
-TEST(OptionsTests, test_values_must_match_arguments)
+TEST(TypeRegistryTests, test_undocumented_types_are_feature_types)
 {
-    EncodeFeature feature;
-    EXPECT_THROW(
-        Options(feature.get_arguments(), {std::any(1)}),
-        std::invalid_argument);
+    TypeRegistry& registry = *TypeRegistry::instance();
+    const Type& type =
+        registry.get_type<std::shared_ptr<UndocumentedComponent>>();
+
+    EXPECT_TRUE(type.is_feature_type());
+    EXPECT_NE(type.name().find("UndocumentedComponent"), std::string::npos)
+        << type.name();
+    EXPECT_EQ(
+        &registry.get_type<std::shared_ptr<UndocumentedComponent>>(),
+        &type);
+}
+
+TEST(TypeRegistryTests, test_undefined_enums_are_enum_types)
+{
+    TypeRegistry& registry = *TypeRegistry::instance();
+    const Type& type = registry.get_type<UndefinedEnum>();
+
+    EXPECT_TRUE(type.is_enum_type());
+    EXPECT_TRUE(
+        static_cast<const EnumType&>(type)
+            .get_documented_enum_values()
+            .empty());
+    EXPECT_NE(type.name().find("UndefinedEnum"), std::string::npos)
+        << type.name();
+    EXPECT_EQ(&registry.get_type<UndefinedEnum>(), &type);
+}
+
+TEST(TypeRegistryTests, test_unsupported_arithmetic_types_have_no_type)
+{
+    EXPECT_EQ(
+        TypeRegistry::instance()->get_type<float>(),
+        TypeRegistry::NO_TYPE);
 }

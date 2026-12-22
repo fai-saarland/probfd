@@ -13,7 +13,7 @@ namespace probfd::cli::pdbs {
 
 void add_pattern_generator_category(RawRegistry& raw_registry)
 {
-    auto& category = raw_registry.insert_category_plugin<PatternGenerator>(
+    auto& category = raw_registry.insert_type_information<PatternGenerator>(
         "PPDBPatternGenerator");
     category.document_synopsis(
         "Factory for a pattern and/or the corresponding "

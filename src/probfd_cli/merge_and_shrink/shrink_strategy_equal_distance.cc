@@ -55,7 +55,7 @@ void add_shrink_strategy_equal_distance_feature(RawRegistry& raw_registry)
 {
     raw_registry.insert_feature_plugin<ShrinkStrategyEqualDistanceFeature>();
 
-    raw_registry.insert_enum_plugin<ShrinkStrategyEqualDistance::Priority>(
+    raw_registry.insert_enum_information<ShrinkStrategyEqualDistance::Priority>(
         {{"high", "prefer shrinking states with high value"},
          {"low", "prefer shrinking states with low value"}});
 }

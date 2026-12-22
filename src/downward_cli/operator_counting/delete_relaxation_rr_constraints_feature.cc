@@ -105,7 +105,7 @@ void add_delete_relaxation_rr_constraints_feature(RawRegistry& raw_registry)
 {
     raw_registry.insert_feature_plugin<DeleteRelaxationRRConstraintsFeature>();
 
-    raw_registry.insert_enum_plugin<AcyclicityType>(
+    raw_registry.insert_enum_information<AcyclicityType>(
         {{"time_labels",
           "introduces MIP variables that encode the time at which each fact is "
           "reached. Acyclicity is enforced with constraints that ensure that "

@@ -1,13 +1,15 @@
 #ifndef LANGUAGE_AST_DECORATED_EXPRESSION_H
 #define LANGUAGE_AST_DECORATED_EXPRESSION_H
 
-#include <any>
 #include <memory>
 #include <string>
 #include <vector>
 
+namespace language::bytecode {
+class Emitter;
+}
+
 namespace language::ast {
-class ConstructContext;
 struct VariableDefinition;
 } // namespace language::ast
 
@@ -19,13 +21,13 @@ public:
 
     std::vector<VariableDefinition> prune_unused_definitions();
 
-    std::any construct() const;
-
     virtual void prune_unused_definitions(std::vector<VariableDefinition>&)
     {
     }
 
-    virtual std::any construct(ConstructContext& context) const = 0;
+    /// Emits the instructions that construct the value of the expression and
+    /// push it on the stack.
+    virtual void emit(bytecode::Emitter& emitter) const = 0;
 
     virtual void
     print(std::ostream& out, std::size_t indent, bool print_default_args)

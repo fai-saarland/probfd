@@ -133,7 +133,7 @@ public:
               Argument(
                   "pick",
                   "how to choose on which variable to split the flaw state",
-                  "max_refined"),
+                  "enum_max_refined"),
               Argument(
                   "use_general_costs",
                   "allow negative costs in cost partitioning",
@@ -195,28 +195,29 @@ void add_additive_cartesian_heuristic_feature(RawRegistry& raw_registry)
 {
     raw_registry.insert_feature_plugin<AdditiveCartesianHeuristicFeature>();
 
-    raw_registry.insert_enum_plugin<PickSplit>(
-        {{"random", "select a random variable (among all eligible variables)"},
-         {"min_unwanted",
+    raw_registry.insert_enum_information<PickSplit>(
+        {{"enum_random",
+          "select a random variable (among all eligible variables)"},
+         {"enum_min_unwanted",
           "select an eligible variable which has the least unwanted values "
           "(number of values of v that land in the abstract state whose "
           "h-value will probably be raised) in the flaw state"},
-         {"max_unwanted",
+         {"enum_max_unwanted",
           "select an eligible variable which has the most unwanted values "
           "(number of values of v that land in the abstract state whose "
           "h-value will probably be raised) in the flaw state"},
-         {"min_refined",
+         {"enum_min_refined",
           "select an eligible variable which is the least refined "
           "(-1 * (remaining_values(v) / original_domain_size(v))) "
           "in the flaw state"},
-         {"max_refined",
+         {"enum_max_refined",
           "select an eligible variable which is the most refined "
           "(-1 * (remaining_values(v) / original_domain_size(v))) "
           "in the flaw state"},
-         {"min_hadd",
+         {"enum_min_hadd",
           "select an eligible variable with minimal h^add(s_0) value "
           "over all facts that need to be removed from the flaw state"},
-         {"max_hadd",
+         {"enum_max_hadd",
           "select an eligible variable with maximal h^add(s_0) value "
           "over all facts that need to be removed from the flaw state"}});
 }

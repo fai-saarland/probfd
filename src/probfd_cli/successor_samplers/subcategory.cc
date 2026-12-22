@@ -47,11 +47,11 @@ template <bool Fret>
 using SuccessorSampler = Wrapper<algorithms::SuccessorSampler, Fret>;
 
 template <bool Fret>
-class SuccessorSamplerCategoryPlugin
-    : public TypedCategoryPlugin<SuccessorSampler<Fret>> {
+class SuccessorSamplerTypeInformation
+    : public TypedTypeInformation<SuccessorSampler<Fret>> {
 public:
-    SuccessorSamplerCategoryPlugin()
-        : TypedCategoryPlugin<SuccessorSampler<Fret>>(
+    SuccessorSamplerTypeInformation()
+        : TypedTypeInformation<SuccessorSampler<Fret>>(
               add_mdp_type_to_category<false, Fret>("SuccessorSampler"))
     {
     }
@@ -160,7 +160,8 @@ namespace probfd::cli::successor_samplers {
 
 void add_successor_sampler_features(RawRegistry& raw_registry)
 {
-    raw_registry.insert_category_plugins<SuccessorSamplerCategoryPlugin>();
+    raw_registry
+        .insert_type_information_variants<SuccessorSamplerTypeInformation>();
     raw_registry.insert_feature_plugins<ArbitrarySuccessorSamplerFeature>();
     raw_registry.insert_feature_plugins<MostLikelySuccessorSamplerFeature>();
     raw_registry.insert_feature_plugins<RandomSuccessorSamplerFeature>();
