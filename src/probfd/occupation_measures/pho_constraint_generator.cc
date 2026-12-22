@@ -32,9 +32,14 @@ PHOConstraintGenerator::PHOConstraintGenerator(
     , use_saturated_costs(use_saturated_costs)
     , constraint_offset(0)
 {
+    /*
+      The lower bound exceeds the upper bound, so the constraint is trivially
+      unsatisfiable. The CPLEX interface then skips solving the LP, which
+      makes the evaluation of states with an infinite PDB estimate cheap.
+    */
     unsolvable_constraints.emplace_back_with_name(
         "unsolvable",
-        lp::LPConstraint(1, 2));
+        lp::LPConstraint(1, 0));
 }
 
 void PHOConstraintGenerator::initialize_constraints(
