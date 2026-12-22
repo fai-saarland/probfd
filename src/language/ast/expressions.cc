@@ -211,4 +211,27 @@ void PrefixExpression::do_accept(VoidExpressionVisitor& visitor) const
     visitor.visit_prefix(*this);
 }
 
+ParenthesizedExpression::ParenthesizedExpression(
+    std::unique_ptr<Expression> expression)
+    : expression(std::move(expression))
+{
+}
+
+const Expression& ParenthesizedExpression::get_expression() const
+{
+    return *expression;
+}
+
+void ParenthesizedExpression::do_accept(
+    ExpressionVisitor& visitor,
+    void* result) const
+{
+    visitor.visit(*this, result);
+}
+
+void ParenthesizedExpression::do_accept(VoidExpressionVisitor& visitor) const
+{
+    visitor.visit_parenthesized(*this);
+}
+
 } // namespace language::ast

@@ -39,6 +39,9 @@ public:
 
     void visit_prefix(const PrefixExpression& expression) override;
 
+    void
+    visit_parenthesized(const ParenthesizedExpression& expression) override;
+
 private:
     // Dumps the expression with the given indentation.
     void dump(const Expression& expression, std::string nested_indent);

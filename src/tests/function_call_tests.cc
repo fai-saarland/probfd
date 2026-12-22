@@ -93,9 +93,22 @@ TEST(FunctionCallTests, test_indirect_call)
     EXPECT_EQ(evaluate("(let f := combine in f)(1, 3)"), 13);
 }
 
-TEST(FunctionCallTests, test_parenthesized_feature_is_called_directly)
+TEST(FunctionCallTests, test_call_of_parenthesized_feature_is_indirect)
 {
-    EXPECT_EQ(evaluate("(combine)(1)"), 12);
+    EXPECT_EQ(evaluate("(combine)(1, 3)"), 13);
+
+    // The function value has no default values.
+    const std::string message = get_error("(combine)(1)");
+    EXPECT_NE(
+        message.find("expects 2 arguments, but 1 were given"),
+        std::string::npos)
+        << message;
+}
+
+TEST(FunctionCallTests, test_parentheses_keep_the_value)
+{
+    EXPECT_EQ(evaluate("(combine(1))"), 12);
+    EXPECT_EQ(evaluate("combine((1), ((3)))"), 13);
 }
 
 TEST(FunctionCallTests, test_variable_hides_feature)

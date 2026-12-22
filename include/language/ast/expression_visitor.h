@@ -16,6 +16,7 @@ class IndirectFunctionCallExpression;
 class LetExpression;
 class ListExpression;
 class LiteralExpression;
+class ParenthesizedExpression;
 class PrefixExpression;
 } // namespace language::ast
 
@@ -54,6 +55,9 @@ public:
     virtual void visit(const LiteralExpression& expression, void* result) = 0;
 
     virtual void visit(const PrefixExpression& expression, void* result) = 0;
+
+    virtual void
+    visit(const ParenthesizedExpression& expression, void* result) = 0;
 };
 
 /*
@@ -69,6 +73,7 @@ public:
     R visit_identifier(const IdentifierExpression&);
     R visit_literal(const LiteralExpression&);
     R visit_prefix(const PrefixExpression&);
+    R visit_parenthesized(const ParenthesizedExpression&);
 
   as public members (or makes this class a friend). They are called without a
   virtual call, so the only virtual call per visited expression is the double
@@ -154,6 +159,11 @@ private:
     {
         store(result, derived().visit_prefix(expression));
     }
+
+    void visit(const ParenthesizedExpression& expression, void* result) final
+    {
+        store(result, derived().visit_parenthesized(expression));
+    }
 };
 
 /*
@@ -186,6 +196,9 @@ public:
     virtual void visit_literal(const LiteralExpression& expression) = 0;
 
     virtual void visit_prefix(const PrefixExpression& expression) = 0;
+
+    virtual void
+    visit_parenthesized(const ParenthesizedExpression& expression) = 0;
 };
 
 template <typename Derived, ExpressionVisitResult R>

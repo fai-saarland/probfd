@@ -94,6 +94,13 @@ void ExpressionDumper::visit_prefix(const PrefixExpression& expression)
               << std::endl;
 }
 
+void ExpressionDumper::visit_parenthesized(
+    const ParenthesizedExpression& expression)
+{
+    std::cout << indent << "PARENTHESIZED:" << std::endl;
+    dump(expression.get_expression(), std::format("| {}", indent));
+}
+
 void ExpressionDumper::dump(
     const Expression& expression,
     std::string nested_indent)

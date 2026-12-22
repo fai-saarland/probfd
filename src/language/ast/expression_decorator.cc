@@ -148,6 +148,9 @@ public:
     TypedDecoratedExpressionPtr
     visit_prefix(const PrefixExpression& expression);
 
+    TypedDecoratedExpressionPtr
+    visit_parenthesized(const ParenthesizedExpression& expression);
+
 private:
     TypedDecoratedExpressionPtr decorate_feature_call(
         std::shared_ptr<const plugins::Feature> feature,
@@ -724,6 +727,13 @@ ExpressionDecorator::visit_prefix(const PrefixExpression& expression)
             "Unary expression expression has unexpected token type '{}'.",
             token_type_name(expr_operator.type));
     }
+}
+
+TypedDecoratedExpressionPtr ExpressionDecorator::visit_parenthesized(
+    const ParenthesizedExpression& expression)
+{
+    // The parentheses only group the expression and have no own value.
+    return (*this)(expression.get_expression());
 }
 
 std::unique_ptr<DecoratedExpression>

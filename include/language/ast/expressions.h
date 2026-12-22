@@ -83,10 +83,10 @@ private:
 };
 
 /*
-  A call whose callee is any other expression, as in f()(...). The callee is a
-  function value, which is only known at run time. Its type does not contain
-  the names and default values of the parameters, so all arguments must be
-  passed by position.
+  A call whose callee is any other expression, as in f()(...) or (f)(...). The
+  callee is a function value, which is only known at run time. Its type does
+  not contain the names and default values of the parameters, so all arguments
+  must be passed by position.
 */
 class IndirectFunctionCallExpression : public FunctionCallExpression {
     std::unique_ptr<Expression> callee;
@@ -161,6 +161,24 @@ public:
     const Token& get_operator() const;
 
     const Expression& get_operand() const;
+
+private:
+    void do_accept(ExpressionVisitor& visitor, void* result) const override;
+
+    void do_accept(VoidExpressionVisitor& visitor) const override;
+};
+
+/*
+  An expression in parentheses. It has the value of the enclosed expression,
+  but is not an identifier, so (f)(...) is an indirect call.
+*/
+class ParenthesizedExpression : public Expression {
+    std::unique_ptr<Expression> expression;
+
+public:
+    explicit ParenthesizedExpression(std::unique_ptr<Expression> expression);
+
+    const Expression& get_expression() const;
 
 private:
     void do_accept(ExpressionVisitor& visitor, void* result) const override;

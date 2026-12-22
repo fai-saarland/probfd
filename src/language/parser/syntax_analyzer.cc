@@ -197,11 +197,11 @@ std::unique_ptr<Expression> parse_parenthesized_expression(
     TokenStream& tokens,
     SyntaxAnalyzerContext& context)
 {
-    TraceBlock _(context, "Parsing Literal");
+    TraceBlock _(context, "Parsing parenthesized expression");
     tokens.pop(context);
     auto expr = parse_expression(tokens, context, 0);
     tokens.pop(context, TokenType::CLOSING_PARENTHESIS);
-    return expr;
+    return std::make_unique<ParenthesizedExpression>(std::move(expr));
 }
 
 std::unique_ptr<Expression>
