@@ -21,6 +21,7 @@
 #include "downward/utils/rng.h"
 
 #include "tests/tasks/blocksworld.h"
+#include "tests/test_resources.h"
 
 #include <format>
 #include <fstream>
@@ -56,7 +57,7 @@ TEST(MnSTests, test_atomic_fts)
     for (int i = 0; std::cmp_not_equal(i, fts.get_size()); ++i) {
         const auto& ts = fts.get_transition_system(i);
         std::ifstream file(
-            std::format("resources/mns_tests/bw1_ts_{}.json", i));
+            get_test_resource(std::format("mns_tests/bw1_ts_{}.json", i)));
         const auto expected_ts = json::read<TransitionSystem>(file);
         ASSERT_EQ(ts, expected_ts) << std::format(
             "Transition system {} did not match the expected transition "
@@ -88,7 +89,7 @@ TEST(MnSTests, test_atomic_fts2)
     for (int i = 0; std::cmp_not_equal(i, fts.get_size()); ++i) {
         const auto& ts = fts.get_transition_system(i);
         std::ifstream file(
-            std::format("resources/mns_tests/bw2_ts_{}.json", i));
+            get_test_resource(std::format("mns_tests/bw2_ts_{}.json", i)));
         const auto expected_ts = json::read<TransitionSystem>(file);
         ASSERT_EQ(ts, expected_ts) << std::format(
             "Transition system {} did not match the expected transition "
@@ -120,7 +121,7 @@ TEST(MnSTests, test_atomic_fts3)
     for (int i = 0; std::cmp_not_equal(i, fts.get_size()); ++i) {
         const auto& ts = fts.get_transition_system(i);
         std::ifstream file(
-            std::format("resources/mns_tests/bw3_ts_{}.json", i));
+            get_test_resource(std::format("mns_tests/bw3_ts_{}.json", i)));
         const auto expected_ts = json::read<TransitionSystem>(file);
         ASSERT_EQ(ts, expected_ts) << std::format(
             "Transition system {} did not match the expected transition "
@@ -133,9 +134,9 @@ TEST(MnSTests, test_merge1)
 {
     utils::LogProxy log(std::make_shared<utils::Log>(utils::Verbosity::SILENT));
 
-    std::ifstream labels_file("resources/mns_tests/bw3_labels.json");
-    std::ifstream file1("resources/mns_tests/bw3_ts_0.json");
-    std::ifstream file2("resources/mns_tests/bw3_ts_1.json");
+    std::ifstream labels_file(get_test_resource("mns_tests/bw3_labels.json"));
+    std::ifstream file1(get_test_resource("mns_tests/bw3_ts_0.json"));
+    std::ifstream file2(get_test_resource("mns_tests/bw3_ts_1.json"));
 
     auto labels = json::read<Labels>(labels_file);
     auto ts1 = json::read<TransitionSystem>(file1);
@@ -143,7 +144,7 @@ TEST(MnSTests, test_merge1)
 
     auto ts = TransitionSystem::merge(labels, ts1, ts2, log);
 
-    std::ifstream e_file("resources/mns_tests/bw3_ts_01.json");
+    std::ifstream e_file(get_test_resource("mns_tests/bw3_ts_01.json"));
     auto expected_ts = json::read<TransitionSystem>(e_file);
 
     ASSERT_EQ(*ts, expected_ts) << "Transition system did not match expected "
@@ -206,7 +207,7 @@ TEST(MnSTests, test_merge2)
         *ts123456,
         log);
 
-    std::ifstream e_file("resources/mns_tests/bw3_ts_0123456.json");
+    std::ifstream e_file(get_test_resource("mns_tests/bw3_ts_0123456.json"));
     auto expected_ts = json::read<TransitionSystem>(e_file);
 
     ASSERT_EQ(*ts, expected_ts) << "Transition system did not match expected "
@@ -217,8 +218,8 @@ TEST(MnSTests, test_shrink_all)
 {
     utils::LogProxy log(std::make_shared<utils::Log>(utils::Verbosity::SILENT));
 
-    std::ifstream labels_file("resources/mns_tests/bw3_labels.json");
-    std::ifstream ts_file("resources/mns_tests/bw3_ts_0.json");
+    std::ifstream labels_file(get_test_resource("mns_tests/bw3_labels.json"));
+    std::ifstream ts_file(get_test_resource("mns_tests/bw3_ts_0.json"));
 
     const auto labels = json::read<Labels>(labels_file);
     auto ts = json::read<TransitionSystem>(ts_file);
@@ -229,7 +230,8 @@ TEST(MnSTests, test_shrink_all)
     std::vector state_mapping(ts.get_size(), 0);
     ts.apply_abstraction(labels, eq_rel, state_mapping, log);
 
-    std::ifstream e_file("resources/mns_tests/bw3_ts_0_shrink_all.json");
+    std::ifstream e_file(
+        get_test_resource("mns_tests/bw3_ts_0_shrink_all.json"));
     auto expected_ts = json::read<TransitionSystem>(e_file);
 
     ASSERT_EQ(ts, expected_ts) << "Transition system did not match expected "
@@ -240,16 +242,16 @@ TEST(MnSTests, test_projection_distances)
 {
     utils::LogProxy log(std::make_shared<utils::Log>(utils::Verbosity::SILENT));
 
-    std::ifstream labels_file("resources/mns_tests/bw3_labels.json");
+    std::ifstream labels_file(get_test_resource("mns_tests/bw3_labels.json"));
     const auto labels = json::read<Labels>(labels_file);
 
     for (int i = 0; i != 5; ++i) {
         std::ifstream file(
-            std::format("resources/mns_tests/bw3_ts_{}.json", i));
+            get_test_resource(std::format("mns_tests/bw3_ts_{}.json", i)));
         auto ts = json::read<TransitionSystem>(file);
 
-        std::ifstream d_file(
-            std::format("resources/mns_tests/bw3_ts_{}_distances.json", i));
+        std::ifstream d_file(get_test_resource(
+            std::format("mns_tests/bw3_ts_{}_distances.json", i)));
         auto value_table = json::read<std::vector<value_t>>(d_file);
 
         std::vector distances(ts.get_size(), -INFINITE_VALUE);
@@ -269,24 +271,17 @@ TEST(MnSTests, test_projection_distances2)
 {
     utils::LogProxy log(std::make_shared<utils::Log>(utils::Verbosity::SILENT));
 
-    std::ifstream labels_file("resources/mns_tests/bw2_labels.json");
+    std::ifstream labels_file(get_test_resource("mns_tests/bw2_labels.json"));
     const auto labels = json::read<Labels>(labels_file);
 
     for (int i = 0; i != 5; ++i) {
         for (int j = i + 1; j < 5; ++j) {
-            std::ifstream ts_file(
-                std::format(
-                    "resources/mns_tests/bw2_ts_{}{}"
-                    ".json",
-                    i,
-                    j));
+            std::ifstream ts_file(get_test_resource(
+                std::format("mns_tests/bw2_ts_{}{}.json", i, j)));
             auto ts = json::read<TransitionSystem>(ts_file);
 
-            std::ifstream d_file(
-                std::format(
-                    "resources/mns_tests/bw2_ts_{}{}_distances.json",
-                    i,
-                    j));
+            std::ifstream d_file(get_test_resource(
+                std::format("mns_tests/bw2_ts_{}{}_distances.json", i, j)));
             auto value_table = json::read<std::vector<value_t>>(d_file);
 
             std::vector distances(ts.get_size(), -INFINITE_VALUE);
@@ -308,13 +303,14 @@ TEST(MnSTests, test_projection_distances3)
 {
     utils::LogProxy log(std::make_shared<utils::Log>(utils::Verbosity::SILENT));
 
-    std::ifstream labels_file("resources/mns_tests/bw3_labels.json");
+    std::ifstream labels_file(get_test_resource("mns_tests/bw3_labels.json"));
     const auto labels = json::read<Labels>(labels_file);
 
-    std::ifstream ts_file("resources/mns_tests/bw3_ts_0123456.json");
+    std::ifstream ts_file(get_test_resource("mns_tests/bw3_ts_0123456.json"));
     auto ts = json::read<TransitionSystem>(ts_file);
 
-    std::ifstream d_file("resources/mns_tests/bw3_ts_0123456_distances.json");
+    std::ifstream d_file(
+        get_test_resource("mns_tests/bw3_ts_0123456_distances.json"));
     auto value_table = json::read<std::vector<value_t>>(d_file);
 
     std::vector distances(ts.get_size(), -INFINITE_VALUE);
@@ -333,10 +329,10 @@ TEST(MnSTests, test_bisimulation_distance_preserved)
 {
     utils::LogProxy log(std::make_shared<utils::Log>(utils::Verbosity::SILENT));
 
-    std::ifstream labels_file("resources/mns_tests/bw3_labels.json");
+    std::ifstream labels_file(get_test_resource("mns_tests/bw3_labels.json"));
     const auto labels = json::read<Labels>(labels_file);
 
-    std::ifstream ts_file("resources/mns_tests/bw3_ts_0123456.json");
+    std::ifstream ts_file(get_test_resource("mns_tests/bw3_ts_0123456.json"));
     auto ts = json::read<TransitionSystem>(ts_file);
 
     Distances distances;
@@ -380,10 +376,10 @@ TEST(MnSTests, test_prune_solvable)
 {
     utils::LogProxy log(std::make_shared<utils::Log>(utils::Verbosity::SILENT));
 
-    std::ifstream labels_file("resources/mns_tests/bw3_labels.json");
+    std::ifstream labels_file(get_test_resource("mns_tests/bw3_labels.json"));
     const auto labels = json::read<Labels>(labels_file);
 
-    std::ifstream e_file("resources/mns_tests/bw3_ts_0123456.json");
+    std::ifstream e_file(get_test_resource("mns_tests/bw3_ts_0123456.json"));
     auto ts = json::read<TransitionSystem>(e_file);
 
     Distances distances;
@@ -422,10 +418,10 @@ TEST(MnSTests, test_prune_alive)
 {
     utils::LogProxy log(std::make_shared<utils::Log>(utils::Verbosity::SILENT));
 
-    std::ifstream labels_file("resources/mns_tests/bw3_labels.json");
+    std::ifstream labels_file(get_test_resource("mns_tests/bw3_labels.json"));
     const auto labels = json::read<Labels>(labels_file);
 
-    std::ifstream e_file("resources/mns_tests/bw3_ts_0123456.json");
+    std::ifstream e_file(get_test_resource("mns_tests/bw3_ts_0123456.json"));
     auto ts = json::read<TransitionSystem>(e_file);
 
     Distances distances;

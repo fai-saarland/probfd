@@ -49,6 +49,7 @@ create_library(
     NAME test_utils
     SOURCES
         tests/tasks/blocksworld
+        tests/test_resources
     DEPENDS
         GTest::gtest
         probfd_core

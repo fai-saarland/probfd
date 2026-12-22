@@ -20,6 +20,8 @@
 #include "downward/initial_state_values.h"
 #include "downward/operator_cost_function.h"
 
+#include "tests/test_resources.h"
+
 #include <fstream>
 
 using namespace downward;
@@ -33,7 +35,7 @@ static size_t get_num_transitions(const ProbabilisticTransitionSystem& ts)
 
 TEST(CartesianTests, test_probabilistic_transition_system)
 {
-    std::fstream file("resources/gripper_example.psas");
+    std::fstream file(tests::get_test_resource("gripper_example.psas"));
     SharedProbabilisticTask task = tasks::read_sas_task(file);
 
     RefinementHierarchy refinement_hierarchy;
@@ -62,7 +64,7 @@ TEST(CartesianTests, test_probabilistic_transition_system)
 
 TEST(CartesianTests, test_probabilistic_transition_system2)
 {
-    std::fstream file("resources/pblocksworld_example.psas");
+    std::fstream file(tests::get_test_resource("pblocksworld_example.psas"));
     SharedProbabilisticTask task = tasks::read_sas_task(file);
 
     RefinementHierarchy refinement_hierarchy;

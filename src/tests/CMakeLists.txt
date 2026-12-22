@@ -38,10 +38,14 @@ target_link_libraries(probfd_tests PRIVATE GTest::gtest)
 
 include(TestFiles)
 
-# The tests read files from resources/ via relative paths, so they have to run
-# in the source root.
+# The tests locate the files in resources/ via this directory, so they do not
+# depend on their working directory.
+target_compile_definitions(
+    test_utils_obj
+    PRIVATE PROBFD_TEST_RESOURCES_DIR="${PROJECT_SOURCE_DIR}/resources"
+)
+
 gtest_discover_tests(
     probfd_tests
-    WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}
     DISCOVERY_MODE PRE_TEST
 )
