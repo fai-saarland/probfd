@@ -17,6 +17,9 @@ CMakeUserPresets.json
 docs/latex/
 docs/html/
 
+# PDDL input files in the root directory
+/*.pddl
+
 # Translator output
 *.psas
 *.mutexes
