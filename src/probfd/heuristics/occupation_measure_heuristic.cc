@@ -17,7 +17,7 @@ OccupationMeasureHeuristic::OccupationMeasureHeuristic(
     lp::LPSolverType solver_type,
     const SharedProbabilisticTask& task,
     std::shared_ptr<ConstraintGenerator> constraint_generator)
-    : LPHeuristic(solver_type)
+    : LPHeuristic(solver_type, task)
     , constraint_generator_(std::move(constraint_generator))
 {
     lp::LinearProgram lp(

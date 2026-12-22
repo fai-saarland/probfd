@@ -87,7 +87,7 @@ OCPHeuristic::OCPHeuristic(
     lp::LPSolverType solver_type,
     const SharedProbabilisticTask& task,
     PPDBCollection pdbs)
-    : LPHeuristic(solver_type)
+    : LPHeuristic(solver_type, task)
     , num_total_abstract_states(0)
 {
     const auto& operators = get_operators(task);
