@@ -48,7 +48,10 @@ public:
     {
     }
 
-    std::string get_heuristic_search_name() const override { return "aostar"; }
+    std::string get_heuristic_search_name() const override
+    {
+        return "aostar";
+    }
 
     std::unique_ptr<StatisticalMDPAlgorithm>
     create_algorithm(const SharedProbabilisticTask& task) override
@@ -89,8 +92,8 @@ public:
               Argument(
                   "successor_sampler",
                   "",
-                  add_mdp_type_to_option<Bisimulation, false>(
-                      "arbitrary_successor_sampler()")))
+                  add_mdp_type_to_qualified_option<false, false>(
+                      {"successor_samplers", "arbitrary_successor_sampler()"})))
     {
         this->document_title("AO* algorithm");
     }
@@ -101,7 +104,9 @@ namespace probfd::cli::solvers {
 
 void add_aostar_solver_features(RawRegistry& raw_registry)
 {
-    raw_registry.insert_feature_plugins<AOStarSolverFeature>();
+    raw_registry.insert_feature_plugins<AOStarSolverFeature>(
+        "probfd",
+        "solvers");
 }
 
 } // namespace probfd::cli::solvers

@@ -2,7 +2,11 @@
 
 #include "register_definitions.h"
 
+#include "language/ast/expressions.h"
+
 #include "language/parser/syntax_analyzer.h"
+
+#include "language/context.h"
 
 #include "language/plugins/doc_printer.h"
 #include "language/plugins/raw_registry.h"
@@ -105,7 +109,10 @@ protected:
     void print_header(const Feature& feature) const override
     {
         assert(!feature.get_key().empty());
-        std::println(os, "===== Variable {} =====", feature.get_key());
+        std::println(
+            os,
+            "===== Variable {} =====",
+            feature.get_qualified_name());
     }
 
     void print_synopsis(const Feature& feature) const override
@@ -314,7 +321,7 @@ protected:
 
         for (const auto& features : subcategories | views::values) {
             for (const auto& feature : features) {
-                if (const auto& name = feature->get_key();
+                if (const auto& name = feature->get_qualified_name();
                     name.size() > max_width)
                     max_width = name.size();
             }
@@ -322,7 +329,7 @@ protected:
 
         for (const auto& features : subcategories | views::values) {
             for (const auto& feature : features) {
-                const auto& name = feature->get_key();
+                const auto& name = feature->get_qualified_name();
                 const auto& synopsis = feature->get_title();
                 std::print(os, "  {:{}}  {}\n", name, max_width, synopsis);
             }
@@ -337,6 +344,29 @@ protected:
 };
 
 } // namespace
+
+/*
+  The qualified name written in the string, read like a name in an expression,
+  or an empty path if the string is not a name.
+*/
+static NamePath parse_name_path(const string& name)
+{
+    try {
+        const auto parsed = tokenize_and_parse(name);
+        if (const auto* identifier =
+                dynamic_cast<const language::ast::IdentifierExpression*>(
+                    parsed.get())) {
+            const language::ast::QualifiedName& qualified_name =
+                identifier->get_identifier();
+            NamePath path = qualified_name.qualifiers;
+            path.push_back(qualified_name.name);
+            return path;
+        }
+    } catch (const language::ContextError&) {
+    }
+
+    return {};
+}
 
 static int list_features(argparse::ArgumentParser& parser)
 {
@@ -358,7 +388,7 @@ static int list_features(argparse::ArgumentParser& parser)
             doc_printer->print_category(name, parser.get<bool>("full"));
         } catch (const MissingCategoryError&) {
             try {
-                doc_printer->print_feature(name);
+                doc_printer->print_feature(parse_name_path(name));
             } catch (const MissingFeatureError&) {
                 std::println(
                     std::cerr,

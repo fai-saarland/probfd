@@ -1,6 +1,7 @@
 #ifndef LANGUAGE_PLUGINS_REGISTRY_TYPES_H
 #define LANGUAGE_PLUGINS_REGISTRY_TYPES_H
 
+#include <map>
 #include <memory>
 #include <string>
 #include <unordered_map>
@@ -9,15 +10,23 @@
 namespace language::plugins {
 class TypeInformation;
 class EnumInformation;
+class EnumType;
 class Feature;
 class FeatureType;
 class Plugin;
 class Registry;
 class SubcategoryPlugin;
 
+// A qualified name given by its components, from the outermost namespace to
+// the name, e.g. {"utils", "Verbosity"} for utils::Verbosity.
+using NamePath = std::vector<std::string>;
+
 using FeatureTypes = std::vector<const FeatureType*>;
 using EnumInfo = std::vector<std::pair<std::string, std::string>>;
-using Features = std::unordered_map<std::string, std::shared_ptr<Feature>>;
+// Maps the qualified names of the features to them.
+using Features = std::map<NamePath, std::shared_ptr<Feature>>;
+// Maps the qualified names of the enums to them.
+using Enums = std::map<NamePath, const EnumType*>;
 using SubcategoryPlugins =
     std::unordered_map<std::string, const SubcategoryPlugin*>;
 } // namespace language::plugins

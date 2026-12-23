@@ -39,12 +39,12 @@ public:
                   "patterns",
                   "The pattern generation algorithm to construct the "
                   "projections.",
-                  "classical_generator(generator=systematic(pattern_max_size=2)"
-                  ")"),
+                  "pdbs::classical_generator("
+                  "generator=downward::pdbs::systematic(pattern_max_size=2))"),
               Argument(
                   "order",
                   "The order in which the projections are considered.",
-                  "pattern_collection_sorter_random()"),
+                  "cost_partitioning::pattern_collection_sorter_random()"),
               get_task_dependent_heuristic_arguments())
     {
         document_title("Greedy Zero-One Operator Cost Partitioning Heuristic");
@@ -62,7 +62,9 @@ namespace probfd::cli::heuristics {
 
 void add_gzocp_heuristic_feature(RawRegistry& raw_registry)
 {
-    raw_registry.insert_feature_plugin<GZOCPHeuristicFactoryFeature>();
+    raw_registry.insert_feature_plugin<GZOCPHeuristicFactoryFeature>(
+        "probfd",
+        "heuristics");
 }
 
 } // namespace probfd::cli::heuristics

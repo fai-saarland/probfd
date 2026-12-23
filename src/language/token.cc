@@ -1,5 +1,7 @@
 #include "language/token.h"
 
+#include "language/keywords.h"
+
 #include <ostream>
 #include <utility>
 
@@ -16,6 +18,7 @@ std::string_view token_type_name(TokenType token_type)
     case TokenType::CLOSING_BRACKET: return "]";
     case TokenType::COMMA: return ",";
     case TokenType::EQUALS: return "=";
+    case TokenType::SCOPE_RESOLUTION: return SCOPE_RESOLUTION_OPERATOR;
     case TokenType::PLUS: return "+";
     case TokenType::MINUS: return "-";
     case TokenType::LET: return "let";
@@ -24,6 +27,9 @@ std::string_view token_type_name(TokenType token_type)
     case TokenType::IF: return "if";
     case TokenType::THEN: return "then";
     case TokenType::ELSE: return "else";
+    case TokenType::USING: return "using";
+    case TokenType::NAMESPACE: return "namespace";
+    case TokenType::ENUM: return "enum";
     case TokenType::TRUE: return "true";
     case TokenType::FALSE: return "false";
     case TokenType::STRING: return "String";

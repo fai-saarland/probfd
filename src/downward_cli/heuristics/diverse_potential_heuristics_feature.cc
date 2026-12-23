@@ -112,7 +112,7 @@ class DiversePotentialMaxHeuristicFeature
 public:
     DiversePotentialMaxHeuristicFeature()
         : FunctionFeature(
-              "diverse_potentials",
+              "diverse_potentials_heuristic",
               Argument("num_samples", "Number of states to sample", "1000"),
               Argument(
                   "max_num_heuristics",
@@ -134,7 +134,9 @@ namespace downward::cli::heuristics {
 
 void add_diverse_potential_heuristics_feature(RawRegistry& raw_registry)
 {
-    raw_registry.insert_feature_plugin<DiversePotentialMaxHeuristicFeature>();
+    raw_registry.insert_feature_plugin<DiversePotentialMaxHeuristicFeature>(
+        "downward",
+        "heuristics");
 }
 
 } // namespace downward::cli::heuristics

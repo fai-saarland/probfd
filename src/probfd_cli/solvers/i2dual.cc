@@ -49,7 +49,10 @@ public:
     {
     }
 
-    std::string get_algorithm_name() const override { return "i2dual"; }
+    std::string get_algorithm_name() const override
+    {
+        return "i2dual";
+    }
 
     std::unique_ptr<StatisticalMDPAlgorithm>
     create_algorithm(const SharedProbabilisticTask& task) override
@@ -107,7 +110,9 @@ namespace probfd::cli::solvers {
 
 void add_i2dual_feature(RawRegistry& raw_registry)
 {
-    raw_registry.insert_feature_plugin<I2DualSolverFeature>();
+    raw_registry.insert_feature_plugin<I2DualSolverFeature>(
+        "probfd",
+        "solvers");
 }
 
 } // namespace probfd::cli::solvers

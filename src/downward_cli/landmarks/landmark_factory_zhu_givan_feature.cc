@@ -51,7 +51,9 @@ namespace downward::cli::landmarks {
 
 void add_landmark_factory_zhu_givan_feature(RawRegistry& raw_registry)
 {
-    raw_registry.insert_feature_plugin<LandmarkFactoryZhuGivanFeature>();
+    raw_registry.insert_feature_plugin<LandmarkFactoryZhuGivanFeature>(
+        "downward",
+        "landmarks");
 }
 
 } // namespace downward::cli::landmarks

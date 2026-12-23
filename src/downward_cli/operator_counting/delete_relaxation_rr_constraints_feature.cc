@@ -42,7 +42,8 @@ public:
                   "cycles "
                   "can be excluded with additional auxilliary varibles and "
                   "constraints.",
-                  "vertex_elimination"),
+                  "downward::operator_counting::AcyclicityType::vertex_"
+                  "elimination"),
               Argument(
                   "use_integer_vars",
                   "restrict auxiliary variables to integer values. These "
@@ -84,9 +85,12 @@ public:
             "To compute the optimal delete-relaxation heuristic h^+^, use"
             "integer variables and some way of enforcing acyclicity (other "
             "than \"none\"). For example\n"
-            "{{{\noperatorcounting([delete_relaxation_rr_constraints("
-            "acyclicity_type=vertex_elimination, use_integer_vars=true)], "
-            "use_integer_operator_counts=true))\n}}}\n");
+            "{{{\nusing namespace downward::heuristics,"
+            " downward::operator_counting in operatorcounting_heuristic(["
+            "delete_relaxation_rr_constraints("
+            "acyclicity_type=AcyclicityType::vertex_elimination,"
+            " use_integer_vars=true)], "
+            "use_integer_operator_counts=true)\n}}}\n");
         document_note(
             "Note",
             "While the delete-relaxation constraints by Imai and Fukunaga "
@@ -103,9 +107,12 @@ namespace downward::cli::operator_counting {
 
 void add_delete_relaxation_rr_constraints_feature(RawRegistry& raw_registry)
 {
-    raw_registry.insert_feature_plugin<DeleteRelaxationRRConstraintsFeature>();
+    raw_registry.insert_feature_plugin<DeleteRelaxationRRConstraintsFeature>(
+        "downward",
+        "operator_counting");
 
     raw_registry.insert_enum_information<AcyclicityType>(
+        {"downward", "operator_counting", "AcyclicityType"},
         {{"time_labels",
           "introduces MIP variables that encode the time at which each fact is "
           "reached. Acyclicity is enforced with constraints that ensure that "

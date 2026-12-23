@@ -94,7 +94,9 @@ public:
               Argument(
                   "preferred_usage",
                   "preferred operator usage",
-                  "prune_by_preferred"),
+                  "downward::enforced_hill_climbing_search::PreferredUsage::"
+                  "prune_by_"
+                  "preferred"),
               Argument(
                   "preferred",
                   "use preferred operators of these evaluators",
@@ -111,8 +113,11 @@ namespace downward::cli::search_algorithms {
 
 void add_enforce_hill_climbing_search_feature(RawRegistry& raw_registry)
 {
-    raw_registry.insert_feature_plugin<EnforcedHillClimbingSearchFeature>();
+    raw_registry.insert_feature_plugin<EnforcedHillClimbingSearchFeature>(
+        "downward",
+        "search_algorithms");
     raw_registry.insert_enum_information<PreferredUsage>(
+        {"downward", "enforced_hill_climbing_search", "PreferredUsage"},
         {{"prune_by_preferred",
           "prune successors achieved by non-preferred operators"},
          {"rank_preferred_first",

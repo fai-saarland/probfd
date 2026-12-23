@@ -30,7 +30,7 @@ class MergeStrategyFactoryStatelessFeature
 public:
     MergeStrategyFactoryStatelessFeature()
         : FunctionFeature(
-              "pmerge_stateless",
+              "merge_stateless",
               get_merge_strategy_arguments(),
               Argument("merge_selector", "The merge selector to be used."))
     {
@@ -68,7 +68,9 @@ namespace probfd::cli::merge_and_shrink {
 
 void add_merge_strategy_factory_stateless_feature(RawRegistry& raw_registry)
 {
-    raw_registry.insert_feature_plugin<MergeStrategyFactoryStatelessFeature>();
+    raw_registry.insert_feature_plugin<MergeStrategyFactoryStatelessFeature>(
+        "probfd",
+        "merge_and_shrink");
 }
 
 } // namespace probfd::cli::merge_and_shrink

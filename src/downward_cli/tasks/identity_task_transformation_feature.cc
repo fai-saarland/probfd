@@ -28,7 +28,9 @@ namespace downward::cli::tasks {
 
 void add_identity_task_transformation_features(RawRegistry& raw_registry)
 {
-    raw_registry.insert_feature_plugin<IdentityTaskTransformationFeature>();
+    raw_registry.insert_feature_plugin<IdentityTaskTransformationFeature>(
+        "downward",
+        "tasks");
 }
 
 } // namespace downward::cli::tasks

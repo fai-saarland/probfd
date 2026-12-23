@@ -271,10 +271,138 @@ parse_list(TokenStream& tokens, SyntaxAnalyzerContext& context)
 
 enum Precedence : int { PREFIX = 7, CALL = 8 };
 
+/*
+  Parses the components of a name separated by '::', starting with an
+  identifier. Expects that a leading '::' of an absolute name is popped.
+*/
+std::vector<std::string>
+parse_name_components(TokenStream& tokens, SyntaxAnalyzerContext& context)
+{
+    std::vector<std::string> components;
+    components.push_back(tokens.pop(context, TokenType::IDENTIFIER).content);
+
+    while (tokens.has_tokens(1) &&
+           tokens.peek(context).type == TokenType::SCOPE_RESOLUTION) {
+        tokens.pop(context);
+        components.push_back(
+            tokens.pop(context, TokenType::IDENTIFIER).content);
+    }
+
+    return components;
+}
+
+QualifiedName parse_qualified_name(
+    TokenStream& tokens,
+    SyntaxAnalyzerContext& context,
+    bool absolute)
+{
+    std::vector<std::string> components =
+        parse_name_components(tokens, context);
+    std::string name = std::move(components.back());
+    components.pop_back();
+    return {.absolute = absolute,
+            .qualifiers = std::move(components),
+            .name = std::move(name)};
+}
+
 std::unique_ptr<Expression>
 identifier_parselet(TokenStream& tokens, SyntaxAnalyzerContext& context)
 {
-    return std::make_unique<IdentifierExpression>(tokens.pop(context));
+    return std::make_unique<IdentifierExpression>(
+        parse_qualified_name(tokens, context, false));
+}
+
+// Parses an absolute name like ::a::f.
+std::unique_ptr<Expression>
+absolute_name_parselet(TokenStream& tokens, SyntaxAnalyzerContext& context)
+{
+    TraceBlock _(context, "Parsing absolute name");
+    tokens.pop(context);
+    return std::make_unique<IdentifierExpression>(
+        parse_qualified_name(tokens, context, true));
+}
+
+/*
+  Parses the comma-separated names of a using-expression up to 'in' with the
+  given parser for one name.
+*/
+template <typename ParseName>
+void parse_using_names(
+    TokenStream& tokens,
+    SyntaxAnalyzerContext& context,
+    const ParseName& parse_name)
+{
+    for (;;) {
+        {
+            TraceBlock _(context, "Parsing name");
+            parse_name();
+        }
+
+        TraceBlock _(context, "Parsing comma or 'in' after name.");
+        const auto next = tokens.pop(context);
+
+        if (next.type == TokenType::COMMA) {
+            continue;
+        }
+
+        if (next.type == TokenType::IN) {
+            break;
+        }
+
+        context.error("Got token {}. Expected either comma or 'in'.", next);
+    }
+}
+
+std::unique_ptr<Expression>
+parse_using(TokenStream& tokens, SyntaxAnalyzerContext& context)
+{
+    TraceBlock _(context, "Parsing Using");
+    tokens.pop(context);
+
+    Token kind;
+    {
+        TraceBlock _(context, "Parsing 'namespace' or 'enum' after 'using'.");
+        kind = tokens.pop(context);
+        if (kind.type != TokenType::NAMESPACE && kind.type != TokenType::ENUM) {
+            context.error(
+                "Got token {}. Expected either 'namespace' or 'enum'.",
+                kind);
+        }
+    }
+
+    std::vector<std::vector<std::string>> namespaces;
+    std::vector<QualifiedName> enums;
+    parse_using_names(tokens, context, [&] {
+        const bool absolute =
+            tokens.peek(context).type == TokenType::SCOPE_RESOLUTION;
+        if (absolute) {
+            tokens.pop(context);
+        }
+
+        if (kind.type == TokenType::NAMESPACE) {
+            // All namespaces are named from the global namespace, so a
+            // leading '::' changes nothing.
+            namespaces.push_back(parse_name_components(tokens, context));
+        } else {
+            enums.push_back(parse_qualified_name(tokens, context, absolute));
+        }
+    });
+
+    std::unique_ptr<Expression> nested_value;
+    {
+        TraceBlock _(context, "Parsing nested expression of using");
+        nested_value = parse_expression(tokens, context);
+    }
+
+    if (kind.type == TokenType::NAMESPACE) {
+        return std::make_unique<UsingExpression>(
+            std::move(namespaces),
+            std::move(nested_value));
+    }
+
+    return std::make_unique<UsingEnumExpression>(
+        std::move(enums),
+        std::move(nested_value));
 }
 
 std::unique_ptr<Expression>
@@ -347,6 +475,8 @@ map<TokenType, PrefixParselet> prefix_parselets{
     {TokenType::OPENING_PARENTHESIS, parse_parenthesized_expression},
     {TokenType::LET, parse_let},
     {TokenType::IF, parse_conditional},
+    {TokenType::USING, parse_using},
+    {TokenType::SCOPE_RESOLUTION, absolute_name_parselet},
     {TokenType::TRUE, parse_literal},
     {TokenType::FALSE, parse_literal},
     {TokenType::STRING, parse_literal},

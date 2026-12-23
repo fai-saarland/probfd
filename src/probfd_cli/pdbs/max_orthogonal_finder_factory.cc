@@ -43,9 +43,11 @@ namespace probfd::cli::pdbs {
 void add_max_orthogonal_finder_factory_feature(RawRegistry& raw_registry)
 {
     raw_registry
-        .insert_feature_plugin<AdditiveMaxOrthogonalityFinderFactoryFeature>();
+        .insert_feature_plugin<AdditiveMaxOrthogonalityFinderFactoryFeature>(
+            "probfd",
+            "pdbs");
     raw_registry.insert_feature_plugin<
-        MultiplicativeMaxOrthogonalityFinderFactoryFeature>();
+        MultiplicativeMaxOrthogonalityFinderFactoryFeature>("probfd", "pdbs");
 }
 
 } // namespace probfd::cli::pdbs

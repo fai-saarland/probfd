@@ -62,7 +62,7 @@ class AdditiveHeuristicFeature
               HeuristicArgs>> {
 public:
     AdditiveHeuristicFeature()
-        : FunctionFeature("add", get_heuristic_arguments("add"))
+        : FunctionFeature("add_heuristic", get_heuristic_arguments("add"))
     {
         document_title("Additive heuristic");
 
@@ -86,7 +86,9 @@ namespace downward::cli::heuristics {
 
 void add_additive_heuristic_feature(RawRegistry& raw_registry)
 {
-    raw_registry.insert_feature_plugin<AdditiveHeuristicFeature>();
+    raw_registry.insert_feature_plugin<AdditiveHeuristicFeature>(
+        "downward",
+        "heuristics");
 }
 
 } // namespace downward::cli::heuristics

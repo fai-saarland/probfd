@@ -162,12 +162,24 @@ void add_successor_sampler_features(RawRegistry& raw_registry)
 {
     raw_registry
         .insert_type_information_variants<SuccessorSamplerTypeInformation>();
-    raw_registry.insert_feature_plugins<ArbitrarySuccessorSamplerFeature>();
-    raw_registry.insert_feature_plugins<MostLikelySuccessorSamplerFeature>();
-    raw_registry.insert_feature_plugins<RandomSuccessorSamplerFeature>();
-    raw_registry.insert_feature_plugins<UniformSuccessorSamplerFeature>();
-    raw_registry.insert_feature_plugins<VBiasedSuccessorSamplerFeature>();
-    raw_registry.insert_feature_plugins<VDiffSuccessorSamplerFeature>();
+    raw_registry.insert_feature_plugins<ArbitrarySuccessorSamplerFeature>(
+        "probfd",
+        "successor_samplers");
+    raw_registry.insert_feature_plugins<MostLikelySuccessorSamplerFeature>(
+        "probfd",
+        "successor_samplers");
+    raw_registry.insert_feature_plugins<RandomSuccessorSamplerFeature>(
+        "probfd",
+        "successor_samplers");
+    raw_registry.insert_feature_plugins<UniformSuccessorSamplerFeature>(
+        "probfd",
+        "successor_samplers");
+    raw_registry.insert_feature_plugins<VBiasedSuccessorSamplerFeature>(
+        "probfd",
+        "successor_samplers");
+    raw_registry.insert_feature_plugins<VDiffSuccessorSamplerFeature>(
+        "probfd",
+        "successor_samplers");
 }
 
 } // namespace probfd::cli::successor_samplers

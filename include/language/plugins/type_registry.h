@@ -89,7 +89,6 @@ class TypeRegistry {
 
 public:
     static BasicType NO_TYPE;
-    static SymbolType SYMBOL_TYPE;
     static EmptyListType EMPTY_LIST_TYPE;
 
     TypeRegistry();

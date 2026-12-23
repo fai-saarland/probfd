@@ -122,7 +122,7 @@ class LabelReductionFeature
 public:
     LabelReductionFeature()
         : FunctionFeature(
-              "pexact",
+              "exact",
               Argument(
                   "before_shrinking",
                   "apply label reduction before shrinking"),
@@ -138,7 +138,8 @@ public:
                   "options reduce_labels_before_shrinking or "
                   "reduce_labels_before_merging in order to use "
                   "the chosen label reduction configuration.",
-                  "all_transition_systems_with_fixpoint"),
+                  "probfd::merge_and_shrink::LabelReductionMethod::all_"
+                  "transition_systems_with_fixpoint"),
               Argument(
                   "system_order",
                   "Order of transition systems for the label reduction "
@@ -147,7 +148,8 @@ public:
                   "all_transition_systems and "
                   "all_transition_systems_with_fixpoint for the option "
                   "label_reduction_method.",
-                  "enum_random"),
+                  "probfd::merge_and_shrink::LabelReductionSystemOrder::enum_"
+                  "random"),
               downward::cli::utils::get_rng_arguments())
     {
         document_title("Exact generalized label reduction");
@@ -181,9 +183,12 @@ void add_label_reduction_features(RawRegistry& raw_registry)
         "This page describes the current single 'option' for "
         "label reduction.");
 
-    raw_registry.insert_feature_plugin<LabelReductionFeature>();
+    raw_registry.insert_feature_plugin<LabelReductionFeature>(
+        "probfd",
+        "merge_and_shrink");
 
     raw_registry.insert_enum_information<LabelReductionMethod>(
+        {"probfd", "merge_and_shrink", "LabelReductionMethod"},
         {{"two_transition_systems",
           "compute the 'combinable relation' only for the two transition "
           "systems being merged next"},
@@ -195,6 +200,7 @@ void add_label_reduction_features(RawRegistry& raw_registry)
           "for all transition systems until no more labels can be reduced"}});
 
     raw_registry.insert_enum_information<LabelReductionSystemOrder>(
+        {"probfd", "merge_and_shrink", "LabelReductionSystemOrder"},
         {{"regular",
           "transition systems are considered in the order given in the planner "
           "input if atomic and in the order of their creation if composite."},

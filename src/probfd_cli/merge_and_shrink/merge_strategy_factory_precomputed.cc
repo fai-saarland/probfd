@@ -31,7 +31,7 @@ class MergeStrategyFactoryPrecomputedFeature
 public:
     MergeStrategyFactoryPrecomputedFeature()
         : FunctionFeature(
-              "pmerge_precomputed",
+              "merge_precomputed",
               get_merge_strategy_arguments(),
               Argument("merge_tree", "The precomputed merge tree."))
     {
@@ -63,8 +63,9 @@ namespace probfd::cli::merge_and_shrink {
 
 void add_merge_strategy_factory_precomputed_feature(RawRegistry& raw_registry)
 {
-    raw_registry
-        .insert_feature_plugin<MergeStrategyFactoryPrecomputedFeature>();
+    raw_registry.insert_feature_plugin<MergeStrategyFactoryPrecomputedFeature>(
+        "probfd",
+        "merge_and_shrink");
 }
 
 } // namespace probfd::cli::merge_and_shrink

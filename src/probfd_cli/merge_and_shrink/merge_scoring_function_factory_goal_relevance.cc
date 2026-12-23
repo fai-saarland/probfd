@@ -22,7 +22,7 @@ class MergeScoringFunctionGoalRelevanceFeature
               MergeScoringFunctionFactoryGoalRelevance>> {
 public:
     MergeScoringFunctionGoalRelevanceFeature()
-        : FunctionFeature("pgoal_relevance")
+        : FunctionFeature("goal_relevance")
     {
         document_title("Goal relevance scoring");
         document_synopsis(
@@ -42,7 +42,9 @@ void add_merge_scoring_function_goal_relevance_feature(
     RawRegistry& raw_registry)
 {
     raw_registry
-        .insert_feature_plugin<MergeScoringFunctionGoalRelevanceFeature>();
+        .insert_feature_plugin<MergeScoringFunctionGoalRelevanceFeature>(
+            "probfd",
+            "merge_and_shrink");
 }
 
 } // namespace probfd::cli::merge_and_shrink

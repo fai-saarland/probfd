@@ -44,7 +44,7 @@ void DocPrinter::print_category(const string& name, bool recursive) const
     print_category(**it, recursive);
 }
 
-void DocPrinter::print_feature(const string& name) const
+void DocPrinter::print_feature(const NamePath& name) const
 {
     print_feature(*registry.get_feature(name));
 }
@@ -82,7 +82,7 @@ void DocPrinter::print_category(const FeatureType& type, bool recursive) const
          */
         for (auto& [subcategory_name, features] : subcategories) {
             ranges::sort(features, [](const Feature* p1, const Feature* p2) {
-                return p1->get_key() < p2->get_key();
+                return p1->get_qualified_name() < p2->get_qualified_name();
             });
             print_subcategory(subcategory_name, features);
         }
@@ -104,7 +104,9 @@ void DocPrinter::print_subcategory(
         }
         os << endl;
     }
-    for (const Feature* feature : features) { print_feature(*feature); }
+    for (const Feature* feature : features) {
+        print_feature(*feature);
+    }
 }
 
 void DocPrinter::print_feature(const Feature& feature) const
@@ -126,7 +128,9 @@ Txt2TagsPrinter::Txt2TagsPrinter(ostream& out, Registry& registry)
 void Txt2TagsPrinter::print_header(const Feature& feature) const
 {
     string title = feature.get_title();
-    if (title.empty()) { title = feature.get_key(); }
+    if (title.empty()) {
+        title = feature.get_qualified_name();
+    }
     os << "== " << title << " ==" << endl;
 }
 
@@ -138,7 +142,7 @@ void Txt2TagsPrinter::print_synopsis(const Feature& feature) const
 void Txt2TagsPrinter::print_usage(const Feature& feature) const
 {
     if (!feature.get_key().empty()) {
-        os << "``` " << feature.get_key() << "(";
+        os << "``` " << feature.get_qualified_name() << "(";
         vector<string> argument_help_strings;
         for (const ArgumentInfo& arg_info : feature.get_arguments()) {
             string arg_help = arg_info.key;
@@ -212,7 +216,9 @@ void Txt2TagsPrinter::print_category_header(const FeatureType& type) const
 
 void Txt2TagsPrinter::print_category_synopsis(const string& synopsis) const
 {
-    if (!synopsis.empty()) { os << synopsis << endl; }
+    if (!synopsis.empty()) {
+        os << synopsis << endl;
+    }
 }
 
 void Txt2TagsPrinter::print_category_footer() const
@@ -229,7 +235,9 @@ PlainPrinter::PlainPrinter(ostream& out, Registry& registry, bool print_all)
 void PlainPrinter::print_header(const Feature& feature) const
 {
     string title = feature.get_title();
-    if (title.empty()) { title = feature.get_key(); }
+    if (title.empty()) {
+        title = feature.get_qualified_name();
+    }
     os << "== " << title << " ==" << endl;
 }
 
@@ -243,7 +251,7 @@ void PlainPrinter::print_synopsis(const Feature& feature) const
 void PlainPrinter::print_usage(const Feature& feature) const
 {
     if (!feature.get_key().empty()) {
-        os << feature.get_key() << "(";
+        os << feature.get_qualified_name() << "(";
         vector<string> argument_help_strings;
         for (const ArgumentInfo& arg_info : feature.get_arguments()) {
             string arg_help = arg_info.key;
@@ -319,7 +327,9 @@ void PlainPrinter::print_category_header(const FeatureType& type) const
 
 void PlainPrinter::print_category_synopsis(const string& synopsis) const
 {
-    if (!synopsis.empty()) { os << synopsis << endl; }
+    if (!synopsis.empty()) {
+        os << synopsis << endl;
+    }
 }
 
 void PlainPrinter::print_category_footer() const

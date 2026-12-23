@@ -12,6 +12,7 @@
 
 namespace language::plugins {
 class Feature;
+class EnumType;
 class Type;
 } // namespace language::plugins
 
@@ -273,11 +274,13 @@ public:
         const override;
 };
 
-class DecoratedSymbolExpression : public DecoratedExpression {
-    std::string value;
+// An enumerator, as in E::value.
+class DecoratedEnumValueExpression : public DecoratedExpression {
+    const plugins::EnumType& type;
+    int index;
 
 public:
-    explicit DecoratedSymbolExpression(std::string value);
+    DecoratedEnumValueExpression(const plugins::EnumType& type, int index);
 
     void emit(bytecode::Emitter& emitter) const override;
 

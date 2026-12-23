@@ -187,7 +187,7 @@ public:
                   "The pattern generator used to construct the PDB collection "
                   "which "
                   "is subject to post-hoc optimization.",
-                  "psystematic(pattern_max_size=2)"))
+                  "pdbs::systematic(pattern_max_size=2)"))
     {
         document_title("Post-hoc Optimization Heuristic");
 
@@ -225,7 +225,7 @@ public:
                   "The pattern generator used to construct the PDB collection "
                   "which "
                   "is subject to post-hoc optimization.",
-                  "psystematic(pattern_max_size=2)"))
+                  "pdbs::systematic(pattern_max_size=2)"))
     {
         document_title("Saturated Post-hoc Optimization Heuristic");
 
@@ -308,7 +308,7 @@ public:
                   "The pattern generator used to construct the PDB collection "
                   "which "
                   "is subject to post-hoc optimization.",
-                  "psystematic(pattern_max_size=2)"))
+                  "pdbs::systematic(pattern_max_size=2)"))
     {
         document_title("pho constraints factory");
     }
@@ -334,7 +334,7 @@ public:
                   "The pattern generator used to construct the PDB collection "
                   "which "
                   "is subject to post-hoc optimization.",
-                  "psystematic(pattern_max_size=2)"))
+                  "pdbs::systematic(pattern_max_size=2)"))
     {
         document_title("spho constraints factory");
     }
@@ -362,18 +362,40 @@ namespace probfd::cli::occupation_measures {
 
 void add_occupation_measure_heuristics_features(RawRegistry& raw_registry)
 {
-    raw_registry.insert_feature_plugin<HROCFactoryFeature>();
-    raw_registry.insert_feature_plugin<HPOMFactoryFeature>();
-    raw_registry.insert_feature_plugin<HOHPOMFactoryFeature>();
-    raw_registry.insert_feature_plugin<HPHOFactoryFeature>();
-    raw_registry.insert_feature_plugin<HSPHOFactoryFeature>();
+    raw_registry.insert_feature_plugin<HROCFactoryFeature>(
+        "probfd",
+        "occupation_measures");
+    raw_registry.insert_feature_plugin<HPOMFactoryFeature>(
+        "probfd",
+        "occupation_measures");
+    raw_registry.insert_feature_plugin<HOHPOMFactoryFeature>(
+        "probfd",
+        "occupation_measures");
+    raw_registry.insert_feature_plugin<HPHOFactoryFeature>(
+        "probfd",
+        "occupation_measures");
+    raw_registry.insert_feature_plugin<HSPHOFactoryFeature>(
+        "probfd",
+        "occupation_measures");
 
-    raw_registry.insert_feature_plugin<HOCMFactoryFeature>();
-    raw_registry.insert_feature_plugin<POMConstraintsFeature>();
-    raw_registry.insert_feature_plugin<ROCConstraintsFeature>();
-    raw_registry.insert_feature_plugin<PHOConstraintsFeature>();
-    raw_registry.insert_feature_plugin<SPHOConstraintsFeature>();
-    raw_registry.insert_feature_plugin<UnionConstraintsFeature>();
+    raw_registry.insert_feature_plugin<HOCMFactoryFeature>(
+        "probfd",
+        "occupation_measures");
+    raw_registry.insert_feature_plugin<POMConstraintsFeature>(
+        "probfd",
+        "occupation_measures");
+    raw_registry.insert_feature_plugin<ROCConstraintsFeature>(
+        "probfd",
+        "occupation_measures");
+    raw_registry.insert_feature_plugin<PHOConstraintsFeature>(
+        "probfd",
+        "occupation_measures");
+    raw_registry.insert_feature_plugin<SPHOConstraintsFeature>(
+        "probfd",
+        "occupation_measures");
+    raw_registry.insert_feature_plugin<UnionConstraintsFeature>(
+        "probfd",
+        "occupation_measures");
 }
 
 } // namespace probfd::cli::occupation_measures

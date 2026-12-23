@@ -109,8 +109,10 @@ namespace probfd::cli {
 
 void add_task_state_space_factory_features(RawRegistry& raw_registry)
 {
-    raw_registry.insert_feature_plugin<DefaultTaskStateSpaceFactoryFeature>();
-    raw_registry.insert_feature_plugin<CachingTaskStateSpaceFactoryFeature>();
+    raw_registry.insert_feature_plugin<DefaultTaskStateSpaceFactoryFeature>(
+        "probfd");
+    raw_registry.insert_feature_plugin<CachingTaskStateSpaceFactoryFeature>(
+        "probfd");
 }
 
 } // namespace probfd::cli

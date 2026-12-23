@@ -64,7 +64,7 @@ class ContextEnhancedAdditiveHeuristicFeature
               HeuristicArgs>> {
 public:
     ContextEnhancedAdditiveHeuristicFeature()
-        : FunctionFeature("cea", get_heuristic_arguments("cea"))
+        : FunctionFeature("cea_heuristic", get_heuristic_arguments("cea"))
     {
         document_title("Context-enhanced additive heuristic");
 
@@ -88,8 +88,9 @@ namespace downward::cli::heuristics {
 
 void add_cea_heuristic_feature(RawRegistry& raw_registry)
 {
-    raw_registry
-        .insert_feature_plugin<ContextEnhancedAdditiveHeuristicFeature>();
+    raw_registry.insert_feature_plugin<ContextEnhancedAdditiveHeuristicFeature>(
+        "downward",
+        "heuristics");
 }
 
 } // namespace downward::cli::heuristics

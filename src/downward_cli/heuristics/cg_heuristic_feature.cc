@@ -68,7 +68,7 @@ class CGHeuristicFeature
 public:
     CGHeuristicFeature()
         : FunctionFeature(
-              "cg",
+              "cg_heuristic",
               Argument(
                   "max_cache_size",
                   "maximum number of cached entries per variable (set to 0 to "
@@ -98,7 +98,9 @@ namespace downward::cli::heuristics {
 
 void add_cg_heuristic_feature(RawRegistry& raw_registry)
 {
-    raw_registry.insert_feature_plugin<CGHeuristicFeature>();
+    raw_registry.insert_feature_plugin<CGHeuristicFeature>(
+        "downward",
+        "heuristics");
 }
 
 } // namespace downward::cli::heuristics

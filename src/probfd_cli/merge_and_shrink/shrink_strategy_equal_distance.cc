@@ -36,7 +36,8 @@ public:
                   "priority",
                   "in which direction the distance based shrink priority is "
                   "ordered",
-                  "low"))
+                  "probfd::merge_and_shrink::ShrinkStrategyEqualDistance::"
+                  "Priority::low"))
     {
         document_title("distance-preserving shrink strategy");
 
@@ -53,9 +54,15 @@ namespace probfd::cli::merge_and_shrink {
 
 void add_shrink_strategy_equal_distance_feature(RawRegistry& raw_registry)
 {
-    raw_registry.insert_feature_plugin<ShrinkStrategyEqualDistanceFeature>();
+    raw_registry.insert_feature_plugin<ShrinkStrategyEqualDistanceFeature>(
+        "probfd",
+        "merge_and_shrink");
 
     raw_registry.insert_enum_information<ShrinkStrategyEqualDistance::Priority>(
+        {"probfd",
+         "merge_and_shrink",
+         "ShrinkStrategyEqualDistance",
+         "Priority"},
         {{"high", "prefer shrinking states with high value"},
          {"low", "prefer shrinking states with low value"}});
 }

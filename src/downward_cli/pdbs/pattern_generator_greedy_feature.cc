@@ -42,7 +42,9 @@ namespace downward::cli::pdbs {
 
 void add_pattern_generator_greedy_feature(RawRegistry& raw_registry)
 {
-    raw_registry.insert_feature_plugin<PatternGeneratorGreedyFeature>();
+    raw_registry.insert_feature_plugin<PatternGeneratorGreedyFeature>(
+        "downward",
+        "pdbs");
 }
 
 } // namespace downward::cli::pdbs

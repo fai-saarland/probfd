@@ -139,7 +139,9 @@ namespace downward::cli::search_algorithms {
 
 void add_astar_feature(RawRegistry& raw_registry)
 {
-    raw_registry.insert_feature_plugin<AStarSearchFeature>();
+    raw_registry.insert_feature_plugin<AStarSearchFeature>(
+        "downward",
+        "search_algorithms");
 }
 
 } // namespace downward::cli::search_algorithms

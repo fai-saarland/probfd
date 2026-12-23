@@ -36,23 +36,24 @@ class AdditiveCartesianHeuristicFactoryFeature
 public:
     AdditiveCartesianHeuristicFactoryFeature()
         : FunctionFeature(
-              "pcegar",
+              "cegar_heuristic",
               Argument(
                   "subtasks",
                   "subtask generators",
-                  "[pcegar_landmarks(), pcegar_goals()]"),
+                  "[cartesian_abstractions::cegar_landmarks(), "
+                  "cartesian_abstractions::cegar_goals()]"),
               Argument(
                   "flaw_generator_factory",
                   "factory for the flaw generation algorithm used in the "
                   "refinement "
                   "loop",
-                  "flaws_ilao()"),
+                  "cartesian_abstractions::flaws_ilao()"),
               Argument(
                   "split_selector_factory",
                   "factory for the split selection algorithm used in the "
                   "refinement "
                   "loop",
-                  "max_refined()"),
+                  "cartesian_abstractions::max_refined()"),
               Argument(
                   "max_states",
                   "maximum sum of abstract states over all abstractions",
@@ -91,7 +92,9 @@ namespace probfd::cli::heuristics {
 void add_additive_cartesian_heuristic_feature(RawRegistry& raw_registry)
 {
     raw_registry
-        .insert_feature_plugin<AdditiveCartesianHeuristicFactoryFeature>();
+        .insert_feature_plugin<AdditiveCartesianHeuristicFactoryFeature>(
+            "probfd",
+            "heuristics");
 }
 
 } // namespace probfd::cli::heuristics

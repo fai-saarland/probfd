@@ -68,11 +68,11 @@ class ZeroOnePDBsHeuristicFeature
 public:
     ZeroOnePDBsHeuristicFeature()
         : FunctionFeature(
-              "zopdbs",
+              "zopdbs_heuristic",
               Argument(
                   "patterns",
                   "pattern generation method",
-                  "systematic(1)"),
+                  "pdbs::systematic(pattern_max_size=1)"),
               get_heuristic_arguments("zopdbs"))
     {
         document_subcategory("heuristics_pdb");
@@ -110,7 +110,9 @@ namespace downward::cli::heuristics {
 
 void add_zero_one_pdbs_heuristic_features(RawRegistry& raw_registry)
 {
-    raw_registry.insert_feature_plugin<ZeroOnePDBsHeuristicFeature>();
+    raw_registry.insert_feature_plugin<ZeroOnePDBsHeuristicFeature>(
+        "downward",
+        "heuristics");
 }
 
 } // namespace downward::cli::heuristics

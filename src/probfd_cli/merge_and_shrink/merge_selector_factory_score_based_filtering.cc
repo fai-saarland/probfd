@@ -24,7 +24,7 @@ class MergeSelectorScoreBasedFilteringFeature
 public:
     MergeSelectorScoreBasedFilteringFeature()
         : FunctionFeature(
-              "pscore_based_filtering",
+              "score_based_filtering",
               Argument(
                   "scoring_functions",
                   "The list of scoring functions used to compute scores for "
@@ -45,8 +45,9 @@ namespace probfd::cli::merge_and_shrink {
 
 void add_merge_selector_score_based_filtering_feature(RawRegistry& raw_registry)
 {
-    raw_registry
-        .insert_feature_plugin<MergeSelectorScoreBasedFilteringFeature>();
+    raw_registry.insert_feature_plugin<MergeSelectorScoreBasedFilteringFeature>(
+        "probfd",
+        "merge_and_shrink");
 }
 
 } // namespace probfd::cli::merge_and_shrink

@@ -31,12 +31,12 @@ class ProbabilityAwarePDBHeuristicFactoryFeature
 public:
     ProbabilityAwarePDBHeuristicFactoryFeature()
         : FunctionFeature(
-              "ppdbs",
+              "pdbs_heuristic",
               Argument(
                   "patterns",
                   "",
-                  "classical_generator(generator=systematic(pattern_max_size=2)"
-                  ")"),
+                  "pdbs::classical_generator("
+                  "generator=downward::pdbs::systematic(pattern_max_size=2))"),
               Argument("max_time_dominance_pruning", "", "0.0"),
               downward::cli::utils::get_log_arguments())
     {
@@ -61,7 +61,9 @@ namespace probfd::cli::heuristics {
 void add_pdb_heuristic_feature(RawRegistry& raw_registry)
 {
     raw_registry
-        .insert_feature_plugin<ProbabilityAwarePDBHeuristicFactoryFeature>();
+        .insert_feature_plugin<ProbabilityAwarePDBHeuristicFactoryFeature>(
+            "probfd",
+            "heuristics");
 }
 
 } // namespace probfd::cli::heuristics

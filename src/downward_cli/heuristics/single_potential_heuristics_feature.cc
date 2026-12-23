@@ -127,7 +127,7 @@ class InitialStatePotentialHeuristicFeature
 public:
     InitialStatePotentialHeuristicFeature()
         : FunctionFeature(
-              "initial_state_potential",
+              "initial_state_potential_heuristic",
               get_admissible_potentials_arguments("initial_state_potential"))
     {
         document_subcategory("heuristics_potentials");
@@ -162,7 +162,7 @@ class AllStatesPotentialHeuristicFeature
 public:
     AllStatesPotentialHeuristicFeature()
         : FunctionFeature(
-              "all_states_potential",
+              "all_states_potential_heuristic",
               get_admissible_potentials_arguments("all_states_potential"))
     {
         document_subcategory("heuristics_potentials");
@@ -178,8 +178,12 @@ namespace downward::cli::heuristics {
 
 void add_single_potential_heuristics_features(RawRegistry& raw_registry)
 {
-    raw_registry.insert_feature_plugin<InitialStatePotentialHeuristicFeature>();
-    raw_registry.insert_feature_plugin<AllStatesPotentialHeuristicFeature>();
+    raw_registry.insert_feature_plugin<InitialStatePotentialHeuristicFeature>(
+        "downward",
+        "heuristics");
+    raw_registry.insert_feature_plugin<AllStatesPotentialHeuristicFeature>(
+        "downward",
+        "heuristics");
 }
 
 } // namespace downward::cli::heuristics

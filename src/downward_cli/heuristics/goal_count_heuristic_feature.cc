@@ -64,7 +64,9 @@ class GoalCountHeuristicFeature
               HeuristicArgs>> {
 public:
     GoalCountHeuristicFeature()
-        : FunctionFeature("goalcount", get_heuristic_arguments("goalcount"))
+        : FunctionFeature(
+              "goalcount_heuristic",
+              get_heuristic_arguments("goalcount"))
     {
         document_title("Goal count heuristic");
 
@@ -84,7 +86,9 @@ namespace downward::cli::heuristics {
 
 void add_goal_count_heuristic_features(RawRegistry& raw_registry)
 {
-    raw_registry.insert_feature_plugin<GoalCountHeuristicFeature>();
+    raw_registry.insert_feature_plugin<GoalCountHeuristicFeature>(
+        "downward",
+        "heuristics");
 }
 
 } // namespace downward::cli::heuristics

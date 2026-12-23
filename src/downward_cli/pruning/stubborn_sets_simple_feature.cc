@@ -72,7 +72,9 @@ namespace downward::cli::pruning {
 
 void add_stubborn_sets_simple_feature(RawRegistry& raw_registry)
 {
-    raw_registry.insert_feature_plugin<StubbornSetsSimpleFeature>();
+    raw_registry.insert_feature_plugin<StubbornSetsSimpleFeature>(
+        "downward",
+        "pruning");
 }
 
 } // namespace downward::cli::pruning

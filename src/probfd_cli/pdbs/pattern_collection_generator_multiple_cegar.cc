@@ -32,7 +32,7 @@ class PatternCollectionGeneratorMultipleCegarFeature
 public:
     PatternCollectionGeneratorMultipleCegarFeature()
         : FunctionFeature(
-              "ppdbs_multiple_cegar",
+              "multiple_cegar",
               get_multiple_arguments(),
               Argument(
                   "convergence_epsilon",
@@ -41,7 +41,7 @@ public:
               Argument(
                   "flaw_strategy",
                   "strategy used to find flaws in a policy",
-                  "pucs_flaw_finder()"),
+                  "cegar::pucs_flaw_finder()"),
               get_cegar_wildcard_argument())
     {
     }
@@ -53,8 +53,10 @@ namespace probfd::cli::pdbs {
 void add_pattern_collection_generator_multiple_cegar_feature(
     RawRegistry& raw_registry)
 {
-    raw_registry.insert_feature_plugin<
-        PatternCollectionGeneratorMultipleCegarFeature>();
+    raw_registry
+        .insert_feature_plugin<PatternCollectionGeneratorMultipleCegarFeature>(
+            "probfd",
+            "pdbs");
 }
 
 } // namespace probfd::cli::pdbs

@@ -5,6 +5,7 @@
 #include "language/plugins/argument_caster.h"
 #include "language/plugins/function_value.h"
 #include "language/plugins/plugin_info.h"
+#include "language/plugins/registry_types.h"
 #include "language/plugins/type_registry.h"
 
 #include "language/tuples.h"
@@ -35,6 +36,11 @@ class Feature {
     VmFunction vm_function;
 
     std::string key;
+
+    // The namespace of the feature, from the outermost to the innermost
+    // namespace. It is empty for the global namespace.
+    std::vector<std::string> namespace_path;
+
     std::string title;
     std::string synopsis;
     std::string subcategory;
@@ -64,8 +70,18 @@ public:
 
     const Type& get_type() const;
 
+    void set_namespace(std::vector<std::string> namespace_path);
+
     VmFunction get_vm_function() const;
     std::string get_key() const;
+    const std::vector<std::string>& get_namespace() const;
+
+    // The key with its namespace, e.g. {"pdbs", "systematic"}.
+    NamePath get_name_path() const;
+
+    // The qualified name as written in an expression, for messages and
+    // documentation.
+    std::string get_qualified_name() const;
     std::string get_title() const;
     std::string get_synopsis() const;
     std::string get_subcategory() const;
@@ -488,24 +504,32 @@ public:
 };
 
 /*
-  The EnumInformation class defines and documents the values of an enum, which
-  are written as symbols. Without it, an enum type has no values.
+  The EnumInformation class defines the name of an enum and defines and
+  documents its values, which are written as enumerators in the scope of the
+  enum, as in E::value. Without it, an enum type has no name and no values.
 */
 class EnumInformation {
     const ValueOperations& operations;
     std::string class_name;
+    std::vector<std::string> name_path;
     EnumInfo enum_info;
 
 protected:
     EnumInformation(
         const ValueOperations& operations,
         const std::string& class_name,
+        std::initializer_list<std::string> name_path,
         std::initializer_list<std::pair<std::string, std::string>> enum_values);
 
 public:
     std::type_index get_type() const;
     const ValueOperations& get_value_operations() const;
     std::string get_class_name() const;
+
+    // The name of the enum with its namespace, from the outermost namespace
+    // to the name, e.g. {"utils", "Verbosity"} for utils::Verbosity.
+    const std::vector<std::string>& get_name_path() const;
+
     const EnumInfo& get_enum_info() const;
 };
 
@@ -513,10 +537,12 @@ template <typename T>
 class TypedEnumInformation : public EnumInformation {
 public:
     TypedEnumInformation(
+        std::initializer_list<std::string> name_path,
         std::initializer_list<std::pair<std::string, std::string>> enum_values)
         : EnumInformation(
               plugins::get_value_operations<T>(),
               typeid(std::shared_ptr<T>).name(),
+              name_path,
               enum_values)
     {
     }

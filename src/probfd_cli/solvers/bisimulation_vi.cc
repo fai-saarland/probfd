@@ -287,8 +287,12 @@ namespace probfd::cli::solvers {
 
 void add_bisimulation_value_iteration_features(RawRegistry& raw_registry)
 {
-    raw_registry.insert_feature_plugin<BisimulationVISolverFeature>();
-    raw_registry.insert_feature_plugin<BisimulationIISolverFeature>();
+    raw_registry.insert_feature_plugin<BisimulationVISolverFeature>(
+        "probfd",
+        "solvers");
+    raw_registry.insert_feature_plugin<BisimulationIISolverFeature>(
+        "probfd",
+        "solvers");
 }
 
 } // namespace probfd::cli::solvers

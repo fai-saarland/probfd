@@ -46,7 +46,10 @@ public:
     {
     }
 
-    std::string get_algorithm_name() const override { return "idual"; }
+    std::string get_algorithm_name() const override
+    {
+        return "idual";
+    }
 
     std::unique_ptr<StatisticalMDPAlgorithm>
     create_algorithm(const SharedProbabilisticTask&) override
@@ -95,7 +98,7 @@ namespace probfd::cli::solvers {
 
 void add_idual_feature(RawRegistry& raw_registry)
 {
-    raw_registry.insert_feature_plugin<IDualSolverFeature>();
+    raw_registry.insert_feature_plugin<IDualSolverFeature>("probfd", "solvers");
 }
 
 } // namespace probfd::cli::solvers

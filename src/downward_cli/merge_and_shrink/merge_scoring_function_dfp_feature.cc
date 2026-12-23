@@ -49,14 +49,16 @@ public:
             "use the following configuration of the merge-and-shrink heuristic "
             "and adapt the tie-breaking criteria of {{{total_order}}} as "
             "desired:\n"
-            "{{{\nmerge_and_shrink(merge_strategy=merge_stateless(merge_"
-            "selector="
-            "score_based_filtering(scoring_functions=[goal_relevance,dfp,total_"
-            "order("
-            "atomic_ts_order=reverse_level,product_ts_order=new_to_old,"
-            "atomic_before_product=true)])),shrink_strategy=shrink_"
-            "bisimulation("
-            "greedy=false),label_reduction=exact(before_shrinking=true,"
+            "{{{\nusing namespace downward::heuristics,"
+            " downward::merge_and_shrink in merge_and_shrink_heuristic("
+            "merge_strategy=merge_stateless("
+            "merge_selector=score_based_filtering(scoring_functions=["
+            "goal_relevance(),dfp(),total_order("
+            "atomic_ts_order=AtomicTSOrder::reverse_level,"
+            "product_ts_order=ProductTSOrder::new_to_old,"
+            "atomic_before_product=true)])),"
+            "shrink_strategy=shrink_bisimulation(greedy=false),"
+            "label_reduction=exact(before_shrinking=true,"
             "before_merging=false),max_states=50000,threshold_before_merge=1)"
             "\n}}}");
     }
@@ -67,7 +69,9 @@ namespace downward::cli::merge_and_shrink {
 
 void add_merge_scoring_function_dfp_feature(RawRegistry& raw_registry)
 {
-    raw_registry.insert_feature_plugin<MergeScoringFunctionDFPFeature>();
+    raw_registry.insert_feature_plugin<MergeScoringFunctionDFPFeature>(
+        "downward",
+        "merge_and_shrink");
 }
 
 } // namespace downward::cli::merge_and_shrink

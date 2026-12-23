@@ -63,7 +63,7 @@ class BlindSearchHeuristicFeature
               HeuristicArgs>> {
 public:
     BlindSearchHeuristicFeature()
-        : FunctionFeature("blind", get_heuristic_arguments("blind"))
+        : FunctionFeature("blind_heuristic", get_heuristic_arguments("blind"))
     {
         document_title("Blind heuristic");
         document_synopsis(
@@ -86,7 +86,9 @@ namespace downward::cli::heuristics {
 
 void add_blind_heuristic_feature(RawRegistry& raw_registry)
 {
-    raw_registry.insert_feature_plugin<BlindSearchHeuristicFeature>();
+    raw_registry.insert_feature_plugin<BlindSearchHeuristicFeature>(
+        "downward",
+        "heuristics");
 }
 
 } // namespace downward::cli::heuristics

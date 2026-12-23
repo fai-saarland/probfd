@@ -130,7 +130,9 @@ namespace downward::cli::search_algorithms {
 
 void add_eager_feature(RawRegistry& raw_registry)
 {
-    raw_registry.insert_feature_plugin<EagerSearchFeature>();
+    raw_registry.insert_feature_plugin<EagerSearchFeature>(
+        "downward",
+        "search_algorithms");
 }
 
 } // namespace downward::cli::search_algorithms

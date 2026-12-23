@@ -85,7 +85,9 @@ namespace downward::cli::evaluators {
 
 void add_max_evaluator_feature(RawRegistry& raw_registry)
 {
-    raw_registry.insert_feature_plugin<MaxEvaluatorFeature>();
+    raw_registry.insert_feature_plugin<MaxEvaluatorFeature>(
+        "downward",
+        "evaluators");
 }
 
 } // namespace downward::cli::evaluators

@@ -61,7 +61,9 @@ namespace downward::cli::evaluators {
 
 void add_pref_evaluator_feature(RawRegistry& raw_registry)
 {
-    raw_registry.insert_feature_plugin<PrefEvaluatorFeature>();
+    raw_registry.insert_feature_plugin<PrefEvaluatorFeature>(
+        "downward",
+        "evaluators");
 }
 
 } // namespace downward::cli::evaluators

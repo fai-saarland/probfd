@@ -54,8 +54,10 @@ namespace downward::cli::pdbs {
 void add_pattern_collection_generator_multiple_random_feature(
     RawRegistry& raw_registry)
 {
-    raw_registry.insert_feature_plugin<
-        PatternCollectionGeneratorMultipleRandomFeature>();
+    raw_registry
+        .insert_feature_plugin<PatternCollectionGeneratorMultipleRandomFeature>(
+            "downward",
+            "pdbs");
 }
 
 } // namespace downward::cli::pdbs

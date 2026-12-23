@@ -32,11 +32,12 @@ class ShrinkBisimulationFeature
 public:
     ShrinkBisimulationFeature()
         : FunctionFeature(
-              "pshrink_bisimulation",
+              "shrink_bisimulation",
               Argument(
                   "at_limit",
                   "what to do when the size limit is hit",
-                  "return"),
+                  "probfd::merge_and_shrink::ShrinkStrategyBisimulation::"
+                  "AtLimit::return"),
               Argument(
                   "require_goal_distances",
                   "whether goal distances are required",
@@ -66,9 +67,12 @@ namespace probfd::cli::merge_and_shrink {
 
 void add_shrink_strategy_bisimulation_feature(RawRegistry& raw_registry)
 {
-    raw_registry.insert_feature_plugin<ShrinkBisimulationFeature>();
+    raw_registry.insert_feature_plugin<ShrinkBisimulationFeature>(
+        "probfd",
+        "merge_and_shrink");
 
     raw_registry.insert_enum_information<ShrinkStrategyBisimulation::AtLimit>(
+        {"probfd", "merge_and_shrink", "ShrinkStrategyBisimulation", "AtLimit"},
         {{"return", "stop without refining the equivalence class further"},
          {"use_up",
           "continue refining the equivalence class until "

@@ -28,7 +28,7 @@ class TaskDuplicatorFeature
 public:
     TaskDuplicatorFeature()
         : FunctionFeature(
-              "pcegar_original",
+              "cegar_original",
               Argument("copies", "number of task copies", "1"))
     {
     }
@@ -41,11 +41,11 @@ class GoalDecompositionFeature
 public:
     GoalDecompositionFeature()
         : FunctionFeature(
-              "pcegar_goals",
+              "cegar_goals",
               Argument(
                   "order",
                   "ordering of goal or landmark facts",
-                  "hadd_down"),
+                  "probfd::cartesian_abstractions::FactOrder::hadd_down"),
               get_rng_arguments())
     {
     }
@@ -63,15 +63,15 @@ class LandmarkDecompositionFeature
 public:
     LandmarkDecompositionFeature()
         : FunctionFeature(
-              "pcegar_landmarks",
+              "cegar_landmarks",
               Argument(
                   "mutexes",
                   "factory for mutexes",
-                  "mutexes_from_file(\"output.mutexes\")"),
+                  "downward::mutexes::mutexes_from_file(\"output.mutexes\")"),
               Argument(
                   "order",
                   "ordering of goal or landmark facts",
-                  "hadd_down"),
+                  "probfd::cartesian_abstractions::FactOrder::hadd_down"),
               get_rng_arguments(),
               Argument(
                   "combine_facts",
@@ -92,11 +92,18 @@ void add_subtask_generator_features(RawRegistry& raw_registry)
     category.document_synopsis(
         "Subtask generator (used by the CEGAR heuristic).");
 
-    raw_registry.insert_feature_plugin<TaskDuplicatorFeature>();
-    raw_registry.insert_feature_plugin<GoalDecompositionFeature>();
-    raw_registry.insert_feature_plugin<LandmarkDecompositionFeature>();
+    raw_registry.insert_feature_plugin<TaskDuplicatorFeature>(
+        "probfd",
+        "cartesian_abstractions");
+    raw_registry.insert_feature_plugin<GoalDecompositionFeature>(
+        "probfd",
+        "cartesian_abstractions");
+    raw_registry.insert_feature_plugin<LandmarkDecompositionFeature>(
+        "probfd",
+        "cartesian_abstractions");
 
     raw_registry.insert_enum_information<FactOrder>(
+        {"probfd", "cartesian_abstractions", "FactOrder"},
         {{"enum_original", "according to their (internal) variable index"},
          {"enum_random", "according to a random permutation"},
          {"hadd_up", "according to their h^add value, lowest first"},

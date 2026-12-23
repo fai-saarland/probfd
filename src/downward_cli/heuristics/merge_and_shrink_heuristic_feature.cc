@@ -150,7 +150,7 @@ class MergeAndShrinkHeuristicFeature
 public:
     MergeAndShrinkHeuristicFeature()
         : FunctionFeature(
-              "merge_and_shrink",
+              "merge_and_shrink_heuristic",
               get_merge_and_shrink_algorithm_arguments(),
               get_heuristic_arguments("merge_and_shrink"))
     {
@@ -257,14 +257,15 @@ public:
             "can be expensive to compute, we also recommend limiting time by "
             "setting {{{main_loop_max_time}}} to a finite value. A sensible "
             "value would be half of the time allocated for the planner.\n"
-            "{{{\nmerge_and_shrink(shrink_strategy=shrink_bisimulation(greedy="
-            "false),"
-            "merge_strategy=merge_sccs(order_of_sccs=topological,merge_"
-            "selector="
-            "score_based_filtering(scoring_functions=[goal_relevance(),dfp(),"
-            "total_order()])),label_reduction=exact(before_shrinking=true,"
-            "before_merging=false),max_states=50k,threshold_before_merge=1)\n}}"
-            "}\n");
+            "{{{\nusing namespace downward::heuristics,"
+            " downward::merge_and_shrink in merge_and_shrink_heuristic("
+            "shrink_strategy=shrink_bisimulation(greedy=false),"
+            "merge_strategy=merge_sccs("
+            "order_of_sccs=OrderOfSCCs::topological,"
+            "merge_selector=score_based_filtering(scoring_functions=["
+            "goal_relevance(),dfp(),total_order()])),label_reduction=exact("
+            "before_shrinking=true,before_merging=false),max_states=50k,"
+            "threshold_before_merge=1)\n}}}\n");
 
         document_language_support("action costs", "supported");
         document_language_support(
@@ -284,7 +285,9 @@ namespace downward::cli::heuristics {
 
 void add_merge_and_shrink_heuristic_feature(RawRegistry& raw_registry)
 {
-    raw_registry.insert_feature_plugin<MergeAndShrinkHeuristicFeature>();
+    raw_registry.insert_feature_plugin<MergeAndShrinkHeuristicFeature>(
+        "downward",
+        "heuristics");
 }
 
 } // namespace downward::cli::heuristics

@@ -45,7 +45,8 @@ public:
                   "the goal atoms. All strategies use the fast_downward "
                   "strategy for "
                   "breaking ties.",
-                  "quick_skip"))
+                  "downward::stubborn_sets_atom_centric::"
+                  "AtomSelectionStrategy::quick_skip"))
     {
         document_title("Atom-centric stubborn sets");
         document_synopsis(
@@ -80,8 +81,11 @@ namespace downward::cli::pruning {
 
 void add_stubborn_sets_atom_centric_feature(RawRegistry& raw_registry)
 {
-    raw_registry.insert_feature_plugin<StubbornSetsAtomCentricFeature>();
+    raw_registry.insert_feature_plugin<StubbornSetsAtomCentricFeature>(
+        "downward",
+        "pruning");
     raw_registry.insert_enum_information<AtomSelectionStrategy>(
+        {"downward", "stubborn_sets_atom_centric", "AtomSelectionStrategy"},
         {{"fast_downward",
           "select the atom (v, d) with the variable v that comes first in the "
           "Fast "

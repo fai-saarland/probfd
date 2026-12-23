@@ -3,8 +3,8 @@
 #include "language/plugins/plugin.h"
 #include "language/plugins/raw_registry.h"
 
-#include "probfd/cost_partitioning/pattern_collection_sorter_random_factory.h"
 #include "probfd/cost_partitioning/pattern_collection_sorter_factory.h"
+#include "probfd/cost_partitioning/pattern_collection_sorter_random_factory.h"
 
 #include "downward_cli/utils/rng_options.h"
 
@@ -39,7 +39,9 @@ namespace probfd::cli::cost_partitioning {
 void add_pattern_collection_sorter_random_feature(RawRegistry& raw_registry)
 {
     raw_registry
-        .insert_feature_plugin<PatternCollectionSorterRandomFactoryFeature>();
+        .insert_feature_plugin<PatternCollectionSorterRandomFactoryFeature>(
+            "probfd",
+            "cost_partitioning");
 }
 
-} // namespace probfd::cli::heuristics
+} // namespace probfd::cli::cost_partitioning

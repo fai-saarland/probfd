@@ -66,7 +66,9 @@ namespace downward::cli::pruning {
 
 void add_stubborn_sets_ec_feature(RawRegistry& raw_registry)
 {
-    raw_registry.insert_feature_plugin<StubbornSetsECFeature>();
+    raw_registry.insert_feature_plugin<StubbornSetsECFeature>(
+        "downward",
+        "pruning");
 }
 
 } // namespace downward::cli::pruning

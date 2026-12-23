@@ -2,6 +2,10 @@
 
 #include "language/ast/expression_visitor.h"
 
+#include "language/keywords.h"
+
+#include <format>
+
 #include <memory>
 #include <string>
 #include <unordered_map>
@@ -62,8 +66,23 @@ FunctionCallExpression::get_keyword_arguments() const
     return keyword_arguments;
 }
 
+bool QualifiedName::is_qualified() const
+{
+    return absolute || !qualifiers.empty();
+}
+
+string QualifiedName::to_string() const
+{
+    vector<string> path = qualifiers;
+    path.push_back(name);
+    const string relative_name = format_qualified_name(path);
+    return absolute
+               ? std::format("{}{}", SCOPE_RESOLUTION_OPERATOR, relative_name)
+               : relative_name;
+}
+
 DirectFunctionCallExpression::DirectFunctionCallExpression(
-    Token callee,
+    QualifiedName callee,
     vector<std::unique_ptr<Expression>>&& positional_arguments,
     unordered_map<string, std::unique_ptr<Expression>>&& keyword_arguments)
     : FunctionCallExpression(
@@ -73,7 +92,7 @@ DirectFunctionCallExpression::DirectFunctionCallExpression(
 {
 }
 
-const Token& DirectFunctionCallExpression::get_callee() const
+const QualifiedName& DirectFunctionCallExpression::get_callee() const
 {
     return callee;
 }
@@ -141,12 +160,12 @@ void ListExpression::do_accept(VoidExpressionVisitor& visitor) const
     visitor.visit_list(*this);
 }
 
-IdentifierExpression::IdentifierExpression(Token identifier)
+IdentifierExpression::IdentifierExpression(QualifiedName identifier)
     : identifier(std::move(identifier))
 {
 }
 
-const Token& IdentifierExpression::get_identifier() const
+const QualifiedName& IdentifierExpression::get_identifier() const
 {
     return identifier;
 }
@@ -209,6 +228,63 @@ void PrefixExpression::do_accept(ExpressionVisitor& visitor, void* result) const
 void PrefixExpression::do_accept(VoidExpressionVisitor& visitor) const
 {
     visitor.visit_prefix(*this);
+}
+
+UsingExpression::UsingExpression(
+    vector<vector<string>> namespaces,
+    std::unique_ptr<Expression> nested_value)
+    : namespaces(std::move(namespaces))
+    , nested_value(std::move(nested_value))
+{
+}
+
+const vector<vector<string>>& UsingExpression::get_namespaces() const
+{
+    return namespaces;
+}
+
+const Expression& UsingExpression::get_nested_value() const
+{
+    return *nested_value;
+}
+
+void UsingExpression::do_accept(ExpressionVisitor& visitor, void* result) const
+{
+    visitor.visit(*this, result);
+}
+
+void UsingExpression::do_accept(VoidExpressionVisitor& visitor) const
+{
+    visitor.visit_using(*this);
+}
+
+UsingEnumExpression::UsingEnumExpression(
+    vector<QualifiedName> enums,
+    std::unique_ptr<Expression> nested_value)
+    : enums(std::move(enums))
+    , nested_value(std::move(nested_value))
+{
+}
+
+const vector<QualifiedName>& UsingEnumExpression::get_enums() const
+{
+    return enums;
+}
+
+const Expression& UsingEnumExpression::get_nested_value() const
+{
+    return *nested_value;
+}
+
+void UsingEnumExpression::do_accept(ExpressionVisitor& visitor, void* result)
+    const
+{
+    visitor.visit(*this, result);
+}
+
+void UsingEnumExpression::do_accept(VoidExpressionVisitor& visitor) const
+{
+    visitor.visit_using_enum(*this);
 }
 
 ConditionalExpression::ConditionalExpression(

@@ -90,8 +90,8 @@ public:
               Argument(
                   "open_list",
                   "",
-                  add_mdp_type_to_option<Bisimulation, false>(
-                      "lifo_open_list()")),
+                  add_mdp_type_to_qualified_option<false, false>(
+                      {"open_lists", "lifo_open_list()"})),
               get_base_solver_arguments_except_algorithm(),
               get_mdp_hs_arguments<Bisimulation, false>())
     {
@@ -104,7 +104,9 @@ namespace probfd::cli::solvers {
 
 void add_exhaustive_ao_solver_features(RawRegistry& raw_registry)
 {
-    raw_registry.insert_feature_plugins<ExhaustiveAOSolverFeature>();
+    raw_registry.insert_feature_plugins<ExhaustiveAOSolverFeature>(
+        "probfd",
+        "solvers");
 }
 
 } // namespace probfd::cli::solvers

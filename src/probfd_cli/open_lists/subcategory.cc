@@ -82,8 +82,12 @@ void add_open_list_features(RawRegistry& raw_registry)
 {
     raw_registry
         .insert_type_information_variants<ProbfdOpenListTypeInformation>();
-    raw_registry.insert_feature_plugins<FifoOpenListFeature>();
-    raw_registry.insert_feature_plugins<LifoOpenListFeature>();
+    raw_registry.insert_feature_plugins<FifoOpenListFeature>(
+        "probfd",
+        "open_lists");
+    raw_registry.insert_feature_plugins<LifoOpenListFeature>(
+        "probfd",
+        "open_lists");
 }
 
 } // namespace probfd::cli::open_lists

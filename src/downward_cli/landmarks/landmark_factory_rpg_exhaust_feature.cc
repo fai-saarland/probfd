@@ -62,7 +62,9 @@ namespace downward::cli::landmarks {
 
 void add_landmark_factory_rpg_exhaust_feature(RawRegistry& raw_registry)
 {
-    raw_registry.insert_feature_plugin<LandmarkFactoryRpgExhaustFeature>();
+    raw_registry.insert_feature_plugin<LandmarkFactoryRpgExhaustFeature>(
+        "downward",
+        "landmarks");
 }
 
 } // namespace downward::cli::landmarks

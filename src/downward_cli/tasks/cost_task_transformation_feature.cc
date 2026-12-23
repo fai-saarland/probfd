@@ -35,15 +35,14 @@ public:
     TaskTransformationResult
     transform(const SharedAbstractTask& original_task) override
     {
-        return {
-            replace(
-                original_task,
-                std::make_shared<AdaptedOperatorIntCostFunction>(
-                    get_operators(original_task),
-                    get_shared_cost_function(original_task),
-                    cost_type)),
-            std::make_shared<IdentityStateMapping>(),
-            std::make_shared<IdentityOperatorMapping>()};
+        return {replace(
+                    original_task,
+                    std::make_shared<AdaptedOperatorIntCostFunction>(
+                        get_operators(original_task),
+                        get_shared_cost_function(original_task),
+                        cost_type)),
+                std::make_shared<IdentityStateMapping>(),
+                std::make_shared<IdentityOperatorMapping>()};
     }
 };
 
@@ -67,7 +66,9 @@ namespace downward::cli::tasks {
 
 void add_cost_task_transformation_features(RawRegistry& raw_registry)
 {
-    raw_registry.insert_feature_plugin<CostAdaptedTaskTransformationFeature>();
+    raw_registry.insert_feature_plugin<CostAdaptedTaskTransformationFeature>(
+        "downward",
+        "tasks");
 }
 
 } // namespace downward::cli::tasks

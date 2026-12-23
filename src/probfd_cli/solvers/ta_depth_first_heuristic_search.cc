@@ -131,7 +131,8 @@ public:
                   "open_list",
                   "Ordering in which successors are considered during policy "
                   "exploration.",
-                  add_mdp_type_to_option<false, true>("lifo_open_list()")),
+                  add_mdp_type_to_qualified_option<false, true>(
+                      {"open_lists", "lifo_open_list()"})),
               Argument(
                   "fwup",
                   "Value updates on the way down of exploration.",
@@ -139,7 +140,8 @@ public:
               Argument(
                   "bwup",
                   "Value updates on the way back of exploration",
-                  "ondemand"),
+                  "probfd::algorithms::trap_aware_dfhs::"
+                  "BacktrackingUpdateType::on_demand"),
               Argument(
                   "cutoff_tip",
                   "Do not follow tip states during policy exploration.",
@@ -194,7 +196,8 @@ public:
                   "open_list",
                   "Ordering in which successors are considered during policy "
                   "exploration.",
-                  add_mdp_type_to_option<false, true>("lifo_open_list()")),
+                  add_mdp_type_to_qualified_option<false, true>(
+                      {"open_lists", "lifo_open_list()"})),
               Argument(
                   "reexpand_traps",
                   "Immediately re-expand the collapsed trap state.",
@@ -237,7 +240,8 @@ public:
                   "open_list",
                   "Ordering in which successors are considered during policy "
                   "exploration.",
-                  add_mdp_type_to_option<false, true>("lifo_open_list()")),
+                  add_mdp_type_to_qualified_option<false, true>(
+                      {"open_lists", "lifo_open_list()"})),
               Argument(
                   "reexpand_traps",
                   "Immediately re-expand the collapsed trap state.",
@@ -281,7 +285,8 @@ public:
                   "open_list",
                   "Ordering in which successors are considered during policy "
                   "exploration.",
-                  add_mdp_type_to_option<false, true>("lifo_open_list()")),
+                  add_mdp_type_to_qualified_option<false, true>(
+                      {"open_lists", "lifo_open_list()"})),
               Argument(
                   "reexpand_traps",
                   "Immediately re-expand the collapsed trap state.",
@@ -299,12 +304,21 @@ namespace probfd::cli::solvers {
 
 void add_ta_depth_first_heuristic_search_feature(RawRegistry& raw_registry)
 {
-    raw_registry.insert_feature_plugin<TrapAwareDFHSSolverFeature>();
-    raw_registry.insert_feature_plugin<TrapAwareILAOSolverFeature>();
-    raw_registry.insert_feature_plugin<TrapAwareLILAOSolverFeature>();
-    raw_registry.insert_feature_plugin<TrapAwareHDPSolverFeature>();
+    raw_registry.insert_feature_plugin<TrapAwareDFHSSolverFeature>(
+        "probfd",
+        "solvers");
+    raw_registry.insert_feature_plugin<TrapAwareILAOSolverFeature>(
+        "probfd",
+        "solvers");
+    raw_registry.insert_feature_plugin<TrapAwareLILAOSolverFeature>(
+        "probfd",
+        "solvers");
+    raw_registry.insert_feature_plugin<TrapAwareHDPSolverFeature>(
+        "probfd",
+        "solvers");
 
     raw_registry.insert_enum_information<BacktrackingUpdateType>(
+        {"probfd", "algorithms", "trap_aware_dfhs", "BacktrackingUpdateType"},
         {{"disabled",
           "No update is performed when backtracking from a state during the "
           "dfs "

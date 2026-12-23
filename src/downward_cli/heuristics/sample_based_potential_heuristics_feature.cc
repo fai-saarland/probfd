@@ -140,7 +140,7 @@ class SampleBasedPotentialMaxHeuristicFeature
 public:
     SampleBasedPotentialMaxHeuristicFeature()
         : FunctionFeature(
-              "sample_based_potentials",
+              "sample_based_potentials_heuristic",
               Argument("num_heuristics", "number of potential heuristics", "1"),
               Argument("num_samples", "Number of states to sample", "1000"),
               get_admissible_potentials_arguments("sample_based_potentials"),
@@ -161,8 +161,9 @@ namespace downward::cli::heuristics {
 
 void add_sample_based_potential_heuristics_feature(RawRegistry& raw_registry)
 {
-    raw_registry
-        .insert_feature_plugin<SampleBasedPotentialMaxHeuristicFeature>();
+    raw_registry.insert_feature_plugin<SampleBasedPotentialMaxHeuristicFeature>(
+        "downward",
+        "heuristics");
 }
 
 } // namespace downward::cli::heuristics

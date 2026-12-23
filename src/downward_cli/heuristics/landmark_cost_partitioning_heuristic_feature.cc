@@ -106,12 +106,12 @@ class LandmarkCostPartitioningHeuristicFeature
 public:
     LandmarkCostPartitioningHeuristicFeature()
         : FunctionFeature(
-              "landmark_cost_partitioning",
+              "landmark_cost_partitioning_heuristic",
               get_landmark_heuristic_arguments("landmark_cost_partitioning"),
               Argument(
                   "cost_partitioning",
                   "strategy for partitioning operator costs among landmarks",
-                  "uniform"),
+                  "downward::landmarks::CostPartitioningMethod::uniform"),
               Argument("alm", "use action landmarks", "true"),
               get_lp_solver_argument())
     {
@@ -197,14 +197,18 @@ namespace downward::cli::heuristics {
 void add_landmark_cost_partitioning_heuristic_feature(RawRegistry& raw_registry)
 {
     raw_registry
-        .insert_feature_plugin<LandmarkCostPartitioningHeuristicFeature>();
+        .insert_feature_plugin<LandmarkCostPartitioningHeuristicFeature>(
+            "downward",
+            "heuristics");
 
-    raw_registry.insert_enum_information<CostPartitioningMethod>({
-        {"optimal", "use optimal (LP-based) cost partitioning"},
-        {"uniform",
-         "partition operator costs uniformly among all landmarks "
-         "achieved by that operator"},
-    });
+    raw_registry.insert_enum_information<CostPartitioningMethod>(
+        {"downward", "landmarks", "CostPartitioningMethod"},
+        {
+            {"optimal", "use optimal (LP-based) cost partitioning"},
+            {"uniform",
+             "partition operator costs uniformly among all landmarks "
+             "achieved by that operator"},
+        });
 }
 
 } // namespace downward::cli::heuristics

@@ -44,6 +44,10 @@ public:
 
     void visit_conditional(const ConditionalExpression& expression) override;
 
+    void visit_using(const UsingExpression& expression) override;
+
+    void visit_using_enum(const UsingEnumExpression& expression) override;
+
 private:
     // Dumps the expression with the given indentation.
     void dump(const Expression& expression, std::string nested_indent);

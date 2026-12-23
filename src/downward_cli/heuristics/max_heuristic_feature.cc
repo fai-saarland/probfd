@@ -83,7 +83,9 @@ namespace downward::cli::heuristics {
 
 void add_max_heuristic_feature(RawRegistry& raw_registry)
 {
-    raw_registry.insert_feature_plugin<HSPMaxHeuristicFeature>();
+    raw_registry.insert_feature_plugin<HSPMaxHeuristicFeature>(
+        "downward",
+        "heuristics");
 }
 
 } // namespace downward::cli::heuristics

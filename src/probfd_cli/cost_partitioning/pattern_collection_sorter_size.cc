@@ -47,9 +47,13 @@ namespace probfd::cli::cost_partitioning {
 void add_pattern_collection_sorter_size_features(RawRegistry& raw_registry)
 {
     raw_registry.insert_feature_plugin<
-        PatternCollectionSorterSizeAscendingFactoryFeature>();
+        PatternCollectionSorterSizeAscendingFactoryFeature>(
+        "probfd",
+        "cost_partitioning");
     raw_registry.insert_feature_plugin<
-        PatternCollectionSorterSizeDescendingFactoryFeature>();
+        PatternCollectionSorterSizeDescendingFactoryFeature>(
+        "probfd",
+        "cost_partitioning");
 }
 
 } // namespace probfd::cli::cost_partitioning

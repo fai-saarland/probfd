@@ -58,7 +58,9 @@ namespace downward::cli::landmarks {
 
 void add_landmark_factory_merged_feature(RawRegistry& raw_registry)
 {
-    raw_registry.insert_feature_plugin<LandmarkFactoryMergedFeature>();
+    raw_registry.insert_feature_plugin<LandmarkFactoryMergedFeature>(
+        "downward",
+        "landmarks");
 }
 
 } // namespace downward::cli::landmarks

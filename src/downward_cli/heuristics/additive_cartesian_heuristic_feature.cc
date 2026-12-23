@@ -112,11 +112,12 @@ class AdditiveCartesianHeuristicFeature
 public:
     AdditiveCartesianHeuristicFeature()
         : FunctionFeature(
-              "cegar",
+              "cegar_heuristic",
               Argument(
                   "subtasks",
                   "subtask generators",
-                  "[landmarks(),goals()]"),
+                  "[cartesian_abstractions::landmark_decomposition(),cartesian_"
+                  "abstractions::goals()]"),
               Argument(
                   "max_states",
                   "maximum sum of abstract states over all abstractions",
@@ -133,7 +134,8 @@ public:
               Argument(
                   "pick",
                   "how to choose on which variable to split the flaw state",
-                  "enum_max_refined"),
+                  "downward::cartesian_abstractions::PickSplit::enum_max_"
+                  "refined"),
               Argument(
                   "use_general_costs",
                   "allow negative costs in cost partitioning",
@@ -193,9 +195,12 @@ namespace downward::cli::heuristics {
 
 void add_additive_cartesian_heuristic_feature(RawRegistry& raw_registry)
 {
-    raw_registry.insert_feature_plugin<AdditiveCartesianHeuristicFeature>();
+    raw_registry.insert_feature_plugin<AdditiveCartesianHeuristicFeature>(
+        "downward",
+        "heuristics");
 
     raw_registry.insert_enum_information<PickSplit>(
+        {"downward", "cartesian_abstractions", "PickSplit"},
         {{"enum_random",
           "select a random variable (among all eligible variables)"},
          {"enum_min_unwanted",

@@ -82,7 +82,9 @@ namespace downward::cli::operator_counting {
 
 void add_state_equation_constraints_feature(RawRegistry& raw_registry)
 {
-    raw_registry.insert_feature_plugin<StateEquationConstraintsFeature>();
+    raw_registry.insert_feature_plugin<StateEquationConstraintsFeature>(
+        "downward",
+        "operator_counting");
 }
 
 } // namespace downward::cli::operator_counting

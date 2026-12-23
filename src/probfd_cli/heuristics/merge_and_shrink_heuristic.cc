@@ -286,7 +286,7 @@ class MergeAndShrinkHeuristicFactoryFeature final
 public:
     MergeAndShrinkHeuristicFactoryFeature()
         : FunctionFeature(
-              "pa_merge_and_shrink",
+              "merge_and_shrink_heuristic",
               get_merge_and_shrink_algorithm_arguments(),
               downward::cli::utils::get_log_arguments())
     {
@@ -300,7 +300,9 @@ namespace probfd::cli::heuristics {
 
 void add_merge_and_shrink_heuristic_feature(RawRegistry& raw_registry)
 {
-    raw_registry.insert_feature_plugin<MergeAndShrinkHeuristicFactoryFeature>();
+    raw_registry.insert_feature_plugin<MergeAndShrinkHeuristicFactoryFeature>(
+        "probfd",
+        "heuristics");
 }
 
 } // namespace probfd::cli::heuristics

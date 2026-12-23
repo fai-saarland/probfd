@@ -1,6 +1,7 @@
 #include "language/parser/lexical_analyzer.h"
 
 #include "language/context.h"
+#include "language/keywords.h"
 #include "language/token.h"
 #include "language/token_stream.h"
 
@@ -25,20 +26,6 @@ namespace {
   keyword (like 'letter' or 'index') stay identifiers.
 */
 
-/*
-  Reserved words. 'infinity' is an integer literal; the literal expressions
-  convert it to the largest int or to the double infinity.
-*/
-constexpr array<pair<string_view, TokenType>, 8> keywords{
-    {{"let", TokenType::LET},
-     {"in", TokenType::IN},
-     {"if", TokenType::IF},
-     {"then", TokenType::THEN},
-     {"else", TokenType::ELSE},
-     {"true", TokenType::TRUE},
-     {"false", TokenType::FALSE},
-     {"infinity", TokenType::INTEGER}}};
-
 bool is_space(char c)
 {
     return c == ' ' || c == '\t' || c == '\n' || c == '\v' || c == '\f' ||
@@ -48,16 +35,6 @@ bool is_space(char c)
 bool is_digit(char c)
 {
     return c >= '0' && c <= '9';
-}
-
-bool is_identifier_start(char c)
-{
-    return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c == '_';
-}
-
-bool is_identifier_char(char c)
-{
-    return is_identifier_start(c) || is_digit(c);
 }
 
 bool is_integer_suffix(char c)
@@ -204,9 +181,15 @@ private:
         case '+': ++pos; return TokenType::PLUS;
         case '-': ++pos; return TokenType::MINUS;
         case ':':
-            if (!char_is(pos + 1, '=')) return nullopt;
-            pos += 2;
-            return TokenType::DEFINED_AS;
+            if (char_is(pos + 1, '=')) {
+                pos += 2;
+                return TokenType::DEFINED_AS;
+            }
+            if (text.substr(pos).starts_with(SCOPE_RESOLUTION_OPERATOR)) {
+                pos += SCOPE_RESOLUTION_OPERATOR.size();
+                return TokenType::SCOPE_RESOLUTION;
+            }
+            return nullopt;
         case '"': return read_string();
         default: break;
         }

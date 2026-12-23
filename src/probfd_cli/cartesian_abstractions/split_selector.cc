@@ -135,15 +135,27 @@ void add_split_selector_features(RawRegistry& raw_registry)
         "Factory for split selection algorithms used in the "
         "cartesian abstraction refinement loop");
 
-    raw_registry.insert_feature_plugin<SplitSelectorRandomFactoryFeature>();
-    raw_registry
-        .insert_feature_plugin<SplitSelectorMinUnwantedFactoryFeature>();
-    raw_registry
-        .insert_feature_plugin<SplitSelectorMaxUnwantedFactoryFeature>();
-    raw_registry.insert_feature_plugin<SplitSelectorMinRefinedFactoryFeature>();
-    raw_registry.insert_feature_plugin<SplitSelectorMaxRefinedFactoryFeature>();
-    raw_registry.insert_feature_plugin<SplitSelectorMinHAddFactoryFeature>();
-    raw_registry.insert_feature_plugin<SplitSelectorMaxHAddFactoryFeature>();
+    raw_registry.insert_feature_plugin<SplitSelectorRandomFactoryFeature>(
+        "probfd",
+        "cartesian_abstractions");
+    raw_registry.insert_feature_plugin<SplitSelectorMinUnwantedFactoryFeature>(
+        "probfd",
+        "cartesian_abstractions");
+    raw_registry.insert_feature_plugin<SplitSelectorMaxUnwantedFactoryFeature>(
+        "probfd",
+        "cartesian_abstractions");
+    raw_registry.insert_feature_plugin<SplitSelectorMinRefinedFactoryFeature>(
+        "probfd",
+        "cartesian_abstractions");
+    raw_registry.insert_feature_plugin<SplitSelectorMaxRefinedFactoryFeature>(
+        "probfd",
+        "cartesian_abstractions");
+    raw_registry.insert_feature_plugin<SplitSelectorMinHAddFactoryFeature>(
+        "probfd",
+        "cartesian_abstractions");
+    raw_registry.insert_feature_plugin<SplitSelectorMaxHAddFactoryFeature>(
+        "probfd",
+        "cartesian_abstractions");
 }
 
 } // namespace probfd::cli::cartesian_abstractions

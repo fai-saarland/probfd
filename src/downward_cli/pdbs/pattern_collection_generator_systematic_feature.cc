@@ -69,7 +69,9 @@ void add_pattern_collection_generator_systematic_feature(
     RawRegistry& raw_registry)
 {
     raw_registry
-        .insert_feature_plugin<PatternCollectionGeneratorSystematicFeature>();
+        .insert_feature_plugin<PatternCollectionGeneratorSystematicFeature>(
+            "downward",
+            "pdbs");
 }
 
 } // namespace downward::cli::pdbs

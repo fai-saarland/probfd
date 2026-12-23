@@ -37,7 +37,10 @@ namespace probfd::cli::pdbs::cegar {
 
 void add_pucs_flaw_finder_feature(RawRegistry& raw_registry)
 {
-    raw_registry.insert_feature_plugin<PUCSFlawFinderFeature>();
+    raw_registry.insert_feature_plugin<PUCSFlawFinderFeature>(
+        "probfd",
+        "pdbs",
+        "cegar");
 }
 
 } // namespace probfd::cli::pdbs::cegar

@@ -86,7 +86,9 @@ namespace probfd::cli::solvers {
 
 void add_interval_iteration_solver_feature(RawRegistry& raw_registry)
 {
-    raw_registry.insert_feature_plugin<IntervalIterationSolverFeature>();
+    raw_registry.insert_feature_plugin<IntervalIterationSolverFeature>(
+        "probfd",
+        "solvers");
 }
 
 } // namespace probfd::cli::solvers

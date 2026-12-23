@@ -78,11 +78,11 @@ class CanonicalPDBsHeuristicFeature
 public:
     CanonicalPDBsHeuristicFeature()
         : FunctionFeature(
-              "cpdbs",
+              "cpdbs_heuristic",
               Argument(
                   "patterns",
                   "pattern generation method",
-                  "systematic(1)"),
+                  "pdbs::systematic(pattern_max_size=1)"),
               get_canonical_pdbs_arguments(),
               get_heuristic_arguments("cpdbs"))
     {
@@ -113,7 +113,9 @@ namespace downward::cli::heuristics {
 
 void add_canonical_pdbs_heuristic_feature(RawRegistry& raw_registry)
 {
-    raw_registry.insert_feature_plugin<CanonicalPDBsHeuristicFeature>();
+    raw_registry.insert_feature_plugin<CanonicalPDBsHeuristicFeature>(
+        "downward",
+        "heuristics");
 }
 
 } // namespace downward::cli::heuristics

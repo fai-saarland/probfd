@@ -43,8 +43,9 @@ namespace downward::cli::merge_and_shrink {
 
 void add_merge_scoring_function_single_random_feature(RawRegistry& raw_registry)
 {
-    raw_registry
-        .insert_feature_plugin<MergeScoringFunctionSingleRandomFeature>();
+    raw_registry.insert_feature_plugin<MergeScoringFunctionSingleRandomFeature>(
+        "downward",
+        "merge_and_shrink");
 }
 
 } // namespace downward::cli::merge_and_shrink

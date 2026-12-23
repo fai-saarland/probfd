@@ -96,7 +96,9 @@ namespace downward::cli::heuristics {
 
 void add_hm_heuristic_features(RawRegistry& raw_registry)
 {
-    raw_registry.insert_feature_plugin<HMHeuristicFeature>();
+    raw_registry.insert_feature_plugin<HMHeuristicFeature>(
+        "downward",
+        "heuristics");
 }
 
 } // namespace downward::cli::heuristics

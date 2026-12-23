@@ -64,7 +64,7 @@ ArgumentGroup<7> get_pattern_collection_generator_cegar_arguments()
         Argument(
             "flaw_strategy",
             "strategy used to find flaws in a policy",
-            "pucs_flaw_finder()"),
+            "cegar::pucs_flaw_finder()"),
         get_cegar_wildcard_argument());
 }
 
@@ -86,7 +86,7 @@ class PatternCollectionGeneratorDisjointCEGARFeature
 public:
     PatternCollectionGeneratorDisjointCEGARFeature()
         : FunctionFeature(
-              "ppdbs_disjoint_cegar",
+              "disjoint_cegar",
               get_pattern_collection_generator_arguments(),
               Argument(
                   "convergence_epsilon",
@@ -104,8 +104,10 @@ namespace probfd::cli::pdbs {
 void add_pattern_collection_generator_disjoint_cegar_feature(
     RawRegistry& raw_registry)
 {
-    raw_registry.insert_feature_plugin<
-        PatternCollectionGeneratorDisjointCEGARFeature>();
+    raw_registry
+        .insert_feature_plugin<PatternCollectionGeneratorDisjointCEGARFeature>(
+            "probfd",
+            "pdbs");
 }
 
 } // namespace probfd::cli::pdbs

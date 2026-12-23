@@ -32,7 +32,10 @@ using FactOrderArgs =
 ArgumentGroup<tuple_size_v<FactOrderArgs>> get_fact_order_arguments()
 {
     return join_arguments(
-        Argument("order", "ordering of goal or landmark facts", "hadd_down"),
+        Argument(
+            "order",
+            "ordering of goal or landmark facts",
+            "downward::cartesian_abstractions::FactOrder::hadd_down"),
         get_rng_arguments());
 }
 
@@ -71,11 +74,11 @@ class LandmarkDecompositionFeature
 public:
     LandmarkDecompositionFeature()
         : FunctionFeature(
-              "landmarks",
+              "landmark_decomposition",
               Argument(
                   "mutexes",
                   "factory for mutexes",
-                  "mutexes_from_file(\"output.mutexes\")"),
+                  "downward::mutexes::mutexes_from_file(\"output.mutexes\")"),
               get_fact_order_arguments(),
               Argument(
                   "combine_facts",
@@ -90,11 +93,18 @@ namespace downward::cli::cartesian_abstractions {
 
 void add_subtask_generators_features(RawRegistry& raw_registry)
 {
-    raw_registry.insert_feature_plugin<TaskDuplicatorFeature>();
-    raw_registry.insert_feature_plugin<GoalDecompositionFeature>();
-    raw_registry.insert_feature_plugin<LandmarkDecompositionFeature>();
+    raw_registry.insert_feature_plugin<TaskDuplicatorFeature>(
+        "downward",
+        "cartesian_abstractions");
+    raw_registry.insert_feature_plugin<GoalDecompositionFeature>(
+        "downward",
+        "cartesian_abstractions");
+    raw_registry.insert_feature_plugin<LandmarkDecompositionFeature>(
+        "downward",
+        "cartesian_abstractions");
 
     raw_registry.insert_enum_information<FactOrder>(
+        {"downward", "cartesian_abstractions", "FactOrder"},
         {{"enum_original", "according to their (internal) variable index"},
          {"enum_random", "according to a random permutation"},
          {"hadd_up", "according to their h^add value, lowest first"},
