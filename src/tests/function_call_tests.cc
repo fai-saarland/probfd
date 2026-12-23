@@ -1363,3 +1363,215 @@ TEST(LambdaTests, test_every_lambda_has_its_own_type)
         "The branches of the conditional have the incompatible types "
         "'fun() -> int' and 'fun() -> int'.");
 }
+
+namespace {
+
+struct Token {
+    int value;
+};
+
+// Converts into a Token, as a shared_ptr to a derived class does.
+struct SpecialToken : Token {};
+
+constexpr auto make_token = [](int value) {
+    return std::make_shared<Token>(value);
+};
+
+class TokenFeature
+    : public plugins::FunctionFeature<std::shared_ptr<Token>, make_token> {
+public:
+    TokenFeature()
+        : FunctionFeature("token", plugins::Argument("value"))
+    {
+    }
+};
+
+constexpr auto make_special_token = [](int value) {
+    return std::make_shared<SpecialToken>(Token{value});
+};
+
+class SpecialTokenFeature
+    : public plugins::
+          FunctionFeature<std::shared_ptr<SpecialToken>, make_special_token> {
+public:
+    SpecialTokenFeature()
+        : FunctionFeature("special", plugins::Argument("value"))
+    {
+    }
+};
+
+constexpr auto token_value = [](std::shared_ptr<Token> token) {
+    return token->value;
+};
+
+class TokenValueFeature : public plugins::FunctionFeature<int, token_value> {
+public:
+    TokenValueFeature()
+        : FunctionFeature("value", plugins::Argument("token"))
+    {
+    }
+};
+
+// The number of shared_ptrs that hold the token, which tells whether the
+// token was copied or moved into the argument.
+constexpr auto token_uses = [](std::shared_ptr<Token> token) {
+    return static_cast<int>(token.use_count());
+};
+
+class TokenUsesFeature : public plugins::FunctionFeature<int, token_uses> {
+public:
+    TokenUsesFeature()
+        : FunctionFeature("uses", plugins::Argument("token"))
+    {
+    }
+};
+
+plugins::RawRegistry make_lambda_registry()
+{
+    plugins::RawRegistry raw_registry;
+    raw_registry.insert_type_information<Token>("Token");
+    raw_registry.insert_type_information<SpecialToken>("SpecialToken");
+    raw_registry.insert_conversion<
+        std::shared_ptr<SpecialToken>,
+        std::shared_ptr<Token>>();
+    raw_registry.insert_feature_plugin<CombineFeature>();
+    raw_registry.insert_feature_plugin<TokenFeature>();
+    raw_registry.insert_feature_plugin<SpecialTokenFeature>();
+    raw_registry.insert_feature_plugin<TokenValueFeature>();
+    raw_registry.insert_feature_plugin<TokenUsesFeature>();
+    return raw_registry;
+}
+
+int evaluate_lambdas(const std::string& expression)
+{
+    const auto parsed = parser::tokenize_and_parse(expression);
+    const auto decorated = ast::decorate(*parsed, make_lambda_registry());
+    const bytecode::Program program = bytecode::compile(*decorated);
+    return bytecode::execute<int>(program);
+}
+
+} // namespace
+
+TEST(LambdaTests, test_call_of_lambda)
+{
+    EXPECT_EQ(
+        evaluate_lambdas(
+            "let f := fun(x : int, y : int) -> int: combine(x, y) in f(1, 2)"),
+        12);
+    EXPECT_EQ(evaluate_lambdas("let f := fun() -> int: 7 in f()"), 7);
+}
+
+TEST(LambdaTests, test_lambda_is_called_several_times)
+{
+    EXPECT_EQ(
+        evaluate_lambdas(
+            "let f := fun(x : int) -> int: combine(x, x) in "
+            "combine(f(1), f(2))"),
+        132);
+}
+
+TEST(LambdaTests, test_nested_calls)
+{
+    // A lambda called in the body of a lambda.
+    EXPECT_EQ(
+        evaluate_lambdas(
+            "let f := fun(x : int) -> int: "
+            "let g := fun(y : int) -> int: combine(y, 1) in g(g(x)) in f(2)"),
+        211);
+
+    // The call of a lambda as argument of a call of a lambda.
+    EXPECT_EQ(
+        evaluate_lambdas(
+            "let f := fun(x : int) -> int: combine(x, 0), "
+            "g := fun(y : int) -> int: combine(y, 5) in g(f(3))"),
+        305);
+}
+
+TEST(LambdaTests, test_call_does_not_overwrite_values_of_caller)
+{
+    EXPECT_EQ(
+        evaluate_lambdas(
+            "let t := token(9), f := fun(x : int) -> int: x in "
+            "combine(f(1), value(t))"),
+        19);
+}
+
+TEST(LambdaTests, test_conditionals_and_lambdas)
+{
+    EXPECT_EQ(
+        evaluate_lambdas(
+            "let f := fun(b : bool) -> int: if b then 1 else 2 in "
+            "combine(f(true), f(false))"),
+        12);
+    EXPECT_EQ(
+        evaluate_lambdas(
+            "let f := fun(x : int) -> int: combine(x, x) in "
+            "if false then 0 else f(3)"),
+        33);
+}
+
+TEST(LambdaTests, test_arguments_are_moved_on_last_use)
+{
+    EXPECT_EQ(evaluate_lambdas("uses(token(1))"), 1);
+
+    // The argument and the parameter are moved.
+    EXPECT_EQ(
+        evaluate_lambdas(
+            "let f := fun(t : Token) -> int: uses(t) in f(token(1))"),
+        1);
+    EXPECT_EQ(
+        evaluate_lambdas(
+            "let t := token(1), "
+            "f := fun(t : Token) -> int: uses(t) in f(t)"),
+        1);
+
+    /*
+      The uses before the last one copy the variable. The arguments of a call
+      of a lambda are constructed in the order in which they are written.
+    */
+    EXPECT_EQ(
+        evaluate_lambdas(
+            "let t := token(1), "
+            "f := fun(t : Token) -> int: uses(t), "
+            "g := fun(a : int, b : int) -> int: combine(a, b) in "
+            "g(f(t), uses(t))"),
+        21);
+    EXPECT_EQ(
+        evaluate_lambdas(
+            "let f := fun(t : Token) -> int: "
+            "let g := fun(a : int, b : int) -> int: combine(a, b) "
+            "in g(uses(t), uses(t)) in f(token(1))"),
+        21);
+}
+
+TEST(LambdaTests, test_arguments_and_results_are_converted)
+{
+    EXPECT_EQ(
+        evaluate_lambdas(
+            "let f := fun(t : Token) -> int: value(t) in f(special(5))"),
+        5);
+    EXPECT_EQ(
+        evaluate_lambdas(
+            "let f := fun(x : int) -> Token: special(x) in value(f(4))"),
+        4);
+}
+
+TEST(LambdaTests, test_error_in_body_is_reported_with_call)
+{
+    try {
+        evaluate_lambdas(
+            "let f := fun(x : int) -> int: combine(x, 1) in f(-1)");
+        FAIL() << "Expected a ContextError.";
+    } catch (const ContextError& e) {
+        const std::string message = e.what();
+        const std::size_t call = message.find("Calling lambda");
+        const std::size_t body =
+            message.find("Executing the body of the lambda");
+        const std::size_t error = message.find("a must not be negative");
+        ASSERT_NE(call, std::string::npos) << message;
+        ASSERT_NE(body, std::string::npos) << message;
+        ASSERT_NE(error, std::string::npos) << message;
+        EXPECT_LT(call, body) << message;
+        EXPECT_LT(body, error) << message;
+    }
+}

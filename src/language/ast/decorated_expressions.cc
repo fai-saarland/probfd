@@ -965,7 +965,18 @@ const DecoratedExpression& DecoratedLambdaExpression::get_body() const
 void DecoratedLambdaExpression::emit(bytecode::Emitter& emitter) const
 {
     TraceBlock _(emitter, "Constructing lambda");
-    emitter.error("Lambda expressions cannot be compiled yet.");
+
+    VariableUses uses;
+    body->collect_variable_uses(uses);
+
+    std::vector<const VariableDefinition*> parameter_definitions;
+    for (const VariableDefinition& parameter : parameters) {
+        parameter_definitions.push_back(&parameter);
+    }
+
+    emitter.emit_lambda(*this, parameter_definitions, uses, [&] {
+        body->emit(emitter);
+    });
 }
 
 void DecoratedLambdaExpression::print(
@@ -984,8 +995,8 @@ void DecoratedLambdaExpression::print(
             parameter.identifier,
             parameter.type->name());
     }
-    std::println(out, ") -> {}:", type.get_result_type().name());
-    body->print(out, indent + 4, print_default_args);
+    std::print(out, ") -> {}: ", type.get_result_type().name());
+    body->print(out, 0, print_default_args);
 }
 
 void DecoratedLambdaExpression::remove_variable_usages()
@@ -1015,7 +1026,18 @@ DecoratedLambdaCallExpression::DecoratedLambdaCallExpression(
 void DecoratedLambdaCallExpression::emit(bytecode::Emitter& emitter) const
 {
     TraceBlock _(emitter, "Calling lambda");
-    emitter.error("Calls of lambdas cannot be compiled yet.");
+
+    {
+        TraceBlock _(emitter, "Constructing callee");
+        callee->emit(emitter);
+    }
+
+    for (std::size_t i = 0; i != arguments.size(); ++i) {
+        TraceBlock _(emitter, "Constructing argument {}", i + 1);
+        arguments[i]->emit(emitter);
+    }
+
+    emitter.emit_call_lambda(lambda, arguments.size());
 }
 
 void DecoratedLambdaCallExpression::collect_variable_uses(
