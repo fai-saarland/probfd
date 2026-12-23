@@ -3,6 +3,8 @@
 #include "language/plugins/plugin.h"
 #include "language/plugins/registry.h"
 
+#include "language/keywords.h"
+
 #include <algorithm>
 #include <format>
 #include <ranges>
@@ -14,20 +16,6 @@
 using namespace std;
 
 namespace language::plugins {
-
-namespace {
-bool is_identifier(const string& name)
-{
-    const auto is_start = [](char c) {
-        return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c == '_';
-    };
-    const auto is_char = [&](char c) {
-        return is_start(c) || (c >= '0' && c <= '9');
-    };
-    return !name.empty() && is_start(name.front()) &&
-           ranges::all_of(name, is_char);
-}
-} // namespace
 
 FeatureTypes RawRegistry::collect_types(vector<string>& errors) const
 {
@@ -142,7 +130,7 @@ Features RawRegistry::collect_features(
                 errors.push_back(
                     std::format(
                         "The namespace component '{}' of the feature '{}' is "
-                        "not an identifier.",
+                        "not an identifier or is a keyword.",
                         component,
                         feature->get_key()));
             }

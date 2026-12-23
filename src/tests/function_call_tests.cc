@@ -863,13 +863,28 @@ TEST(NamespaceTests, test_invalid_namespaces_are_registry_errors)
     expect_registry_error(
         invalid_name,
         "The namespace component 'a::b' of the feature 'value' is not an "
-        "identifier.");
+        "identifier or is a keyword.");
 
     plugins::RawRegistry empty_component;
     empty_component.insert_feature_plugin<ValueFeature<1, "value">>("a", "");
     expect_registry_error(
         empty_component,
         "The namespace component '' of the feature 'value'");
+
+    // A keyword could not be named in an expression.
+    plugins::RawRegistry keyword;
+    keyword.insert_feature_plugin<ValueFeature<1, "value">>("a", "let");
+    expect_registry_error(
+        keyword,
+        "The namespace component 'let' of the feature 'value' is not an "
+        "identifier or is a keyword.");
+
+    // Identifiers that merely start with a keyword are fine.
+    plugins::RawRegistry starts_with_keyword;
+    starts_with_keyword.insert_feature_plugin<ValueFeature<1, "value">>(
+        "letter",
+        "index");
+    EXPECT_NO_THROW(starts_with_keyword.construct_registry());
 
     plugins::RawRegistry feature_name;
     feature_name.insert_feature_plugin<ValueFeature<1, "a">>();
