@@ -711,7 +711,11 @@ void DecoratedIntLiteralExpression::emit(bytecode::Emitter& emitter) const
         return;
     }
 
-    istringstream stream(value);
+    // The separators of the digits have no meaning.
+    string digits = value;
+    std::erase(digits, '\'');
+
+    istringstream stream(digits);
     int x;
     stream >> noskipws >> x;
     if (stream.fail() || !stream.eof()) {
@@ -753,7 +757,11 @@ void DecoratedFloatLiteralExpression::emit(bytecode::Emitter& emitter) const
         return;
     }
 
-    istringstream stream(value);
+    // The separators of the digits have no meaning.
+    string digits = value;
+    std::erase(digits, '\'');
+
+    istringstream stream(digits);
     double x;
     stream >> noskipws >> x;
     if (stream.fail() || !stream.eof()) {

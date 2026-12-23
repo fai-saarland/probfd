@@ -341,6 +341,41 @@ TEST(LexerTests, test_literal_suffix_is_an_identifier)
     }
 }
 
+TEST(LexerTests, test_digit_separators)
+{
+    // The separators stay in the token.
+    EXPECT_EQ(
+        lex("1'000 1'000'000 1'2'3 12'34_k f(1'0)"),
+        (Tokens{{INTEGER, "1'000"},
+                {INTEGER, "1'000'000"},
+                {INTEGER, "1'2'3"},
+                {INTEGER, "12'34"},
+                {LITERAL_SUFFIX, "_k"},
+                {IDENTIFIER, "f"},
+                {OPENING_PARENTHESIS, "("},
+                {INTEGER, "1'0"},
+                {CLOSING_PARENTHESIS, ")"}}));
+}
+
+TEST(LexerTests, test_digit_separators_stand_between_digits)
+{
+    // Floats have no separators.
+    for (const std::string_view text : {"1'",
+                                        "1''0",
+                                        "1'_k",
+                                        "1_k'0",
+                                        "1'000.5",
+                                        "1.0'5",
+                                        "1'0e5",
+                                        "1e1'0"}) {
+        EXPECT_TRUE(has_error_description(text, "Invalid number"))
+            << "Input: '" << text << "'";
+    }
+
+    // A separator cannot start a number.
+    EXPECT_TRUE(has_error_description("'1", "Unable to recognize next token"));
+}
+
 TEST(LexerTests, test_number_with_several_points)
 {
     // The regex lexer split '1..2' into the floats '1.' and '.2'.

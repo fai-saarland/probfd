@@ -1882,3 +1882,25 @@ TEST(LiteralSuffixTests, test_signs_apply_to_numbers_only)
         std::string::npos)
         << message;
 }
+
+TEST(LiteralSuffixTests, test_digit_separators_have_no_meaning)
+{
+    EXPECT_EQ(evaluate_with_suffixes("1'000"), 1000);
+    EXPECT_EQ(evaluate_with_suffixes("-2'147'483'646"), -2'147'483'646);
+    EXPECT_EQ(evaluate_with_suffixes("1'5_k"), 15000);
+    EXPECT_EQ(
+        evaluate_with_suffixes("using namespace units in 1'500_ms"),
+        1500);
+    EXPECT_EQ(
+        evaluate_with_suffixes("using namespace units in 1'500_s"),
+        1'500'000);
+    expect_suffix_error(
+        "2'147'483'647",
+        "Absolute value of integer constant too large: '2'147'483'647'");
+}
+
+TEST(LiteralSuffixTests, test_digit_separators_are_printed)
+{
+    EXPECT_EQ(print_with_suffixes("1'000"), "1'000");
+    EXPECT_EQ(print_with_suffixes("1'0_k"), "1'0_k");
+}

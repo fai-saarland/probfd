@@ -27,7 +27,7 @@ public:
                   "Maximal number of generated states after which the flaw "
                   "search is "
                   "aborted.",
-                  "20_M"))
+                  "20'000'000"))
     {
     }
 };

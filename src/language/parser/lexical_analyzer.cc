@@ -51,8 +51,9 @@ struct Number {
 
   A float is a decimal number with a point ('1.5', '.5' or '1.'), an exponent
   with a lowercase 'e' ('1e5') or both ('1.5e-3'). An integer is a sequence of
-  digits. Both may be followed by a literal suffix, which is an identifier
-  that starts with '_', as in '10_k'.
+  digits, which may be separated by single quotes, as in '1'000'000'. Both may
+  be followed by a literal suffix, which is an identifier that starts with
+  '_', as in '10_k'.
 */
 optional<Number> classify_number(string_view number)
 {
@@ -68,7 +69,15 @@ optional<Number> classify_number(string_view number)
         return index < number.size() && number[index] == c;
     };
 
+    // A separator stands between two digits.
     const size_t integer_digits = skip_digits();
+    bool has_separator = false;
+    while (integer_digits != 0 && char_is('\'')) {
+        ++index;
+        if (skip_digits() == 0) return nullopt;
+        has_separator = true;
+    }
+
     bool is_float = false;
 
     if (char_is('.')) {
@@ -86,6 +95,9 @@ optional<Number> classify_number(string_view number)
         if (skip_digits() == 0) return nullopt;
         is_float = true;
     }
+
+    // Only integers have separators.
+    if (has_separator && is_float) return nullopt;
 
     const size_t length = index;
     if (char_is('_')) {
@@ -260,11 +272,12 @@ private:
       Numbers are read like the preprocessing numbers of C: first, the longest
       number-like sequence is read. It starts with a digit or with a point
       followed by a digit and continues with letters, digits, underscores,
-      points, and signs directly after an 'e' or 'E'. Then the sequence must be
-      a valid integer or float as a whole (see classify_number); otherwise, it
-      is an error. For example, '10k', '123abc', '1.5k' and '1..2' are invalid
-      numbers rather than a number followed by other tokens. A literal suffix
-      of the number, as in '10_k', is a token of its own.
+      points, single quotes, and signs directly after an 'e' or 'E'. Then the
+      sequence must be a valid integer or float as a whole (see
+      classify_number); otherwise, it is an error. For example, '10k', '123abc',
+      '1.5k' and '1..2' are invalid numbers rather than a number followed by
+      other tokens. A literal suffix of the number, as in '10_k', is a token of
+      its own.
     */
     optional<TokenType> read_number(const Context& context)
     {
@@ -276,7 +289,7 @@ private:
             if ((c == 'e' || c == 'E') &&
                 (char_is(index + 1, '+') || char_is(index + 1, '-'))) {
                 index += 2;
-            } else if (is_identifier_char(c) || c == '.') {
+            } else if (is_identifier_char(c) || c == '.' || c == '\'') {
                 ++index;
             } else {
                 break;
