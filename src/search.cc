@@ -140,6 +140,14 @@ static auto construct_solver(const argparse::ArgumentParser& parser)
         parsed = insert_definitions(std::move(parsed), *definitions_file);
     }
 
+    // Make the features and enums of the namespace probfd available without
+    // qualifiers, also in the definitions.
+    if (parser.get("--using-namespace-probfd") == "true") {
+        parsed = std::make_unique<UsingExpression>(
+            vector<vector<string>>{{"probfd"}},
+            std::move(parsed));
+    }
+
     // Register internal pre-definitions
     RawRegistry raw_registry;
     register_definitions(raw_registry);
@@ -241,6 +249,16 @@ void add_search_subcommand(argparse::ArgumentParser& arg_parser)
             "containing the search string as its body.")
         .filepath()
         .metavar("FILEPATH");
+
+    search_parser.add_argument("--using-namespace-probfd")
+        .help(
+            "If true, the search string, together with the definitions of the "
+            "definitions file, is evaluated as 'using namespace probfd in "
+            "...', so that the features and enums in the namespace probfd can "
+            "be named without the qualifier 'probfd::'.")
+        .metavar("BOOL")
+        .choices("true", "false")
+        .default_value(std::string("true"));
 
     search_parser.add_argument("--ignore-unused-definitions")
         .help(
