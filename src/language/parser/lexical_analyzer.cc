@@ -207,6 +207,9 @@ private:
         case ',': ++pos; return TokenType::COMMA;
         case '=': ++pos; return TokenType::EQUALS;
         case '+': ++pos; return TokenType::PLUS;
+        case '*': ++pos; return TokenType::STAR;
+        case '/': ++pos; return TokenType::SLASH;
+        case '%': ++pos; return TokenType::PERCENT;
         case '-':
             if (char_is(pos + 1, '>')) {
                 pos += 2;

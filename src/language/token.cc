@@ -21,6 +21,9 @@ std::string_view token_type_name(TokenType token_type)
     case TokenType::SCOPE_RESOLUTION: return SCOPE_RESOLUTION_OPERATOR;
     case TokenType::PLUS: return "+";
     case TokenType::MINUS: return "-";
+    case TokenType::STAR: return "*";
+    case TokenType::SLASH: return "/";
+    case TokenType::PERCENT: return "%";
     case TokenType::ARROW: return "->";
     case TokenType::LET: return "let";
     case TokenType::DEFINED_AS: return ":=";

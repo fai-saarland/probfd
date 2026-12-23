@@ -133,6 +133,10 @@ public:
     // Negates the int or the double on top of the stack.
     void emit_negate();
 
+    // Applies the operator to the two ints or doubles on top of the stack,
+    // which are replaced by the result.
+    void emit_arithmetic(ArithmeticOperator op);
+
     void
     emit_convert(const plugins::Type& from_type, const plugins::Type& to_type);
 

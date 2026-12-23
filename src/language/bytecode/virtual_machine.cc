@@ -13,9 +13,12 @@
 #include <cstddef>
 #include <exception>
 #include <format>
+#include <limits>
 #include <new>
 #include <ranges>
+#include <stdexcept>
 #include <string>
+#include <string_view>
 #include <utility>
 #include <variant>
 #include <vector>
@@ -23,6 +26,91 @@
 namespace language::bytecode {
 
 namespace {
+
+std::string_view get_symbol(ArithmeticOperator op)
+{
+    switch (op) {
+    case ArithmeticOperator::ADD: return "+";
+    case ArithmeticOperator::SUBTRACT: return "-";
+    case ArithmeticOperator::MULTIPLY: return "*";
+    case ArithmeticOperator::DIVIDE: return "/";
+    case ArithmeticOperator::REMAINDER: return "%";
+    }
+    std::unreachable();
+}
+
+// The largest and the smallest int represent infinity and -infinity.
+std::string format_int(int value)
+{
+    if (value == std::numeric_limits<int>::max()) return "infinity";
+    if (value == std::numeric_limits<int>::min()) return "-infinity";
+    return std::to_string(value);
+}
+
+/*
+  Applies the operator to the ints as in C++, but throws std::invalid_argument
+  if an operand is infinite, if the result is not a finite int, or if the
+  divisor is zero.
+*/
+int apply(ArithmeticOperator op, int left, int right)
+{
+    constexpr int max = std::numeric_limits<int>::max();
+    constexpr int min = std::numeric_limits<int>::min();
+
+    const std::string expression = std::format(
+        "{} {} {}",
+        format_int(left),
+        get_symbol(op),
+        format_int(right));
+
+    if (left == max || left == min || right == max || right == min) {
+        throw std::invalid_argument(
+            std::format(
+                "The operands of '{}' must be finite ints: {}",
+                get_symbol(op),
+                expression));
+    }
+
+    // The result of two finite ints fits into a long long.
+    const long long l = left;
+    const long long r = right;
+    long long result = 0;
+    switch (op) {
+    case ArithmeticOperator::ADD: result = l + r; break;
+    case ArithmeticOperator::SUBTRACT: result = l - r; break;
+    case ArithmeticOperator::MULTIPLY: result = l * r; break;
+    case ArithmeticOperator::DIVIDE:
+    case ArithmeticOperator::REMAINDER:
+        if (r == 0) {
+            throw std::invalid_argument(
+                std::format("Division by zero: {}", expression));
+        }
+        result = op == ArithmeticOperator::DIVIDE ? l / r : l % r;
+        break;
+    }
+
+    if (result <= min || result >= max) {
+        throw std::invalid_argument(
+            std::format(
+                "The result of {} is outside of the range of the finite ints.",
+                expression));
+    }
+
+    return static_cast<int>(result);
+}
+
+// Applies the operator to the doubles as in C++.
+double apply(ArithmeticOperator op, double left, double right)
+{
+    switch (op) {
+    case ArithmeticOperator::ADD: return left + right;
+    case ArithmeticOperator::SUBTRACT: return left - right;
+    case ArithmeticOperator::MULTIPLY: return left * right;
+    case ArithmeticOperator::DIVIDE: return left / right;
+    case ArithmeticOperator::REMAINDER: break;
+    }
+    std::unreachable();
+}
 
 /**
  * @brief The context of an execution.
@@ -220,6 +308,28 @@ private:
             double& number = *static_cast<double*>(value);
             number = -number;
         }
+        return instruction + 1;
+    }
+
+    std::size_t execute(std::size_t instruction, const Arithmetic& arithmetic)
+    {
+        void* left = at(arithmetic.left.offset);
+        const void* right = at(arithmetic.right.offset);
+        if (arithmetic.left.operations->type == typeid(int)) {
+            int& result = *static_cast<int*>(left);
+            const int other = *static_cast<const int*>(right);
+            report_errors(get_trace(instruction), [&] {
+                result = apply(arithmetic.op, result, other);
+            });
+        } else {
+            assert(arithmetic.left.operations->type == typeid(double));
+            double& result = *static_cast<double*>(left);
+            result = apply(
+                arithmetic.op,
+                result,
+                *static_cast<const double*>(right));
+        }
+        destroy(arithmetic.right);
         return instruction + 1;
     }
 

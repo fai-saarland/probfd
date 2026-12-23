@@ -140,6 +140,14 @@ void ExpressionDumper::visit_prefix(const PrefixExpression& expression)
               << std::endl;
 }
 
+void ExpressionDumper::visit_binary(const BinaryExpression& expression)
+{
+    std::cout << indent << "BINARY: " << expression.get_operator().content
+              << std::endl;
+    dump(expression.get_left(), std::format("| {}", indent));
+    dump(expression.get_right(), std::format("| {}", indent));
+}
+
 void ExpressionDumper::visit_parenthesized(
     const ParenthesizedExpression& expression)
 {

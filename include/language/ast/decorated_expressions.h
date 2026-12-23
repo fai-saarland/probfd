@@ -42,6 +42,8 @@ public:
     void print(std::ostream& out, std::size_t indent, bool print_default_args)
         const override;
 
+    int get_precedence() const override;
+
     void remove_variable_usages() override;
 
     DecoratedExpression* compress() override;
@@ -151,6 +153,8 @@ public:
     void print(std::ostream& out, std::size_t indent, bool print_default_args)
         const override;
 
+    int get_precedence() const override;
+
     void remove_variable_usages() override;
 
     DecoratedExpression* compress() override;
@@ -198,6 +202,37 @@ public:
 
     void print(std::ostream& out, std::size_t indent, bool print_default_args)
         const override;
+
+    int get_precedence() const override;
+
+    void remove_variable_usages() override;
+
+    DecoratedExpression* compress() override;
+};
+
+/*
+  The arithmetic operator applied to two operands, which are both ints or both
+  doubles. The result has their type.
+*/
+class DecoratedBinaryExpression : public DecoratedExpression {
+    Token token;
+    std::unique_ptr<DecoratedExpression> left;
+    std::unique_ptr<DecoratedExpression> right;
+
+public:
+    DecoratedBinaryExpression(
+        Token token,
+        std::unique_ptr<DecoratedExpression> left,
+        std::unique_ptr<DecoratedExpression> right);
+
+    void emit(bytecode::Emitter& emitter) const override;
+
+    void collect_variable_uses(VariableUses& uses) const override;
+
+    void print(std::ostream& out, std::size_t indent, bool print_default_args)
+        const override;
+
+    int get_precedence() const override;
 
     void remove_variable_usages() override;
 
@@ -307,6 +342,8 @@ public:
     void print(std::ostream& out, std::size_t indent, bool print_default_args)
         const override;
 
+    int get_precedence() const override;
+
     void remove_variable_usages() override;
 
     DecoratedExpression* compress() override;
@@ -356,6 +393,8 @@ public:
 
     void print(std::ostream& out, std::size_t indent, bool print_default_args)
         const override;
+
+    int get_precedence() const override;
 
     void remove_variable_usages() override;
 

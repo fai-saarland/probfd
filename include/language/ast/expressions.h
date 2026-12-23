@@ -197,6 +197,30 @@ private:
     void do_accept(VoidExpressionVisitor& visitor) const override;
 };
 
+// The expression 'left op right' of a binary operator, like '1 + 2'.
+class BinaryExpression : public Expression {
+    std::unique_ptr<Expression> left;
+    Token expr_operator;
+    std::unique_ptr<Expression> right;
+
+public:
+    BinaryExpression(
+        std::unique_ptr<Expression> left,
+        Token expr_operator,
+        std::unique_ptr<Expression> right);
+
+    const Expression& get_left() const;
+
+    const Token& get_operator() const;
+
+    const Expression& get_right() const;
+
+private:
+    void do_accept(ExpressionVisitor& visitor, void* result) const override;
+
+    void do_accept(VoidExpressionVisitor& visitor) const override;
+};
+
 /*
   The expression 'using namespace a, b::c in x'. Within x, the features of the
   namespaces can be named without qualifiers, as after a using-directive in

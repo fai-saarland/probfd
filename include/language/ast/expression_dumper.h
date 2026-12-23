@@ -38,6 +38,7 @@ public:
     void visit_literal(const LiteralExpression& expression) override;
 
     void visit_prefix(const PrefixExpression& expression) override;
+    void visit_binary(const BinaryExpression& expression) override;
 
     void
     visit_parenthesized(const ParenthesizedExpression& expression) override;

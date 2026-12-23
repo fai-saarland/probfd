@@ -5,6 +5,7 @@
 #include "language/bytecode/emitter.h"
 
 #include "language/context.h"
+#include "language/precedence.h"
 
 #include "language/plugins/function_value.h"
 #include "language/plugins/plugin.h"
@@ -38,6 +39,27 @@ compress(std::unique_ptr<DecoratedExpression> expr)
 
     return expr;
 }
+
+int DecoratedExpression::get_precedence() const
+{
+    return Precedence::CALL;
+}
+
+namespace {
+
+// Prints the operand of an operator, in parentheses if parenthesized is true.
+void print_operand(
+    std::ostream& out,
+    const DecoratedExpression& operand,
+    bool parenthesized,
+    bool print_default_args)
+{
+    if (parenthesized) out.put('(');
+    operand.print(out, 0, print_default_args);
+    if (parenthesized) out.put(')');
+}
+
+} // namespace
 
 FunctionArgument::FunctionArgument(
     std::unique_ptr<DecoratedExpression> value,
@@ -104,6 +126,12 @@ void DecoratedLetExpression::remove_variable_usages()
     for (const auto& declaration : decorated_variable_definitions) {
         declaration.variable_expression->remove_variable_usages();
     }
+}
+
+int DecoratedLetExpression::get_precedence() const
+{
+    // It extends as far to the right as possible.
+    return Precedence::LOWEST;
 }
 
 DecoratedExpression* DecoratedLetExpression::compress()
@@ -407,6 +435,12 @@ void DecoratedConditionalExpression::remove_variable_usages()
     else_branch->remove_variable_usages();
 }
 
+int DecoratedConditionalExpression::get_precedence() const
+{
+    // It extends as far to the right as possible.
+    return Precedence::LOWEST;
+}
+
 DecoratedExpression* DecoratedConditionalExpression::compress()
 {
     for (auto* expression : {&condition, &then_branch, &else_branch}) {
@@ -577,7 +611,103 @@ void DecoratedUnaryExpression::print(
         out.put(' ');
     }
     std::print(out, "{}", token.content);
-    operand->print(out, 0, print_default_args);
+    print_operand(
+        out,
+        *operand,
+        operand->get_precedence() < Precedence::PREFIX,
+        print_default_args);
+}
+
+int DecoratedUnaryExpression::get_precedence() const
+{
+    return Precedence::PREFIX;
+}
+
+DecoratedBinaryExpression::DecoratedBinaryExpression(
+    Token token,
+    std::unique_ptr<DecoratedExpression> left,
+    std::unique_ptr<DecoratedExpression> right)
+    : token(std::move(token))
+    , left(std::move(left))
+    , right(std::move(right))
+{
+}
+
+void DecoratedBinaryExpression::collect_variable_uses(VariableUses& uses) const
+{
+    left->collect_variable_uses(uses);
+    right->collect_variable_uses(uses);
+}
+
+void DecoratedBinaryExpression::remove_variable_usages()
+{
+    left->remove_variable_usages();
+    right->remove_variable_usages();
+}
+
+DecoratedExpression* DecoratedBinaryExpression::compress()
+{
+    for (std::unique_ptr<DecoratedExpression>* operand : {&left, &right}) {
+        auto* p = (*operand)->compress();
+        if (p != operand->get()) {
+            operand->reset(p);
+        }
+    }
+    return this;
+}
+
+void DecoratedBinaryExpression::emit(bytecode::Emitter& emitter) const
+{
+    TraceBlock _(emitter, "Applying operator '{}'", token.content);
+
+    left->emit(emitter);
+    right->emit(emitter);
+
+    bytecode::ArithmeticOperator op = bytecode::ArithmeticOperator::ADD;
+    switch (token.type) {
+    case TokenType::PLUS: op = bytecode::ArithmeticOperator::ADD; break;
+    case TokenType::MINUS: op = bytecode::ArithmeticOperator::SUBTRACT; break;
+    case TokenType::STAR: op = bytecode::ArithmeticOperator::MULTIPLY; break;
+    case TokenType::SLASH: op = bytecode::ArithmeticOperator::DIVIDE; break;
+    case TokenType::PERCENT:
+        op = bytecode::ArithmeticOperator::REMAINDER;
+        break;
+    default: emitter.error("Unknown binary operator: {}", token);
+    }
+
+    emitter.emit_arithmetic(op);
+}
+
+void DecoratedBinaryExpression::print(
+    std::ostream& out,
+    std::size_t indent,
+    bool print_default_args) const
+{
+    for (std::size_t i = 0; i != indent; ++i) {
+        out.put(' ');
+    }
+
+    // The operators are left-associative, so a right operand with the same
+    // precedence is parenthesized, as in 1 - (2 - 3).
+    const int precedence = get_precedence();
+    print_operand(
+        out,
+        *left,
+        left->get_precedence() < precedence,
+        print_default_args);
+    std::print(out, " {} ", token.content);
+    print_operand(
+        out,
+        *right,
+        right->get_precedence() <= precedence,
+        print_default_args);
+}
+
+int DecoratedBinaryExpression::get_precedence() const
+{
+    return token.type == TokenType::PLUS || token.type == TokenType::MINUS
+               ? Precedence::SUM
+               : Precedence::PRODUCT;
 }
 
 DecoratedLocalIdentifierExpression::DecoratedLocalIdentifierExpression(
@@ -830,6 +960,12 @@ void DecoratedConvertExpression::remove_variable_usages()
     value->remove_variable_usages();
 }
 
+int DecoratedConvertExpression::get_precedence() const
+{
+    // The conversion is not printed.
+    return value->get_precedence();
+}
+
 DecoratedExpression* DecoratedConvertExpression::compress()
 {
     auto* p = value->compress();
@@ -960,6 +1096,12 @@ void DecoratedLambdaExpression::print(
 void DecoratedLambdaExpression::remove_variable_usages()
 {
     body->remove_variable_usages();
+}
+
+int DecoratedLambdaExpression::get_precedence() const
+{
+    // It extends as far to the right as possible.
+    return Precedence::LOWEST;
 }
 
 DecoratedExpression* DecoratedLambdaExpression::compress()

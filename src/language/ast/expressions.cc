@@ -237,6 +237,41 @@ void PrefixExpression::do_accept(VoidExpressionVisitor& visitor) const
     visitor.visit_prefix(*this);
 }
 
+BinaryExpression::BinaryExpression(
+    std::unique_ptr<Expression> left,
+    Token expr_operator,
+    std::unique_ptr<Expression> right)
+    : left(std::move(left))
+    , expr_operator(std::move(expr_operator))
+    , right(std::move(right))
+{
+}
+
+const Expression& BinaryExpression::get_left() const
+{
+    return *left;
+}
+
+const Token& BinaryExpression::get_operator() const
+{
+    return expr_operator;
+}
+
+const Expression& BinaryExpression::get_right() const
+{
+    return *right;
+}
+
+void BinaryExpression::do_accept(ExpressionVisitor& visitor, void* result) const
+{
+    visitor.visit(*this, result);
+}
+
+void BinaryExpression::do_accept(VoidExpressionVisitor& visitor) const
+{
+    visitor.visit_binary(*this);
+}
+
 UsingExpression::UsingExpression(
     vector<vector<string>> namespaces,
     std::unique_ptr<Expression> nested_value)

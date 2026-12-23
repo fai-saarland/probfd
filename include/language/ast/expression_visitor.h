@@ -22,6 +22,7 @@ class ListExpression;
 class LiteralExpression;
 class ParenthesizedExpression;
 class PrefixExpression;
+class BinaryExpression;
 } // namespace language::ast
 
 namespace language::ast {
@@ -60,6 +61,8 @@ public:
 
     virtual void visit(const PrefixExpression& expression, void* result) = 0;
 
+    virtual void visit(const BinaryExpression& expression, void* result) = 0;
+
     virtual void
     visit(const ParenthesizedExpression& expression, void* result) = 0;
 
@@ -86,6 +89,7 @@ public:
     R visit_identifier(const IdentifierExpression&);
     R visit_literal(const LiteralExpression&);
     R visit_prefix(const PrefixExpression&);
+    R visit_binary(const BinaryExpression&);
     R visit_parenthesized(const ParenthesizedExpression&);
     R visit_conditional(const ConditionalExpression&);
     R visit_using(const UsingExpression&);
@@ -177,6 +181,11 @@ private:
         store(result, derived().visit_prefix(expression));
     }
 
+    void visit(const BinaryExpression& expression, void* result) final
+    {
+        store(result, derived().visit_binary(expression));
+    }
+
     void visit(const ParenthesizedExpression& expression, void* result) final
     {
         store(result, derived().visit_parenthesized(expression));
@@ -233,6 +242,8 @@ public:
     virtual void visit_literal(const LiteralExpression& expression) = 0;
 
     virtual void visit_prefix(const PrefixExpression& expression) = 0;
+
+    virtual void visit_binary(const BinaryExpression& expression) = 0;
 
     virtual void
     visit_parenthesized(const ParenthesizedExpression& expression) = 0;

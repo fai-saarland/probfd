@@ -43,6 +43,13 @@ public:
     print(std::ostream& out, std::size_t indent, bool print_default_args)
         const = 0;
 
+    /*
+      The precedence of the expression, see Precedence. An operand is printed
+      in parentheses if the precedence of its operator requires them, so that
+      the printed expression has the structure of the expression.
+    */
+    virtual int get_precedence() const;
+
     virtual void remove_variable_usages()
     {
     }
