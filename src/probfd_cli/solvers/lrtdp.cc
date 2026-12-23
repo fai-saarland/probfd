@@ -140,7 +140,7 @@ public:
               Argument(
                   "successor_sampler",
                   "",
-                  add_mdp_type_to_qualified_option<Bisimulation, Fret>(
+                  add_mdp_type_to_qualified_option<false, Fret>(
                       {"successor_samplers", "random_successor_sampler()"})),
               Argument(
                   "trial_termination",

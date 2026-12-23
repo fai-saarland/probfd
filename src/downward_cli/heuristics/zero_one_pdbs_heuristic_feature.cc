@@ -72,7 +72,7 @@ public:
               Argument(
                   "patterns",
                   "pattern generation method",
-                  "pdbs::systematic(1)"),
+                  "pdbs::systematic(pattern_max_size=1)"),
               get_heuristic_arguments("zopdbs"))
     {
         document_subcategory("heuristics_pdb");

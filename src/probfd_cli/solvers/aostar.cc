@@ -92,7 +92,7 @@ public:
               Argument(
                   "successor_sampler",
                   "",
-                  add_mdp_type_to_qualified_option<Bisimulation, false>(
+                  add_mdp_type_to_qualified_option<false, false>(
                       {"successor_samplers", "arbitrary_successor_sampler()"})))
     {
         this->document_title("AO* algorithm");

@@ -29,7 +29,7 @@ public:
               Argument(
                   "patterns",
                   "pattern generation method",
-                  "pdbs::systematic(2)"))
+                  "pdbs::systematic(pattern_max_size=2)"))
     {
         document_title("Posthoc optimization constraints");
         document_synopsis(

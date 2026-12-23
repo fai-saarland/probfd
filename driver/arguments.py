@@ -46,7 +46,7 @@ ulimit) are respected."""
 EXAMPLES = [
     ("Translate and find a policy with iLAO* + hroc:",
      ["misc/tests/benchmarks/gripper/prob01.pddl",
-      "--search", '"solvers::ilao(occupation_measures::hroc())"']),
+      "--search", '"solvers::ilao(heuristic=occupation_measures::hroc())"']),
     ("Translate and run no search:",
      ["--translate",
       "misc/tests/benchmarks/gripper/prob01.pddl"]),
@@ -56,9 +56,9 @@ EXAMPLES = [
      ["misc/tests/benchmarks/gripper/prob01.pddl",
       "--translate-options", "--full-encoding",
       "--search-options", "--search", '"solvers::ilao()"']),
-    ("Predefine an evaluator (new style):",
+    ("Predefine a heuristic:",
      ["misc/tests/benchmarks/gripper/prob01.pddl",
-      "--search", '"let(hroc, occupation_measures::hroc(), solvers::ilao(eval=[hroc]))"']),
+      "--search", '"let h := occupation_measures::hroc() in solvers::ilao(heuristic=h)"']),
 ]
 
 EPILOG = """component options:

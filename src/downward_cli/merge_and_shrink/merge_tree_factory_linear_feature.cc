@@ -44,7 +44,7 @@ public:
               Argument(
                   "variable_order",
                   "the order in which atomic transition systems are merged",
-                  "vorder_cg_goal_level"))
+                  "vorder_cg_goal_level()"))
     {
         document_title("Linear merge trees");
         document_synopsis(

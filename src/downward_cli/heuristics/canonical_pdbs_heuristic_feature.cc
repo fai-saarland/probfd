@@ -82,7 +82,7 @@ public:
               Argument(
                   "patterns",
                   "pattern generation method",
-                  "pdbs::systematic(1)"),
+                  "pdbs::systematic(pattern_max_size=1)"),
               get_canonical_pdbs_arguments(),
               get_heuristic_arguments("cpdbs"))
     {

@@ -90,7 +90,7 @@ public:
               Argument(
                   "open_list",
                   "",
-                  add_mdp_type_to_qualified_option<Bisimulation, false>(
+                  add_mdp_type_to_qualified_option<false, false>(
                       {"open_lists", "lifo_open_list()"})),
               get_base_solver_arguments_except_algorithm(),
               get_mdp_hs_arguments<Bisimulation, false>())
