@@ -38,15 +38,17 @@ namespace language::bytecode {
  * The emitter fixes the layout of the buffer of the virtual machine. It keeps
  * a stack of the values that the emitted instructions construct, like the
  * operand stack of a stack machine, and places every value above all values
- * that are alive when it is constructed. The value of a variable stays where it
- * was constructed. The last use of a variable moves its value, the uses before
- * copy it.
+ * that are alive when it is constructed.
+ *
+ * The value of a variable stays where it was constructed and is destroyed at
+ * the end of the scope of the variable, as in C++. The last use of a variable
+ * moves its value, the uses before copy it. The moved-from value is destroyed
+ * at the end of the scope as well.
  */
 class Emitter : public Context {
     struct LocalVariable {
         Slot slot;
         std::size_t remaining_uses;
-        bool alive;
     };
 
     // The part of the emitter that the branches of a conditional start from.
@@ -87,8 +89,8 @@ public:
     /// it is the last use and copies it otherwise.
     void emit_load_local(const ast::VariableDefinition& definition);
 
-    /// Emits the destruction of the value of the variable, unless its last use
-    /// moved it.
+    /// Emits the destruction of the value of the variable at the end of its
+    /// scope.
     void emit_end_local(const ast::VariableDefinition& definition);
 
     void emit_make_list(std::size_t num_elements, const plugins::Type& type);
@@ -112,9 +114,9 @@ public:
      * @brief Emits a conditional with the value of the given type, whose
      * condition is on top of the stack.
      *
-     * The uses give the number of uses of the variables in each branch.
-     * Both branches move their value into the same slot, and destroy the
-     * variables that are no longer used after the conditional.
+     * The uses give the number of uses of the variables in each branch, so
+     * that each branch moves the variables it uses last. Both branches move
+     * their value into the same slot.
      */
     void emit_conditional(
         const plugins::Type& type,
@@ -139,7 +141,7 @@ private:
     // pushed.
     std::vector<Slot> pop(std::size_t num_operands);
 
-    void finish_branch(const State& start, const Slot& result);
+    void finish_branch(const Slot& result);
 
     void emit(Instruction instruction);
 };

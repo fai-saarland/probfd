@@ -47,7 +47,7 @@ struct Copy {
     std::size_t to;
 };
 
-/// Moves a value and destroys the moved-from value.
+/// Moves a value. The moved-from value stays alive until it is destroyed.
 struct Move {
     Slot from;
     std::size_t to;

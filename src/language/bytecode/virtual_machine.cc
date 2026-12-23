@@ -143,7 +143,6 @@ private:
     {
         move.from.operations->move_construct(at(move.to), at(move.from.offset));
         constructed({move.to, move.from.operations});
-        destroy(move.from);
         return instruction + 1;
     }
 

@@ -20,6 +20,7 @@
 #include <stdexcept>
 #include <string>
 #include <tuple>
+#include <variant>
 #include <vector>
 
 using namespace language;
@@ -143,6 +144,28 @@ TEST(BytecodeTests, test_last_use_of_variable_moves_value)
     // This test, the constant of the program and the two list elements hold
     // the value: the first use copied it, the last use moved it.
     EXPECT_EQ(value.use_count(), 4);
+}
+
+TEST(BytecodeTests, test_variable_is_destroyed_at_end_of_scope)
+{
+    const ast::VariableDefinition variable =
+        make_variable<std::shared_ptr<int>>("x");
+
+    Emitter emitter;
+    emitter.emit_constant(std::make_shared<int>(7));
+    emitter.define_local(variable, 1);
+    emitter.emit_load_local(variable);
+    emitter.emit_end_local(variable);
+
+    const Program program = emitter.release_program();
+
+    // The last use moves the value. The moved-from value of the variable is
+    // only destroyed at the end of its scope.
+    ASSERT_EQ(program.instructions.size(), 3);
+    EXPECT_TRUE(std::holds_alternative<Move>(program.instructions[1]));
+    ASSERT_TRUE(std::holds_alternative<Destroy>(program.instructions[2]));
+    EXPECT_EQ(std::get<Destroy>(program.instructions[2]).value.offset, 0);
+    EXPECT_EQ(*execute<std::shared_ptr<int>>(program), 7);
 }
 
 TEST(BytecodeTests, test_unused_variable_is_destroyed)

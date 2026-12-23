@@ -44,27 +44,24 @@ void Emitter::define_local(
     std::size_t num_uses)
 {
     [[maybe_unused]]
-    const bool inserted = state.locals
-                              .emplace(
-                                  &definition,
-                                  LocalVariable{.slot = pop(),
-                                                .remaining_uses = num_uses,
-                                                .alive = true})
-                              .second;
+    const bool inserted =
+        state.locals
+            .emplace(
+                &definition,
+                LocalVariable{.slot = pop(), .remaining_uses = num_uses})
+            .second;
     assert(inserted);
 }
 
 void Emitter::emit_load_local(const ast::VariableDefinition& definition)
 {
     LocalVariable& local = state.locals.at(&definition);
-    assert(local.alive && local.remaining_uses > 0);
+    assert(local.remaining_uses > 0);
 
     const Slot to = allocate(*local.slot.operations);
 
     if (--local.remaining_uses == 0) {
         emit(Move{local.slot, to.offset});
-        free(local.slot);
-        local.alive = false;
     } else {
         if (!local.slot.operations->copy_construct) {
             error(
@@ -85,11 +82,8 @@ void Emitter::emit_end_local(const ast::VariableDefinition& definition)
     const auto it = state.locals.find(&definition);
     assert(it != state.locals.end());
 
-    if (it->second.alive) {
-        emit(Destroy{it->second.slot});
-        free(it->second.slot);
-    }
-
+    emit(Destroy{it->second.slot});
+    free(it->second.slot);
     state.locals.erase(it);
 }
 
@@ -196,7 +190,7 @@ void Emitter::emit_conditional(
 
     skip_uses(else_uses);
     emit_then();
-    finish_branch(start, result);
+    finish_branch(result);
 
     const std::size_t jump_to_end = program.instructions.size();
     emit(Jump{0});
@@ -209,7 +203,7 @@ void Emitter::emit_conditional(
 
     skip_uses(then_uses);
     emit_else();
-    finish_branch(start, result);
+    finish_branch(result);
 
     assert(state.allocations == then_end.allocations);
     assert(state.operands == then_end.operands);
@@ -287,34 +281,11 @@ std::vector<Slot> Emitter::pop(std::size_t num_operands)
     return slots;
 }
 
-void Emitter::finish_branch(const State& start, const Slot& result)
+void Emitter::finish_branch(const Slot& result)
 {
     const Slot value = pop();
-
-    /*
-      Destroy the variables from outside of the branch that are no longer
-      used. The other branch may have moved them, so both branches end with
-      the same values alive.
-    */
-    std::vector<LocalVariable*> unused;
-    for (auto& [definition, local] : state.locals) {
-        if (start.locals.contains(definition) && local.alive &&
-            local.remaining_uses == 0) {
-            unused.push_back(&local);
-        }
-    }
-
-    std::ranges::sort(unused, std::greater<>(), [](const LocalVariable* local) {
-        return local->slot.offset;
-    });
-
-    for (LocalVariable* local : unused) {
-        emit(Destroy{local->slot});
-        free(local->slot);
-        local->alive = false;
-    }
-
     emit(Move{value, result.offset});
+    emit(Destroy{value});
     free(value);
     state.operands.push_back(result);
 }
