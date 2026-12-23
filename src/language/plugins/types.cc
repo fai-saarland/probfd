@@ -75,6 +75,11 @@ bool Type::is_function_type() const
     return false;
 }
 
+bool Type::is_lambda_type() const
+{
+    return false;
+}
+
 bool Type::can_convert_into(const Type& other) const
 {
     return *this == other ||
@@ -384,6 +389,54 @@ const vector<const Type*>& FunctionType::get_parameter_types() const
 }
 
 const Type& FunctionType::get_result_type() const
+{
+    return result_type;
+}
+
+LambdaType::LambdaType(
+    vector<const Type*> parameter_types,
+    const Type& result_type)
+    : parameter_types(std::move(parameter_types))
+    , result_type(result_type)
+{
+}
+
+bool LambdaType::operator==(const Type& other) const
+{
+    return this == &other;
+}
+
+bool LambdaType::is_lambda_type() const
+{
+    return true;
+}
+
+string LambdaType::name() const
+{
+    return std::format(
+        "fun({:s}) -> {}",
+        parameter_types | views::transform([](const Type* type) {
+            return type->name();
+        }) | views::join_with(string_view(", ")),
+        result_type.name());
+}
+
+size_t LambdaType::get_hash() const
+{
+    return hash<const Type*>()(this);
+}
+
+const ValueOperations* LambdaType::get_value_operations() const
+{
+    return &plugins::get_value_operations<LambdaValue>();
+}
+
+const vector<const Type*>& LambdaType::get_parameter_types() const
+{
+    return parameter_types;
+}
+
+const Type& LambdaType::get_result_type() const
 {
     return result_type;
 }

@@ -1192,3 +1192,174 @@ TEST(EnumTests, test_invalid_enums_are_registry_errors)
         namespace_enum,
         "The namespace 'Mode' has the same name as an enum.");
 }
+
+namespace {
+
+// Decorates the expression with the enum registry, without compiling it.
+void decorate_with_enums(const std::string& expression)
+{
+    const auto parsed = parser::tokenize_and_parse(expression);
+    ast::decorate(*parsed, make_enum_registry());
+}
+
+// The message of the ContextError thrown by the decoration.
+std::string get_decoration_error(const std::string& expression)
+{
+    try {
+        decorate_with_enums(expression);
+    } catch (const ContextError& e) {
+        return e.what();
+    }
+
+    ADD_FAILURE() << "Expected a ContextError for " << expression;
+    return "";
+}
+
+void expect_decoration_error(
+    const std::string& expression,
+    const std::string& expected)
+{
+    const std::string message = get_decoration_error(expression);
+    EXPECT_NE(message.find(expected), std::string::npos) << message;
+}
+
+void expect_decorated(const std::string& expression)
+{
+    try {
+        decorate_with_enums(expression);
+    } catch (const ContextError& e) {
+        ADD_FAILURE() << "Unexpected error for " << expression << ":\n"
+                      << e.what();
+    }
+}
+
+} // namespace
+
+TEST(LambdaTests, test_lambdas_are_decorated)
+{
+    expect_decorated("fun(x : int) -> int: x");
+    expect_decorated("fun() -> Mode: Mode::fast");
+    expect_decorated(
+        "let f := fun(x : int, y : int) -> int: combine(x, y) in "
+        "f(1, 2)");
+}
+
+TEST(LambdaTests, test_lambda_type_name)
+{
+    expect_decoration_error(
+        "combine(fun(x : int, l : cfg::Level) -> bool: true)",
+        "Cannot convert from type 'fun(int, cfg::Level) -> bool' to type "
+        "'int'");
+}
+
+TEST(LambdaTests, test_types_are_looked_up_like_identifiers)
+{
+    expect_decorated("fun(b : bool, d : double, s : string) -> string: s");
+    expect_decorated("fun(l : cfg::Level) -> int: level_index(l)");
+    expect_decorated("fun(l : ::cfg::Level) -> int: level_index(l)");
+    expect_decorated("using namespace cfg in fun(l : Level) -> Level: l");
+
+    expect_decoration_error(
+        "fun(l : Level) -> int: 1",
+        "Undeclared type 'Level'.");
+    expect_decoration_error(
+        "fun(x : int) -> nothing: 1",
+        "Undeclared type 'nothing'.");
+    expect_decoration_error(
+        "fun(x : a::T) -> int: 1",
+        "Undeclared namespace or enum 'a'.");
+    // A feature is not a type.
+    expect_decoration_error(
+        "fun(x : combine) -> int: 1",
+        "Undeclared type 'combine'.");
+}
+
+TEST(LambdaTests, test_duplicate_parameter_names)
+{
+    expect_decoration_error(
+        "fun(x : int, y : int, x : bool) -> int: 1",
+        "The lambda has several parameters named 'x'.");
+}
+
+TEST(LambdaTests, test_body_must_convert_into_return_type)
+{
+    expect_decoration_error(
+        "fun(x : int) -> bool: x",
+        "Cannot convert from type 'int' to type 'bool'");
+}
+
+TEST(LambdaTests, test_lambdas_have_no_captures)
+{
+    expect_decoration_error(
+        "let y := 1 in fun(x : int) -> int: y",
+        "The variable 'y' of an enclosing scope cannot be used in the body "
+        "of a lambda, because lambdas have no captures.");
+
+    // Not even the parameters of an enclosing lambda.
+    expect_decoration_error(
+        "fun(x : int) -> int: let g := fun(y : int) -> int: x in 1",
+        "The variable 'x' of an enclosing scope cannot be used");
+
+    // A variable of the enclosing scope still hides a feature.
+    expect_decoration_error(
+        "let fast := 1 in fun() -> int: fast()",
+        "The variable 'fast' of an enclosing scope cannot be used");
+}
+
+TEST(LambdaTests, test_lambda_bodies_can_use_names_that_are_not_variables)
+{
+    // Parameters and the variables of the body.
+    expect_decorated("let x := true in fun(x : int) -> int: x");
+    expect_decorated("fun(x : int) -> int: let y := x in combine(y, x)");
+
+    // Features, enumerators and using-expressions of the context.
+    expect_decorated("fun() -> int: fast()");
+    expect_decorated("using enum Mode in fun() -> int: mode_index(slow)");
+    expect_decorated("using namespace cfg in fun() -> int: level_default()");
+
+    // The default values are decorated as outside of the lambda.
+    expect_decorated("let x := 1 in fun() -> int: cfg::level_default()");
+}
+
+TEST(LambdaTests, test_calls_of_lambdas)
+{
+    const std::string f =
+        "let f := fun(x : int, y : int) -> int: combine(x, y) in ";
+    expect_decorated(f + "f(1, 2)");
+    expect_decorated(f + "let g := f in g(1, 2)");
+
+    expect_decoration_error(
+        f + "f(1)",
+        "A lambda of type 'fun(int, int) -> int' expects 2 arguments, but 1 "
+        "were given.");
+    expect_decoration_error(
+        f + "f(x=1, y=2)",
+        "A lambda of type 'fun(int, int) -> int' cannot be called with "
+        "keyword arguments, but the keyword arguments");
+    expect_decoration_error(
+        f + "f(1, true)",
+        "Cannot convert from type 'bool' to type 'int'");
+}
+
+TEST(LambdaTests, test_lambdas_are_only_called_by_the_name_of_a_variable)
+{
+    expect_decoration_error(
+        "let f := fun() -> int: 1 in (f)()",
+        "A lambda of type 'fun() -> int' can only be called by the name of a "
+        "variable.");
+    expect_decoration_error(
+        "(fun() -> int: 1)()",
+        "A lambda of type 'fun() -> int' can only be called by the name of a "
+        "variable.");
+}
+
+TEST(LambdaTests, test_every_lambda_has_its_own_type)
+{
+    expect_decorated(
+        "let f := fun() -> int: 1 in let g := if true then f else f in g()");
+    expect_decoration_error(
+        "let f := fun() -> int: 1, g := fun() -> int: 1 in "
+        "if true then f else g",
+        "The branches of the conditional have the incompatible types "
+        "'fun() -> int' and 'fun() -> int'.");
+}

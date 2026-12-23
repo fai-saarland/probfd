@@ -936,4 +936,138 @@ void DecoratedConvertExpression::print(
     value->print(out, indent, print_default_args);
 }
 
+DecoratedLambdaExpression::DecoratedLambdaExpression(
+    const plugins::LambdaType& type,
+    std::list<VariableDefinition> parameters,
+    std::unique_ptr<DecoratedExpression> body)
+    : type(type)
+    , parameters(std::move(parameters))
+    , body(std::move(body))
+{
+}
+
+const plugins::LambdaType& DecoratedLambdaExpression::get_type() const
+{
+    return type;
+}
+
+const std::list<VariableDefinition>&
+DecoratedLambdaExpression::get_parameters() const
+{
+    return parameters;
+}
+
+const DecoratedExpression& DecoratedLambdaExpression::get_body() const
+{
+    return *body;
+}
+
+void DecoratedLambdaExpression::emit(bytecode::Emitter& emitter) const
+{
+    TraceBlock _(emitter, "Constructing lambda");
+    emitter.error("Lambda expressions cannot be compiled yet.");
+}
+
+void DecoratedLambdaExpression::print(
+    std::ostream& out,
+    std::size_t indent,
+    bool print_default_args) const
+{
+    std::print(out, "{:{}}fun(", "", indent);
+    bool first = true;
+    for (const VariableDefinition& parameter : parameters) {
+        if (!first) std::print(out, ", ");
+        first = false;
+        std::print(
+            out,
+            "{} : {}",
+            parameter.identifier,
+            parameter.type->name());
+    }
+    std::println(out, ") -> {}:", type.get_result_type().name());
+    body->print(out, indent + 4, print_default_args);
+}
+
+void DecoratedLambdaExpression::remove_variable_usages()
+{
+    body->remove_variable_usages();
+}
+
+DecoratedExpression* DecoratedLambdaExpression::compress()
+{
+    if (auto* p = body->compress(); p != body.get()) {
+        body.reset(p);
+    }
+
+    return this;
+}
+
+DecoratedLambdaCallExpression::DecoratedLambdaCallExpression(
+    std::unique_ptr<DecoratedExpression> callee,
+    const DecoratedLambdaExpression& lambda,
+    vector<std::unique_ptr<DecoratedExpression>> arguments)
+    : callee(std::move(callee))
+    , lambda(lambda)
+    , arguments(std::move(arguments))
+{
+}
+
+void DecoratedLambdaCallExpression::emit(bytecode::Emitter& emitter) const
+{
+    TraceBlock _(emitter, "Calling lambda");
+    emitter.error("Calls of lambdas cannot be compiled yet.");
+}
+
+void DecoratedLambdaCallExpression::collect_variable_uses(
+    VariableUses& uses) const
+{
+    callee->collect_variable_uses(uses);
+    for (const auto& argument : arguments) {
+        argument->collect_variable_uses(uses);
+    }
+}
+
+void DecoratedLambdaCallExpression::print(
+    std::ostream& out,
+    std::size_t indent,
+    bool print_default_args) const
+{
+    callee->print(out, indent, print_default_args);
+    std::print(out, "(");
+
+    if (!arguments.empty()) {
+        arguments.front()->print(out, 0, print_default_args);
+
+        for (const auto& argument : arguments | std::views::drop(1)) {
+            std::print(out, ", ");
+            argument->print(out, 0, print_default_args);
+        }
+    }
+
+    std::print(out, ")");
+}
+
+void DecoratedLambdaCallExpression::remove_variable_usages()
+{
+    callee->remove_variable_usages();
+    for (const auto& argument : arguments) {
+        argument->remove_variable_usages();
+    }
+}
+
+DecoratedExpression* DecoratedLambdaCallExpression::compress()
+{
+    if (auto* p = callee->compress(); p != callee.get()) {
+        callee.reset(p);
+    }
+
+    for (auto& argument : arguments) {
+        if (auto* p = argument->compress(); p != argument.get()) {
+            argument.reset(p);
+        }
+    }
+
+    return this;
+}
+
 } // namespace language::ast

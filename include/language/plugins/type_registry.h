@@ -71,6 +71,9 @@ class TypeRegistry {
         SemanticEqual>
         registered_function_types;
 
+    // Every lambda expression has its own type, see LambdaType.
+    std::vector<std::unique_ptr<LambdaType>> lambda_types;
+
     struct TypePairHash {
         size_t
         operator()(const std::pair<const Type*, const Type*>& types) const
@@ -109,6 +112,14 @@ public:
     const ListType& create_list_type(const Type& element_type);
 
     const FunctionType& create_function_type(
+        std::vector<const Type*> parameter_types,
+        const Type& result_type);
+
+    /*
+      Creates a new lambda type, which is distinct from all other types. The
+      registry owns it, because other types, like lists of it, refer to it.
+    */
+    const LambdaType& create_lambda_type(
         std::vector<const Type*> parameter_types,
         const Type& result_type);
 

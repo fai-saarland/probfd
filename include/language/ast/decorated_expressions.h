@@ -13,6 +13,7 @@
 namespace language::plugins {
 class Feature;
 class EnumType;
+class LambdaType;
 class Type;
 } // namespace language::plugins
 
@@ -298,6 +299,65 @@ public:
         std::unique_ptr<DecoratedExpression> value,
         const plugins::Type& from_type,
         const plugins::Type& to_type);
+
+    void emit(bytecode::Emitter& emitter) const override;
+
+    void collect_variable_uses(VariableUses& uses) const override;
+
+    void print(std::ostream& out, std::size_t indent, bool print_default_args)
+        const override;
+
+    void remove_variable_usages() override;
+
+    DecoratedExpression* compress() override;
+};
+
+/*
+  A lambda expression. Its parameters are variables that only its body can
+  use.
+*/
+class DecoratedLambdaExpression : public DecoratedExpression {
+    const plugins::LambdaType& type;
+    std::list<VariableDefinition> parameters;
+    std::unique_ptr<DecoratedExpression> body;
+
+public:
+    DecoratedLambdaExpression(
+        const plugins::LambdaType& type,
+        std::list<VariableDefinition> parameters,
+        std::unique_ptr<DecoratedExpression> body);
+
+    const plugins::LambdaType& get_type() const;
+
+    const std::list<VariableDefinition>& get_parameters() const;
+
+    const DecoratedExpression& get_body() const;
+
+    void emit(bytecode::Emitter& emitter) const override;
+
+    void print(std::ostream& out, std::size_t indent, bool print_default_args)
+        const override;
+
+    void remove_variable_usages() override;
+
+    DecoratedExpression* compress() override;
+};
+
+/*
+  The call of a lambda by the name of a variable, whose arguments are given
+  for all parameters of the lambda, in their order. The type of the variable
+  determines the lambda.
+*/
+class DecoratedLambdaCallExpression : public DecoratedExpression {
+    std::unique_ptr<DecoratedExpression> callee;
+    const DecoratedLambdaExpression& lambda;
+    std::vector<std::unique_ptr<DecoratedExpression>> arguments;
+
+public:
+    DecoratedLambdaCallExpression(
+        std::unique_ptr<DecoratedExpression> callee,
+        const DecoratedLambdaExpression& lambda,
+        std::vector<std::unique_ptr<DecoratedExpression>> arguments);
 
     void emit(bytecode::Emitter& emitter) const override;
 

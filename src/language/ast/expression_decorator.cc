@@ -24,6 +24,7 @@
 #include <deque>
 #include <format>
 #include <list>
+#include <map>
 #include <memory>
 #include <ranges>
 #include <set>
@@ -109,11 +110,45 @@ class DecorateContext : public Context {
     // The parsed default values, by their text. Each is parsed only once.
     std::unordered_map<string, std::unique_ptr<Expression>> default_values;
 
+    /*
+      The types that can be named: the basic types and the feature types by
+      their names, and the enums by their qualified names.
+    */
+    std::map<vector<string>, const plugins::Type*> named_types;
+
+    /*
+      The number of scopes outside of the innermost lambda body. The body
+      cannot use their variables, because lambdas have no captures, but it can
+      use their enumerators.
+    */
+    size_t lambda_boundary = 0;
+
+    // The lambdas by their types, so that a call of a lambda finds it.
+    std::unordered_map<
+        const plugins::LambdaType*,
+        const DecoratedLambdaExpression*>
+        lambdas;
+
 public:
     explicit DecorateContext(const plugins::RawRegistry& raw_registry)
         : registry(raw_registry.construct_registry())
         , scopes(1)
     {
+        plugins::TypeRegistry& types = *plugins::TypeRegistry::instance();
+        for (const plugins::Type* type : {&types.get_type<bool>(),
+                                          &types.get_type<int>(),
+                                          &types.get_type<double>(),
+                                          &types.get_type<string>()}) {
+            named_types.emplace(vector<string>{type->name()}, type);
+        }
+
+        for (const plugins::FeatureType* type : registry.get_feature_types()) {
+            named_types.emplace(vector<string>{type->name()}, type);
+        }
+
+        for (const auto& [path, type] : registry.get_enums()) {
+            named_types.emplace(path, type);
+        }
     }
 
     void add_variable(
@@ -128,8 +163,15 @@ public:
 
     const TypedDefinition* get_typed_definition(const string& name) const
     {
-        for (const auto& scope : scopes | std::views::reverse) {
-            if (const auto td = scope.get_typed_definition(name)) {
+        for (size_t i = scopes.size(); i != 0; --i) {
+            if (const auto td = scopes[i - 1].get_typed_definition(name)) {
+                if (i <= lambda_boundary && td->definition) {
+                    error(
+                        "The variable '{}' of an enclosing scope cannot be "
+                        "used in the body of a lambda, because lambdas have "
+                        "no captures.",
+                        name);
+                }
                 return td;
             }
         }
@@ -151,6 +193,44 @@ public:
     void leave_scope()
     {
         scopes.pop_back();
+    }
+
+    /*
+      Enters a new scope for the parameters of a lambda for its lifetime. The
+      body can only use the variables of this scope and of the scopes in it.
+    */
+    class LambdaBody {
+        DecorateContext& context;
+        size_t lambda_boundary;
+
+    public:
+        explicit LambdaBody(DecorateContext& context)
+            : context(context)
+            , lambda_boundary(
+                  std::exchange(context.lambda_boundary, context.scopes.size()))
+        {
+            context.enter_scope();
+        }
+
+        ~LambdaBody()
+        {
+            context.leave_scope();
+            context.lambda_boundary = lambda_boundary;
+        }
+
+        LambdaBody(const LambdaBody&) = delete;
+        LambdaBody& operator=(const LambdaBody&) = delete;
+    };
+
+    void add_lambda(const DecoratedLambdaExpression& lambda)
+    {
+        lambdas.emplace(&lambda.get_type(), &lambda);
+    }
+
+    const DecoratedLambdaExpression&
+    get_lambda(const plugins::LambdaType& type) const
+    {
+        return *lambdas.at(&type);
     }
 
     void enter_using(const vector<vector<string>>& namespaces)
@@ -266,6 +346,28 @@ public:
         return registry.get_enum(path);
     }
 
+    // Returns the type with the name, looked up as described for
+    // find_declaration.
+    const plugins::Type& find_type(const QualifiedName& name) const
+    {
+        vector<string> path;
+        if (name.is_qualified()) {
+            path = find_scope(name);
+            path.push_back(name.name);
+        } else {
+            path = find_unqualified(name.name, [&](const vector<string>& path) {
+                return named_types.contains(path);
+            });
+        }
+
+        const auto it = named_types.find(path);
+        if (it == named_types.end()) {
+            error("Undeclared type '{}'.", name.to_string());
+        }
+
+        return *it->second;
+    }
+
     /*
       Sets the scopes and the using-expressions of the context aside for its
       lifetime, so that only an empty scope is visible, and looks up names in
@@ -276,6 +378,7 @@ public:
         std::deque<Scope> scopes;
         vector<vector<string>> using_namespaces;
         vector<string> current_namespace;
+        size_t lambda_boundary;
 
     public:
         ScopesAside(DecorateContext& context, vector<string> namespace_path)
@@ -286,6 +389,7 @@ public:
                   std::exchange(
                       context.current_namespace,
                       std::move(namespace_path)))
+            , lambda_boundary(std::exchange(context.lambda_boundary, 0))
         {
         }
 
@@ -294,6 +398,7 @@ public:
             context.scopes = std::move(scopes);
             context.using_namespaces = std::move(using_namespaces);
             context.current_namespace = std::move(current_namespace);
+            context.lambda_boundary = lambda_boundary;
         }
 
         ScopesAside(const ScopesAside&) = delete;
@@ -460,6 +565,10 @@ public:
 private:
     TypedDecoratedExpressionPtr decorate_feature_call(
         std::shared_ptr<const plugins::Feature> feature,
+        const FunctionCallExpression& expression);
+
+    TypedDecoratedExpressionPtr decorate_lambda_call(
+        TypedDecoratedExpressionPtr callee,
         const FunctionCallExpression& expression);
 
     TypedDecoratedExpressionPtr decorate_function_value_call(
@@ -801,6 +910,13 @@ TypedDecoratedExpressionPtr ExpressionDecorator::visit_direct_function_call(
             TraceBlock _(context, "Checking callee");
             decorated_callee = visit_identifier(IdentifierExpression(callee));
         }
+
+        if (decorated_callee.type->is_lambda_type()) {
+            return decorate_lambda_call(
+                std::move(decorated_callee),
+                expression);
+        }
+
         return decorate_function_value_call(
             std::move(decorated_callee),
             expression);
@@ -834,6 +950,13 @@ TypedDecoratedExpressionPtr ExpressionDecorator::visit_indirect_function_call(
     {
         TraceBlock _(context, "Checking callee");
         decorated_callee = (*this)(expression.get_callee());
+    }
+
+    if (decorated_callee.type->is_lambda_type()) {
+        context.error(
+            "A lambda of type '{}' can only be called by the name of a "
+            "variable.",
+            decorated_callee.type->name());
     }
 
     return decorate_function_value_call(
@@ -916,6 +1039,49 @@ TypedDecoratedExpressionPtr ExpressionDecorator::decorate_function_value_call(
                     std::move(arguments),
                     function_type.get_result_type()),
             .type = &function_type.get_result_type()};
+}
+
+TypedDecoratedExpressionPtr ExpressionDecorator::decorate_lambda_call(
+    TypedDecoratedExpressionPtr callee,
+    const FunctionCallExpression& expression)
+{
+    const auto& lambda_type =
+        static_cast<const plugins::LambdaType&>(*callee.type);
+    const vector<const plugins::Type*>& parameter_types =
+        lambda_type.get_parameter_types();
+
+    if (const auto& keyword_arguments = expression.get_keyword_arguments();
+        !keyword_arguments.empty()) {
+        context.error(
+            "A lambda of type '{}' cannot be called with keyword arguments, "
+            "but the keyword arguments {:n} were given.",
+            lambda_type.name(),
+            get_keys(keyword_arguments));
+    }
+
+    const auto& positional_arguments = expression.get_positional_arguments();
+    if (positional_arguments.size() != parameter_types.size()) {
+        context.error(
+            "A lambda of type '{}' expects {} arguments, but {} were given.",
+            lambda_type.name(),
+            parameter_types.size(),
+            positional_arguments.size());
+    }
+
+    vector<std::unique_ptr<DecoratedExpression>> arguments;
+    arguments.reserve(positional_arguments.size());
+    for (size_t i = 0; i != positional_arguments.size(); ++i) {
+        TraceBlock _(context, "Checking the {}. positional argument", i + 1);
+        arguments.push_back(decorate_and_convert(
+            *positional_arguments[i],
+            *parameter_types[i]));
+    }
+
+    return {.expression = std::make_unique<DecoratedLambdaCallExpression>(
+                std::move(callee.expression),
+                context.get_lambda(lambda_type),
+                std::move(arguments)),
+            .type = &lambda_type.get_result_type()};
 }
 
 TypedDecoratedExpressionPtr
@@ -1161,11 +1327,64 @@ ExpressionDecorator::visit_using_enum(const UsingEnumExpression& expression)
 }
 
 TypedDecoratedExpressionPtr
-ExpressionDecorator::visit_lambda(const LambdaExpression&)
+ExpressionDecorator::visit_lambda(const LambdaExpression& expression)
 {
-    TraceBlock _(context, "Checking Lambda");
-    context.error("Lambda expressions are not supported yet.");
-    abort();
+    TraceBlock block(context, "Checking Lambda");
+
+    std::list<VariableDefinition> parameters;
+    vector<const plugins::Type*> parameter_types;
+    for (const LambdaParameter& parameter : expression.get_parameters()) {
+        TraceBlock _(context, "Checking parameter '{}'", parameter.name);
+        if (std::ranges::contains(
+                parameters,
+                parameter.name,
+                &VariableDefinition::identifier)) {
+            context.error(
+                "The lambda has several parameters named '{}'.",
+                parameter.name);
+        }
+
+        const plugins::Type& type = context.find_type(parameter.type);
+        parameter_types.push_back(&type);
+        parameters.emplace_back(parameter.name, nullptr, type);
+    }
+
+    const plugins::Type* return_type;
+    {
+        TraceBlock _(context, "Checking return type");
+        return_type = &context.find_type(expression.get_return_type());
+    }
+
+    /*
+      The body is checked with a scope that only contains the parameters,
+      because lambdas have no captures. The names that are not variables, like
+      features and enumerators, are looked up as outside of the lambda.
+    */
+    std::unique_ptr<DecoratedExpression> body;
+    {
+        DecorateContext::LambdaBody lambda_body(context);
+        for (VariableDefinition& parameter : parameters) {
+            context.add_variable(
+                parameter.identifier,
+                *parameter.type,
+                parameter);
+        }
+
+        TraceBlock _(context, "Checking body");
+        body = decorate_and_convert(expression.get_body(), *return_type);
+    }
+
+    const plugins::LambdaType& type =
+        plugins::TypeRegistry::instance()->create_lambda_type(
+            std::move(parameter_types),
+            *return_type);
+    auto lambda = std::make_unique<DecoratedLambdaExpression>(
+        type,
+        std::move(parameters),
+        std::move(body));
+    context.add_lambda(*lambda);
+
+    return {.expression = std::move(lambda), .type = &type};
 }
 
 TypedDecoratedExpressionPtr
