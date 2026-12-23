@@ -14,7 +14,7 @@ Registry::Registry(
     FeatureTypes&& feature_types,
     SubcategoryPlugins&& subcategory_plugins,
     Features&& features,
-    Features&& literal_suffixes,
+    LiteralSuffixes&& literal_suffixes,
     Enums&& enums)
     : feature_types(move(feature_types))
     , subcategory_plugins(move(subcategory_plugins))
@@ -93,8 +93,7 @@ bool Registry::has_literal_suffix(const NamePath& name) const
     return literal_suffixes.contains(name);
 }
 
-shared_ptr<const Feature>
-Registry::get_literal_suffix(const NamePath& name) const
+const LiteralSuffix& Registry::get_literal_suffix(const NamePath& name) const
 {
     if (!has_literal_suffix(name)) {
         throw MissingFeatureError(
@@ -107,8 +106,10 @@ Registry::get_literal_suffix(const NamePath& name) const
 vector<shared_ptr<const Feature>> Registry::get_literal_suffixes() const
 {
     vector<shared_ptr<const Feature>> result;
-    for (const auto& val : literal_suffixes | views::values) {
-        result.push_back(val);
+    for (const auto& [integer_overload, float_overload] :
+         literal_suffixes | views::values) {
+        if (integer_overload) result.push_back(integer_overload);
+        if (float_overload) result.push_back(float_overload);
     }
     return result;
 }

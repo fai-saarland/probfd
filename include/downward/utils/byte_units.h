@@ -186,7 +186,7 @@ constexpr StringLiteral Suffix<GPebibytes<T>> = "PiB";
 template <ArithmeticType T>
 constexpr StringLiteral Suffix<GExbibytes<T>> = "EiB";
 
-namespace bytes_literals {
+namespace byte_literals {
 
 consteval Bytes operator""_B(unsigned long long val) noexcept
 {

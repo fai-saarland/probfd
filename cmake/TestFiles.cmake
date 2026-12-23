@@ -67,6 +67,7 @@ create_library(
         GTest::gtest
         plugins
         parser
+        byte_literal_suffixes
     TARGET probfd_tests
 )
 

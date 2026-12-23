@@ -351,12 +351,12 @@ public:
     }
 
     /*
-      Returns the literal suffix with the name, which is looked up like the
-      unqualified name of a feature. A variable or an enumerator does not hide
-      it, because a literal suffix can only name a literal suffix.
+      Returns the overloads of the literal suffix with the name, which is
+      looked up like the unqualified name of a feature. A variable or an
+      enumerator does not hide it, because a literal suffix can only name a
+      literal suffix.
     */
-    shared_ptr<const plugins::Feature>
-    find_literal_suffix(const string& name) const
+    const plugins::LiteralSuffix& find_literal_suffix(const string& name) const
     {
         const vector<string> path =
             find_unqualified(name, [&](const vector<string>& path) {
@@ -1238,9 +1238,11 @@ TypedDecoratedExpressionPtr ExpressionDecorator::visit_identifier(
 }
 
 /*
-  The literal suffix is applied to the number. Its parameter has the type int
-  or double. An integer is passed to a parameter of type double as the double
-  with its value, but a float cannot be passed to a parameter of type int.
+  The literal suffix is applied to the number. An integer is passed to the
+  overload with a parameter of type int, or else to the one with a parameter of
+  type double as the double with its value. A float is passed to the overload
+  with a parameter of type double, and cannot be passed to a parameter of type
+  int.
 */
 TypedDecoratedExpressionPtr ExpressionDecorator::decorate_literal_suffix(
     const Token& value,
@@ -1248,19 +1250,19 @@ TypedDecoratedExpressionPtr ExpressionDecorator::decorate_literal_suffix(
 {
     TraceBlock block(context, "Checking literal suffix '{}'", suffix);
 
-    shared_ptr<const plugins::Feature> feature =
+    const auto& [integer_overload, float_overload] =
         context.find_literal_suffix(suffix);
 
-    plugins::TypeRegistry& types = *plugins::TypeRegistry::instance();
-    const plugins::Type& parameter_type = feature->get_arguments().front().type;
-
+    shared_ptr<const plugins::Feature> feature;
     std::unique_ptr<DecoratedExpression> literal;
-    if (parameter_type == types.get_type<double>()) {
-        literal =
-            std::make_unique<DecoratedFloatLiteralExpression>(value.content);
-    } else if (value.type == TokenType::INTEGER) {
+    if (value.type == TokenType::INTEGER && integer_overload) {
+        feature = integer_overload;
         literal =
             std::make_unique<DecoratedIntLiteralExpression>(value.content);
+    } else if (float_overload) {
+        feature = float_overload;
+        literal =
+            std::make_unique<DecoratedFloatLiteralExpression>(value.content);
     } else {
         context.error(
             "The literal suffix '{}' takes an int, so it cannot be applied to "

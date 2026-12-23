@@ -55,7 +55,10 @@ void DocPrinter::print_literal_suffixes(bool recursive) const
 
 void DocPrinter::print_literal_suffix(const NamePath& name) const
 {
-    print_feature(*registry.get_literal_suffix(name));
+    const auto& [integer_overload, float_overload] =
+        registry.get_literal_suffix(name);
+    if (integer_overload) print_feature(*integer_overload);
+    if (float_overload) print_feature(*float_overload);
 }
 
 void DocPrinter::print_literal_suffixes_header() const
@@ -66,8 +69,11 @@ void DocPrinter::print_literal_suffixes_header() const
 bool DocPrinter::is_literal_suffix(const Feature& feature) const
 {
     const NamePath name = feature.get_name_path();
-    return registry.has_literal_suffix(name) &&
-           registry.get_literal_suffix(name).get() == &feature;
+    if (!registry.has_literal_suffix(name)) return false;
+    const auto& [integer_overload, float_overload] =
+        registry.get_literal_suffix(name);
+    return integer_overload.get() == &feature ||
+           float_overload.get() == &feature;
 }
 
 void DocPrinter::print_category(const string& name, bool recursive) const

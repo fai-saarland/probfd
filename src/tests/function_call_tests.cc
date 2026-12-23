@@ -12,6 +12,10 @@
 
 #include "language/context.h"
 
+#include "downward_cli/utils/byte_literal_suffixes.h"
+
+#include "downward/utils/byte_units.h"
+
 #include "language/plugins/argument.h"
 #include "language/plugins/literal_suffixes.h"
 #include "language/plugins/plugin.h"
@@ -21,6 +25,7 @@
 #include <algorithm>
 #include <chrono>
 #include <cstddef>
+#include <format>
 #include <memory>
 #include <sstream>
 #include <stdexcept>
@@ -1817,7 +1822,8 @@ TEST(LiteralSuffixTests, test_invalid_suffixes_are_registry_errors)
     duplicate.insert_literal_suffix_plugin<MillisecondsSuffix>("units");
     expect_registry_error(
         duplicate,
-        "2 literal suffixes are defined for the key 'units::_ms'.");
+        "2 literal suffixes with a parameter of type int are defined for the "
+        "key 'units::_ms'.");
 }
 
 namespace {
@@ -1903,4 +1909,180 @@ TEST(LiteralSuffixTests, test_digit_separators_are_printed)
 {
     EXPECT_EQ(print_with_suffixes("1'000"), "1'000");
     EXPECT_EQ(print_with_suffixes("1'0_k"), "1'0_k");
+}
+
+namespace {
+
+constexpr auto milliseconds_of_seconds = [](double value) {
+    return static_cast<int>(value * 1000);
+};
+
+// _ms(value) for floats returns the value multiplied by 1000.
+class FloatMillisecondsSuffix
+    : public plugins::FunctionFeature<int, milliseconds_of_seconds> {
+public:
+    FloatMillisecondsSuffix()
+        : FunctionFeature("_ms", plugins::Argument("value"))
+    {
+    }
+};
+
+int evaluate_overloads(const std::string& expression)
+{
+    plugins::RawRegistry raw_registry;
+    raw_registry.insert_literal_suffix_plugin<MillisecondsSuffix>();
+    raw_registry.insert_literal_suffix_plugin<FloatMillisecondsSuffix>();
+
+    const auto parsed = parser::tokenize_and_parse(expression);
+    const auto decorated = ast::decorate(*parsed, raw_registry);
+    const bytecode::Program program = bytecode::compile(*decorated);
+    return bytecode::execute<int>(program);
+}
+
+} // namespace
+
+TEST(LiteralSuffixTests, test_overloads_by_literal)
+{
+    // An integer is passed to the overload for integers.
+    EXPECT_EQ(evaluate_overloads("2_ms"), 2);
+    // A float is passed to the overload for floats.
+    EXPECT_EQ(evaluate_overloads("2.0_ms"), 2000);
+}
+
+TEST(LiteralSuffixTests, test_duplicate_float_overloads_are_registry_errors)
+{
+    plugins::RawRegistry duplicate;
+    duplicate.insert_literal_suffix_plugin<FloatMillisecondsSuffix>("units");
+    duplicate.insert_literal_suffix_plugin<FloatMillisecondsSuffix>("units");
+    expect_registry_error(
+        duplicate,
+        "2 literal suffixes with a parameter of type double are defined for "
+        "the key 'units::_ms'.");
+}
+
+namespace {
+
+using downward::utils::Bytes;
+using downward::utils::FBytes;
+using downward::utils::Kilobytes;
+
+constexpr auto count_bytes = [](Bytes size) {
+    return static_cast<double>(size.count());
+};
+
+// bytes(size) returns the number of bytes of the size.
+class BytesFeature : public plugins::FunctionFeature<double, count_bytes> {
+public:
+    BytesFeature()
+        : FunctionFeature("bytes", plugins::Argument("size"))
+    {
+    }
+};
+
+constexpr auto count_float_bytes = [](FBytes size) {
+    return static_cast<double>(size.count());
+};
+
+// float_bytes(size) returns the number of bytes of the size.
+class FloatBytesFeature
+    : public plugins::FunctionFeature<double, count_float_bytes> {
+public:
+    FloatBytesFeature()
+        : FunctionFeature("float_bytes", plugins::Argument("size"))
+    {
+    }
+};
+
+constexpr auto count_kilobytes = [](Kilobytes size) {
+    return static_cast<double>(size.count());
+};
+
+// kilobytes(size) returns the number of kilobytes of the size.
+class KilobytesFeature
+    : public plugins::FunctionFeature<double, count_kilobytes> {
+public:
+    KilobytesFeature()
+        : FunctionFeature("kilobytes", plugins::Argument("size"))
+    {
+    }
+};
+
+plugins::RawRegistry make_byte_registry()
+{
+    plugins::RawRegistry raw_registry;
+    downward::cli::utils::add_byte_literal_suffixes(raw_registry);
+    raw_registry.insert_feature_plugin<BytesFeature>();
+    raw_registry.insert_feature_plugin<FloatBytesFeature>();
+    raw_registry.insert_feature_plugin<KilobytesFeature>();
+    return raw_registry;
+}
+
+double evaluate_bytes(const std::string& expression)
+{
+    const auto parsed = parser::tokenize_and_parse(
+        std::format(
+            "using namespace downward::byte_literals in {}",
+            expression));
+    const auto decorated = ast::decorate(*parsed, make_byte_registry());
+    const bytecode::Program program = bytecode::compile(*decorated);
+    return bytecode::execute<double>(program);
+}
+
+std::string get_byte_error(const std::string& expression)
+{
+    try {
+        evaluate_bytes(expression);
+    } catch (const std::exception& e) {
+        return e.what();
+    }
+    ADD_FAILURE() << "Expected an error for " << expression;
+    return "";
+}
+
+} // namespace
+
+TEST(ByteLiteralSuffixTests, test_suffixes_give_their_unit)
+{
+    EXPECT_DOUBLE_EQ(evaluate_bytes("bytes(10_B)"), 10);
+    EXPECT_DOUBLE_EQ(evaluate_bytes("kilobytes(10_KB)"), 10);
+    EXPECT_DOUBLE_EQ(evaluate_bytes("float_bytes(1.5_B)"), 1.5);
+}
+
+TEST(ByteLiteralSuffixTests, test_lossless_conversions)
+{
+    EXPECT_DOUBLE_EQ(evaluate_bytes("bytes(10_KB)"), 10000);
+    EXPECT_DOUBLE_EQ(evaluate_bytes("bytes(1_KiB)"), 1024);
+    EXPECT_DOUBLE_EQ(evaluate_bytes("bytes(1_MiB)"), 1'048'576);
+    EXPECT_DOUBLE_EQ(evaluate_bytes("bytes(2_GB)"), 2'000'000'000);
+    EXPECT_DOUBLE_EQ(evaluate_bytes("bytes(1_EiB)"), 1LL << 60);
+    EXPECT_DOUBLE_EQ(evaluate_bytes("kilobytes(3_MB)"), 3000);
+    EXPECT_DOUBLE_EQ(evaluate_bytes("float_bytes(1.5_KB)"), 1500);
+    EXPECT_DOUBLE_EQ(evaluate_bytes("float_bytes(2_KiB)"), 2048);
+    EXPECT_DOUBLE_EQ(evaluate_bytes("float_bytes(0.5_KiB)"), 512);
+}
+
+TEST(ByteLiteralSuffixTests, test_lossy_conversions_are_errors)
+{
+    // A floating size does not convert into an integer size.
+    EXPECT_NE(
+        get_byte_error("bytes(1.5_KB)").find("FKilobytes"),
+        std::string::npos);
+    // Kibibytes are not a multiple of kilobytes.
+    EXPECT_NE(
+        get_byte_error("kilobytes(1_KiB)").find("Kibibytes"),
+        std::string::npos);
+    // Bytes are not a multiple of kilobytes.
+    EXPECT_NE(
+        get_byte_error("kilobytes(1_B)").find("Bytes"),
+        std::string::npos);
+}
+
+TEST(ByteLiteralSuffixTests, test_conversion_overflow)
+{
+    EXPECT_DOUBLE_EQ(evaluate_bytes("bytes(9_EB)"), 9e18);
+    const std::string message = get_byte_error("bytes(10_EB)");
+    EXPECT_NE(
+        message.find("The size 10EB is too large to be represented in B."),
+        std::string::npos)
+        << message;
 }

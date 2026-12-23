@@ -211,13 +211,16 @@ Features RawRegistry::collect_features(
     return features;
 }
 
-Features RawRegistry::collect_literal_suffixes(vector<string>& errors) const
+LiteralSuffixes
+RawRegistry::collect_literal_suffixes(vector<string>& errors) const
 {
     const Type& int_type = TypeRegistry::instance()->get_type<int>();
     const Type& double_type = TypeRegistry::instance()->get_type<double>();
 
-    Features literal_suffixes;
-    map<NamePath, int> occurrences;
+    LiteralSuffixes literal_suffixes;
+    // The number of overloads of each name with a parameter of type int and of
+    // type double.
+    map<NamePath, pair<int, int>> occurrences;
     for (const auto& [plugin, namespace_path] : literal_suffix_plugins) {
         shared_ptr<Feature> suffix = plugin->create_feature();
         const string key = suffix->get_key();
@@ -249,6 +252,7 @@ Features RawRegistry::collect_literal_suffixes(vector<string>& errors) const
                     "The literal suffix '{}' must have exactly one parameter, "
                     "of type int or double.",
                     key));
+            continue;
         }
 
         if (suffix->get_type() == TypeRegistry::NO_TYPE) {
@@ -258,17 +262,29 @@ Features RawRegistry::collect_literal_suffixes(vector<string>& errors) const
 
         suffix->set_namespace(namespace_path);
         NamePath name_path = suffix->get_name_path();
-        ++occurrences[name_path];
-        literal_suffixes[std::move(name_path)] = std::move(suffix);
+        auto& [int_occurrences, double_occurrences] = occurrences[name_path];
+        LiteralSuffix& overloads = literal_suffixes[std::move(name_path)];
+        if (arguments.front().type == int_type) {
+            ++int_occurrences;
+            overloads.integer_overload = std::move(suffix);
+        } else {
+            ++double_occurrences;
+            overloads.float_overload = std::move(suffix);
+        }
     }
 
     for (const auto& [name_path, occurrence] : occurrences) {
-        if (occurrence > 1) {
-            errors.push_back(
-                std::format(
-                    "{} literal suffixes are defined for the key '{}'.",
-                    occurrence,
-                    format_qualified_name(name_path)));
+        for (const auto& [count, type] : {pair{occurrence.first, "int"},
+                                          pair{occurrence.second, "double"}}) {
+            if (count > 1) {
+                errors.push_back(
+                    std::format(
+                        "{} literal suffixes with a parameter of type {} are "
+                        "defined for the key '{}'.",
+                        count,
+                        type,
+                        format_qualified_name(name_path)));
+            }
         }
     }
 
@@ -347,7 +363,7 @@ Enums RawRegistry::collect_enums(
 
 void RawRegistry::validate_namespaces(
     const Features& features,
-    const Features& literal_suffixes,
+    const LiteralSuffixes& literal_suffixes,
     const Enums& enums,
     vector<string>& errors) const
 {
@@ -357,7 +373,11 @@ void RawRegistry::validate_namespaces(
         namespace_paths.push_back(&feature->get_namespace());
     }
 
-    for (const auto& suffix : literal_suffixes | views::values) {
+    // The overloads of a literal suffix have the same namespace.
+    for (const auto& [integer_overload, float_overload] :
+         literal_suffixes | views::values) {
+        const auto& suffix =
+            integer_overload ? integer_overload : float_overload;
         namespace_paths.push_back(&suffix->get_namespace());
     }
 
@@ -443,7 +463,7 @@ Registry RawRegistry::construct_registry() const
     SubcategoryPlugins subcategory_plugins =
         collect_subcategory_plugins(errors);
     Features features = collect_features(subcategory_plugins, errors);
-    Features literal_suffixes = collect_literal_suffixes(errors);
+    LiteralSuffixes literal_suffixes = collect_literal_suffixes(errors);
     Enums enums = collect_enums(features, errors);
     validate_namespaces(features, literal_suffixes, enums, errors);
     add_conversions(errors);

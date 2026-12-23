@@ -834,6 +834,18 @@ create_library(
 )
 
 create_library(
+    NAME byte_literal_suffixes
+    HELP "Literal suffixes of byte sizes"
+    SOURCES
+    downward_cli/utils/byte_literal_suffixes
+    DEPENDS
+        plugins
+        utils
+    TARGET
+        probfd
+)
+
+create_library(
     NAME logging_options
     HELP "Logging options"
     SOURCES
