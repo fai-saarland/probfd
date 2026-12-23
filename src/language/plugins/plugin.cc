@@ -144,6 +144,31 @@ void TypeInformation::document_synopsis(const string& synopsis)
     this->synopsis = synopsis;
 }
 
+ConversionInformation::ConversionInformation(
+    const Type& from_type,
+    const Type& to_type,
+    ConversionFunction function)
+    : from_type(from_type)
+    , to_type(to_type)
+    , function(function)
+{
+}
+
+const Type& ConversionInformation::get_from_type() const
+{
+    return from_type;
+}
+
+const Type& ConversionInformation::get_to_type() const
+{
+    return to_type;
+}
+
+ConversionFunction ConversionInformation::get_function() const
+{
+    return function;
+}
+
 SubcategoryPlugin::SubcategoryPlugin(const string& subcategory)
     : subcategory_name(subcategory)
 {

@@ -4,10 +4,13 @@
 #include "language/plugins/types.h"
 #include "language/plugins/value_operations.h"
 
+#include <cstddef>
+#include <functional>
 #include <memory>
 #include <type_traits>
 #include <typeindex>
 #include <unordered_map>
+#include <utility>
 #include <vector>
 
 namespace language::plugins {
@@ -15,6 +18,13 @@ class TypeInformation;
 }
 
 namespace language::plugins {
+
+/*
+  An implicit conversion from one type into another, like a converting
+  constructor in C++. It constructs the value of the target type in the storage
+  to from the value from, which is moved from but not destroyed.
+*/
+using ConversionFunction = void (*)(void* from, void* to);
 
 class TypeRegistry {
     template <typename>
@@ -61,6 +71,22 @@ class TypeRegistry {
         SemanticEqual>
         registered_function_types;
 
+    struct TypePairHash {
+        size_t
+        operator()(const std::pair<const Type*, const Type*>& types) const
+        {
+            return std::hash<const Type*>()(types.first) * 31 +
+                   std::hash<const Type*>()(types.second);
+        }
+    };
+
+    // The conversions between pairs of types.
+    std::unordered_map<
+        std::pair<const Type*, const Type*>,
+        ConversionFunction,
+        TypePairHash>
+        conversions;
+
 public:
     static BasicType NO_TYPE;
     static SymbolType SYMBOL_TYPE;
@@ -98,6 +124,25 @@ public:
 
     // The registered type of the C++ type, or NO_TYPE if there is none.
     const Type& find_type(std::type_index type) const;
+
+    /*
+      Adds the conversion from one type into another and returns true, or
+      returns false if a different conversion between these types exists. Adding
+      the same conversion again has no effect. Conversions are only defined
+      between basic, feature and enum types, see can_define_conversion. Lists
+      convert their elements with these conversions.
+    */
+    bool add_conversion(
+        const Type& from_type,
+        const Type& to_type,
+        ConversionFunction function);
+
+    // The conversion from one type into another, or nullptr if there is none.
+    ConversionFunction
+    find_conversion(const Type& from_type, const Type& to_type) const;
+
+    // Whether a conversion may be defined from a value of the type.
+    static bool can_define_conversion(const Type& type);
 
     static TypeRegistry* instance()
     {

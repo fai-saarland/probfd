@@ -66,8 +66,6 @@ public:
 
     bool is_basic_type() const override;
 
-    bool can_convert_into(const Type& other) const override;
-
     std::string name() const override;
 
     size_t get_hash() const override;

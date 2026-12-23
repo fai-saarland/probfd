@@ -256,14 +256,35 @@ get_common_element_type(const std::vector<const plugins::Type*>& types)
 {
     const plugins::Type* common_element_type = nullptr;
     for (const plugins::Type* element_type : types) {
-        if (!common_element_type ||
-            (!element_type->can_convert_into(*common_element_type) &&
-             common_element_type->can_convert_into(*element_type))) {
+        if (!common_element_type || *element_type == *common_element_type) {
             common_element_type = element_type;
-        } else if (!element_type->can_convert_into(*common_element_type)) {
+            continue;
+        }
+
+        const bool into_common =
+            element_type->can_convert_into(*common_element_type);
+        const bool from_common =
+            common_element_type->can_convert_into(*element_type);
+
+        // As in C++, the common type is ambiguous if both types convert into
+        // each other.
+        if (into_common == from_common) {
+            return nullptr;
+        }
+
+        if (from_common) {
+            common_element_type = element_type;
+        }
+    }
+
+    // Conversions are not chained, so every type must convert into the common
+    // type directly.
+    for (const plugins::Type* element_type : types) {
+        if (!element_type->can_convert_into(*common_element_type)) {
             return nullptr;
         }
     }
+
     return common_element_type;
 }
 } // namespace

@@ -225,3 +225,21 @@ TEST(TypeRegistryTests, test_unsupported_arithmetic_types_have_no_type)
         TypeRegistry::instance()->get_type<float>(),
         TypeRegistry::NO_TYPE);
 }
+
+TEST(TypeRegistryTests, test_lists_do_not_convert_into_empty_list_type)
+{
+    TypeRegistry& registry = *TypeRegistry::instance();
+    const Type& list_type = registry.get_type<std::vector<int>>();
+
+    EXPECT_TRUE(TypeRegistry::EMPTY_LIST_TYPE.can_convert_into(list_type));
+    EXPECT_FALSE(list_type.can_convert_into(TypeRegistry::EMPTY_LIST_TYPE));
+}
+
+TEST(TypeRegistryTests, test_int_converts_into_double)
+{
+    TypeRegistry& registry = *TypeRegistry::instance();
+    EXPECT_TRUE(
+        registry.get_type<int>().can_convert_into(registry.get_type<double>()));
+    EXPECT_FALSE(
+        registry.get_type<double>().can_convert_into(registry.get_type<int>()));
+}

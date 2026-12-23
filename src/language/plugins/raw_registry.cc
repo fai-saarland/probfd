@@ -208,6 +208,40 @@ void RawRegistry::validate_enum_values(
     }
 }
 
+void RawRegistry::add_conversions(vector<string>& errors) const
+{
+    TypeRegistry& type_registry = *TypeRegistry::instance();
+
+    for (const auto& information : conversion_information) {
+        const Type& from_type = information->get_from_type();
+        const Type& to_type = information->get_to_type();
+
+        if (!TypeRegistry::can_define_conversion(from_type) ||
+            !TypeRegistry::can_define_conversion(to_type)) {
+            errors.push_back(
+                std::format(
+                    "The conversion from '{}' to '{}' is not between basic, "
+                    "feature and enum types.",
+                    from_type.name(),
+                    to_type.name()));
+        } else if (from_type == to_type) {
+            errors.push_back(
+                std::format(
+                    "The conversion from '{}' converts into the same type.",
+                    from_type.name()));
+        } else if (!type_registry.add_conversion(
+                       from_type,
+                       to_type,
+                       information->get_function())) {
+            errors.push_back(
+                std::format(
+                    "Multiple conversions are defined from '{}' to '{}'.",
+                    from_type.name(),
+                    to_type.name()));
+        }
+    }
+}
+
 Registry RawRegistry::construct_registry() const
 {
     vector<string> errors;
@@ -217,6 +251,7 @@ Registry RawRegistry::construct_registry() const
         collect_subcategory_plugins(errors);
     Features features = collect_features(subcategory_plugins, errors);
     validate_enum_values(features, errors);
+    add_conversions(errors);
 
     if (!errors.empty()) {
         ranges::sort(errors);

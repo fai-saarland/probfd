@@ -34,6 +34,7 @@ class RawRegistry {
     std::vector<std::unique_ptr<TypeInformation>> type_information;
     std::vector<std::unique_ptr<SubcategoryPlugin>> subcategory_plugins;
     std::vector<std::unique_ptr<EnumInformation>> enum_information;
+    std::vector<std::unique_ptr<ConversionInformation>> conversion_information;
     std::vector<std::unique_ptr<Plugin>> plugins;
 
     FeatureTypes collect_types(std::vector<std::string>& errors) const;
@@ -46,6 +47,7 @@ class RawRegistry {
     void validate_enum_values(
         const Features& features,
         std::vector<std::string>& errors) const;
+    void add_conversions(std::vector<std::string>& errors) const;
 
 public:
     template <std::derived_from<SubcategoryPlugin> T>
@@ -78,6 +80,17 @@ public:
     {
         enum_information.emplace_back(
             std::make_unique<TypedEnumInformation<T>>(enum_values));
+    }
+
+    /*
+      Defines the implicit conversion from From into To, which constructs a To
+      from a From.
+    */
+    template <typename From, typename To>
+    void insert_conversion()
+    {
+        conversion_information.push_back(
+            std::make_unique<TypedConversionInformation<From, To>>());
     }
 
     template <typename T>

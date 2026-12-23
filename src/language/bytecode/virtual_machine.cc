@@ -177,13 +177,16 @@ private:
 
     std::size_t execute(std::size_t instruction, const Convert& convert)
     {
+        // A converting constructor may report an error by an exception.
         context.set_trace(get_trace(instruction));
-        plugins::convert(
-            at(convert.from.offset),
-            *convert.from_type,
-            at(convert.to.offset),
-            *convert.to_type,
-            context);
+        report_errors(get_trace(instruction), [&] {
+            plugins::convert(
+                at(convert.from.offset),
+                *convert.from_type,
+                at(convert.to.offset),
+                *convert.to_type,
+                context);
+        });
         context.clear_trace();
 
         constructed(convert.to);

@@ -428,6 +428,49 @@ public:
     }
 };
 
+/*
+  The ConversionInformation class defines an implicit conversion from one type
+  into another, like a converting constructor in C++. As in C++, an implicit
+  conversion uses at most one such conversion, so conversions are not chained.
+*/
+class ConversionInformation {
+    const Type& from_type;
+    const Type& to_type;
+    ConversionFunction function;
+
+protected:
+    ConversionInformation(
+        const Type& from_type,
+        const Type& to_type,
+        ConversionFunction function);
+
+public:
+    virtual ~ConversionInformation() = default;
+
+    const Type& get_from_type() const;
+    const Type& get_to_type() const;
+    ConversionFunction get_function() const;
+};
+
+// The conversion that constructs a To from a From.
+template <typename From, typename To>
+class TypedConversionInformation : public ConversionInformation {
+    static_assert(
+        std::is_constructible_v<To, From&&>,
+        "The target type must be constructible from the source type.");
+
+public:
+    TypedConversionInformation()
+        : ConversionInformation(
+              TypeRegistry::instance()->get_type<From>(),
+              TypeRegistry::instance()->get_type<To>(),
+              [](void* from, void* to) {
+                  ::new (to) To(std::move(*static_cast<From*>(from)));
+              })
+    {
+    }
+};
+
 class SubcategoryPlugin {
     std::string subcategory_name;
     std::string title;

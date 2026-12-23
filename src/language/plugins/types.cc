@@ -10,7 +10,6 @@
 #include <chrono>
 #include <cstdlib>
 #include <format>
-#include <limits>
 #include <memory>
 #include <new>
 #include <ranges>
@@ -82,7 +81,8 @@ bool Type::is_function_type() const
 
 bool Type::can_convert_into(const Type& other) const
 {
-    return *this == other;
+    return *this == other ||
+           TypeRegistry::instance()->find_conversion(*this, other) != nullptr;
 }
 
 BasicType::BasicType(
@@ -109,14 +109,6 @@ bool BasicType::is_basic_type() const
 const type_index& BasicType::get_basic_type_index() const
 {
     return type;
-}
-
-bool BasicType::can_convert_into(const Type& other) const
-{
-    return Type::can_convert_into(other) ||
-           (other.is_basic_type() && get_basic_type_index() == typeid(int) &&
-            static_cast<const BasicType&>(other).get_basic_type_index() ==
-                typeid(double));
 }
 
 string BasicType::name() const
@@ -216,7 +208,8 @@ const Type& ListType::get_nested_type() const
 
 bool ListType::can_convert_into(const Type& other) const
 {
-    return other.is_list_type() &&
+    // Lists convert their elements, but never into the empty list type.
+    return other.is_list_type() && !other.is_empty_list_type() &&
            nested_type.can_convert_into(
                static_cast<const ListType&>(other).get_nested_type());
 }
@@ -466,13 +459,6 @@ public:
     }
 };
 
-bool is_basic_type(const Type& type, const type_info& type_info)
-{
-    return type.is_basic_type() &&
-           static_cast<const BasicType&>(type).get_basic_type_index() ==
-               type_info;
-}
-
 // Converts the elements of the list from one by one into the list to.
 void convert_list(
     void* from,
@@ -524,17 +510,9 @@ void convert(
         return;
     }
 
-    if (is_basic_type(from_type, typeid(int)) &&
-        is_basic_type(to_type, typeid(double))) {
-        const int int_value = *static_cast<const int*>(from);
-        double double_value = static_cast<double>(int_value);
-        if (int_value == numeric_limits<int>::max()) {
-            double_value = numeric_limits<double>::infinity();
-        } else if (int_value == numeric_limits<int>::min()) {
-            double_value = -numeric_limits<double>::infinity();
-        }
-
-        ::new (to) double(double_value);
+    if (const ConversionFunction conversion =
+            TypeRegistry::instance()->find_conversion(from_type, to_type)) {
+        conversion(from, to);
         return;
     }
 

@@ -3,7 +3,10 @@
 #include "language/plugins/plugin.h"
 #include "language/plugins/registry.h"
 
+#include <cassert>
 #include <chrono>
+#include <limits>
+#include <new>
 #include <ranges>
 #include <typeindex>
 
@@ -21,6 +24,21 @@ TypeRegistry::TypeRegistry()
     insert_basic_type<string>();
     insert_basic_type<int>();
     insert_basic_type<double>();
+
+    // The largest and the smallest int represent infinity.
+    add_conversion(
+        find_type(typeid(int)),
+        find_type(typeid(double)),
+        [](void* from, void* to) {
+            const int int_value = *static_cast<const int*>(from);
+            double double_value = static_cast<double>(int_value);
+            if (int_value == numeric_limits<int>::max()) {
+                double_value = numeric_limits<double>::infinity();
+            } else if (int_value == numeric_limits<int>::min()) {
+                double_value = -numeric_limits<double>::infinity();
+            }
+            ::new (to) double(double_value);
+        });
 }
 
 template <typename T>
@@ -116,6 +134,32 @@ const Type& TypeRegistry::find_type(type_index type) const
         return NO_TYPE;
     }
     return *registered_types.at(type);
+}
+
+bool TypeRegistry::add_conversion(
+    const Type& from_type,
+    const Type& to_type,
+    ConversionFunction function)
+{
+    assert(can_define_conversion(from_type) && can_define_conversion(to_type));
+    assert(from_type != to_type);
+
+    const auto [it, inserted] =
+        conversions.try_emplace({&from_type, &to_type}, function);
+    return inserted || it->second == function;
+}
+
+ConversionFunction
+TypeRegistry::find_conversion(const Type& from_type, const Type& to_type) const
+{
+    const auto it = conversions.find({&from_type, &to_type});
+    return it != conversions.end() ? it->second : nullptr;
+}
+
+bool TypeRegistry::can_define_conversion(const Type& type)
+{
+    return (type.is_basic_type() && type != NO_TYPE) ||
+           type.is_feature_type() || type.is_enum_type();
 }
 
 Type& TypeRegistry::get_or_create_enum_type(const ValueOperations& operations)
