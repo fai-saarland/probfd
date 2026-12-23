@@ -270,7 +270,10 @@ DecoratedExpression* DecoratedFunctionCallExpression::compress()
 
 void DecoratedFunctionCallExpression::emit(bytecode::Emitter& emitter) const
 {
-    TraceBlock _(emitter, "Constructing feature '{}'", feature->get_key());
+    TraceBlock _(
+        emitter,
+        "Constructing feature '{}'",
+        feature->get_qualified_name());
 
     const std::vector<plugins::ArgumentInfo>& argument_infos =
         feature->get_arguments();
@@ -296,8 +299,8 @@ void DecoratedFunctionCallExpression::print(
     std::print(
         out,
         "{:>{}}(",
-        feature->get_key(),
-        indent + feature->get_key().size());
+        feature->get_qualified_name(),
+        indent + feature->get_qualified_name().size());
 
     auto filter =
         print_default_args
@@ -414,9 +417,10 @@ void DecoratedFeatureExpression::emit(bytecode::Emitter& emitter) const
     TraceBlock _(
         emitter,
         "Constructing function value '{}'",
-        feature->get_key());
+        feature->get_qualified_name());
     emitter.emit_constant(
-        plugins::FunctionValue{feature->get_vm_function(), feature->get_key()});
+        plugins::FunctionValue{feature->get_vm_function(),
+                               feature->get_qualified_name()});
 }
 
 void DecoratedFeatureExpression::print(
@@ -427,8 +431,8 @@ void DecoratedFeatureExpression::print(
     std::print(
         out,
         "{:>{}}",
-        feature->get_key(),
-        indent + feature->get_key().size());
+        feature->get_qualified_name(),
+        indent + feature->get_qualified_name().size());
 }
 
 DecoratedConditionalExpression::DecoratedConditionalExpression(

@@ -11,6 +11,7 @@
 
 namespace language::ast {
 class ConditionalExpression;
+class UsingExpression;
 class DirectFunctionCallExpression;
 class IdentifierExpression;
 class IndirectFunctionCallExpression;
@@ -62,6 +63,8 @@ public:
 
     virtual void
     visit(const ConditionalExpression& expression, void* result) = 0;
+
+    virtual void visit(const UsingExpression& expression, void* result) = 0;
 };
 
 /*
@@ -79,6 +82,7 @@ public:
     R visit_prefix(const PrefixExpression&);
     R visit_parenthesized(const ParenthesizedExpression&);
     R visit_conditional(const ConditionalExpression&);
+    R visit_using(const UsingExpression&);
 
   as public members (or makes this class a friend). They are called without a
   virtual call, so the only virtual call per visited expression is the double
@@ -174,6 +178,11 @@ private:
     {
         store(result, derived().visit_conditional(expression));
     }
+
+    void visit(const UsingExpression& expression, void* result) final
+    {
+        store(result, derived().visit_using(expression));
+    }
 };
 
 /*
@@ -211,6 +220,8 @@ public:
     visit_parenthesized(const ParenthesizedExpression& expression) = 0;
 
     virtual void visit_conditional(const ConditionalExpression& expression) = 0;
+
+    virtual void visit_using(const UsingExpression& expression) = 0;
 };
 
 template <typename Derived, ExpressionVisitResult R>

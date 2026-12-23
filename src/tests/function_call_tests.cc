@@ -17,6 +17,8 @@
 #include "language/plugins/raw_registry.h"
 #include "language/plugins/registry.h"
 
+#include <algorithm>
+#include <cstddef>
 #include <memory>
 #include <stdexcept>
 #include <string>
@@ -640,4 +642,246 @@ TEST(ConversionTests, test_invalid_conversions_are_registry_errors)
     plugins::RawRegistry other_function;
     other_function.insert_conversion<int, double>();
     expect_error(other_function, "Multiple conversions are defined");
+}
+
+namespace {
+
+template <std::size_t L>
+struct FixedString {
+    char chars[L];
+
+    constexpr FixedString(const char (&string)[L])
+    {
+        std::copy_n(string, L, chars);
+    }
+};
+
+template <int N>
+constexpr auto value_of = [](int x) { return N * 10 + x; };
+
+// A feature that returns N * 10 + x, with the given default value for x.
+template <int N, FixedString key, FixedString default_value = "0">
+class ValueFeature : public plugins::FunctionFeature<int, value_of<N>> {
+public:
+    ValueFeature()
+        : ValueFeature::FunctionFeature(
+              key.chars,
+              plugins::Argument("x", "", default_value.chars))
+    {
+    }
+};
+
+plugins::RawRegistry make_namespace_registry()
+{
+    plugins::RawRegistry raw_registry;
+    raw_registry.insert_feature_plugin<CombineFeature>();
+    raw_registry.insert_feature_plugin<ValueFeature<1, "value">>();
+    raw_registry.insert_feature_plugin<ValueFeature<2, "value">>("a");
+    raw_registry.insert_feature_plugin<ValueFeature<3, "value">>("a", "b");
+    raw_registry.insert_feature_plugin<ValueFeature<4, "value">>("c");
+    raw_registry.insert_feature_plugin<ValueFeature<5, "only">>("a");
+    raw_registry.insert_feature_plugin<ValueFeature<0, "wrap", "value()">>(
+        "a",
+        "b");
+    raw_registry.insert_feature_plugin<ValueFeature<0, "shift", "value()">>(
+        "a");
+    raw_registry.insert_feature_plugin<ValueFeature<0, "top", "only()">>("a");
+    raw_registry.insert_feature_plugin<ValueFeature<0, "global", "value()">>();
+    raw_registry.insert_feature_plugin<ValueFeature<6, "g">>("e");
+    raw_registry.insert_feature_plugin<ValueFeature<7, "h">>("a", "e");
+    raw_registry.insert_feature_plugin<ValueFeature<0, "outer_e", "::e::g()">>(
+        "a");
+    raw_registry.insert_feature_plugin<ValueFeature<0, "inner_e", "e::h()">>(
+        "a");
+    raw_registry.insert_feature_plugin<ValueFeature<0, "hidden_e", "e::g()">>(
+        "a");
+    raw_registry.insert_feature_plugin<ValueFeature<0, "nested", "b::value()">>(
+        "a");
+    return raw_registry;
+}
+
+int evaluate_with_namespaces(const std::string& expression)
+{
+    const auto parsed = parser::tokenize_and_parse(expression);
+    const auto decorated = ast::decorate(*parsed, make_namespace_registry());
+    const bytecode::Program program = bytecode::compile(*decorated);
+    return bytecode::execute<int>(program);
+}
+
+std::string get_namespace_error(const std::string& expression)
+{
+    try {
+        evaluate_with_namespaces(expression);
+    } catch (const ContextError& e) {
+        return e.what();
+    }
+
+    ADD_FAILURE() << "Expected a ContextError for " << expression;
+    return "";
+}
+
+void expect_registry_error(
+    const plugins::RawRegistry& raw_registry,
+    const std::string& expected)
+{
+    try {
+        raw_registry.construct_registry();
+        ADD_FAILURE() << "Expected a registry error.";
+    } catch (const std::runtime_error& e) {
+        EXPECT_NE(std::string(e.what()).find(expected), std::string::npos)
+            << e.what();
+    }
+}
+
+} // namespace
+
+TEST(NamespaceTests, test_qualified_names)
+{
+    EXPECT_EQ(evaluate_with_namespaces("value()"), 10);
+    EXPECT_EQ(evaluate_with_namespaces("a::value()"), 20);
+    EXPECT_EQ(evaluate_with_namespaces("a::b::value(1)"), 31);
+    EXPECT_EQ(evaluate_with_namespaces("a :: b :: value(x=2)"), 32);
+    EXPECT_EQ(evaluate_with_namespaces("::value()"), 10);
+    EXPECT_EQ(evaluate_with_namespaces("::a::only()"), 50);
+}
+
+TEST(NamespaceTests, test_qualified_feature_as_value)
+{
+    EXPECT_EQ(evaluate_with_namespaces("let f := a::only in f(1)"), 51);
+    EXPECT_EQ(evaluate_with_namespaces("let f := ::c::value in f(2)"), 42);
+}
+
+TEST(NamespaceTests, test_qualified_names_never_name_variables)
+{
+    EXPECT_EQ(evaluate_with_namespaces("let value := 7 in value"), 7);
+    EXPECT_EQ(evaluate_with_namespaces("let value := 7 in a::value()"), 20);
+    EXPECT_EQ(evaluate_with_namespaces("let value := 7 in ::value()"), 10);
+}
+
+TEST(NamespaceTests, test_using)
+{
+    EXPECT_EQ(evaluate_with_namespaces("using namespace a in only()"), 50);
+    EXPECT_EQ(evaluate_with_namespaces("using namespace ::a in only()"), 50);
+    EXPECT_EQ(evaluate_with_namespaces("using namespace a in b::value()"), 30);
+    EXPECT_EQ(
+        evaluate_with_namespaces("using namespace c, a, a::b in wrap(only())"),
+        50);
+    EXPECT_EQ(evaluate_with_namespaces("using namespace a in ::value()"), 10);
+}
+
+TEST(NamespaceTests, test_using_is_scoped)
+{
+    const std::string message =
+        get_namespace_error("combine(using namespace a in only(), only())");
+    EXPECT_NE(message.find("Undeclared symbol 'only'"), std::string::npos)
+        << message;
+}
+
+TEST(NamespaceTests, test_using_makes_names_ambiguous)
+{
+    // As in C++, the features of the namespace and the global namespace are
+    // candidates alike.
+    const std::string message =
+        get_namespace_error("using namespace a in value()");
+    EXPECT_NE(
+        message.find(
+            "The name 'value' is ambiguous. It may name 'a::value', 'value'."),
+        std::string::npos)
+        << message;
+
+    // A variable hides the features.
+    EXPECT_EQ(
+        evaluate_with_namespaces(
+            "let value := 7 in using namespace a in value"),
+        7);
+}
+
+TEST(NamespaceTests, test_default_values_are_looked_up_in_namespace)
+{
+    EXPECT_EQ(evaluate_with_namespaces("a::b::wrap()"), 30);
+    EXPECT_EQ(evaluate_with_namespaces("a::shift()"), 20);
+    EXPECT_EQ(evaluate_with_namespaces("a::top()"), 50);
+
+    // The using-expressions at the call are not visible in default values.
+    EXPECT_EQ(evaluate_with_namespaces("using namespace a in global()"), 10);
+    EXPECT_EQ(evaluate_with_namespaces("let value := 7 in a::shift()"), 20);
+}
+
+TEST(NamespaceTests, test_qualifier_is_looked_up_as_namespace)
+{
+    // In a, the namespace e is a::e, which hides ::e.
+    EXPECT_EQ(evaluate_with_namespaces("a::inner_e()"), 70);
+    EXPECT_EQ(evaluate_with_namespaces("a::outer_e()"), 60);
+    EXPECT_EQ(evaluate_with_namespaces("a::nested()"), 30);
+
+    // As in C++, e::g is not looked up in ::e once e names a::e.
+    std::string message = get_namespace_error("a::hidden_e()");
+    EXPECT_NE(message.find("Undeclared symbol 'e::g'"), std::string::npos)
+        << message;
+
+    // The namespace names of the using-expressions can be ambiguous, too.
+    message = get_namespace_error("using namespace a in e::g()");
+    EXPECT_NE(
+        message.find("The name 'e' is ambiguous. It may name 'a::e', 'e'."),
+        std::string::npos)
+        << message;
+    EXPECT_EQ(evaluate_with_namespaces("using namespace a in ::e::g()"), 60);
+
+    message = get_namespace_error("x::f()");
+    EXPECT_NE(message.find("Undeclared namespace 'x'"), std::string::npos)
+        << message;
+}
+
+TEST(NamespaceTests, test_undeclared_names)
+{
+    std::string message = get_namespace_error("only()");
+    EXPECT_NE(message.find("Undeclared symbol 'only'"), std::string::npos)
+        << message;
+
+    message = get_namespace_error("a::nothing");
+    EXPECT_NE(
+        message.find("Undeclared feature 'a::nothing'"),
+        std::string::npos)
+        << message;
+
+    message = get_namespace_error("::only()");
+    EXPECT_NE(message.find("Undeclared symbol '::only'"), std::string::npos)
+        << message;
+
+    message = get_namespace_error("using namespace nowhere in 1");
+    EXPECT_NE(message.find("Undeclared namespace 'nowhere'"), std::string::npos)
+        << message;
+
+    // A namespace exists if a feature is declared in a nested namespace.
+    EXPECT_EQ(evaluate_with_namespaces("using namespace a::b in 1"), 1);
+}
+
+TEST(NamespaceTests, test_invalid_namespaces_are_registry_errors)
+{
+    plugins::RawRegistry invalid_name;
+    invalid_name.insert_feature_plugin<ValueFeature<1, "value">>("a::b");
+    expect_registry_error(
+        invalid_name,
+        "The namespace component 'a::b' of the feature 'value' is not an "
+        "identifier.");
+
+    plugins::RawRegistry empty_component;
+    empty_component.insert_feature_plugin<ValueFeature<1, "value">>("a", "");
+    expect_registry_error(
+        empty_component,
+        "The namespace component '' of the feature 'value'");
+
+    plugins::RawRegistry feature_name;
+    feature_name.insert_feature_plugin<ValueFeature<1, "a">>();
+    feature_name.insert_feature_plugin<ValueFeature<2, "value">>("a", "b");
+    expect_registry_error(
+        feature_name,
+        "The namespace 'a' has the same name as a feature.");
+
+    plugins::RawRegistry duplicate;
+    duplicate.insert_feature_plugin<ValueFeature<1, "value">>("a");
+    duplicate.insert_feature_plugin<ValueFeature<2, "value">>("a");
+    expect_registry_error(
+        duplicate,
+        "Features are defined for the key 'a::value'");
 }

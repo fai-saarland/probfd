@@ -6,6 +6,8 @@
 
 #include <format>
 #include <iostream>
+#include <ranges>
+#include <string_view>
 #include <utility>
 
 namespace language::ast {
@@ -34,7 +36,7 @@ void ExpressionDumper::visit_let(const LetExpression& expression)
 void ExpressionDumper::visit_direct_function_call(
     const DirectFunctionCallExpression& expression)
 {
-    std::cout << indent << "FUNC: " << expression.get_callee().content
+    std::cout << indent << "FUNC: " << expression.get_callee().to_string()
               << std::endl;
     dump_arguments(expression);
 }
@@ -76,9 +78,23 @@ void ExpressionDumper::visit_list(const ListExpression& expression)
 
 void ExpressionDumper::visit_identifier(const IdentifierExpression& expression)
 {
-    const Token& identifier = expression.get_identifier();
-    std::cout << indent << token_type_name(identifier.type) << ": "
-              << identifier.content << std::endl;
+    std::cout << indent
+              << "Identifier: " << expression.get_identifier().to_string()
+              << std::endl;
+}
+
+void ExpressionDumper::visit_using(const UsingExpression& expression)
+{
+    std::cout << indent << "USING NAMESPACE:";
+    for (const auto& path : expression.get_namespaces()) {
+        std::cout << ' '
+                  << std::format(
+                         "{:s}",
+                         std::views::join_with(path, std::string_view("::")));
+    }
+    std::cout << std::endl;
+    std::cout << indent << "IN:" << std::endl;
+    dump(expression.get_nested_value(), std::format("| {}", indent));
 }
 
 void ExpressionDumper::visit_literal(const LiteralExpression& expression)

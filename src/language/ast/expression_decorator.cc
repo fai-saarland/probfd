@@ -18,10 +18,14 @@
 #include "language/token.h"
 #include "language/token_stream.h"
 
+#include <algorithm>
 #include <cassert>
 #include <deque>
+#include <format>
 #include <list>
+#include <memory>
 #include <ranges>
+#include <set>
 #include <string>
 #include <unordered_map>
 #include <utility>
@@ -60,9 +64,28 @@ public:
     }
 };
 
+// The qualified name for the path of components, e.g. "a::b" for {"a", "b"}.
+string join_path(const vector<string>& namespace_path)
+{
+    assert(!namespace_path.empty());
+    return plugins::qualify_name(
+        vector<string>(namespace_path.begin(), namespace_path.end() - 1),
+        namespace_path.back());
+}
+
 class DecorateContext : public Context {
     const plugins::Registry registry;
     std::deque<Scope> scopes;
+
+    // The namespaces named by the enclosing using-expressions.
+    vector<vector<string>> using_namespaces;
+
+    /*
+      The namespace whose features, and those of its enclosing namespaces, can
+      be named without the qualifiers of the namespace. It is the namespace of
+      a feature while its default values are decorated.
+    */
+    vector<string> current_namespace;
 
     // The parsed default values, by their text. Each is parsed only once.
     std::unordered_map<string, std::unique_ptr<Expression>> default_values;
@@ -105,24 +128,99 @@ public:
         scopes.pop_back();
     }
 
+    void enter_using(const vector<vector<string>>& namespaces)
+    {
+        using_namespaces.insert(
+            using_namespaces.end(),
+            namespaces.begin(),
+            namespaces.end());
+    }
+
+    void leave_using(const vector<vector<string>>& namespaces)
+    {
+        using_namespaces.resize(using_namespaces.size() - namespaces.size());
+    }
+
+    // A namespace exists if a feature is declared in it or in a nested one.
+    bool has_namespace(const vector<string>& namespace_path) const
+    {
+        return std::ranges::any_of(
+            registry.get_features(),
+            [&](const shared_ptr<const plugins::Feature>& feature) {
+                return std::ranges::starts_with(
+                    feature->get_namespace(),
+                    namespace_path);
+            });
+    }
+
     /*
-      Sets the scopes of the context aside for its lifetime, so that only an
-      empty scope is visible.
+      Returns the feature with the name, or nullptr if there is none. As in
+      C++, an absolute name is looked up in the global namespace only. For a
+      qualified name like a::b::f, the namespace a is looked up like an
+      unqualified name, and b::f must be in it. An unqualified name is looked
+      up in the current namespace and then in its enclosing namespaces, up to
+      the first namespace in which it is declared. The namespaces of the
+      using-expressions belong to the global namespace, as the namespaces of
+      using-directives at namespace scope in C++. If several of them declare
+      the name, it is ambiguous.
+    */
+    shared_ptr<const plugins::Feature> find_feature(const QualifiedName& name)
+    {
+        if (name.absolute) {
+            return find_feature(
+                plugins::qualify_name(name.qualifiers, name.name));
+        }
+
+        if (name.qualifiers.empty()) {
+            const vector<string> key =
+                find_unqualified(name.name, [&](const vector<string>& path) {
+                    return registry.has_feature(join_path(path));
+                });
+            return key.empty() ? nullptr : registry.get_feature(join_path(key));
+        }
+
+        vector<string> namespace_path = find_unqualified(
+            name.qualifiers.front(),
+            [&](const vector<string>& path) { return has_namespace(path); });
+        if (namespace_path.empty()) {
+            error("Undeclared namespace '{}'.", name.qualifiers.front());
+        }
+
+        namespace_path.insert(
+            namespace_path.end(),
+            name.qualifiers.begin() + 1,
+            name.qualifiers.end());
+        return find_feature(plugins::qualify_name(namespace_path, name.name));
+    }
+
+    /*
+      Sets the scopes and the using-expressions of the context aside for its
+      lifetime, so that only an empty scope is visible, and looks up names in
+      the given namespace.
     */
     class ScopesAside {
         DecorateContext& context;
         std::deque<Scope> scopes;
+        vector<vector<string>> using_namespaces;
+        vector<string> current_namespace;
 
     public:
-        explicit ScopesAside(DecorateContext& context)
+        ScopesAside(DecorateContext& context, vector<string> namespace_path)
             : context(context)
             , scopes(std::exchange(context.scopes, std::deque<Scope>(1)))
+            , using_namespaces(std::exchange(context.using_namespaces, {}))
+            , current_namespace(
+                  std::exchange(
+                      context.current_namespace,
+                      std::move(namespace_path)))
         {
         }
 
         ~ScopesAside()
         {
             context.scopes = std::move(scopes);
+            context.using_namespaces = std::move(using_namespaces);
+            context.current_namespace = std::move(current_namespace);
         }
 
         ScopesAside(const ScopesAside&) = delete;
@@ -144,6 +242,64 @@ public:
         }
 
         return *expression;
+    }
+
+private:
+    shared_ptr<const plugins::Feature> find_feature(const string& key) const
+    {
+        return registry.has_feature(key) ? registry.get_feature(key) : nullptr;
+    }
+
+    /*
+      Looks up the unqualified name as described for find_feature and returns
+      the qualified name of what it names, as path of components, or an empty
+      path if it names nothing. The predicate tells whether a qualified name
+      names something.
+    */
+    template <typename Predicate>
+    vector<string>
+    find_unqualified(const string& name, const Predicate& is_declared) const
+    {
+        for (size_t length = current_namespace.size(); length != 0; --length) {
+            vector<string> path(
+                current_namespace.begin(),
+                current_namespace.begin() + length);
+            path.push_back(name);
+            if (is_declared(path)) {
+                return path;
+            }
+        }
+
+        std::set<vector<string>> candidates;
+        if (vector<string> path{name}; is_declared(path)) {
+            candidates.insert(std::move(path));
+        }
+
+        for (const vector<string>& namespace_path : using_namespaces) {
+            vector<string> path = namespace_path;
+            path.push_back(name);
+            if (is_declared(path)) {
+                candidates.insert(std::move(path));
+            }
+        }
+
+        if (candidates.size() > 1) {
+            string candidate_list;
+            for (const vector<string>& candidate : candidates) {
+                if (!candidate_list.empty()) {
+                    candidate_list.append(", ");
+                }
+                candidate_list.append(
+                    std::format("'{}'", join_path(candidate)));
+            }
+
+            error(
+                "The name '{}' is ambiguous. It may name {}.",
+                name,
+                candidate_list);
+        }
+
+        return candidates.empty() ? vector<string>{} : *candidates.begin();
     }
 };
 
@@ -193,6 +349,8 @@ public:
     TypedDecoratedExpressionPtr
     visit_conditional(const ConditionalExpression& expression);
 
+    TypedDecoratedExpressionPtr visit_using(const UsingExpression& expression);
+
 private:
     TypedDecoratedExpressionPtr decorate_feature_call(
         std::shared_ptr<const plugins::Feature> feature,
@@ -223,7 +381,7 @@ private:
         CollectedArguments& arguments);
 
     void collect_default_values(
-        const vector<plugins::ArgumentInfo>& argument_infos,
+        const plugins::Feature& feature,
         CollectedArguments& arguments);
 };
 
@@ -477,10 +635,10 @@ void ExpressionDecorator::collect_positional_arguments(
 
 /* This function has to be called *AFTER* collect_positional_arguments. */
 void ExpressionDecorator::collect_default_values(
-    const vector<plugins::ArgumentInfo>& argument_infos,
+    const plugins::Feature& feature,
     CollectedArguments& arguments)
 {
-    for (const plugins::ArgumentInfo& arg_info : argument_infos) {
+    for (const plugins::ArgumentInfo& arg_info : feature.get_arguments()) {
         const string& key = arg_info.key;
         if (!arguments.contains(key)) {
             TraceBlock block(
@@ -498,11 +656,14 @@ void ExpressionDecorator::collect_default_values(
                 /*
                   As in C++, the names in a default value are looked up where
                   the feature is declared, not at the call, so the variables
-                  in scope at the call are not visible.
+                  and using-expressions in scope at the call are not visible,
+                  and the names are looked up in the namespace of the feature.
                 */
                 bool success;
                 {
-                    DecorateContext::ScopesAside _(context);
+                    DecorateContext::ScopesAside _(
+                        context,
+                        feature.get_namespace());
                     success = collect_argument(*arg, arg_info, arguments, true);
                 }
 
@@ -524,11 +685,11 @@ TypedDecoratedExpressionPtr ExpressionDecorator::visit_direct_function_call(
 {
     TraceBlock block(context, "Checking Function Call");
 
-    const Token& callee = expression.get_callee();
-    const std::string& name = callee.content;
+    const QualifiedName& callee = expression.get_callee();
 
-    // As in C++, a variable hides a feature with the same name.
-    if (context.get_typed_definition(name)) {
+    // As in C++, a variable hides a feature with the same name. A qualified
+    // name never names a variable.
+    if (!callee.is_qualified() && context.get_typed_definition(callee.name)) {
         TypedDecoratedExpressionPtr decorated_callee;
         {
             TraceBlock _(context, "Checking callee");
@@ -539,12 +700,12 @@ TypedDecoratedExpressionPtr ExpressionDecorator::visit_direct_function_call(
             expression);
     }
 
-    const plugins::Registry& registry = context.get_registry();
-    if (!registry.has_feature(name)) {
-        context.error("Undeclared symbol '{}'.", name);
+    shared_ptr<const plugins::Feature> feature = context.find_feature(callee);
+    if (!feature) {
+        context.error("Undeclared symbol '{}'.", callee.to_string());
     }
 
-    return decorate_feature_call(registry.get_feature(name), expression);
+    return decorate_feature_call(std::move(feature), expression);
 }
 
 TypedDecoratedExpressionPtr ExpressionDecorator::visit_indirect_function_call(
@@ -573,7 +734,7 @@ TypedDecoratedExpressionPtr ExpressionDecorator::decorate_feature_call(
     CollectedArguments arguments_by_key;
     collect_keyword_arguments(expression, argument_infos, arguments_by_key);
     collect_positional_arguments(expression, argument_infos, arguments_by_key);
-    collect_default_values(argument_infos, arguments_by_key);
+    collect_default_values(*feature, arguments_by_key);
 
     vector<std::pair<std::string, FunctionArgument>> arguments;
     arguments.reserve(arguments_by_key.size());
@@ -703,15 +864,17 @@ ExpressionDecorator::visit_list(const ListExpression& expression)
 TypedDecoratedExpressionPtr ExpressionDecorator::visit_identifier(
     const IdentifierExpression& expression) const
 {
-    const Token& identifier = expression.get_identifier();
+    const QualifiedName& identifier = expression.get_identifier();
 
-    TraceBlock block(context, "Checking Identifier: {}", identifier.content);
-    if (const auto* td = context.get_typed_definition(identifier.content)) {
-        if (identifier.type != TokenType::IDENTIFIER) {
-            throw ContextError(
-                "A non-identifier token was defined as variable.");
-        }
+    TraceBlock block(
+        context,
+        "Checking Identifier: {}",
+        identifier.to_string());
 
+    // A qualified name never names a variable.
+    if (const auto* td = identifier.is_qualified()
+                             ? nullptr
+                             : context.get_typed_definition(identifier.name)) {
         auto n = std::make_unique<DecoratedLocalIdentifierExpression>(
             *td->definition);
         td->definition->usages.push_back(n.get());
@@ -719,18 +882,21 @@ TypedDecoratedExpressionPtr ExpressionDecorator::visit_identifier(
     }
 
     // A feature that is not called is its function value.
-    if (const plugins::Registry& registry = context.get_registry();
-        registry.has_feature(identifier.content)) {
-        shared_ptr<const plugins::Feature> feature =
-            registry.get_feature(identifier.content);
+    if (shared_ptr<const plugins::Feature> feature =
+            context.find_feature(identifier)) {
         const plugins::Type& type = get_function_type(*feature);
         return {.expression = std::make_unique<DecoratedFeatureExpression>(
                     std::move(feature)),
                 .type = &type};
     }
 
+    // Only bare identifiers are symbols.
+    if (identifier.is_qualified()) {
+        context.error("Undeclared feature '{}'.", identifier.to_string());
+    }
+
     return {.expression =
-                std::make_unique<DecoratedSymbolExpression>(identifier.content),
+                std::make_unique<DecoratedSymbolExpression>(identifier.name),
             .type = &plugins::TypeRegistry::SYMBOL_TYPE};
 }
 
@@ -807,6 +973,37 @@ TypedDecoratedExpressionPtr ExpressionDecorator::visit_parenthesized(
 {
     // The parentheses only group the expression and have no own value.
     return (*this)(expression.get_expression());
+}
+
+TypedDecoratedExpressionPtr
+ExpressionDecorator::visit_using(const UsingExpression& expression)
+{
+    const auto& namespaces = expression.get_namespaces();
+
+    TraceBlock _(
+        context,
+        "Checking Using: {:n}",
+        namespaces | views::transform(join_path));
+
+    for (const vector<string>& namespace_path : namespaces) {
+        if (!context.has_namespace(namespace_path)) {
+            context.error(
+                "Undeclared namespace '{}'.",
+                join_path(namespace_path));
+        }
+    }
+
+    context.enter_using(namespaces);
+
+    TypedDecoratedExpressionPtr decorated_nested_value;
+    {
+        TraceBlock _(context, "Check nested expression.");
+        decorated_nested_value = (*this)(expression.get_nested_value());
+    }
+
+    context.leave_using(namespaces);
+
+    return decorated_nested_value;
 }
 
 TypedDecoratedExpressionPtr

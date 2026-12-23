@@ -4,6 +4,10 @@
 #include "language/plugins/plugin.h"
 #include "language/plugins/registry_types.h"
 
+#include <concepts>
+#include <memory>
+#include <string>
+#include <utility>
 #include <vector>
 
 namespace language::plugins {
@@ -31,11 +35,18 @@ template <template <bool...> typename T, bool... b>
 concept partial_specialization = !strict_suffix_instantiable<T, b...>;
 
 class RawRegistry {
+    // A plugin together with the namespace of its feature, from the outermost
+    // to the innermost namespace, e.g. {"a", "b"} for a::b.
+    struct PluginInNamespace {
+        std::unique_ptr<Plugin> plugin;
+        std::vector<std::string> namespace_path;
+    };
+
     std::vector<std::unique_ptr<TypeInformation>> type_information;
     std::vector<std::unique_ptr<SubcategoryPlugin>> subcategory_plugins;
     std::vector<std::unique_ptr<EnumInformation>> enum_information;
     std::vector<std::unique_ptr<ConversionInformation>> conversion_information;
-    std::vector<std::unique_ptr<Plugin>> plugins;
+    std::vector<PluginInNamespace> plugins;
 
     FeatureTypes collect_types(std::vector<std::string>& errors) const;
     void validate_category_names(std::vector<std::string>& errors) const;
@@ -48,6 +59,9 @@ class RawRegistry {
         const Features& features,
         std::vector<std::string>& errors) const;
     void add_conversions(std::vector<std::string>& errors) const;
+    void validate_namespaces(
+        const Features& features,
+        std::vector<std::string>& errors) const;
 
 public:
     template <std::derived_from<SubcategoryPlugin> T>
@@ -93,25 +107,48 @@ public:
             std::make_unique<TypedConversionInformation<From, To>>());
     }
 
-    template <typename T>
-    void insert_feature_plugin()
+    /*
+      Inserts the plugin of the feature T into the namespace with the given
+      components, from the outermost to the innermost namespace. For example,
+      insert_feature_plugin<T>("a", "b") inserts it into a::b. Without
+      components, the feature is in the global namespace.
+    */
+    template <typename T, typename... Components>
+        requires(std::convertible_to<const Components&, std::string> && ...)
+    void insert_feature_plugin(const Components&... components)
     {
-        plugins.emplace_back(std::make_unique<FeaturePlugin<T>>());
+        insert_feature_plugin_into<T>({std::string(components)...});
     }
 
-    template <template <bool...> typename T, bool... b>
-        requires partial_specialization<T, b...>
-    void insert_feature_plugins()
+    template <template <bool...> typename T, bool... b, typename... Components>
+        requires partial_specialization<T, b...> &&
+                 (std::convertible_to<const Components&, std::string> && ...)
+    void insert_feature_plugins(const Components&... components)
     {
-        if constexpr (instantiable<T, b...>) {
-            insert_feature_plugin<T<b...>>();
-        } else {
-            insert_feature_plugins<T, b..., true>();
-            insert_feature_plugins<T, b..., false>();
-        }
+        insert_feature_plugins_into<T, b...>({std::string(components)...});
     }
 
     Registry construct_registry() const;
+
+private:
+    template <typename T>
+    void insert_feature_plugin_into(std::vector<std::string> namespace_path)
+    {
+        plugins.push_back(
+            {std::make_unique<FeaturePlugin<T>>(), std::move(namespace_path)});
+    }
+
+    template <template <bool...> typename T, bool... b>
+    void
+    insert_feature_plugins_into(const std::vector<std::string>& namespace_path)
+    {
+        if constexpr (instantiable<T, b...>) {
+            insert_feature_plugin_into<T<b...>>(namespace_path);
+        } else {
+            insert_feature_plugins_into<T, b..., true>(namespace_path);
+            insert_feature_plugins_into<T, b..., false>(namespace_path);
+        }
+    }
 };
 } // namespace language::plugins
 

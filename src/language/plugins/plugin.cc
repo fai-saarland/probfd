@@ -1,8 +1,20 @@
 #include "language/plugins/plugin.h"
 
+#include <utility>
+
 using namespace std;
 
 namespace language::plugins {
+string qualify_name(const vector<string>& namespace_path, const string& name)
+{
+    string result;
+    for (const string& component : namespace_path) {
+        result.append(component).append("::");
+    }
+    result.append(name);
+    return result;
+}
+
 Feature::Feature(const Type& type, const string& key, VmFunction vm_function)
     : type(type)
     , vm_function(vm_function)
@@ -55,9 +67,24 @@ const Type& Feature::get_type() const
     return type;
 }
 
+void Feature::set_namespace(vector<string> namespace_path)
+{
+    this->namespace_path = std::move(namespace_path);
+}
+
 string Feature::get_key() const
 {
     return key;
+}
+
+const vector<string>& Feature::get_namespace() const
+{
+    return namespace_path;
+}
+
+string Feature::get_qualified_name() const
+{
+    return qualify_name(namespace_path, key);
 }
 
 string Feature::get_title() const

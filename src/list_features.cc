@@ -105,7 +105,10 @@ protected:
     void print_header(const Feature& feature) const override
     {
         assert(!feature.get_key().empty());
-        std::println(os, "===== Variable {} =====", feature.get_key());
+        std::println(
+            os,
+            "===== Variable {} =====",
+            feature.get_qualified_name());
     }
 
     void print_synopsis(const Feature& feature) const override
@@ -314,7 +317,7 @@ protected:
 
         for (const auto& features : subcategories | views::values) {
             for (const auto& feature : features) {
-                if (const auto& name = feature->get_key();
+                if (const auto& name = feature->get_qualified_name();
                     name.size() > max_width)
                     max_width = name.size();
             }
@@ -322,7 +325,7 @@ protected:
 
         for (const auto& features : subcategories | views::values) {
             for (const auto& feature : features) {
-                const auto& name = feature->get_key();
+                const auto& name = feature->get_qualified_name();
                 const auto& synopsis = feature->get_title();
                 std::print(os, "  {:{}}  {}\n", name, max_width, synopsis);
             }

@@ -27,6 +27,11 @@
 #include <vector>
 
 namespace language::plugins {
+// The name qualified by the namespace, e.g. "pdbs::systematic".
+extern std::string qualify_name(
+    const std::vector<std::string>& namespace_path,
+    const std::string& name);
+
 class Feature {
     const Type& type;
     std::vector<ArgumentInfo> arguments;
@@ -35,6 +40,11 @@ class Feature {
     VmFunction vm_function;
 
     std::string key;
+
+    // The namespace of the feature, from the outermost to the innermost
+    // namespace. It is empty for the global namespace.
+    std::vector<std::string> namespace_path;
+
     std::string title;
     std::string synopsis;
     std::string subcategory;
@@ -64,8 +74,14 @@ public:
 
     const Type& get_type() const;
 
+    void set_namespace(std::vector<std::string> namespace_path);
+
     VmFunction get_vm_function() const;
     std::string get_key() const;
+    const std::vector<std::string>& get_namespace() const;
+
+    // The key qualified by the namespace, e.g. "pdbs::systematic".
+    std::string get_qualified_name() const;
     std::string get_title() const;
     std::string get_synopsis() const;
     std::string get_subcategory() const;

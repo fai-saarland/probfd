@@ -12,6 +12,21 @@
 
 namespace language::ast {
 
+/*
+  A name with optional namespace qualifiers, as in a::b::f. An absolute name
+  starts with '::' and is looked up in the global namespace only.
+*/
+struct QualifiedName {
+    bool absolute = false;
+    std::vector<std::string> qualifiers;
+    std::string name;
+
+    bool is_qualified() const;
+
+    // The name as written, e.g. "::a::f".
+    std::string to_string() const;
+};
+
 class LetExpression : public Expression {
     std::vector<std::pair<std::string, std::unique_ptr<Expression>>>
         variable_definitions;
@@ -58,23 +73,24 @@ public:
 };
 
 /*
-  A call whose callee is an identifier, as in f(...). The identifier names the
-  innermost variable with this name or, if there is none, a feature. The call
+  A call whose callee is a name, as in f(...) or a::f(...). An unqualified name
+  names the innermost variable with this name or, if there is none, a feature.
+  A qualified name always names a feature. The call
   of a feature is resolved statically, so its arguments may be passed by
   keyword, and the arguments with a default value may be omitted. The call of
   a variable calls its function value like an indirect call.
 */
 class DirectFunctionCallExpression : public FunctionCallExpression {
-    Token callee;
+    QualifiedName callee;
 
 public:
     DirectFunctionCallExpression(
-        Token callee,
+        QualifiedName callee,
         std::vector<std::unique_ptr<Expression>>&& positional_arguments,
         std::unordered_map<std::string, std::unique_ptr<Expression>>&&
             keyword_arguments);
 
-    const Token& get_callee() const;
+    const QualifiedName& get_callee() const;
 
 private:
     void do_accept(ExpressionVisitor& visitor, void* result) const override;
@@ -121,13 +137,17 @@ private:
     void do_accept(VoidExpressionVisitor& visitor) const override;
 };
 
+/*
+  A name used as a value: a variable, a feature or a symbol. Qualified names
+  always name features.
+*/
 class IdentifierExpression : public Expression {
-    Token identifier;
+    QualifiedName identifier;
 
 public:
-    explicit IdentifierExpression(Token identifier);
+    explicit IdentifierExpression(QualifiedName identifier);
 
-    const Token& get_identifier() const;
+    const QualifiedName& get_identifier() const;
 
 private:
     void do_accept(ExpressionVisitor& visitor, void* result) const override;
@@ -161,6 +181,30 @@ public:
     const Token& get_operator() const;
 
     const Expression& get_operand() const;
+
+private:
+    void do_accept(ExpressionVisitor& visitor, void* result) const override;
+
+    void do_accept(VoidExpressionVisitor& visitor) const override;
+};
+
+/*
+  The expression 'using namespace a, b::c in x'. Within x, the features of the
+  namespaces can be named without qualifiers, as after a using-directive in
+  C++.
+*/
+class UsingExpression : public Expression {
+    std::vector<std::vector<std::string>> namespaces;
+    std::unique_ptr<Expression> nested_value;
+
+public:
+    UsingExpression(
+        std::vector<std::vector<std::string>> namespaces,
+        std::unique_ptr<Expression> nested_value);
+
+    const std::vector<std::vector<std::string>>& get_namespaces() const;
+
+    const Expression& get_nested_value() const;
 
 private:
     void do_accept(ExpressionVisitor& visitor, void* result) const override;

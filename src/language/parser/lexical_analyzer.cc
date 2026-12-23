@@ -29,12 +29,14 @@ namespace {
   Reserved words. 'infinity' is an integer literal; the literal expressions
   convert it to the largest int or to the double infinity.
 */
-constexpr array<pair<string_view, TokenType>, 8> keywords{
+constexpr array<pair<string_view, TokenType>, 10> keywords{
     {{"let", TokenType::LET},
      {"in", TokenType::IN},
      {"if", TokenType::IF},
      {"then", TokenType::THEN},
      {"else", TokenType::ELSE},
+     {"using", TokenType::USING},
+     {"namespace", TokenType::NAMESPACE},
      {"true", TokenType::TRUE},
      {"false", TokenType::FALSE},
      {"infinity", TokenType::INTEGER}}};
@@ -204,9 +206,15 @@ private:
         case '+': ++pos; return TokenType::PLUS;
         case '-': ++pos; return TokenType::MINUS;
         case ':':
-            if (!char_is(pos + 1, '=')) return nullopt;
-            pos += 2;
-            return TokenType::DEFINED_AS;
+            if (char_is(pos + 1, '=')) {
+                pos += 2;
+                return TokenType::DEFINED_AS;
+            }
+            if (char_is(pos + 1, ':')) {
+                pos += 2;
+                return TokenType::SCOPE_RESOLUTION;
+            }
+            return nullopt;
         case '"': return read_string();
         default: break;
         }
