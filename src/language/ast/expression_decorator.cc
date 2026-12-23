@@ -454,6 +454,9 @@ public:
     TypedDecoratedExpressionPtr
     visit_using_enum(const UsingEnumExpression& expression);
 
+    TypedDecoratedExpressionPtr
+    visit_lambda(const LambdaExpression& expression);
+
 private:
     TypedDecoratedExpressionPtr decorate_feature_call(
         std::shared_ptr<const plugins::Feature> feature,
@@ -1155,6 +1158,14 @@ ExpressionDecorator::visit_using_enum(const UsingEnumExpression& expression)
     context.leave_scope();
 
     return decorated_nested_value;
+}
+
+TypedDecoratedExpressionPtr
+ExpressionDecorator::visit_lambda(const LambdaExpression&)
+{
+    TraceBlock _(context, "Checking Lambda");
+    context.error("Lambda expressions are not supported yet.");
+    abort();
 }
 
 TypedDecoratedExpressionPtr

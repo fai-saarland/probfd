@@ -236,6 +236,40 @@ private:
     void do_accept(VoidExpressionVisitor& visitor) const override;
 };
 
+// A parameter of a lambda expression: its name and the name of its type.
+struct LambdaParameter {
+    std::string name;
+    QualifiedName type;
+};
+
+/*
+  The lambda expression 'fun(x_1 : T_1, ..., x_n : T_n) -> R: body'. The
+  types of the parameters and the return type R are named like identifiers.
+  The body extends as far as possible.
+*/
+class LambdaExpression : public Expression {
+    std::vector<LambdaParameter> parameters;
+    QualifiedName return_type;
+    std::unique_ptr<Expression> body;
+
+public:
+    LambdaExpression(
+        std::vector<LambdaParameter> parameters,
+        QualifiedName return_type,
+        std::unique_ptr<Expression> body);
+
+    const std::vector<LambdaParameter>& get_parameters() const;
+
+    const QualifiedName& get_return_type() const;
+
+    const Expression& get_body() const;
+
+private:
+    void do_accept(ExpressionVisitor& visitor, void* result) const override;
+
+    void do_accept(VoidExpressionVisitor& visitor) const override;
+};
+
 /*
   The conditional expression 'if condition then x else y'. Only the branch
   that the condition selects is evaluated.

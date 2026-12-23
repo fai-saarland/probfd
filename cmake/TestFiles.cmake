@@ -35,6 +35,18 @@ create_library(
 )
 
 create_library(
+    NAME parser_tests
+    HELP "Enables parser tests"
+    SOURCES
+        tests/parser_tests
+    DEPENDS
+        GTest::gtest
+        parser
+        plugins
+    TARGET probfd_tests
+)
+
+create_library(
     NAME bytecode_tests
     HELP "Enables byte code tests"
     SOURCES

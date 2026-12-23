@@ -287,6 +287,41 @@ void UsingEnumExpression::do_accept(VoidExpressionVisitor& visitor) const
     visitor.visit_using_enum(*this);
 }
 
+LambdaExpression::LambdaExpression(
+    vector<LambdaParameter> parameters,
+    QualifiedName return_type,
+    std::unique_ptr<Expression> body)
+    : parameters(std::move(parameters))
+    , return_type(std::move(return_type))
+    , body(std::move(body))
+{
+}
+
+const vector<LambdaParameter>& LambdaExpression::get_parameters() const
+{
+    return parameters;
+}
+
+const QualifiedName& LambdaExpression::get_return_type() const
+{
+    return return_type;
+}
+
+const Expression& LambdaExpression::get_body() const
+{
+    return *body;
+}
+
+void LambdaExpression::do_accept(ExpressionVisitor& visitor, void* result) const
+{
+    visitor.visit(*this, result);
+}
+
+void LambdaExpression::do_accept(VoidExpressionVisitor& visitor) const
+{
+    visitor.visit_lambda(*this);
+}
+
 ConditionalExpression::ConditionalExpression(
     std::unique_ptr<Expression> condition,
     std::unique_ptr<Expression> then_branch,
