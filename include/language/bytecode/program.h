@@ -69,7 +69,8 @@ struct MakeList {
     std::vector<std::size_t> elements;
 };
 
-/// Negates the int or the double in place.
+/// Negates the int or the double in place. The negation of the int that
+/// represents infinity is the int that represents -infinity, and vice versa.
 struct Negate {
     Slot value;
 };

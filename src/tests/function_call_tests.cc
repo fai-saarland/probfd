@@ -2199,3 +2199,21 @@ TEST(ArithmeticTests, test_printing_keeps_the_structure)
         print_with_suffixes("(if true then 1 else 2) + 3"),
         "(if true then 1 else 2) + 3");
 }
+
+TEST(ArithmeticTests, test_negated_infinity)
+{
+    EXPECT_EQ(
+        evaluate_with_suffixes("-infinity"),
+        std::numeric_limits<int>::min());
+    EXPECT_EQ(
+        evaluate_with_suffixes("-(-infinity)"),
+        std::numeric_limits<int>::max());
+    EXPECT_EQ(
+        evaluate_durations("-infinity + 1.5"),
+        -std::numeric_limits<double>::infinity());
+    expect_suffix_error(
+        "-infinity + 1",
+        "The operands of '+' must be finite ints: -infinity + 1");
+    // The negation of the largest finite int stays finite.
+    EXPECT_EQ(evaluate_with_suffixes("-2'147'483'646"), -2'147'483'646);
+}

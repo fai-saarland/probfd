@@ -301,8 +301,16 @@ private:
     {
         void* value = at(negate.value.offset);
         if (negate.value.operations->type == typeid(int)) {
+            // The largest and the smallest int represent infinity and
+            // -infinity, so negating one gives the other.
             int& number = *static_cast<int*>(value);
-            number = -number;
+            if (number == std::numeric_limits<int>::max()) {
+                number = std::numeric_limits<int>::min();
+            } else if (number == std::numeric_limits<int>::min()) {
+                number = std::numeric_limits<int>::max();
+            } else {
+                number = -number;
+            }
         } else {
             assert(negate.value.operations->type == typeid(double));
             double& number = *static_cast<double*>(value);
