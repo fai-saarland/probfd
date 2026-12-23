@@ -1544,6 +1544,26 @@ TEST(LambdaTests, test_arguments_are_moved_on_last_use)
         21);
 }
 
+/*
+  The arguments of a feature are constructed in the order in which they are
+  written, so the last use of a variable is the last one written.
+*/
+TEST(LambdaTests, test_arguments_of_features_are_constructed_in_order)
+{
+    EXPECT_EQ(
+        evaluate_lambdas("let t := token(1) in combine(uses(t), uses(t))"),
+        21);
+    EXPECT_EQ(
+        evaluate_lambdas("let t := token(1) in combine(uses(t), b=uses(t))"),
+        21);
+    EXPECT_EQ(
+        evaluate_lambdas("let t := token(1) in combine(b=uses(t), a=uses(t))"),
+        12);
+    EXPECT_EQ(
+        evaluate_lambdas("let t := token(1) in combine(a=uses(t), b=uses(t))"),
+        21);
+}
+
 TEST(LambdaTests, test_arguments_and_results_are_converted)
 {
     EXPECT_EQ(

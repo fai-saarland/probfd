@@ -8,6 +8,7 @@
 #include "language/token.h"
 #include "language/token_stream.h"
 
+#include <algorithm>
 #include <functional>
 #include <map>
 #include <ranges>
@@ -72,7 +73,7 @@ std::unique_ptr<Expression> parse_expression(
 void parse_argument(
     TokenStream& tokens,
     vector<std::unique_ptr<Expression>>& positional_arguments,
-    unordered_map<string, std::unique_ptr<Expression>>& keyword_arguments,
+    KeywordArguments& keyword_arguments,
     SyntaxAnalyzerContext& context)
 {
     if (tokens.has_tokens(2) &&
@@ -80,12 +81,16 @@ void parse_argument(
         tokens.peek(context, 1).type == TokenType::EQUALS) {
         string argument_name = tokens.pop(context).content;
         tokens.pop(context, TokenType::EQUALS);
-        if (keyword_arguments.contains(argument_name)) {
+        if (std::ranges::contains(
+                keyword_arguments | std::views::keys,
+                argument_name)) {
             context.error(
                 "Multiple definitions of the same keyword argument '{}'.",
                 argument_name);
         }
-        keyword_arguments[argument_name] = parse_expression(tokens, context);
+        keyword_arguments.emplace_back(
+            std::move(argument_name),
+            parse_expression(tokens, context));
     } else {
         if (!keyword_arguments.empty()) {
             context.error(
@@ -480,7 +485,7 @@ std::unique_ptr<Expression> function_call_parselet(
     tokens.pop(context);
 
     vector<std::unique_ptr<Expression>> positional_arguments;
-    unordered_map<string, std::unique_ptr<Expression>> keyword_arguments;
+    KeywordArguments keyword_arguments;
     {
         TraceBlock _(context, "Parsing plugin arguments");
         auto callback = [&]() -> void {

@@ -7,7 +7,7 @@
 
 #include <memory>
 #include <string>
-#include <unordered_map>
+#include <utility>
 #include <vector>
 
 namespace language::ast {
@@ -49,27 +49,28 @@ private:
     void do_accept(VoidExpressionVisitor& visitor) const override;
 };
 
+// The keyword arguments of a call, in the order in which they are written.
+using KeywordArguments =
+    std::vector<std::pair<std::string, std::unique_ptr<Expression>>>;
+
 /*
   A call, with its arguments. The derived classes distinguish the calls by
   their callee.
 */
 class FunctionCallExpression : public Expression {
     std::vector<std::unique_ptr<Expression>> positional_arguments;
-    std::unordered_map<std::string, std::unique_ptr<Expression>>
-        keyword_arguments;
+    KeywordArguments keyword_arguments;
 
 protected:
     FunctionCallExpression(
         std::vector<std::unique_ptr<Expression>>&& positional_arguments,
-        std::unordered_map<std::string, std::unique_ptr<Expression>>&&
-            keyword_arguments);
+        KeywordArguments&& keyword_arguments);
 
 public:
     const std::vector<std::unique_ptr<Expression>>&
     get_positional_arguments() const;
 
-    const std::unordered_map<std::string, std::unique_ptr<Expression>>&
-    get_keyword_arguments() const;
+    const KeywordArguments& get_keyword_arguments() const;
 };
 
 /*
@@ -87,8 +88,7 @@ public:
     DirectFunctionCallExpression(
         QualifiedName callee,
         std::vector<std::unique_ptr<Expression>>&& positional_arguments,
-        std::unordered_map<std::string, std::unique_ptr<Expression>>&&
-            keyword_arguments);
+        KeywordArguments&& keyword_arguments);
 
     const QualifiedName& get_callee() const;
 
@@ -111,8 +111,7 @@ public:
     IndirectFunctionCallExpression(
         std::unique_ptr<Expression> callee,
         std::vector<std::unique_ptr<Expression>>&& positional_arguments,
-        std::unordered_map<std::string, std::unique_ptr<Expression>>&&
-            keyword_arguments);
+        KeywordArguments&& keyword_arguments);
 
     const Expression& get_callee() const;
 

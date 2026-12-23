@@ -600,15 +600,11 @@ private:
         CollectedArguments& arguments);
 };
 
-template <typename T, typename K>
-vector<T> get_keys(const unordered_map<T, K>& map)
+// The keys of a map, or of a range of key-value pairs.
+template <typename R>
+auto get_keys(const R& map)
 {
-    vector<T> keys;
-    keys.reserve(map.size());
-    for (const auto& key_value : map) {
-        keys.push_back(key_value.first);
-    }
-    return keys;
+    return std::ranges::to<vector>(map | views::keys);
 }
 
 // The type of the function value of the feature.
@@ -768,7 +764,7 @@ void ExpressionDecorator::collect_keyword_arguments(
     for (const auto& [key, arg] : expression.get_keyword_arguments()) {
         TraceBlock block(context, "Checking the keyword argument '{}'.", key);
         if (!argument_infos_by_key.contains(key)) {
-            vector<string> valid_keys = get_keys<string>(argument_infos_by_key);
+            vector<string> valid_keys = get_keys(argument_infos_by_key);
 
             context.error(
                 "Unknown keyword argument: {}\n"
@@ -976,12 +972,35 @@ TypedDecoratedExpressionPtr ExpressionDecorator::decorate_feature_call(
     collect_positional_arguments(expression, argument_infos, arguments_by_key);
     collect_default_values(*feature, arguments_by_key);
 
+    /*
+      The arguments are constructed in the order in which they are written:
+      the positional arguments, then the keyword arguments. The default values
+      follow in the order of the parameters.
+    */
     vector<std::pair<std::string, FunctionArgument>> arguments;
     arguments.reserve(arguments_by_key.size());
 
-    for (auto& val : arguments_by_key) {
-        arguments.emplace_back(std::move(val));
+    const auto take_argument = [&](const string& key) {
+        auto node = arguments_by_key.extract(key);
+        assert(!node.empty());
+        arguments.emplace_back(std::move(node.key()), std::move(node.mapped()));
+    };
+
+    for (size_t i = 0; i != expression.get_positional_arguments().size(); ++i) {
+        take_argument(argument_infos[i].key);
     }
+
+    for (const string& key : expression.get_keyword_arguments() | views::keys) {
+        take_argument(key);
+    }
+
+    for (const plugins::ArgumentInfo& arg_info : argument_infos) {
+        if (arguments_by_key.contains(arg_info.key)) {
+            take_argument(arg_info.key);
+        }
+    }
+
+    assert(arguments_by_key.empty());
 
     const plugins::Type& type = feature->get_type();
     return {.expression = std::make_unique<DecoratedFunctionCallExpression>(

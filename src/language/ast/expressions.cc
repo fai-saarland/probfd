@@ -48,7 +48,7 @@ void LetExpression::do_accept(VoidExpressionVisitor& visitor) const
 
 FunctionCallExpression::FunctionCallExpression(
     vector<std::unique_ptr<Expression>>&& positional_arguments,
-    unordered_map<string, std::unique_ptr<Expression>>&& keyword_arguments)
+    KeywordArguments&& keyword_arguments)
     : positional_arguments(std::move(positional_arguments))
     , keyword_arguments(std::move(keyword_arguments))
 {
@@ -60,7 +60,7 @@ FunctionCallExpression::get_positional_arguments() const
     return positional_arguments;
 }
 
-const std::unordered_map<std::string, std::unique_ptr<Expression>>&
+const KeywordArguments&
 FunctionCallExpression::get_keyword_arguments() const
 {
     return keyword_arguments;
@@ -84,7 +84,7 @@ string QualifiedName::to_string() const
 DirectFunctionCallExpression::DirectFunctionCallExpression(
     QualifiedName callee,
     vector<std::unique_ptr<Expression>>&& positional_arguments,
-    unordered_map<string, std::unique_ptr<Expression>>&& keyword_arguments)
+    KeywordArguments&& keyword_arguments)
     : FunctionCallExpression(
           std::move(positional_arguments),
           std::move(keyword_arguments))
@@ -113,7 +113,7 @@ void DirectFunctionCallExpression::do_accept(
 IndirectFunctionCallExpression::IndirectFunctionCallExpression(
     std::unique_ptr<Expression> callee,
     vector<std::unique_ptr<Expression>>&& positional_arguments,
-    unordered_map<string, std::unique_ptr<Expression>>&& keyword_arguments)
+    KeywordArguments&& keyword_arguments)
     : FunctionCallExpression(
           std::move(positional_arguments),
           std::move(keyword_arguments))
