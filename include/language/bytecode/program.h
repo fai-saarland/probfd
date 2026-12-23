@@ -69,9 +69,21 @@ struct MakeList {
     std::vector<std::size_t> elements;
 };
 
-/// Negates the int or the double in place.
+/// Negates the int or the double in place. The negation of the int that
+/// represents infinity is the int that represents -infinity, and vice versa.
 struct Negate {
     Slot value;
+};
+
+/// The binary arithmetic operators.
+enum class ArithmeticOperator { ADD, SUBTRACT, MULTIPLY, DIVIDE, REMAINDER };
+
+/// Applies the operator to the ints or the doubles left and right, stores the
+/// result in left and destroys right. The remainder is only defined for ints.
+struct Arithmetic {
+    ArithmeticOperator op;
+    Slot left;
+    Slot right;
 };
 
 /// Converts a value from one type into another and destroys it.
@@ -151,6 +163,7 @@ using Instruction = std::variant<
     Destroy,
     MakeList,
     Negate,
+    Arithmetic,
     Convert,
     Call,
     CallIndirect,

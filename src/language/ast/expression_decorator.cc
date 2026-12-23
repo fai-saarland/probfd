@@ -575,6 +575,9 @@ public:
     visit_prefix(const PrefixExpression& expression);
 
     TypedDecoratedExpressionPtr
+    visit_binary(const BinaryExpression& expression);
+
+    TypedDecoratedExpressionPtr
     visit_parenthesized(const ParenthesizedExpression& expression);
 
     TypedDecoratedExpressionPtr
@@ -1354,6 +1357,70 @@ ExpressionDecorator::visit_prefix(const PrefixExpression& expression)
             "Unary expression expression has unexpected token type '{}'.",
             token_type_name(expr_operator.type));
     }
+}
+
+/*
+  The operands of an arithmetic operator are ints or doubles, and those of '%'
+  are ints. As in C++, an int is converted into a double if the other operand
+  is a double, and the result has the type of the operands.
+*/
+TypedDecoratedExpressionPtr
+ExpressionDecorator::visit_binary(const BinaryExpression& expression)
+{
+    const Token& expr_operator = expression.get_operator();
+
+    TraceBlock block(
+        context,
+        "Checking Binary Expression: {}",
+        expr_operator.content);
+
+    TypedDecoratedExpressionPtr left = (*this)(expression.get_left());
+    TypedDecoratedExpressionPtr right = (*this)(expression.get_right());
+
+    plugins::TypeRegistry& types = *plugins::TypeRegistry::instance();
+    const plugins::Type& int_type = types.get_type<int>();
+    const plugins::Type& double_type = types.get_type<double>();
+
+    for (const auto& [operand, side] :
+         {pair{&left, "left"}, pair{&right, "right"}}) {
+        if (*operand->type != int_type && *operand->type != double_type) {
+            context.error(
+                "The {} operand of '{}' has the type '{}', but must have the "
+                "type int or double.",
+                side,
+                expr_operator.content,
+                operand->type->name());
+        }
+    }
+
+    if (expr_operator.type == TokenType::PERCENT &&
+        (*left.type != int_type || *right.type != int_type)) {
+        context.error(
+            "The operands of '%' have the types '{}' and '{}', but must have "
+            "the type int.",
+            left.type->name(),
+            right.type->name());
+    }
+
+    const plugins::Type* type = &int_type;
+    if (*left.type == double_type || *right.type == double_type) {
+        type = &double_type;
+        for (TypedDecoratedExpressionPtr* operand : {&left, &right}) {
+            if (*operand->type == int_type) {
+                operand->expression =
+                    std::make_unique<DecoratedConvertExpression>(
+                        std::move(operand->expression),
+                        int_type,
+                        double_type);
+            }
+        }
+    }
+
+    return {.expression = std::make_unique<DecoratedBinaryExpression>(
+                expr_operator,
+                std::move(left.expression),
+                std::move(right.expression)),
+            .type = type};
 }
 
 TypedDecoratedExpressionPtr ExpressionDecorator::visit_parenthesized(

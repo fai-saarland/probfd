@@ -551,7 +551,7 @@ TEST(LexerTests, test_let_expression_with_keyword_prefixed_variable)
 
 TEST(LexerTests, test_unknown_characters)
 {
-    for (const std::string_view text : {"#", "?", "!", "x * y", "a;b", "@"}) {
+    for (const std::string_view text : {"#", "?", "!", "x & y", "a;b", "@"}) {
         EXPECT_TRUE(lex_error(text).has_value()) << "Input: '" << text << "'";
     }
 }
@@ -621,4 +621,31 @@ TEST(LexerTests, test_error_position_in_first_line)
     const auto error = lex_error("#\nx");
     ASSERT_TRUE(error.has_value());
     EXPECT_EQ(highlight_of(*error), "> #\n  ^\n  x");
+}
+
+TEST(LexerTests, test_arithmetic_operators)
+{
+    EXPECT_EQ(
+        lex("1+2-3*4/5%6"),
+        (Tokens{{INTEGER, "1"},
+                {PLUS, "+"},
+                {INTEGER, "2"},
+                {MINUS, "-"},
+                {INTEGER, "3"},
+                {STAR, "*"},
+                {INTEGER, "4"},
+                {SLASH, "/"},
+                {INTEGER, "5"},
+                {PERCENT, "%"},
+                {INTEGER, "6"}}));
+
+    // A minus directly before '>' is an arrow.
+    EXPECT_EQ(
+        lex("1 - -2 -> x"),
+        (Tokens{{INTEGER, "1"},
+                {MINUS, "-"},
+                {MINUS, "-"},
+                {INTEGER, "2"},
+                {ARROW, "->"},
+                {IDENTIFIER, "x"}}));
 }

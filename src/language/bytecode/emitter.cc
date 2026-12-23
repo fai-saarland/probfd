@@ -114,6 +114,14 @@ void Emitter::emit_negate()
     emit(Negate{state.operands.back()});
 }
 
+void Emitter::emit_arithmetic(ArithmeticOperator op)
+{
+    assert(state.operands.size() >= 2);
+    const Slot right = pop();
+    emit(Arithmetic{op, state.operands.back(), right});
+    free(right);
+}
+
 void Emitter::emit_convert(
     const plugins::Type& from_type,
     const plugins::Type& to_type)

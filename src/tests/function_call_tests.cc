@@ -26,6 +26,7 @@
 #include <chrono>
 #include <cstddef>
 #include <format>
+#include <limits>
 #include <memory>
 #include <sstream>
 #include <stdexcept>
@@ -2085,4 +2086,134 @@ TEST(ByteLiteralSuffixTests, test_conversion_overflow)
         message.find("The size 10EB is too large to be represented in B."),
         std::string::npos)
         << message;
+}
+
+TEST(ArithmeticTests, test_precedence_and_associativity)
+{
+    EXPECT_EQ(evaluate_with_suffixes("1 + 2 * 3"), 7);
+    EXPECT_EQ(evaluate_with_suffixes("(1 + 2) * 3"), 9);
+    EXPECT_EQ(evaluate_with_suffixes("10 - 3 - 2"), 5);
+    EXPECT_EQ(evaluate_with_suffixes("10 - (3 - 2)"), 9);
+    EXPECT_EQ(evaluate_with_suffixes("2 * 3 % 4"), 2);
+    EXPECT_EQ(evaluate_with_suffixes("100 / 10 / 5"), 2);
+    EXPECT_EQ(evaluate_with_suffixes("-2 * 3"), -6);
+    EXPECT_EQ(evaluate_with_suffixes("2 - -3"), 5);
+    EXPECT_EQ(evaluate_with_suffixes("-(2 + 3)"), -5);
+    EXPECT_EQ(evaluate_with_suffixes("1_k * 2 + 1"), 2001);
+    EXPECT_EQ(evaluate_with_suffixes("combine(1 + 1, 2 * 3)"), 26);
+}
+
+TEST(ArithmeticTests, test_int_division_as_in_cpp)
+{
+    EXPECT_EQ(evaluate_with_suffixes("7 / 2"), 3);
+    EXPECT_EQ(evaluate_with_suffixes("-7 / 2"), -3);
+    EXPECT_EQ(evaluate_with_suffixes("7 % 3"), 1);
+    EXPECT_EQ(evaluate_with_suffixes("-7 % 3"), -1);
+    EXPECT_EQ(evaluate_with_suffixes("7 % -3"), 1);
+}
+
+TEST(ArithmeticTests, test_operators_in_expressions)
+{
+    EXPECT_EQ(evaluate_with_suffixes("let x := 3 in x * x + 1"), 10);
+    EXPECT_EQ(
+        evaluate_with_suffixes("let f := fun(x : int): x * 2 in f(3) + 1"),
+        7);
+    EXPECT_EQ(evaluate_with_suffixes("if true then 1 + 1 else 2 * 3"), 2);
+    EXPECT_EQ(evaluate_with_suffixes("(if false then 1 else 2) * 3"), 6);
+    // The body of a let-expression extends as far as possible.
+    EXPECT_EQ(evaluate_with_suffixes("let x := 1 in x + 2 * 3"), 7);
+}
+
+TEST(ArithmeticTests, test_doubles)
+{
+    EXPECT_DOUBLE_EQ(evaluate_durations("1.5 * 2.0"), 3.0);
+    EXPECT_DOUBLE_EQ(evaluate_durations("7.0 / 2.0"), 3.5);
+    EXPECT_DOUBLE_EQ(evaluate_durations("0.5 - 1.0"), -0.5);
+    EXPECT_EQ(
+        evaluate_durations("1.0 / 0.0"),
+        std::numeric_limits<double>::infinity());
+    EXPECT_DOUBLE_EQ(evaluate_durations("wait(1_min + 30_s)"), 90);
+}
+
+TEST(ArithmeticTests, test_ints_are_converted_into_doubles)
+{
+    EXPECT_DOUBLE_EQ(evaluate_durations("1 + 2.5"), 3.5);
+    EXPECT_DOUBLE_EQ(evaluate_durations("2.5 * 2"), 5);
+    EXPECT_DOUBLE_EQ(evaluate_durations("7 / 2.0"), 3.5);
+    // The int infinity is converted into the double infinity.
+    EXPECT_EQ(
+        evaluate_durations("infinity + 1.5"),
+        std::numeric_limits<double>::infinity());
+    // Both operands are ints, so the division truncates.
+    EXPECT_DOUBLE_EQ(evaluate_durations("wait(7 / 2)"), 3);
+}
+
+TEST(ArithmeticTests, test_type_errors)
+{
+    expect_suffix_error(
+        "1 + true",
+        "The right operand of '+' has the type 'bool', but must have the type "
+        "int or double.");
+    expect_suffix_error(
+        "\"a\" * 2",
+        "The left operand of '*' has the type 'string', but must have the type "
+        "int or double.");
+    expect_suffix_error(
+        "7 % 2.0",
+        "The operands of '%' have the types 'int' and 'double', but must have "
+        "the type int.");
+}
+
+TEST(ArithmeticTests, test_int_errors)
+{
+    expect_suffix_error("1 / 0", "Division by zero: 1 / 0");
+    expect_suffix_error("1 % 0", "Division by zero: 1 % 0");
+    expect_suffix_error("1 / 0", "Applying operator '/'");
+    expect_suffix_error(
+        "infinity - 1",
+        "The operands of '-' must be finite ints: infinity - 1");
+    expect_suffix_error(
+        "2'147'483'646 + 1",
+        "The result of 2147483646 + 1 is outside of the range of the finite "
+        "ints.");
+    expect_suffix_error(
+        "-2'147'483'646 - 2",
+        "The result of -2147483646 - 2 is outside of the range of the finite "
+        "ints.");
+    expect_suffix_error(
+        "100'000 * 100'000",
+        "The result of 100000 * 100000 is outside of the range of the finite "
+        "ints.");
+}
+
+TEST(ArithmeticTests, test_printing_keeps_the_structure)
+{
+    EXPECT_EQ(print_with_suffixes("1+2*3"), "1 + 2 * 3");
+    EXPECT_EQ(print_with_suffixes("(1 + 2) * 3"), "(1 + 2) * 3");
+    EXPECT_EQ(print_with_suffixes("(1 - 2) - 3"), "1 - 2 - 3");
+    EXPECT_EQ(print_with_suffixes("1 - (2 - 3)"), "1 - (2 - 3)");
+    EXPECT_EQ(print_with_suffixes("-(1 + 2)"), "-(1 + 2)");
+    EXPECT_EQ(print_with_suffixes("-1 * 2"), "-1 * 2");
+    EXPECT_EQ(print_with_suffixes("1 + 2.5"), "1 + 2.5");
+    EXPECT_EQ(
+        print_with_suffixes("(if true then 1 else 2) + 3"),
+        "(if true then 1 else 2) + 3");
+}
+
+TEST(ArithmeticTests, test_negated_infinity)
+{
+    EXPECT_EQ(
+        evaluate_with_suffixes("-infinity"),
+        std::numeric_limits<int>::min());
+    EXPECT_EQ(
+        evaluate_with_suffixes("-(-infinity)"),
+        std::numeric_limits<int>::max());
+    EXPECT_EQ(
+        evaluate_durations("-infinity + 1.5"),
+        -std::numeric_limits<double>::infinity());
+    expect_suffix_error(
+        "-infinity + 1",
+        "The operands of '+' must be finite ints: -infinity + 1");
+    // The negation of the largest finite int stays finite.
+    EXPECT_EQ(evaluate_with_suffixes("-2'147'483'646"), -2'147'483'646);
 }

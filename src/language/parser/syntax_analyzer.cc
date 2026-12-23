@@ -5,6 +5,7 @@
 #include "language/parser/lexical_analyzer.h"
 
 #include "language/context.h"
+#include "language/precedence.h"
 #include "language/token.h"
 #include "language/token_stream.h"
 
@@ -286,8 +287,6 @@ parse_list(TokenStream& tokens, SyntaxAnalyzerContext& context)
     return std::make_unique<ListExpression>(std::move(elements));
 }
 
-enum Precedence : int { PREFIX = 7, CALL = 8 };
-
 /*
   Parses the components of a name separated by '::', starting with an
   identifier. Expects that a leading '::' of an absolute name is popped.
@@ -533,6 +532,26 @@ std::unique_ptr<Expression> function_call_parselet(
         std::move(keyword_arguments));
 }
 
+/*
+  Parses the right operand of the binary operator, which has the given
+  precedence. The operators are left-associative, as in C++, so the right
+  operand only contains operators with a higher precedence.
+*/
+template <Precedence precedence>
+std::unique_ptr<Expression> binary_parselet(
+    TokenStream& tokens,
+    SyntaxAnalyzerContext& context,
+    std::unique_ptr<Expression> left)
+{
+    const auto token = tokens.pop(context);
+    std::unique_ptr<Expression> right =
+        parse_expression(tokens, context, precedence);
+    return std::make_unique<BinaryExpression>(
+        std::move(left),
+        token,
+        std::move(right));
+}
+
 using PrefixParselet = std::unique_ptr<Expression> (*)(
     TokenStream& tokens,
     SyntaxAnalyzerContext& context);
@@ -566,7 +585,22 @@ map<TokenType, PrefixParselet> prefix_parselets{
 map<TokenType, InfixParselet> infix_parselets{
     {TokenType::OPENING_PARENTHESIS,
      {.parser = function_call_parselet,
-      .precedence = std::to_underlying(Precedence::CALL)}}};
+      .precedence = std::to_underlying(Precedence::CALL)}},
+    {TokenType::PLUS,
+     {.parser = binary_parselet<Precedence::SUM>,
+      .precedence = std::to_underlying(Precedence::SUM)}},
+    {TokenType::MINUS,
+     {.parser = binary_parselet<Precedence::SUM>,
+      .precedence = std::to_underlying(Precedence::SUM)}},
+    {TokenType::STAR,
+     {.parser = binary_parselet<Precedence::PRODUCT>,
+      .precedence = std::to_underlying(Precedence::PRODUCT)}},
+    {TokenType::SLASH,
+     {.parser = binary_parselet<Precedence::PRODUCT>,
+      .precedence = std::to_underlying(Precedence::PRODUCT)}},
+    {TokenType::PERCENT,
+     {.parser = binary_parselet<Precedence::PRODUCT>,
+      .precedence = std::to_underlying(Precedence::PRODUCT)}}};
 
 std::unique_ptr<Expression> parse_expression(
     TokenStream& tokens,
