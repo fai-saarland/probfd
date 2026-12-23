@@ -104,8 +104,11 @@ void ExpressionDumper::visit_lambda(const LambdaExpression& expression)
         first = false;
         std::cout << parameter.name << " : " << parameter.type.to_string();
     }
-    std::cout << ") -> " << expression.get_return_type().to_string()
-              << std::endl;
+    std::cout << ")";
+    if (const auto& return_type = expression.get_return_type()) {
+        std::cout << " -> " << return_type->to_string();
+    }
+    std::cout << std::endl;
     std::cout << indent << "BODY:" << std::endl;
     dump(expression.get_body(), std::format("| {}", indent));
 }

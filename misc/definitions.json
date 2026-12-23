@@ -1,6 +1,5 @@
 {
     "pgen": "pdbs::systematic(pattern_max_size=2)",
-    "a": "45",
     "report_threshold": "500000",
     "search_blind": "solvers::tailao(report_epsilon=report_threshold, heuristic=heuristics::blind_heuristic())",
     "search_hroc": "solvers::tailao(report_epsilon=report_threshold, heuristic=occupation_measures::hroc())",
@@ -10,7 +9,7 @@
     "search_ocm": "solvers::tailao(report_epsilon=report_threshold, heuristic=occupation_measures::hocm(constraints=occupation_measures::union_constraints([occupation_measures::roc_constraints(), occupation_measures::spho_constraints(patterns=pgen)])))",
     "search_ocp": "solvers::tailao(report_epsilon=report_threshold, heuristic=heuristics::ocp_heuristic(patterns=pgen))",
     "search_scp_desc": "solvers::tailao(report_epsilon=500000, heuristic=heuristics::scp_heuristic(patterns=pdbs::systematic(pattern_max_size=2), order=cost_partitioning::pattern_collection_sorter_size_descending()))",
-    "search_scp_random": "solvers::tailao(report_epsilon=500000, heuristic=heuristics::scp_heuristic(patterns=pdbs::systematic(pattern_max_size=2), order=cost_partitioning::pattern_collection_sorter_random(rng=downward::utils::seeded_rng(random_seed=a))))",
+    "search_scp_random": "fun(seed : int): solvers::tailao(report_epsilon=500000, heuristic=heuristics::scp_heuristic(patterns=pdbs::systematic(pattern_max_size=2), order=cost_partitioning::pattern_collection_sorter_random(rng=downward::utils::seeded_rng(random_seed=seed))))",
     "search_ucp": "solvers::tailao(report_epsilon=report_threshold, heuristic=heuristics::ucp_heuristic(patterns=pgen))",
     "search_cucp": "solvers::tailao(report_epsilon=report_threshold, heuristic=heuristics::cucp_heuristic(patterns=pgen))",
     "search_gzocp": "solvers::tailao(report_epsilon=report_threshold, heuristic=heuristics::gzocp_heuristic(patterns=pgen))",

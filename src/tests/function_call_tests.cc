@@ -1274,6 +1274,17 @@ TEST(LambdaTests, test_types_are_looked_up_like_identifiers)
         "Undeclared type 'combine'.");
 }
 
+TEST(LambdaTests, test_return_type_is_type_of_body_if_left_out)
+{
+    expect_decoration_error(
+        "combine(fun(x : int, l : cfg::Level): l)",
+        "Cannot convert from type 'fun(int, cfg::Level) -> cfg::Level' to "
+        "type 'int'");
+    expect_decoration_error(
+        "combine(fun(): fun(x : int): x)",
+        "Cannot convert from type 'fun() -> fun(int) -> int' to type 'int'");
+}
+
 TEST(LambdaTests, test_duplicate_parameter_names)
 {
     expect_decoration_error(
@@ -1574,6 +1585,23 @@ TEST(LambdaTests, test_arguments_and_results_are_converted)
         evaluate_lambdas(
             "let f := fun(x : int) -> Token: special(x) in value(f(4))"),
         4);
+}
+
+TEST(LambdaTests, test_calls_of_lambdas_without_return_type)
+{
+    EXPECT_EQ(
+        evaluate_lambdas("let f := fun(x : int): combine(x, 1) in f(2)"),
+        21);
+    EXPECT_EQ(
+        evaluate_lambdas("let f := fun(x : int): special(x) in value(f(4))"),
+        4);
+
+    // A lambda that returns a lambda.
+    EXPECT_EQ(
+        evaluate_lambdas(
+            "let f := fun(): fun(x : int): combine(x, 2) in "
+            "let g := f() in g(3)"),
+        32);
 }
 
 TEST(LambdaTests, test_error_in_body_is_reported_with_call)

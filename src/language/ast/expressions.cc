@@ -60,8 +60,7 @@ FunctionCallExpression::get_positional_arguments() const
     return positional_arguments;
 }
 
-const KeywordArguments&
-FunctionCallExpression::get_keyword_arguments() const
+const KeywordArguments& FunctionCallExpression::get_keyword_arguments() const
 {
     return keyword_arguments;
 }
@@ -289,7 +288,7 @@ void UsingEnumExpression::do_accept(VoidExpressionVisitor& visitor) const
 
 LambdaExpression::LambdaExpression(
     vector<LambdaParameter> parameters,
-    QualifiedName return_type,
+    std::optional<QualifiedName> return_type,
     std::unique_ptr<Expression> body)
     : parameters(std::move(parameters))
     , return_type(std::move(return_type))
@@ -302,7 +301,7 @@ const vector<LambdaParameter>& LambdaExpression::get_parameters() const
     return parameters;
 }
 
-const QualifiedName& LambdaExpression::get_return_type() const
+const std::optional<QualifiedName>& LambdaExpression::get_return_type() const
 {
     return return_type;
 }

@@ -69,7 +69,7 @@ TEST(ParserTests, test_lambda)
     EXPECT_EQ(
         get_parameters(*lambda),
         (Parameters{{"seed", "int"}, {"verbosity", "utils::Verbosity"}}));
-    EXPECT_EQ(lambda->get_return_type().to_string(), "int");
+    EXPECT_EQ(lambda->get_return_type()->to_string(), "int");
 
     const auto* body =
         dynamic_cast<const IdentifierExpression*>(&lambda->get_body());
@@ -84,10 +84,29 @@ TEST(ParserTests, test_lambda_without_parameters)
     ASSERT_NE(lambda, nullptr);
 
     EXPECT_TRUE(lambda->get_parameters().empty());
-    EXPECT_EQ(lambda->get_return_type().to_string(), "bool");
+    EXPECT_EQ(lambda->get_return_type()->to_string(), "bool");
     EXPECT_NE(
         dynamic_cast<const LiteralExpression*>(&lambda->get_body()),
         nullptr);
+}
+
+TEST(ParserTests, test_lambda_without_return_type)
+{
+    const auto parsed = parse("fun(x : int): x");
+    const auto* lambda = dynamic_cast<const LambdaExpression*>(parsed.get());
+    ASSERT_NE(lambda, nullptr);
+
+    EXPECT_EQ(get_parameters(*lambda), (Parameters{{"x", "int"}}));
+    EXPECT_FALSE(lambda->get_return_type());
+    EXPECT_NE(
+        dynamic_cast<const IdentifierExpression*>(&lambda->get_body()),
+        nullptr);
+
+    const auto without_parameters = parse("fun(): 1");
+    const auto* constant =
+        dynamic_cast<const LambdaExpression*>(without_parameters.get());
+    ASSERT_NE(constant, nullptr);
+    EXPECT_FALSE(constant->get_return_type());
 }
 
 TEST(ParserTests, test_type_names_are_named_like_identifiers)
@@ -104,7 +123,8 @@ TEST(ParserTests, test_type_names_are_named_like_identifiers)
         (std::vector<std::string>{"downward", "utils"}));
     EXPECT_EQ(parameter_type.name, "Verbosity");
 
-    const QualifiedName& return_type = lambda->get_return_type();
+    ASSERT_TRUE(lambda->get_return_type());
+    const QualifiedName& return_type = *lambda->get_return_type();
     EXPECT_FALSE(return_type.absolute);
     EXPECT_EQ(return_type.to_string(), "a::b::T");
 }
@@ -170,6 +190,7 @@ TEST(ParserTests, test_invalid_lambdas)
                                    "fun x",
                                    "fun(x) -> int: x",
                                    "fun(x : int) int: x",
+                                   "fun(x : int) x",
                                    "fun(x : int) -> int x",
                                    "fun(x : int) -> : x",
                                    "fun(x : int) -> int:",

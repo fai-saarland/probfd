@@ -11,6 +11,7 @@
 #include <algorithm>
 #include <functional>
 #include <map>
+#include <optional>
 #include <ranges>
 #include <sstream>
 #include <unordered_set>
@@ -448,13 +449,14 @@ parse_lambda(TokenStream& tokens, SyntaxAnalyzerContext& context)
     }
     tokens.pop(context, TokenType::CLOSING_PARENTHESIS);
 
-    QualifiedName return_type;
-    {
+    // The return type is optional.
+    std::optional<QualifiedName> return_type;
+    if (tokens.has_tokens(1) && tokens.peek(context).type == TokenType::ARROW) {
         TraceBlock _(context, "Parsing return type");
         tokens.pop(context, TokenType::ARROW);
         return_type = parse_type_name(tokens, context);
-        tokens.pop(context, TokenType::COLON);
     }
+    tokens.pop(context, TokenType::COLON);
 
     std::unique_ptr<Expression> body;
     {

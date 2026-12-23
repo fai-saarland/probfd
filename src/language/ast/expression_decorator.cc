@@ -1368,10 +1368,11 @@ ExpressionDecorator::visit_lambda(const LambdaExpression& expression)
         parameters.emplace_back(parameter.name, nullptr, type);
     }
 
-    const plugins::Type* return_type;
-    {
+    // Without a return type, the return type is the type of the body.
+    const plugins::Type* return_type = nullptr;
+    if (const auto& return_type_name = expression.get_return_type()) {
         TraceBlock _(context, "Checking return type");
-        return_type = &context.find_type(expression.get_return_type());
+        return_type = &context.find_type(*return_type_name);
     }
 
     /*
@@ -1390,7 +1391,13 @@ ExpressionDecorator::visit_lambda(const LambdaExpression& expression)
         }
 
         TraceBlock _(context, "Checking body");
-        body = decorate_and_convert(expression.get_body(), *return_type);
+        if (return_type) {
+            body = decorate_and_convert(expression.get_body(), *return_type);
+        } else {
+            auto decorated_body = (*this)(expression.get_body());
+            body = std::move(decorated_body.expression);
+            return_type = decorated_body.type;
+        }
     }
 
     const plugins::LambdaType& type =

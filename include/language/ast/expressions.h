@@ -6,6 +6,7 @@
 #include "language/token.h"
 
 #include <memory>
+#include <optional>
 #include <string>
 #include <utility>
 #include <vector>
@@ -244,22 +245,24 @@ struct LambdaParameter {
 /*
   The lambda expression 'fun(x_1 : T_1, ..., x_n : T_n) -> R: body'. The
   types of the parameters and the return type R are named like identifiers.
-  The body extends as far as possible.
+  The return type may be left out, as in 'fun(x : T): body', and is then the
+  type of the body. The body extends as far as possible.
 */
 class LambdaExpression : public Expression {
     std::vector<LambdaParameter> parameters;
-    QualifiedName return_type;
+    std::optional<QualifiedName> return_type;
     std::unique_ptr<Expression> body;
 
 public:
     LambdaExpression(
         std::vector<LambdaParameter> parameters,
-        QualifiedName return_type,
+        std::optional<QualifiedName> return_type,
         std::unique_ptr<Expression> body);
 
     const std::vector<LambdaParameter>& get_parameters() const;
 
-    const QualifiedName& get_return_type() const;
+    // The return type, if it is given.
+    const std::optional<QualifiedName>& get_return_type() const;
 
     const Expression& get_body() const;
 
