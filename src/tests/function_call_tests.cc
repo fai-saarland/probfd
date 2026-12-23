@@ -669,6 +669,8 @@ plugins::RawRegistry make_namespace_registry()
     raw_registry.insert_feature_plugin<ValueFeature<0, "top", "only()">>("a");
     raw_registry.insert_feature_plugin<ValueFeature<0, "global", "value()">>();
     raw_registry.insert_feature_plugin<ValueFeature<6, "g">>("e");
+    raw_registry.insert_feature_plugin<ValueFeature<11, "twin">>("a");
+    raw_registry.insert_feature_plugin<ValueFeature<12, "twin">>("c");
     raw_registry.insert_feature_plugin<ValueFeature<7, "h">>("a", "e");
     raw_registry.insert_feature_plugin<ValueFeature<0, "outer_e", "::e::g()">>(
         "a");
@@ -775,6 +777,39 @@ TEST(NamespaceTests, test_using_makes_names_ambiguous)
         evaluate_with_namespaces(
             "let value := 7 in using namespace a in value"),
         7);
+}
+
+TEST(NamespaceTests, test_same_name_in_two_using_namespaces)
+{
+    // As in C++, the namespaces only make a name ambiguous where it is used.
+    EXPECT_EQ(evaluate_with_namespaces("using namespace a, c in 1"), 1);
+
+    const std::string message =
+        get_namespace_error("using namespace a, c in twin()");
+    EXPECT_NE(
+        message.find(
+            "The name 'twin' is ambiguous. It may name 'a::twin', 'c::twin'."),
+        std::string::npos)
+        << message;
+
+    // The namespaces of nested using-expressions are candidates alike.
+    EXPECT_NE(
+        get_namespace_error("using namespace a in using namespace c in twin()")
+            .find("The name 'twin' is ambiguous."),
+        std::string::npos);
+
+    // Qualified names, variables and a namespace named twice resolve it.
+    EXPECT_EQ(
+        evaluate_with_namespaces("using namespace a, c in a::twin()"),
+        110);
+    EXPECT_EQ(
+        evaluate_with_namespaces("using namespace a, c in c::twin()"),
+        120);
+    EXPECT_EQ(
+        evaluate_with_namespaces(
+            "let twin := 7 in using namespace a, c in twin"),
+        7);
+    EXPECT_EQ(evaluate_with_namespaces("using namespace a, a in twin()"), 110);
 }
 
 TEST(NamespaceTests, test_default_values_are_looked_up_in_namespace)
