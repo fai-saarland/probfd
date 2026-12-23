@@ -21,8 +21,10 @@ std::string_view token_type_name(TokenType token_type)
     case TokenType::SCOPE_RESOLUTION: return SCOPE_RESOLUTION_OPERATOR;
     case TokenType::PLUS: return "+";
     case TokenType::MINUS: return "-";
+    case TokenType::ARROW: return "->";
     case TokenType::LET: return "let";
     case TokenType::DEFINED_AS: return ":=";
+    case TokenType::COLON: return ":";
     case TokenType::IN: return "in";
     case TokenType::IF: return "if";
     case TokenType::THEN: return "then";
@@ -30,6 +32,7 @@ std::string_view token_type_name(TokenType token_type)
     case TokenType::USING: return "using";
     case TokenType::NAMESPACE: return "namespace";
     case TokenType::ENUM: return "enum";
+    case TokenType::FUNCTIONAL: return "fun";
     case TokenType::TRUE: return "true";
     case TokenType::FALSE: return "false";
     case TokenType::STRING: return "String";

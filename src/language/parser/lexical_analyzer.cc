@@ -179,7 +179,13 @@ private:
         case ',': ++pos; return TokenType::COMMA;
         case '=': ++pos; return TokenType::EQUALS;
         case '+': ++pos; return TokenType::PLUS;
-        case '-': ++pos; return TokenType::MINUS;
+        case '-':
+            if (char_is(pos + 1, '>')) {
+                pos += 2;
+                return TokenType::ARROW;
+            }
+            ++pos;
+            return TokenType::MINUS;
         case ':':
             if (char_is(pos + 1, '=')) {
                 pos += 2;
@@ -189,7 +195,8 @@ private:
                 pos += SCOPE_RESOLUTION_OPERATOR.size();
                 return TokenType::SCOPE_RESOLUTION;
             }
-            return nullopt;
+            ++pos;
+            return TokenType::COLON;
         case '"': return read_string();
         default: break;
         }

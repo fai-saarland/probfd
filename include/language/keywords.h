@@ -17,7 +17,7 @@ namespace language {
   Reserved words. 'infinity' is an integer literal; the literal expressions
   convert it to the largest int or to the double infinity.
 */
-inline constexpr std::array<std::pair<std::string_view, TokenType>, 11>
+inline constexpr std::array<std::pair<std::string_view, TokenType>, 12>
     keywords{{{"let", TokenType::LET},
               {"in", TokenType::IN},
               {"if", TokenType::IF},
@@ -26,6 +26,7 @@ inline constexpr std::array<std::pair<std::string_view, TokenType>, 11>
               {"using", TokenType::USING},
               {"namespace", TokenType::NAMESPACE},
               {"enum", TokenType::ENUM},
+              {"fun", TokenType::FUNCTIONAL},
               {"true", TokenType::TRUE},
               {"false", TokenType::FALSE},
               {"infinity", TokenType::INTEGER}}};
