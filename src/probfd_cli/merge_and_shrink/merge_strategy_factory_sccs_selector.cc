@@ -39,7 +39,7 @@ class MergeStrategyFactorySCCsSelectorFeature
 public:
     MergeStrategyFactorySCCsSelectorFeature()
         : FunctionFeature(
-              "pmerge_sccs_selector",
+              "merge_sccs_selector",
               get_merge_strategy_arguments(),
               get_merge_strategy_sccs_arguments(),
               Argument(
@@ -80,8 +80,9 @@ namespace probfd::cli::merge_and_shrink {
 
 void add_merge_strategy_factory_sccs_selector_feature(RawRegistry& raw_registry)
 {
-    raw_registry
-        .insert_feature_plugin<MergeStrategyFactorySCCsSelectorFeature>();
+    raw_registry.insert_feature_plugin<MergeStrategyFactorySCCsSelectorFeature>(
+        "probfd",
+        "merge_and_shrink");
 }
 
 } // namespace probfd::cli::merge_and_shrink

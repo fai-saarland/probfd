@@ -30,7 +30,9 @@ namespace probfd::cli::merge_and_shrink {
 
 void add_prune_strategy_identity_feature(RawRegistry& raw_registry)
 {
-    raw_registry.insert_feature_plugin<PruneStrategyIdentityFeature>();
+    raw_registry.insert_feature_plugin<PruneStrategyIdentityFeature>(
+        "probfd",
+        "merge_and_shrink");
 }
 
 } // namespace probfd::cli::merge_and_shrink

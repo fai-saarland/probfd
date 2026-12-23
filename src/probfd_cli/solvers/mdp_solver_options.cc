@@ -34,7 +34,7 @@ get_base_solver_arguments_except_algorithm()
         Argument(
             "heuristic",
             "The heuristic to be used by the search.",
-            "blind_heuristic()"),
+            "heuristics::blind_heuristic()"),
         Argument(
             "report_epsilon",
             "Algorithms will report the current initial state objective value "

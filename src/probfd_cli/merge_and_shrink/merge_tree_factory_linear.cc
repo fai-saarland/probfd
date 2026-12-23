@@ -41,12 +41,12 @@ class MergeTreeFactoryLinearFeature
 public:
     MergeTreeFactoryLinearFeature()
         : FunctionFeature(
-              "plinear",
+              "linear",
               get_merge_tree_factory_arguments(),
               Argument(
                   "variable_order",
                   "the order in which atomic transition systems are merged",
-                  "pcg_goal_level"))
+                  "cg_goal_level"))
     {
         document_title("Linear merge trees");
         document_synopsis(
@@ -71,7 +71,7 @@ class TaskVariableOrderFactoryLevelFeature
           create_variable_order_level_factory> {
 public:
     TaskVariableOrderFactoryLevelFeature()
-        : FunctionFeature("plevel")
+        : FunctionFeature("level")
     {
         document_title("Level variable order");
         document_synopsis(
@@ -86,7 +86,7 @@ class TaskVariableOrderFactoryReverseLevelFeature
           create_variable_order_reverse_level_factory> {
 public:
     TaskVariableOrderFactoryReverseLevelFeature()
-        : FunctionFeature("preverse_level")
+        : FunctionFeature("reverse_level")
     {
         document_title("Reverse-level variable order");
         document_synopsis(
@@ -101,7 +101,7 @@ class TaskVariableOrderFactoryRandomFeature
           create_variable_order_random_factory> {
 public:
     TaskVariableOrderFactoryRandomFeature()
-        : FunctionFeature("prandom", get_rng_arguments())
+        : FunctionFeature("random", get_rng_arguments())
     {
         document_title("Random variable order");
         document_synopsis("Variables are ordered randomly.");
@@ -114,7 +114,7 @@ class TaskVariableOrderFactoryCGGoalLevelFeature
           create_variable_order_cg_goal_level_factory> {
 public:
     TaskVariableOrderFactoryCGGoalLevelFeature()
-        : FunctionFeature("pcg_goal_level")
+        : FunctionFeature("cg_goal_level")
     {
         document_title("CG-Goal-Level variable order");
         document_synopsis(
@@ -130,7 +130,7 @@ class TaskVariableOrderFactoryGoalCGLevelFeature
           create_variable_order_goal_cg_level_factory> {
 public:
     TaskVariableOrderFactoryGoalCGLevelFeature()
-        : FunctionFeature("pgoal_cg_level")
+        : FunctionFeature("goal_cg_level")
     {
         document_title("Goal-CG-Level variable order");
         document_synopsis(
@@ -146,7 +146,7 @@ class TaskVariableOrderFactoryGoalCGRandomFeature
           create_variable_order_cg_goal_random_factory> {
 public:
     TaskVariableOrderFactoryGoalCGRandomFeature()
-        : FunctionFeature("pcg_goal_random", get_rng_arguments())
+        : FunctionFeature("cg_goal_random", get_rng_arguments())
     {
         document_title("CG-Goal-Random variable order");
         document_synopsis(
@@ -162,21 +162,35 @@ namespace probfd::cli::merge_and_shrink {
 
 void add_merge_tree_factory_linear_feature(RawRegistry& raw_registry)
 {
-    raw_registry.insert_feature_plugin<MergeTreeFactoryLinearFeature>();
+    raw_registry.insert_feature_plugin<MergeTreeFactoryLinearFeature>(
+        "probfd",
+        "merge_and_shrink");
 
     raw_registry.insert_type_information<TaskVariableOrderFactory>(
         "PTaskVariableOrderFactory");
 
-    raw_registry.insert_feature_plugin<TaskVariableOrderFactoryLevelFeature>();
+    raw_registry.insert_feature_plugin<TaskVariableOrderFactoryLevelFeature>(
+        "probfd",
+        "merge_and_shrink");
     raw_registry
-        .insert_feature_plugin<TaskVariableOrderFactoryReverseLevelFeature>();
-    raw_registry.insert_feature_plugin<TaskVariableOrderFactoryRandomFeature>();
+        .insert_feature_plugin<TaskVariableOrderFactoryReverseLevelFeature>(
+            "probfd",
+            "merge_and_shrink");
+    raw_registry.insert_feature_plugin<TaskVariableOrderFactoryRandomFeature>(
+        "probfd",
+        "merge_and_shrink");
     raw_registry
-        .insert_feature_plugin<TaskVariableOrderFactoryCGGoalLevelFeature>();
+        .insert_feature_plugin<TaskVariableOrderFactoryCGGoalLevelFeature>(
+            "probfd",
+            "merge_and_shrink");
     raw_registry
-        .insert_feature_plugin<TaskVariableOrderFactoryGoalCGLevelFeature>();
+        .insert_feature_plugin<TaskVariableOrderFactoryGoalCGLevelFeature>(
+            "probfd",
+            "merge_and_shrink");
     raw_registry
-        .insert_feature_plugin<TaskVariableOrderFactoryGoalCGRandomFeature>();
+        .insert_feature_plugin<TaskVariableOrderFactoryGoalCGRandomFeature>(
+            "probfd",
+            "merge_and_shrink");
 }
 
 } // namespace probfd::cli::merge_and_shrink

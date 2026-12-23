@@ -39,7 +39,9 @@ void add_merge_scoring_function_goal_relevance_feature(
     RawRegistry& raw_registry)
 {
     raw_registry
-        .insert_feature_plugin<MergeScoringFunctionGoalRelevanceFeature>();
+        .insert_feature_plugin<MergeScoringFunctionGoalRelevanceFeature>(
+            "downward",
+            "merge_and_shrink");
 }
 
 } // namespace downward::cli::merge_and_shrink

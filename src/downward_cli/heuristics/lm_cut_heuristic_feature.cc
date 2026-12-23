@@ -61,7 +61,7 @@ class LandmarkCutHeuristicFeature
           make_shared_from_arg_tuples<LMCutHeuristicFactory, HeuristicArgs>> {
 public:
     LandmarkCutHeuristicFeature()
-        : FunctionFeature("lmcut", get_heuristic_arguments("lmcut"))
+        : FunctionFeature("lmcut_heuristic", get_heuristic_arguments("lmcut"))
     {
         document_title("Landmark-cut heuristic");
 
@@ -81,7 +81,9 @@ namespace downward::cli::heuristics {
 
 void add_landmark_cut_heuristic_feature(RawRegistry& raw_registry)
 {
-    raw_registry.insert_feature_plugin<LandmarkCutHeuristicFeature>();
+    raw_registry.insert_feature_plugin<LandmarkCutHeuristicFeature>(
+        "downward",
+        "heuristics");
 }
 
 } // namespace downward::cli::heuristics

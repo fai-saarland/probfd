@@ -47,7 +47,7 @@ public:
                   "shrink_strategy",
                   "We recommend setting this to match the shrink strategy "
                   "configuration "
-                  "given to {{{merge_and_shrink}}}, see note below."),
+                  "given to {{{merge_and_shrink_heuristic}}}, see note below."),
               get_transition_system_size_limit_arguments(),
               Argument(
                   "use_caching",
@@ -108,25 +108,25 @@ public:
             "use the following configuration of the merge-and-shrink heuristic "
             "and adapt the tie-breaking criteria of {{{total_order}}} as "
             "desired:\n"
-            "{{{\nmerge_and_shrink_heuristic(merge_strategy=merge_stateless("
-            "merge_"
-            "selector="
-            "score_based_filtering(scoring_functions=[sf_miasm(shrink_strategy="
-            "shrink_bisimulation(greedy=false),max_states=50000,"
-            "threshold_before_merge=1),total_order(atomic_ts_order="
-            "downward::merge_and_shrink::AtomicTSOrder::reverse_level,"
-            "product_ts_order=downward::merge_and_shrink::ProductTSOrder::new_"
-            "to_old,"
+            "{{{\nusing namespace downward::heuristics,"
+            " downward::merge_and_shrink in merge_and_shrink_heuristic("
+            "merge_strategy=merge_stateless("
+            "merge_selector=score_based_filtering(scoring_functions=["
+            "sf_miasm(shrink_strategy=shrink_bisimulation(greedy=false),"
+            "max_states=50000,threshold_before_merge=1),total_order("
+            "atomic_ts_order=AtomicTSOrder::reverse_level,"
+            "product_ts_order=ProductTSOrder::new_to_old,"
             "atomic_before_product=true)])),"
-            "shrink_strategy=shrink_bisimulation(greedy=false),label_reduction="
-            "exact(before_shrinking=true,before_merging=false),max_states="
-            "50000,"
-            "threshold_before_merge=1)\n}}}");
+            "shrink_strategy=shrink_bisimulation(greedy=false),"
+            "label_reduction=exact(before_shrinking=true,"
+            "before_merging=false),max_states=50000,threshold_before_merge=1)"
+            "\n}}}");
         document_note(
             "Note",
             "Unless you know what you are doing, we recommend using the same "
             "options related to shrinking for {{{sf_miasm}}} as for {{{"
-            "merge_and_shrink}}}, i.e. the options {{{shrink_strategy}}}, {{{"
+            "merge_and_shrink_heuristic}}}, i.e. the options "
+            "{{{shrink_strategy}}}, {{{"
             "max_states}}}, and {{{threshold_before_merge}}} should be set "
             "identically. Furthermore, as this scoring function maximizes the "
             "amount of possible pruning, merge-and-shrink should be configured "
@@ -141,7 +141,9 @@ namespace downward::cli::merge_and_shrink {
 
 void add_merge_scoring_function_miasm_feature(RawRegistry& raw_registry)
 {
-    raw_registry.insert_feature_plugin<MergeScoringFunctionMIASMFeature>();
+    raw_registry.insert_feature_plugin<MergeScoringFunctionMIASMFeature>(
+        "downward",
+        "merge_and_shrink");
 }
 
 } // namespace downward::cli::merge_and_shrink

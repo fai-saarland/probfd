@@ -113,7 +113,9 @@ namespace downward::cli::search_algorithms {
 
 void add_enforce_hill_climbing_search_feature(RawRegistry& raw_registry)
 {
-    raw_registry.insert_feature_plugin<EnforcedHillClimbingSearchFeature>();
+    raw_registry.insert_feature_plugin<EnforcedHillClimbingSearchFeature>(
+        "downward",
+        "search_algorithms");
     raw_registry.insert_enum_information<PreferredUsage>(
         {"downward", "enforced_hill_climbing_search", "PreferredUsage"},
         {{"prune_by_preferred",

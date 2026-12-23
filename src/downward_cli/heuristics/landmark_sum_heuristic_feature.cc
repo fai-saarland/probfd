@@ -85,7 +85,7 @@ class LandmarkSumHeuristicFeature
 public:
     LandmarkSumHeuristicFeature()
         : FunctionFeature(
-              "landmark_sum",
+              "landmark_sum_heuristic",
               get_landmark_heuristic_arguments("landmark_sum_heuristic"))
     {
         document_title("Landmark sum heuristic");
@@ -177,7 +177,9 @@ namespace downward::cli::heuristics {
 
 void add_landmark_sum_heuristic_feature(RawRegistry& raw_registry)
 {
-    raw_registry.insert_feature_plugin<LandmarkSumHeuristicFeature>();
+    raw_registry.insert_feature_plugin<LandmarkSumHeuristicFeature>(
+        "downward",
+        "heuristics");
 }
 
 } // namespace downward::cli::heuristics

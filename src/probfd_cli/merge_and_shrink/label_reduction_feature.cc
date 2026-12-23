@@ -122,7 +122,7 @@ class LabelReductionFeature
 public:
     LabelReductionFeature()
         : FunctionFeature(
-              "pexact",
+              "exact",
               Argument(
                   "before_shrinking",
                   "apply label reduction before shrinking"),
@@ -183,7 +183,9 @@ void add_label_reduction_features(RawRegistry& raw_registry)
         "This page describes the current single 'option' for "
         "label reduction.");
 
-    raw_registry.insert_feature_plugin<LabelReductionFeature>();
+    raw_registry.insert_feature_plugin<LabelReductionFeature>(
+        "probfd",
+        "merge_and_shrink");
 
     raw_registry.insert_enum_information<LabelReductionMethod>(
         {"probfd", "merge_and_shrink", "LabelReductionMethod"},

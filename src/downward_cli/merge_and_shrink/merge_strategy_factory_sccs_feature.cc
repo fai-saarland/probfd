@@ -72,7 +72,9 @@ namespace downward::cli::merge_and_shrink {
 
 void add_merge_strategy_factory_sccs_feature(RawRegistry& raw_registry)
 {
-    raw_registry.insert_feature_plugin<MergeStrategyFactorySCCsFeature>();
+    raw_registry.insert_feature_plugin<MergeStrategyFactorySCCsFeature>(
+        "downward",
+        "merge_and_shrink");
 
     raw_registry.insert_enum_information<OrderOfSCCs>(
         {"downward", "merge_and_shrink", "OrderOfSCCs"},

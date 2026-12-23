@@ -30,7 +30,9 @@ namespace probfd::cli::cartesian_abstractions {
 
 void add_astar_flaw_generator_feature(RawRegistry& raw_registry)
 {
-    raw_registry.insert_feature_plugin<AStarFlawGeneratorFactoryFeature>();
+    raw_registry.insert_feature_plugin<AStarFlawGeneratorFactoryFeature>(
+        "probfd",
+        "cartesian_abstractions");
 }
 
 } // namespace probfd::cli::cartesian_abstractions

@@ -85,10 +85,11 @@ public:
         document_note(
             "Example",
             "To compute the optimal delete-relaxation heuristic h^+^, use\n"
-            "{{{\noperatorcounting([delete_relaxation_if_constraints(use_time_"
-            "vars=true, "
-            "use_integer_vars=true)], "
-            "use_integer_operator_counts=true))\n}}}\n");
+            "{{{\nusing namespace downward::heuristics,"
+            " downward::operator_counting in operatorcounting_heuristic(["
+            "delete_relaxation_if_constraints(use_time_vars=true,"
+            " use_integer_vars=true)], "
+            "use_integer_operator_counts=true)\n}}}\n");
         document_note(
             "Note",
             "For best performance we recommend using the alternative "
@@ -102,7 +103,9 @@ namespace downward::cli::operator_counting {
 
 void add_delete_relaxation_if_constraints_feature(RawRegistry& raw_registry)
 {
-    raw_registry.insert_feature_plugin<DeleteRelaxationIFConstraintsFeature>();
+    raw_registry.insert_feature_plugin<DeleteRelaxationIFConstraintsFeature>(
+        "downward",
+        "operator_counting");
 }
 
 } // namespace downward::cli::operator_counting

@@ -45,7 +45,10 @@ namespace probfd::cli::pdbs::cegar {
 
 void add_sampling_flaw_finder_feature(RawRegistry& raw_registry)
 {
-    raw_registry.insert_feature_plugin<SamplingFlawFinderFeature>();
+    raw_registry.insert_feature_plugin<SamplingFlawFinderFeature>(
+        "probfd",
+        "pdbs",
+        "cegar");
 }
 
 } // namespace probfd::cli::pdbs::cegar

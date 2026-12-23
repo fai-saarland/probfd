@@ -37,7 +37,9 @@ void add_transition_sorter_features(RawRegistry& raw_registry)
 {
     raw_registry.insert_type_information<FDRTransitionSorter>(
         "FDRTransitionSorter");
-    raw_registry.insert_feature_plugin<VDiffSorterFeature>();
+    raw_registry.insert_feature_plugin<VDiffSorterFeature>(
+        "probfd",
+        "transition_sorters");
 }
 
 } // namespace probfd::cli::transiton_sorters

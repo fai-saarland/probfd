@@ -76,7 +76,9 @@ namespace downward::cli::pruning {
 
 void add_limited_pruning_feature(RawRegistry& raw_registry)
 {
-    raw_registry.insert_feature_plugin<LimitedPruningFeature>();
+    raw_registry.insert_feature_plugin<LimitedPruningFeature>(
+        "downward",
+        "pruning");
 }
 
 } // namespace downward::cli::pruning

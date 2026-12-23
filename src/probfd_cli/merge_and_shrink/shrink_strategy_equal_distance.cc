@@ -54,7 +54,9 @@ namespace probfd::cli::merge_and_shrink {
 
 void add_shrink_strategy_equal_distance_feature(RawRegistry& raw_registry)
 {
-    raw_registry.insert_feature_plugin<ShrinkStrategyEqualDistanceFeature>();
+    raw_registry.insert_feature_plugin<ShrinkStrategyEqualDistanceFeature>(
+        "probfd",
+        "merge_and_shrink");
 
     raw_registry.insert_enum_information<ShrinkStrategyEqualDistance::Priority>(
         {"probfd",

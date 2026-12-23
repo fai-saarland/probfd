@@ -1,6 +1,7 @@
 #ifndef LANGUAGE_KEYWORDS_H
 #define LANGUAGE_KEYWORDS_H
 
+#include "language/qualified_names.h"
 #include "language/token.h"
 
 #include <algorithm>
@@ -28,23 +29,6 @@ inline constexpr std::array<std::pair<std::string_view, TokenType>, 11>
               {"true", TokenType::TRUE},
               {"false", TokenType::FALSE},
               {"infinity", TokenType::INTEGER}}};
-
-// The spelling of the scope resolution operator, as in a::b.
-inline constexpr std::string_view SCOPE_RESOLUTION_OPERATOR = "::";
-
-// The qualified name with the given components as written in an expression,
-// e.g. a::b for {"a", "b"}. It is meant for messages and documentation.
-inline std::string format_qualified_name(const std::vector<std::string>& path)
-{
-    std::string result;
-    for (const std::string& component : path) {
-        if (!result.empty()) {
-            result.append(SCOPE_RESOLUTION_OPERATOR);
-        }
-        result.append(component);
-    }
-    return result;
-}
 
 constexpr bool is_identifier_start(char c)
 {

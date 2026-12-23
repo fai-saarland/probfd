@@ -44,7 +44,9 @@ namespace downward::cli::pdbs {
 
 void add_pattern_generator_manual_feature(RawRegistry& raw_registry)
 {
-    raw_registry.insert_feature_plugin<PatternGeneratorManualFeature>();
+    raw_registry.insert_feature_plugin<PatternGeneratorManualFeature>(
+        "downward",
+        "pdbs");
 }
 
 } // namespace downward::cli::pdbs

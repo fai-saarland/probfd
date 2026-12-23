@@ -27,7 +27,7 @@ class ShrinkRandomFeature
               BucketBasedShrinkArgs>> {
 public:
     ShrinkRandomFeature()
-        : FunctionFeature("pshrink_random", get_bucket_based_shrink_arguments())
+        : FunctionFeature("shrink_random", get_bucket_based_shrink_arguments())
     {
         document_title("Random Shrink Strategy");
         document_synopsis(
@@ -40,7 +40,9 @@ namespace probfd::cli::merge_and_shrink {
 
 void add_shrink_strategy_random_feature(RawRegistry& raw_registry)
 {
-    raw_registry.insert_feature_plugin<ShrinkRandomFeature>();
+    raw_registry.insert_feature_plugin<ShrinkRandomFeature>(
+        "probfd",
+        "merge_and_shrink");
 }
 
 } // namespace probfd::cli::merge_and_shrink

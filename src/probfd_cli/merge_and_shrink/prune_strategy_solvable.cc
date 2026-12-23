@@ -30,7 +30,9 @@ namespace probfd::cli::merge_and_shrink {
 
 void add_prune_strategy_solvable_feature(RawRegistry& raw_registry)
 {
-    raw_registry.insert_feature_plugin<PruneStrategySolvableFeature>();
+    raw_registry.insert_feature_plugin<PruneStrategySolvableFeature>(
+        "probfd",
+        "merge_and_shrink");
 }
 
 } // namespace probfd::cli::merge_and_shrink

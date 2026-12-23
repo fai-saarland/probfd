@@ -50,8 +50,8 @@ get_mdp_hs_base_arguments()
         Argument(
             "policy",
             "The tie-breaking strategy to use when selecting a greedy policy.",
-            add_mdp_type_to_option<Bisimulation, Fret>(
-                "arbitrary_policy_tiebreaker()")));
+            add_mdp_type_to_qualified_option<Bisimulation, Fret>(
+                {"policy_pickers", "arbitrary_policy_tiebreaker()"})));
 }
 
 template <bool Bisimulation, bool Fret>

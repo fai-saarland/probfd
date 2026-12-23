@@ -73,7 +73,9 @@ namespace downward::cli::pdbs {
 
 void add_pattern_generator_random_feature(RawRegistry& raw_registry)
 {
-    raw_registry.insert_feature_plugin<PatternGeneratorRandomFeature>();
+    raw_registry.insert_feature_plugin<PatternGeneratorRandomFeature>(
+        "downward",
+        "pdbs");
 }
 
 } // namespace downward::cli::pdbs

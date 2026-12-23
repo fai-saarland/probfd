@@ -39,7 +39,7 @@ class MergeStrategyFactorySCCsTreeFeature
 public:
     MergeStrategyFactorySCCsTreeFeature()
         : FunctionFeature(
-              "pmerge_sccs_tree",
+              "merge_sccs_tree",
               get_merge_strategy_arguments(),
               get_merge_strategy_sccs_arguments(),
               Argument(
@@ -81,7 +81,9 @@ namespace probfd::cli::merge_and_shrink {
 
 void add_merge_strategy_factory_sccs_tree_feature(RawRegistry& raw_registry)
 {
-    raw_registry.insert_feature_plugin<MergeStrategyFactorySCCsTreeFeature>();
+    raw_registry.insert_feature_plugin<MergeStrategyFactorySCCsTreeFeature>(
+        "probfd",
+        "merge_and_shrink");
 }
 
 } // namespace probfd::cli::merge_and_shrink

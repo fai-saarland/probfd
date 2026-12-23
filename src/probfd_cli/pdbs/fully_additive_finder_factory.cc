@@ -30,7 +30,9 @@ namespace probfd::cli::pdbs {
 
 void add_fully_additive_finder_factory_feature(RawRegistry& raw_registry)
 {
-    raw_registry.insert_feature_plugin<FullyAdditiveFinderFactoryFeature>();
+    raw_registry.insert_feature_plugin<FullyAdditiveFinderFactoryFeature>(
+        "probfd",
+        "pdbs");
 }
 
 } // namespace probfd::cli::pdbs

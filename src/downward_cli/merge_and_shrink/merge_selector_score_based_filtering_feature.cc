@@ -43,8 +43,9 @@ namespace downward::cli::merge_and_shrink {
 
 void add_merge_selector_score_based_filtering_feature(RawRegistry& raw_registry)
 {
-    raw_registry
-        .insert_feature_plugin<MergeSelectorScoreBasedFilteringFeature>();
+    raw_registry.insert_feature_plugin<MergeSelectorScoreBasedFilteringFeature>(
+        "downward",
+        "merge_and_shrink");
 }
 
 } // namespace downward::cli::merge_and_shrink

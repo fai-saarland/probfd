@@ -53,7 +53,9 @@ namespace downward::cli::landmarks {
 
 void add_landmark_factory_rpg_sasp_feature(RawRegistry& raw_registry)
 {
-    raw_registry.insert_feature_plugin<LandmarkFactoryRpgSaspFeature>();
+    raw_registry.insert_feature_plugin<LandmarkFactoryRpgSaspFeature>(
+        "downward",
+        "landmarks");
 }
 
 } // namespace downward::cli::landmarks

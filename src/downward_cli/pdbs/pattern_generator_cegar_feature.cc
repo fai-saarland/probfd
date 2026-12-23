@@ -73,7 +73,9 @@ namespace downward::cli::pdbs {
 
 void add_pattern_generator_cegar_feature(RawRegistry& raw_registry)
 {
-    raw_registry.insert_feature_plugin<PatternGeneratorCEGARFeature>();
+    raw_registry.insert_feature_plugin<PatternGeneratorCEGARFeature>(
+        "downward",
+        "pdbs");
 }
 
 } // namespace downward::cli::pdbs

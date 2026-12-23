@@ -30,7 +30,7 @@ class PatternCollectionGeneratorSystematicFeature
 public:
     PatternCollectionGeneratorSystematicFeature()
         : FunctionFeature(
-              "psystematic",
+              "systematic",
               get_log_arguments(),
               Argument(
                   "pattern_max_size",
@@ -68,7 +68,9 @@ void add_pattern_collection_generator_systematic_feature(
     RawRegistry& raw_registry)
 {
     raw_registry
-        .insert_feature_plugin<PatternCollectionGeneratorSystematicFeature>();
+        .insert_feature_plugin<PatternCollectionGeneratorSystematicFeature>(
+            "probfd",
+            "pdbs");
 }
 
 } // namespace probfd::cli::pdbs

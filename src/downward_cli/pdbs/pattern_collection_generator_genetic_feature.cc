@@ -152,7 +152,9 @@ namespace downward::cli::pdbs {
 void add_pattern_collection_generator_genetic_feature(RawRegistry& raw_registry)
 {
     raw_registry
-        .insert_feature_plugin<PatternCollectionGeneratorGeneticFeature>();
+        .insert_feature_plugin<PatternCollectionGeneratorGeneticFeature>(
+            "downward",
+            "pdbs");
 }
 
 } // namespace downward::cli::pdbs

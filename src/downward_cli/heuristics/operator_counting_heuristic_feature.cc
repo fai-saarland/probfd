@@ -90,7 +90,7 @@ class OperatorCountingHeuristicFeature
 public:
     OperatorCountingHeuristicFeature()
         : FunctionFeature(
-              "operatorcounting",
+              "operatorcounting_heuristic",
               Argument(
                   "constraint_generators",
                   "methods that generate constraints over operator-counting "
@@ -167,7 +167,9 @@ namespace downward::cli::heuristics {
 
 void add_operator_counting_heuristic_feature(RawRegistry& raw_registry)
 {
-    raw_registry.insert_feature_plugin<OperatorCountingHeuristicFeature>();
+    raw_registry.insert_feature_plugin<OperatorCountingHeuristicFeature>(
+        "downward",
+        "heuristics");
 }
 
 } // namespace downward::cli::heuristics

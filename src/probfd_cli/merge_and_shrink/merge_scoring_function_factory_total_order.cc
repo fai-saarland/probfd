@@ -34,7 +34,7 @@ class MergeScoringFunctionTotalOrderFeature
 public:
     MergeScoringFunctionTotalOrderFeature()
         : FunctionFeature(
-              "ptotal_order",
+              "total_order",
               Argument(
                   "atomic_ts_order",
                   "The order in which atomic transition systems are considered "
@@ -89,7 +89,9 @@ namespace probfd::cli::merge_and_shrink {
 
 void add_merge_scoring_function_total_order_feature(RawRegistry& raw_registry)
 {
-    raw_registry.insert_feature_plugin<MergeScoringFunctionTotalOrderFeature>();
+    raw_registry.insert_feature_plugin<MergeScoringFunctionTotalOrderFeature>(
+        "probfd",
+        "merge_and_shrink");
 
     raw_registry.insert_enum_information<AtomicTSOrder>(
         {"probfd", "merge_and_shrink", "AtomicTSOrder"},

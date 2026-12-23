@@ -97,7 +97,9 @@ namespace downward::cli::merge_and_shrink {
 
 void add_shrink_fh_feature(RawRegistry& raw_registry)
 {
-    raw_registry.insert_feature_plugin<ShrinkFHFeature>();
+    raw_registry.insert_feature_plugin<ShrinkFHFeature>(
+        "downward",
+        "merge_and_shrink");
 
     raw_registry.insert_enum_information<ShrinkFH::HighLow>(
         {"downward", "merge_and_shrink", "ShrinkFH", "HighLow"},

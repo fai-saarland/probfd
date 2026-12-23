@@ -79,9 +79,15 @@ void add_merge_tree_categories(RawRegistry& raw_registry)
         "The merge update strategy controls which merge tree nodes "
         "survives when two siblings are merged.");
 
-    raw_registry.insert_feature_plugin<MergeUpdateStrategyUseFirstFeature>();
-    raw_registry.insert_feature_plugin<MergeUpdateStrategyUseSecondFeature>();
-    raw_registry.insert_feature_plugin<MergeUpdateStrategyUseRandomFeature>();
+    raw_registry.insert_feature_plugin<MergeUpdateStrategyUseFirstFeature>(
+        "downward",
+        "merge_and_shrink");
+    raw_registry.insert_feature_plugin<MergeUpdateStrategyUseSecondFeature>(
+        "downward",
+        "merge_and_shrink");
+    raw_registry.insert_feature_plugin<MergeUpdateStrategyUseRandomFeature>(
+        "downward",
+        "merge_and_shrink");
 }
 
 } // namespace downward::cli::merge_and_shrink

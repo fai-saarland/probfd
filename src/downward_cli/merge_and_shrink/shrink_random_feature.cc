@@ -36,7 +36,9 @@ namespace downward::cli::merge_and_shrink {
 
 void add_shrink_random_feature(RawRegistry& raw_registry)
 {
-    raw_registry.insert_feature_plugin<ShrinkRandomFeature>();
+    raw_registry.insert_feature_plugin<ShrinkRandomFeature>(
+        "downward",
+        "merge_and_shrink");
 }
 
 } // namespace downward::cli::merge_and_shrink

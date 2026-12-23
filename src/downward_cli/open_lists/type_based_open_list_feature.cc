@@ -100,9 +100,13 @@ namespace downward::cli::open_lists {
 void add_type_based_open_list_features(RawRegistry& raw_registry)
 {
     raw_registry.insert_feature_plugin<
-        TypeBasedOpenListFeature<downward::StateOpenListEntry>>();
+        TypeBasedOpenListFeature<downward::StateOpenListEntry>>(
+        "downward",
+        "open_lists");
     raw_registry.insert_feature_plugin<
-        TypeBasedOpenListFeature<downward::EdgeOpenListEntry>>();
+        TypeBasedOpenListFeature<downward::EdgeOpenListEntry>>(
+        "downward",
+        "open_lists");
 }
 
 } // namespace downward::cli::open_lists

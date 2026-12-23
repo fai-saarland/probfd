@@ -29,7 +29,7 @@ public:
               Argument(
                   "patterns",
                   "pattern generation method",
-                  "systematic(2)"))
+                  "pdbs::systematic(2)"))
     {
         document_title("Posthoc optimization constraints");
         document_synopsis(
@@ -54,7 +54,9 @@ namespace downward::cli::operator_counting {
 
 void add_pho_constraints_feature(RawRegistry& raw_registry)
 {
-    raw_registry.insert_feature_plugin<PhOConstraintsFeature>();
+    raw_registry.insert_feature_plugin<PhOConstraintsFeature>(
+        "downward",
+        "operator_counting");
 }
 
 } // namespace downward::cli::operator_counting

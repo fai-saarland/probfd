@@ -82,7 +82,9 @@ namespace downward::cli::evaluators {
 
 void add_sum_evaluator_feature(RawRegistry& raw_registry)
 {
-    raw_registry.insert_feature_plugin<SumEvaluatorFeature>();
+    raw_registry.insert_feature_plugin<SumEvaluatorFeature>(
+        "downward",
+        "evaluators");
 }
 
 } // namespace downward::cli::evaluators

@@ -39,7 +39,10 @@ class AcyclicVIWithStatistics : public StatisticalMDPAlgorithm {
     unsigned long long pruned_states = 0;
 
 public:
-    AcyclicVIWithStatistics() { algorithm.registerObserverForSupported(*this); }
+    AcyclicVIWithStatistics()
+    {
+        algorithm.registerObserverForSupported(*this);
+    }
 
     std::unique_ptr<PolicyType> compute_policy(
         MDPType& mdp,
@@ -52,13 +55,25 @@ public:
             .compute_policy(mdp, heuristic, state, progress, max_time);
     }
 
-    void handleEvent(const StateExpansion&) { ++state_expansions; }
+    void handleEvent(const StateExpansion&)
+    {
+        ++state_expansions;
+    }
 
-    void handleEvent(const GoalStateExpansion&) { ++goal_states; }
+    void handleEvent(const GoalStateExpansion&)
+    {
+        ++goal_states;
+    }
 
-    void handleEvent(const TerminalStateExpansion&) { ++terminal_states; }
+    void handleEvent(const TerminalStateExpansion&)
+    {
+        ++terminal_states;
+    }
 
-    void handleEvent(const PruneStateExpansion&) { ++pruned_states; }
+    void handleEvent(const PruneStateExpansion&)
+    {
+        ++pruned_states;
+    }
 
     void print_statistics(std::ostream& out) const override
     {
@@ -109,7 +124,9 @@ namespace probfd::cli::solvers {
 
 void add_acyclic_value_iteration_feature(RawRegistry& raw_registry)
 {
-    raw_registry.insert_feature_plugin<AcyclicVISolverFeature>();
+    raw_registry.insert_feature_plugin<AcyclicVISolverFeature>(
+        "probfd",
+        "solvers");
 }
 
 } // namespace probfd::cli::solvers

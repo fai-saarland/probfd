@@ -83,7 +83,9 @@ namespace downward::cli::merge_and_shrink {
 
 void add_shrink_bisimulation_feature(RawRegistry& raw_registry)
 {
-    raw_registry.insert_feature_plugin<ShrinkBisimulationFeature>();
+    raw_registry.insert_feature_plugin<ShrinkBisimulationFeature>(
+        "downward",
+        "merge_and_shrink");
 
     raw_registry.insert_enum_information<AtLimit>(
         {"downward", "merge_and_shrink", "AtLimit"},

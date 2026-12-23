@@ -47,7 +47,7 @@ public:
               Argument(
                   "initial_generator",
                   "generator for the initial pattern database ",
-                  "psystematic(pattern_max_size=1)"),
+                  "systematic(pattern_max_size=1)"),
               Argument(
                   "subcollection_finder_factory",
                   "The subcollection finder factory.",
@@ -95,7 +95,9 @@ void add_pattern_collection_generator_hillclimbing_feature(
     RawRegistry& raw_registry)
 {
     raw_registry
-        .insert_feature_plugin<PatternCollectionGeneratorHillclimbingFeature>();
+        .insert_feature_plugin<PatternCollectionGeneratorHillclimbingFeature>(
+            "probfd",
+            "pdbs");
 }
 
 } // namespace probfd::cli::pdbs

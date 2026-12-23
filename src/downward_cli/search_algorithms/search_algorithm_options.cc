@@ -35,7 +35,7 @@ get_search_pruning_arguments()
             "each state and thereby influence the number and order of "
             "successor states "
             "that are considered.",
-            "null()"));
+            "pruning::null()"));
 }
 
 plugins::ArgumentGroup<tuple_size_v<SearchAlgorithmArgs>>

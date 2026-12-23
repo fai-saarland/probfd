@@ -124,7 +124,9 @@ namespace downward::cli::search_algorithms {
 
 void add_lazy_feature(RawRegistry& raw_registry)
 {
-    raw_registry.insert_feature_plugin<LazySearchFeature>();
+    raw_registry.insert_feature_plugin<LazySearchFeature>(
+        "downward",
+        "search_algorithms");
 }
 
 } // namespace downward::cli::search_algorithms

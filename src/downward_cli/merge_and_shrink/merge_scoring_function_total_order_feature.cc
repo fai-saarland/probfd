@@ -88,7 +88,9 @@ namespace downward::cli::merge_and_shrink {
 
 void add_merge_scoring_function_total_order_feature(RawRegistry& raw_registry)
 {
-    raw_registry.insert_feature_plugin<MergeScoringFunctionTotalOrderFeature>();
+    raw_registry.insert_feature_plugin<MergeScoringFunctionTotalOrderFeature>(
+        "downward",
+        "merge_and_shrink");
 
     raw_registry.insert_enum_information<AtomicTSOrder>(
         {"downward", "merge_and_shrink", "AtomicTSOrder"},

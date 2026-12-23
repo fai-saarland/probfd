@@ -61,7 +61,7 @@ class FFHeuristicFeature
           make_shared_from_arg_tuples<FFHeuristicFactory, HeuristicArgs>> {
 public:
     FFHeuristicFeature()
-        : FunctionFeature("ff", get_heuristic_arguments("ff"))
+        : FunctionFeature("ff_heuristic", get_heuristic_arguments("ff"))
     {
         document_title("FF heuristic");
 
@@ -85,7 +85,9 @@ namespace downward::cli::heuristics {
 
 void add_ff_heuristic_features(RawRegistry& raw_registry)
 {
-    raw_registry.insert_feature_plugin<FFHeuristicFeature>();
+    raw_registry.insert_feature_plugin<FFHeuristicFeature>(
+        "downward",
+        "heuristics");
 }
 
 } // namespace downward::cli::heuristics

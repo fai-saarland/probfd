@@ -284,10 +284,12 @@ namespace probfd::cli::solvers {
 
 void add_depth_first_heuristic_search_features(RawRegistry& raw_registry)
 {
-    raw_registry.insert_feature_plugins<DFHSSolverFeature>();
-    raw_registry.insert_feature_plugins<ILAOSolverFeature>();
-    raw_registry.insert_feature_plugins<LILAOSolverFeature>();
-    raw_registry.insert_feature_plugins<HDPSolverFeature>();
+    raw_registry.insert_feature_plugins<DFHSSolverFeature>("probfd", "solvers");
+    raw_registry.insert_feature_plugins<ILAOSolverFeature>("probfd", "solvers");
+    raw_registry.insert_feature_plugins<LILAOSolverFeature>(
+        "probfd",
+        "solvers");
+    raw_registry.insert_feature_plugins<HDPSolverFeature>("probfd", "solvers");
 
     raw_registry.insert_enum_information<BacktrackingUpdateType>(
         {"probfd",

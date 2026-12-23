@@ -112,11 +112,12 @@ class AdditiveCartesianHeuristicFeature
 public:
     AdditiveCartesianHeuristicFeature()
         : FunctionFeature(
-              "cegar",
+              "cegar_heuristic",
               Argument(
                   "subtasks",
                   "subtask generators",
-                  "[landmarks(),goals()]"),
+                  "[cartesian_abstractions::landmark_decomposition(),cartesian_"
+                  "abstractions::goals()]"),
               Argument(
                   "max_states",
                   "maximum sum of abstract states over all abstractions",
@@ -194,7 +195,9 @@ namespace downward::cli::heuristics {
 
 void add_additive_cartesian_heuristic_feature(RawRegistry& raw_registry)
 {
-    raw_registry.insert_feature_plugin<AdditiveCartesianHeuristicFeature>();
+    raw_registry.insert_feature_plugin<AdditiveCartesianHeuristicFeature>(
+        "downward",
+        "heuristics");
 
     raw_registry.insert_enum_information<PickSplit>(
         {"downward", "cartesian_abstractions", "PickSplit"},

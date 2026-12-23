@@ -71,9 +71,13 @@ namespace downward::cli::open_lists {
 void add_tiebreaking_open_list_features(RawRegistry& raw_registry)
 {
     raw_registry.insert_feature_plugin<
-        TieBreakingOpenListFeature<downward::StateOpenListEntry>>();
+        TieBreakingOpenListFeature<downward::StateOpenListEntry>>(
+        "downward",
+        "open_lists");
     raw_registry.insert_feature_plugin<
-        TieBreakingOpenListFeature<downward::EdgeOpenListEntry>>();
+        TieBreakingOpenListFeature<downward::EdgeOpenListEntry>>(
+        "downward",
+        "open_lists");
 }
 
 } // namespace downward::cli::open_lists

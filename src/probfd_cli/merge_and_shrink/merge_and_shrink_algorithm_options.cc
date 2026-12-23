@@ -31,11 +31,11 @@ get_merge_and_shrink_algorithm_arguments()
         Argument(
             "shrink_strategy",
             "See detailed documentation for shrink strategies.",
-            "pshrink_random()"),
+            "merge_and_shrink::shrink_random()"),
         Argument(
             "prune_strategy",
             "See detailed documentation for pruning strategies.",
-            "prune_identity()"),
+            "merge_and_shrink::prune_identity()"),
         Argument(
             "label_reduction",
             "See detailed documentation for labels. There is currently only "

@@ -30,7 +30,9 @@ namespace probfd::cli::pdbs {
 
 void add_trivial_finder_factory_feature(RawRegistry& raw_registry)
 {
-    raw_registry.insert_feature_plugin<TrivialFinderFactoryFeature>();
+    raw_registry.insert_feature_plugin<TrivialFinderFactoryFeature>(
+        "probfd",
+        "pdbs");
 }
 
 } // namespace probfd::cli::pdbs

@@ -323,14 +323,18 @@ void add_search_subcommand(argparse::ArgumentParser& arg_parser)
             "variables and expression types can be listed via the sub-command "
             "'list-features' (see 'list-features --help')."
             "The root expression must have type 'TaskSolverFactory'.\n\n"
-            "Example:\nlet ppdbs() as h in ilao(heuristic=h)\n\n"
+            "Example:\nlet heuristics::pdbs_heuristic() as h in "
+            "solvers::ilao(heuristic=h)"
+            "\n\n"
             "Declares a variable h that is bound to the result of the "
-            "expression ppdbs(). "
+            "expression heuristics::pdbs_heuristic(). "
             "Evaluates to a TaskSolverFactory that will create an instance of "
             "the iLAO* algorithm to solve the input task, which will use "
             "the heuristic for the task that is constructed with the "
             "TaskHeuristicFactory bound to h, here a probabilistic PDB "
-            "heuristic (see also 'list-features TaskSolverFactory ilao ppdbs'.")
+            "heuristic (see also 'list-features TaskSolverFactory "
+            "probfd::solvers::ilao "
+            "probfd::heuristics::pdbs_heuristic'.")
         .required()
         .metavar("FEATURE_EXPRESSION");
 

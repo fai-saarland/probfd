@@ -79,7 +79,9 @@ namespace probfd::cli::solvers {
 
 void add_ta_topological_value_iteration_feature(RawRegistry& raw_registry)
 {
-    raw_registry.insert_feature_plugin<TATopologicalVISolverFeature>();
+    raw_registry.insert_feature_plugin<TATopologicalVISolverFeature>(
+        "probfd",
+        "solvers");
 }
 
 } // namespace probfd::cli::solvers

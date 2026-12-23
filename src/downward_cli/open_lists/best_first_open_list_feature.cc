@@ -84,9 +84,13 @@ namespace downward::cli::open_lists {
 void add_best_first_open_list_features(RawRegistry& raw_registry)
 {
     raw_registry.insert_feature_plugin<
-        BestFirstOpenListFeature<downward::StateOpenListEntry>>();
+        BestFirstOpenListFeature<downward::StateOpenListEntry>>(
+        "downward",
+        "open_lists");
     raw_registry.insert_feature_plugin<
-        BestFirstOpenListFeature<downward::EdgeOpenListEntry>>();
+        BestFirstOpenListFeature<downward::EdgeOpenListEntry>>(
+        "downward",
+        "open_lists");
 }
 
 } // namespace downward::cli::open_lists

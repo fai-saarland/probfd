@@ -34,7 +34,9 @@ namespace downward::cli::mutexes {
 
 void add_from_file_mutex_factory_feature(RawRegistry& raw_registry)
 {
-    raw_registry.insert_feature_plugin<FromFileMutexFactoryFeature>();
+    raw_registry.insert_feature_plugin<FromFileMutexFactoryFeature>(
+        "downward",
+        "mutexes");
 }
 
 } // namespace downward::cli::mutexes

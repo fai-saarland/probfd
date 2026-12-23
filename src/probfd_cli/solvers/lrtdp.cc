@@ -140,8 +140,8 @@ public:
               Argument(
                   "successor_sampler",
                   "",
-                  add_mdp_type_to_option<Bisimulation, Fret>(
-                      "random_successor_sampler()")),
+                  add_mdp_type_to_qualified_option<Bisimulation, Fret>(
+                      {"successor_samplers", "random_successor_sampler()"})),
               Argument(
                   "trial_termination",
                   "",
@@ -157,7 +157,9 @@ namespace probfd::cli::solvers {
 
 void add_lrtdp_features(RawRegistry& raw_registry)
 {
-    raw_registry.insert_feature_plugins<LRTDPSolverFeature>();
+    raw_registry.insert_feature_plugins<LRTDPSolverFeature>(
+        "probfd",
+        "solvers");
 
     raw_registry.insert_enum_information<TrialTerminationCondition>(
         {"probfd", "algorithms", "lrtdp", "TrialTerminationCondition"},

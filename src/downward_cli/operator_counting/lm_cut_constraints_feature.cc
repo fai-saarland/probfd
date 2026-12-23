@@ -64,7 +64,9 @@ namespace downward::cli::operator_counting {
 
 void add_lm_cut_constraints_feature(RawRegistry& raw_registry)
 {
-    raw_registry.insert_feature_plugin<LMCutConstraintsFeature>();
+    raw_registry.insert_feature_plugin<LMCutConstraintsFeature>(
+        "downward",
+        "operator_counting");
 }
 
 } // namespace downward::cli::operator_counting

@@ -94,8 +94,10 @@ namespace downward::cli::pdbs {
 void add_pattern_collection_generator_disjoint_cegar_feature(
     RawRegistry& raw_registry)
 {
-    raw_registry.insert_feature_plugin<
-        PatternCollectionGeneratorDisjointCegarFeature>();
+    raw_registry
+        .insert_feature_plugin<PatternCollectionGeneratorDisjointCegarFeature>(
+            "downward",
+            "pdbs");
 }
 
 } // namespace downward::cli::pdbs

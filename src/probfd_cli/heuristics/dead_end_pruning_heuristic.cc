@@ -22,7 +22,7 @@ class DeadEndPruningHeuristicFactoryFeature
               std::shared_ptr<downward::TaskDependentFactory<Evaluator>>>> {
 public:
     DeadEndPruningHeuristicFactoryFeature()
-        : FunctionFeature("prune_dead_ends", Argument("evaluator"))
+        : FunctionFeature("dead_end_pruning_heuristic", Argument("evaluator"))
     {
         document_title("Dead-End Pruning Heuristic");
         document_synopsis(
@@ -39,7 +39,9 @@ namespace probfd::cli::heuristics {
 
 void add_dead_end_pruning_heuristic_feature(RawRegistry& raw_registry)
 {
-    raw_registry.insert_feature_plugin<DeadEndPruningHeuristicFactoryFeature>();
+    raw_registry.insert_feature_plugin<DeadEndPruningHeuristicFactoryFeature>(
+        "probfd",
+        "heuristics");
 }
 
 } // namespace probfd::cli::heuristics

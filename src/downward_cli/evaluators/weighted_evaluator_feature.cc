@@ -83,7 +83,9 @@ namespace downward::cli::evaluators {
 
 void add_weighted_evaluator_feature(RawRegistry& raw_registry)
 {
-    raw_registry.insert_feature_plugin<WeightedEvaluatorFeature>();
+    raw_registry.insert_feature_plugin<WeightedEvaluatorFeature>(
+        "downward",
+        "evaluators");
 }
 
 } // namespace downward::cli::evaluators

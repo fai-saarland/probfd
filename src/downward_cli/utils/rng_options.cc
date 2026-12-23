@@ -49,7 +49,7 @@ plugins::ArgumentGroup<std::tuple_size_v<RNGArgs>> get_rng_arguments()
         plugins::Argument(
             "rng",
             "A random number generator.",
-            "default_rng()"));
+            "downward::utils::default_rng()"));
 }
 
 void add_rng_category(language::plugins::RawRegistry& raw_registry)
@@ -63,8 +63,8 @@ void add_rng_category(language::plugins::RawRegistry& raw_registry)
 
 void add_rng_features(language::plugins::RawRegistry& raw_registry)
 {
-    raw_registry.insert_feature_plugin<DefaultRNGFeature>();
-    raw_registry.insert_feature_plugin<SeededRNGFeature>();
+    raw_registry.insert_feature_plugin<DefaultRNGFeature>("downward", "utils");
+    raw_registry.insert_feature_plugin<SeededRNGFeature>("downward", "utils");
 }
 
 } // namespace downward::cli::utils

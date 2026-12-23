@@ -149,7 +149,7 @@ class IPDBFeature
 public:
     IPDBFeature()
         : FunctionFeature(
-              "ipdb",
+              "ipdb_heuristic",
               get_hillclimbing_arguments(),
               get_canonical_pdbs_arguments(),
               get_heuristic_arguments("cpdbs"))
@@ -196,7 +196,7 @@ namespace downward::cli::heuristics {
 
 void add_ipdbs_heuristic_features(RawRegistry& raw_registry)
 {
-    raw_registry.insert_feature_plugin<IPDBFeature>();
+    raw_registry.insert_feature_plugin<IPDBFeature>("downward", "heuristics");
 }
 
 } // namespace downward::cli::heuristics

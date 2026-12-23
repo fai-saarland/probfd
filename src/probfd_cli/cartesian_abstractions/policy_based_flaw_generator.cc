@@ -44,7 +44,9 @@ namespace probfd::cli::cartesian_abstractions {
 
 void add_policy_based_flaw_generator_feature(RawRegistry& raw_registry)
 {
-    raw_registry.insert_feature_plugin<ILAOFlawGeneratorFactoryFeature>();
+    raw_registry.insert_feature_plugin<ILAOFlawGeneratorFactoryFeature>(
+        "probfd",
+        "cartesian_abstractions");
 }
 
 } // namespace probfd::cli::cartesian_abstractions

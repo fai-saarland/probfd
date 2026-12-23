@@ -34,8 +34,8 @@ public:
                   "patterns",
                   "The pattern generation algorithm to construct the "
                   "projections.",
-                  "classical_generator(generator=systematic(pattern_max_size=2)"
-                  ")"),
+                  "pdbs::classical_generator("
+                  "generator=downward::pdbs::systematic(pattern_max_size=2))"),
               get_task_dependent_heuristic_arguments())
     {
         document_title("Uniform Cost Partitioning Heuristic");
@@ -56,7 +56,9 @@ namespace probfd::cli::heuristics {
 
 void add_ucp_heuristic_feature(RawRegistry& raw_registry)
 {
-    raw_registry.insert_feature_plugin<UCPHeuristicFactoryFeature>();
+    raw_registry.insert_feature_plugin<UCPHeuristicFactoryFeature>(
+        "probfd",
+        "heuristics");
 }
 
 } // namespace probfd::cli::heuristics

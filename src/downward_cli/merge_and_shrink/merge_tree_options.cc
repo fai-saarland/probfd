@@ -22,7 +22,7 @@ get_merge_tree_arguments()
             "When the merge tree is used within another merge strategy, how "
             "should it be updated when a merge different to a merge from the "
             "tree is performed.",
-            "use_random"));
+            "downward::merge_and_shrink::use_random"));
 }
 
 } // namespace downward::cli::merge_and_shrink

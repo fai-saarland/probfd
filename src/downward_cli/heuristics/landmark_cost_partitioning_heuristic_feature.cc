@@ -106,7 +106,7 @@ class LandmarkCostPartitioningHeuristicFeature
 public:
     LandmarkCostPartitioningHeuristicFeature()
         : FunctionFeature(
-              "landmark_cost_partitioning",
+              "landmark_cost_partitioning_heuristic",
               get_landmark_heuristic_arguments("landmark_cost_partitioning"),
               Argument(
                   "cost_partitioning",
@@ -197,7 +197,9 @@ namespace downward::cli::heuristics {
 void add_landmark_cost_partitioning_heuristic_feature(RawRegistry& raw_registry)
 {
     raw_registry
-        .insert_feature_plugin<LandmarkCostPartitioningHeuristicFeature>();
+        .insert_feature_plugin<LandmarkCostPartitioningHeuristicFeature>(
+            "downward",
+            "heuristics");
 
     raw_registry.insert_enum_information<CostPartitioningMethod>(
         {"downward", "landmarks", "CostPartitioningMethod"},

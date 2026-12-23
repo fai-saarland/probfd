@@ -41,12 +41,12 @@ class MergeScoringFunctionMIASMFeature
 public:
     MergeScoringFunctionMIASMFeature()
         : FunctionFeature(
-              "psf_miasm",
+              "sf_miasm",
               Argument(
                   "shrink_strategy",
                   "We recommend setting this to match the shrink strategy "
                   "configuration "
-                  "given to {{{pa_merge_and_shrink}}}, see note below."),
+                  "given to {{{merge_and_shrink_heuristic}}}, see note below."),
               get_transition_system_size_limit_arguments(),
               Argument(
                   "use_caching",
@@ -105,26 +105,25 @@ public:
             "To obtain the configurations called dyn-MIASM described in the "
             "paper, "
             "use the following configuration of the merge-and-shrink heuristic "
-            "and adapt the tie-breaking criteria of {{{ptotal_order}}} as "
+            "and adapt the tie-breaking criteria of {{{total_order}}} as "
             "desired:\n"
-            "{{{\npa_merge_and_shrink(merge_strategy=pmerge_stateless("
-            "merge_selector=pscore_based_filtering(scoring_functions=["
-            "psf_miasm(shrink_strategy=pshrink_bisimulation(),max_states=50000,"
-            "threshold_before_merge=1),ptotal_order("
-            "atomic_ts_order=probfd::merge_and_shrink::AtomicTSOrder::reverse_"
-            "level,"
-            "product_ts_order=probfd::merge_and_shrink::ProductTSOrder::new_to_"
-            "old,"
-            "atomic_before_product=true)])),shrink_strategy=pshrink_"
-            "bisimulation(),"
-            "label_reduction=pexact(before_shrinking=true,before_merging=false)"
-            ","
-            "max_states=50000,threshold_before_merge=1)\n}}}");
+            "{{{\nusing namespace probfd::heuristics,"
+            " probfd::merge_and_shrink in merge_and_shrink_heuristic("
+            "merge_strategy=merge_stateless("
+            "merge_selector=score_based_filtering(scoring_functions=["
+            "sf_miasm(shrink_strategy=shrink_bisimulation(),max_states=50000,"
+            "threshold_before_merge=1),total_order("
+            "atomic_ts_order=AtomicTSOrder::reverse_level,"
+            "product_ts_order=ProductTSOrder::new_to_old,"
+            "atomic_before_product=true)])),"
+            "shrink_strategy=shrink_bisimulation(),label_reduction=exact("
+            "before_shrinking=true,before_merging=false),max_states=50000,"
+            "threshold_before_merge=1)\n}}}");
         document_note(
             "Note",
             "Unless you know what you are doing, we recommend using the same "
-            "options related to shrinking for {{{psf_miasm}}} as for "
-            "{{{pa_merge_and_shrink}}}, i.e. the options "
+            "options related to shrinking for {{{sf_miasm}}} as for "
+            "{{{merge_and_shrink_heuristic}}}, i.e. the options "
             "{{{shrink_strategy}}}, {{{"
             "max_states}}}, and {{{threshold_before_merge}}} should be set "
             "identically. Furthermore, as this scoring function maximizes the "
@@ -139,7 +138,9 @@ namespace probfd::cli::merge_and_shrink {
 
 void add_merge_scoring_function_miasm_feature(RawRegistry& raw_registry)
 {
-    raw_registry.insert_feature_plugin<MergeScoringFunctionMIASMFeature>();
+    raw_registry.insert_feature_plugin<MergeScoringFunctionMIASMFeature>(
+        "probfd",
+        "merge_and_shrink");
 }
 
 } // namespace probfd::cli::merge_and_shrink

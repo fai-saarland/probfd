@@ -21,7 +21,7 @@ get_heuristic_arguments(const string& description)
             "transform",
             "Optional task transformation for the heuristic."
             " Currently, adapt_costs() and no_transform() are available.",
-            "no_transform()"),
+            "tasks::no_transform()"),
         Argument("cache_estimates", "cache heuristic estimates", "true"),
         get_evaluator_arguments(description));
 }

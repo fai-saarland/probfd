@@ -57,7 +57,10 @@ public:
     {
     }
 
-    std::string get_algorithm_name() const override { return "exhaustive_dfs"; }
+    std::string get_algorithm_name() const override
+    {
+        return "exhaustive_dfs";
+    }
 
     std::unique_ptr<StatisticalMDPAlgorithm>
     create_algorithm(const SharedProbabilisticTask& task) override
@@ -133,7 +136,9 @@ namespace probfd::cli::solvers {
 
 void add_exhaustive_dfs_feature(RawRegistry& raw_registry)
 {
-    raw_registry.insert_feature_plugin<ExhaustiveDFSSolverFeature>();
+    raw_registry.insert_feature_plugin<ExhaustiveDFSSolverFeature>(
+        "probfd",
+        "solvers");
 }
 
 } // namespace probfd::cli::solvers

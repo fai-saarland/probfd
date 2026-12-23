@@ -111,9 +111,13 @@ namespace downward::cli::open_lists {
 void add_epsilon_greedy_open_list_features(RawRegistry& raw_registry)
 {
     raw_registry.insert_feature_plugin<
-        EpsilonGreedyOpenListFeature<downward::StateOpenListEntry>>();
+        EpsilonGreedyOpenListFeature<downward::StateOpenListEntry>>(
+        "downward",
+        "open_lists");
     raw_registry.insert_feature_plugin<
-        EpsilonGreedyOpenListFeature<downward::EdgeOpenListEntry>>();
+        EpsilonGreedyOpenListFeature<downward::EdgeOpenListEntry>>(
+        "downward",
+        "open_lists");
 }
 
 } // namespace downward::cli::open_lists

@@ -25,7 +25,7 @@ class DeterminizationHeuristicFactoryFeature
 public:
     DeterminizationHeuristicFactoryFeature()
         : FunctionFeature(
-              "det",
+              "determinization_heuristic",
               Argument("heuristic", "The classical planning heuristic."))
     {
         document_title("Determinization-based Heuristic");
@@ -41,8 +41,9 @@ namespace probfd::cli::heuristics {
 
 void add_determinization_cost_heuristic_feature(RawRegistry& raw_registry)
 {
-    raw_registry
-        .insert_feature_plugin<DeterminizationHeuristicFactoryFeature>();
+    raw_registry.insert_feature_plugin<DeterminizationHeuristicFactoryFeature>(
+        "probfd",
+        "heuristics");
 }
 
 } // namespace probfd::cli::heuristics

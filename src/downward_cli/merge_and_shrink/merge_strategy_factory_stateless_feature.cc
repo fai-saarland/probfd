@@ -66,7 +66,9 @@ namespace downward::cli::merge_and_shrink {
 
 void add_merge_strategy_factory_stateless_feature(RawRegistry& raw_registry)
 {
-    raw_registry.insert_feature_plugin<MergeStrategyFactoryStatelessFeature>();
+    raw_registry.insert_feature_plugin<MergeStrategyFactoryStatelessFeature>(
+        "downward",
+        "merge_and_shrink");
 }
 
 } // namespace downward::cli::merge_and_shrink

@@ -24,7 +24,7 @@ class MergeScoringFunctionDFPFeature
           make_shared_from_arg_tuples<MergeScoringFunctionFactoryDFP>> {
 public:
     MergeScoringFunctionDFPFeature()
-        : FunctionFeature("pdfp")
+        : FunctionFeature("dfp")
     {
         document_title("DFP scoring");
         document_synopsis(
@@ -50,20 +50,19 @@ public:
             "To obtain the configurations called DFP-B-50K described in the "
             "paper, "
             "use the following configuration of the merge-and-shrink heuristic "
-            "and adapt the tie-breaking criteria of {{{ptotal_order}}} as "
+            "and adapt the tie-breaking criteria of {{{total_order}}} as "
             "desired:\n"
-            "{{{\npa_merge_and_shrink(merge_strategy=pmerge_stateless("
-            "merge_selector=pscore_based_filtering(scoring_functions=["
-            "pgoal_relevance(),pdfp(),ptotal_order("
-            "atomic_ts_order=probfd::merge_and_shrink::AtomicTSOrder::reverse_"
-            "level,"
-            "product_ts_order=probfd::merge_and_shrink::ProductTSOrder::new_to_"
-            "old,"
-            "atomic_before_product=true)])),shrink_strategy=pshrink_"
-            "bisimulation(),"
-            "label_reduction=pexact(before_shrinking=true,before_merging=false)"
-            ","
-            "max_states=50000,threshold_before_merge=1)\n}}}");
+            "{{{\nusing namespace probfd::heuristics,"
+            " probfd::merge_and_shrink in merge_and_shrink_heuristic("
+            "merge_strategy=merge_stateless("
+            "merge_selector=score_based_filtering(scoring_functions=["
+            "goal_relevance(),dfp(),total_order("
+            "atomic_ts_order=AtomicTSOrder::reverse_level,"
+            "product_ts_order=ProductTSOrder::new_to_old,"
+            "atomic_before_product=true)])),"
+            "shrink_strategy=shrink_bisimulation(),label_reduction=exact("
+            "before_shrinking=true,before_merging=false),max_states=50000,"
+            "threshold_before_merge=1)\n}}}");
     }
 };
 } // namespace
@@ -72,7 +71,9 @@ namespace probfd::cli::merge_and_shrink {
 
 void add_merge_scoring_function_dfp_feature(RawRegistry& raw_registry)
 {
-    raw_registry.insert_feature_plugin<MergeScoringFunctionDFPFeature>();
+    raw_registry.insert_feature_plugin<MergeScoringFunctionDFPFeature>(
+        "probfd",
+        "merge_and_shrink");
 }
 
 } // namespace probfd::cli::merge_and_shrink

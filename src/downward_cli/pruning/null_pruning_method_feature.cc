@@ -43,7 +43,9 @@ namespace downward::cli::pruning {
 
 void add_null_pruning_method_feature(RawRegistry& raw_registry)
 {
-    raw_registry.insert_feature_plugin<NullPruningMethodFeature>();
+    raw_registry.insert_feature_plugin<NullPruningMethodFeature>(
+        "downward",
+        "pruning");
 }
 
 } // namespace downward::cli::pruning

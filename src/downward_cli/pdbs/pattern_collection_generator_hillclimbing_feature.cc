@@ -91,7 +91,9 @@ void add_pattern_collection_generator_hillclimbing_feature(
     RawRegistry& raw_registry)
 {
     raw_registry
-        .insert_feature_plugin<PatternCollectionGeneratorHillclimbingFeature>();
+        .insert_feature_plugin<PatternCollectionGeneratorHillclimbingFeature>(
+            "downward",
+            "pdbs");
 }
 
 } // namespace downward::cli::pdbs

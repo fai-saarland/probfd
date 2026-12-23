@@ -37,7 +37,7 @@ public:
               Argument(
                   "generator",
                   "The classical pattern collection generator.",
-                  "systematic()"),
+                  "downward::pdbs::systematic()"),
               Argument(
                   "subcollection_finder_factory",
                   "The subcollection finder factory.",
@@ -59,7 +59,9 @@ void add_pattern_collection_generator_classical_feature(
     RawRegistry& raw_registry)
 {
     raw_registry
-        .insert_feature_plugin<PatternCollectionGeneratorClassicalFeature>();
+        .insert_feature_plugin<PatternCollectionGeneratorClassicalFeature>(
+            "probfd",
+            "pdbs");
 }
 
 } // namespace probfd::cli::pdbs

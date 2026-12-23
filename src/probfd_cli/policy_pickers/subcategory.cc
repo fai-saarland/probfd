@@ -155,10 +155,18 @@ void add_policy_picker_features(RawRegistry& raw_registry)
     raw_registry
         .insert_type_information_variants<PolicyPickerTypeInformation>();
 
-    raw_registry.insert_feature_plugin<OperatorIDTieBreakerFeature>();
-    raw_registry.insert_feature_plugins<ArbitraryTieBreakerFeature>();
-    raw_registry.insert_feature_plugins<RandomTieBreakerFeature>();
-    raw_registry.insert_feature_plugins<ValueGapTieBreakerFeature>();
+    raw_registry.insert_feature_plugin<OperatorIDTieBreakerFeature>(
+        "probfd",
+        "policy_pickers");
+    raw_registry.insert_feature_plugins<ArbitraryTieBreakerFeature>(
+        "probfd",
+        "policy_pickers");
+    raw_registry.insert_feature_plugins<RandomTieBreakerFeature>(
+        "probfd",
+        "policy_pickers");
+    raw_registry.insert_feature_plugins<ValueGapTieBreakerFeature>(
+        "probfd",
+        "policy_pickers");
 }
 
 } // namespace probfd::cli::policy_pickers

@@ -68,8 +68,11 @@ class PDBHeuristicFeature
 public:
     PDBHeuristicFeature()
         : FunctionFeature(
-              "pdb",
-              Argument("pattern", "pattern generation method", "greedy()"),
+              "pdb_heuristic",
+              Argument(
+                  "pattern",
+                  "pattern generation method",
+                  "pdbs::greedy()"),
               get_heuristic_arguments("pdb"))
     {
         document_subcategory("heuristics_pdb");
@@ -92,7 +95,9 @@ namespace downward::cli::heuristics {
 
 void add_pdb_heuristic_feature(RawRegistry& raw_registry)
 {
-    raw_registry.insert_feature_plugin<PDBHeuristicFeature>();
+    raw_registry.insert_feature_plugin<PDBHeuristicFeature>(
+        "downward",
+        "heuristics");
 }
 
 } // namespace downward::cli::heuristics
