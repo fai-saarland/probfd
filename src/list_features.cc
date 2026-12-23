@@ -2,7 +2,11 @@
 
 #include "register_definitions.h"
 
+#include "language/ast/expressions.h"
+
 #include "language/parser/syntax_analyzer.h"
+
+#include "language/context.h"
 
 #include "language/plugins/doc_printer.h"
 #include "language/plugins/raw_registry.h"
@@ -341,6 +345,29 @@ protected:
 
 } // namespace
 
+/*
+  The qualified name written in the string, read like a name in an expression,
+  or an empty path if the string is not a name.
+*/
+static NamePath parse_name_path(const string& name)
+{
+    try {
+        const auto parsed = tokenize_and_parse(name);
+        if (const auto* identifier =
+                dynamic_cast<const language::ast::IdentifierExpression*>(
+                    parsed.get())) {
+            const language::ast::QualifiedName& qualified_name =
+                identifier->get_identifier();
+            NamePath path = qualified_name.qualifiers;
+            path.push_back(qualified_name.name);
+            return path;
+        }
+    } catch (const language::ContextError&) {
+    }
+
+    return {};
+}
+
 static int list_features(argparse::ArgumentParser& parser)
 {
     RawRegistry raw_registry;
@@ -361,7 +388,7 @@ static int list_features(argparse::ArgumentParser& parser)
             doc_printer->print_category(name, parser.get<bool>("full"));
         } catch (const MissingCategoryError&) {
             try {
-                doc_printer->print_feature(name);
+                doc_printer->print_feature(parse_name_path(name));
             } catch (const MissingFeatureError&) {
                 std::println(
                     std::cerr,

@@ -2,6 +2,7 @@
 
 #include "language/ast/expressions.h"
 
+#include "language/keywords.h"
 #include "language/token.h"
 
 #include <format>
@@ -83,14 +84,22 @@ void ExpressionDumper::visit_identifier(const IdentifierExpression& expression)
               << std::endl;
 }
 
+void ExpressionDumper::visit_using_enum(const UsingEnumExpression& expression)
+{
+    std::cout << indent << "USING ENUM:";
+    for (const QualifiedName& name : expression.get_enums()) {
+        std::cout << ' ' << name.to_string();
+    }
+    std::cout << std::endl;
+    std::cout << indent << "IN:" << std::endl;
+    dump(expression.get_nested_value(), std::format("| {}", indent));
+}
+
 void ExpressionDumper::visit_using(const UsingExpression& expression)
 {
     std::cout << indent << "USING NAMESPACE:";
     for (const auto& path : expression.get_namespaces()) {
-        std::cout << ' '
-                  << std::format(
-                         "{:s}",
-                         std::views::join_with(path, std::string_view("::")));
+        std::cout << ' ' << format_qualified_name(path);
     }
     std::cout << std::endl;
     std::cout << indent << "IN:" << std::endl;

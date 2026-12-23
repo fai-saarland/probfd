@@ -2,6 +2,10 @@
 
 #include "language/ast/expression_visitor.h"
 
+#include "language/keywords.h"
+
+#include <format>
+
 #include <memory>
 #include <string>
 #include <unordered_map>
@@ -69,12 +73,12 @@ bool QualifiedName::is_qualified() const
 
 string QualifiedName::to_string() const
 {
-    string result = absolute ? "::" : "";
-    for (const string& qualifier : qualifiers) {
-        result.append(qualifier).append("::");
-    }
-    result.append(name);
-    return result;
+    vector<string> path = qualifiers;
+    path.push_back(name);
+    const string relative_name = format_qualified_name(path);
+    return absolute
+               ? std::format("{}{}", SCOPE_RESOLUTION_OPERATOR, relative_name)
+               : relative_name;
 }
 
 DirectFunctionCallExpression::DirectFunctionCallExpression(
@@ -252,6 +256,35 @@ void UsingExpression::do_accept(ExpressionVisitor& visitor, void* result) const
 void UsingExpression::do_accept(VoidExpressionVisitor& visitor) const
 {
     visitor.visit_using(*this);
+}
+
+UsingEnumExpression::UsingEnumExpression(
+    vector<QualifiedName> enums,
+    std::unique_ptr<Expression> nested_value)
+    : enums(std::move(enums))
+    , nested_value(std::move(nested_value))
+{
+}
+
+const vector<QualifiedName>& UsingEnumExpression::get_enums() const
+{
+    return enums;
+}
+
+const Expression& UsingEnumExpression::get_nested_value() const
+{
+    return *nested_value;
+}
+
+void UsingEnumExpression::do_accept(ExpressionVisitor& visitor, void* result)
+    const
+{
+    visitor.visit(*this, result);
+}
+
+void UsingEnumExpression::do_accept(VoidExpressionVisitor& visitor) const
+{
+    visitor.visit_using_enum(*this);
 }
 
 ConditionalExpression::ConditionalExpression(

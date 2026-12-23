@@ -265,8 +265,6 @@ public:
     }
 };
 
-enum class Clash { COMBINE };
-
 plugins::RawRegistry make_registry()
 {
     plugins::RawRegistry raw_registry;
@@ -397,23 +395,6 @@ TEST(FunctionCallTests, test_constructor_error_in_indirect_call_has_trace)
         << message;
     EXPECT_NE(message.find("a must not be negative"), std::string::npos)
         << message;
-}
-
-TEST(FunctionCallTests, test_enum_value_must_not_be_named_like_a_feature)
-{
-    plugins::RawRegistry raw_registry = make_registry();
-    raw_registry.insert_enum_information<Clash>({{"combine", ""}});
-
-    try {
-        raw_registry.construct_registry();
-        FAIL() << "Expected a registry error.";
-    } catch (const std::runtime_error& e) {
-        const std::string message = e.what();
-        EXPECT_NE(
-            message.find("The value 'combine' of the enum"),
-            std::string::npos)
-            << message;
-    }
 }
 
 TEST(FunctionCallTests, test_default_value_calling_feature)
@@ -828,7 +809,9 @@ TEST(NamespaceTests, test_qualifier_is_looked_up_as_namespace)
     EXPECT_EQ(evaluate_with_namespaces("using namespace a in ::e::g()"), 60);
 
     message = get_namespace_error("x::f()");
-    EXPECT_NE(message.find("Undeclared namespace 'x'"), std::string::npos)
+    EXPECT_NE(
+        message.find("Undeclared namespace or enum 'x'"),
+        std::string::npos)
         << message;
 }
 
@@ -839,9 +822,7 @@ TEST(NamespaceTests, test_undeclared_names)
         << message;
 
     message = get_namespace_error("a::nothing");
-    EXPECT_NE(
-        message.find("Undeclared feature 'a::nothing'"),
-        std::string::npos)
+    EXPECT_NE(message.find("Undeclared symbol 'a::nothing'"), std::string::npos)
         << message;
 
     message = get_namespace_error("::only()");
@@ -899,4 +880,280 @@ TEST(NamespaceTests, test_invalid_namespaces_are_registry_errors)
     expect_registry_error(
         duplicate,
         "Features are defined for the key 'a::value'");
+}
+
+namespace {
+
+enum class Mode { FAST, SLOW };
+enum class Level { LOW, HIGH, SLOW };
+enum class Flag { OFF, ON };
+
+template <typename E>
+constexpr auto index_of = [](E value) { return static_cast<int>(value); };
+
+// A feature that returns the index of its enum argument.
+template <typename E, FixedString key>
+class IndexFeature : public plugins::FunctionFeature<int, index_of<E>> {
+public:
+    IndexFeature()
+        : IndexFeature::FunctionFeature(key.chars, plugins::Argument("value"))
+    {
+    }
+};
+
+// level_default(value=Level::high) in the namespace cfg.
+class LevelDefaultFeature
+    : public plugins::FunctionFeature<int, index_of<Level>> {
+public:
+    LevelDefaultFeature()
+        : FunctionFeature(
+              "level_default",
+              plugins::Argument("value", "", "Level::high"))
+    {
+    }
+};
+
+constexpr auto total_modes = [](std::vector<Mode> modes) {
+    int result = 0;
+    for (const Mode mode : modes) {
+        result += static_cast<int>(mode) + 1;
+    }
+    return result;
+};
+
+class TotalModesFeature : public plugins::FunctionFeature<int, total_modes> {
+public:
+    TotalModesFeature()
+        : FunctionFeature("total_modes", plugins::Argument("modes"))
+    {
+    }
+};
+
+plugins::RawRegistry make_enum_registry()
+{
+    plugins::RawRegistry raw_registry;
+    raw_registry.insert_enum_information<Mode>(
+        {"Mode"},
+        {{"fast", ""}, {"slow", ""}});
+    raw_registry.insert_enum_information<Level>(
+        {"cfg", "Level"},
+        {{"low", ""}, {"high", ""}, {"slow", ""}});
+    raw_registry.insert_enum_information<Flag>(
+        {"pure", "Flag"},
+        {{"off", ""}, {"on", ""}});
+    raw_registry.insert_feature_plugin<IndexFeature<Mode, "mode_index">>();
+    raw_registry.insert_feature_plugin<IndexFeature<Level, "level_index">>();
+    raw_registry.insert_feature_plugin<IndexFeature<Flag, "flag_index">>();
+    raw_registry.insert_feature_plugin<LevelDefaultFeature>("cfg");
+    raw_registry.insert_feature_plugin<TotalModesFeature>();
+    raw_registry.insert_feature_plugin<ValueFeature<9, "fast">>();
+    raw_registry.insert_feature_plugin<CombineFeature>();
+    return raw_registry;
+}
+
+int evaluate_with_enums(const std::string& expression)
+{
+    const auto parsed = parser::tokenize_and_parse(expression);
+    const auto decorated = ast::decorate(*parsed, make_enum_registry());
+    const bytecode::Program program = bytecode::compile(*decorated);
+    return bytecode::execute<int>(program);
+}
+
+std::string get_enum_error(const std::string& expression)
+{
+    try {
+        evaluate_with_enums(expression);
+    } catch (const ContextError& e) {
+        return e.what();
+    }
+
+    ADD_FAILURE() << "Expected a ContextError for " << expression;
+    return "";
+}
+
+void expect_enum_error(
+    const std::string& expression,
+    const std::string& expected)
+{
+    const std::string message = get_enum_error(expression);
+    EXPECT_NE(message.find(expected), std::string::npos) << message;
+}
+
+} // namespace
+
+TEST(EnumTests, test_scoped_enumerators)
+{
+    EXPECT_EQ(evaluate_with_enums("mode_index(Mode::slow)"), 1);
+    EXPECT_EQ(evaluate_with_enums("mode_index(::Mode::fast)"), 0);
+    EXPECT_EQ(evaluate_with_enums("level_index(cfg::Level::high)"), 1);
+    EXPECT_EQ(evaluate_with_enums("level_index(::cfg::Level::slow)"), 2);
+    EXPECT_EQ(
+        evaluate_with_enums("using namespace cfg in level_index(Level::low)"),
+        0);
+}
+
+TEST(EnumTests, test_enumerators_are_typed_values)
+{
+    EXPECT_EQ(evaluate_with_enums("let m := Mode::slow in mode_index(m)"), 1);
+    EXPECT_EQ(
+        evaluate_with_enums(
+            "total_modes([Mode::fast, Mode::slow, Mode::slow])"),
+        5);
+    EXPECT_EQ(
+        evaluate_with_enums(
+            "mode_index(if false then Mode::fast else Mode::slow)"),
+        1);
+
+    expect_enum_error(
+        "mode_index(cfg::Level::low)",
+        "Cannot convert from type 'cfg::Level' to type 'Mode'");
+    expect_enum_error(
+        "[Mode::fast, cfg::Level::low]",
+        "List contains elements of different types");
+}
+
+TEST(EnumTests, test_bare_enumerators_are_undeclared)
+{
+    expect_enum_error("mode_index(slow)", "Undeclared symbol 'slow'");
+}
+
+TEST(EnumTests, test_using_enum)
+{
+    EXPECT_EQ(evaluate_with_enums("using enum Mode in mode_index(slow)"), 1);
+    EXPECT_EQ(
+        evaluate_with_enums("using enum cfg::Level in level_index(high)"),
+        1);
+    EXPECT_EQ(
+        evaluate_with_enums(
+            "using enum ::Mode, pure::Flag in "
+            "combine(mode_index(slow), flag_index(on))"),
+        11);
+    EXPECT_EQ(
+        evaluate_with_enums(
+            "using namespace cfg in using enum Level in level_index(low)"),
+        0);
+}
+
+TEST(EnumTests, test_using_enum_is_a_block_scope)
+{
+    // The enumerators hide the features of the enclosing namespaces.
+    EXPECT_EQ(evaluate_with_enums("using enum Mode in mode_index(fast)"), 0);
+    expect_enum_error("mode_index(fast)", "Cannot convert from type");
+
+    // The innermost declaration wins.
+    EXPECT_EQ(
+        evaluate_with_enums(
+            "using enum Mode in using enum cfg::Level in level_index(slow)"),
+        2);
+    EXPECT_EQ(
+        evaluate_with_enums(
+            "using enum Mode in let slow := Mode::fast in mode_index(slow)"),
+        0);
+    EXPECT_EQ(
+        evaluate_with_enums(
+            "let fast := Mode::slow in using enum Mode in mode_index(fast)"),
+        0);
+
+    // The scope ends with the using-expression.
+    expect_enum_error(
+        "combine(using enum Mode in mode_index(slow), mode_index(slow))",
+        "Undeclared symbol 'slow'");
+}
+
+TEST(EnumTests, test_enums_of_one_using_enum_share_a_scope)
+{
+    expect_enum_error(
+        "using enum Mode, cfg::Level in 1",
+        "The value 'slow' of the enum 'cfg::Level' is already declared in the "
+        "current scope.");
+}
+
+TEST(EnumTests, test_default_values_are_looked_up_in_namespace)
+{
+    EXPECT_EQ(evaluate_with_enums("cfg::level_default()"), 1);
+    EXPECT_EQ(
+        evaluate_with_enums("using enum Mode in cfg::level_default()"),
+        1);
+}
+
+TEST(EnumTests, test_undeclared_enums_and_values)
+{
+    expect_enum_error("Mode::medium", "The enum 'Mode' has no value 'medium'.");
+    expect_enum_error("using enum Nope in 1", "Undeclared enum 'Nope'.");
+    expect_enum_error("using enum cfg in 1", "Undeclared enum 'cfg'.");
+    expect_enum_error(
+        "using enum cfg::level_default in 1",
+        "Undeclared enum 'cfg::level_default'.");
+    expect_enum_error("Mode()", "Undeclared symbol 'Mode'.");
+    expect_enum_error(
+        "Mode::fast()",
+        "The callee of type 'Mode' is not a function.");
+    expect_enum_error(
+        "using enum Mode in fast()",
+        "The callee of type 'Mode' is not a function.");
+}
+
+TEST(EnumTests, test_enums_declare_namespaces)
+{
+    // The namespace pure only contains an enum.
+    EXPECT_EQ(
+        evaluate_with_enums("using namespace pure in flag_index(Flag::on)"),
+        1);
+}
+
+TEST(EnumTests, test_invalid_enums_are_registry_errors)
+{
+    plugins::RawRegistry no_name;
+    no_name.insert_enum_information<Mode>({}, {{"fast", ""}});
+    expect_registry_error(no_name, "has no name.");
+
+    plugins::RawRegistry keyword_name;
+    keyword_name.insert_enum_information<Mode>({"let", "Mode"}, {{"fast", ""}});
+    expect_registry_error(
+        keyword_name,
+        "The name component 'let' of the enum 'let::Mode' is not an "
+        "identifier or is a keyword.");
+
+    plugins::RawRegistry keyword_value;
+    keyword_value.insert_enum_information<Mode>({"Mode"}, {{"if", ""}});
+    expect_registry_error(
+        keyword_value,
+        "The value 'if' of the enum 'Mode' is not an identifier or is a "
+        "keyword.");
+
+    plugins::RawRegistry duplicate_value;
+    duplicate_value.insert_enum_information<Mode>(
+        {"Mode"},
+        {{"fast", ""}, {"fast", ""}});
+    expect_registry_error(
+        duplicate_value,
+        "The value 'fast' of the enum 'Mode' is defined multiple times.");
+
+    plugins::RawRegistry same_name;
+    same_name.insert_enum_information<Mode>({"E"}, {{"fast", ""}});
+    same_name.insert_enum_information<Flag>({"E"}, {{"on", ""}});
+    expect_registry_error(same_name, "Multiple enums are named 'E'.");
+
+    plugins::RawRegistry feature_name;
+    feature_name.insert_feature_plugin<CombineFeature>();
+    feature_name.insert_enum_information<Mode>({"combine"}, {{"fast", ""}});
+    expect_registry_error(
+        feature_name,
+        "The enum 'combine' has the same name as a feature.");
+
+    plugins::RawRegistry namespace_feature;
+    namespace_feature.insert_feature_plugin<CombineFeature>();
+    namespace_feature.insert_enum_information<Mode>(
+        {"combine", "Mode"},
+        {{"fast", ""}});
+    expect_registry_error(
+        namespace_feature,
+        "The namespace 'combine' has the same name as a feature.");
+
+    plugins::RawRegistry namespace_enum;
+    namespace_enum.insert_enum_information<Mode>({"Mode"}, {{"fast", ""}});
+    namespace_enum.insert_feature_plugin<ValueFeature<1, "value">>("Mode");
+    expect_registry_error(
+        namespace_enum,
+        "The namespace 'Mode' has the same name as an enum.");
 }

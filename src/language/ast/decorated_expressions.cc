@@ -852,23 +852,31 @@ void DecoratedFloatLiteralExpression::print(
     std::print(out, "{}", value);
 }
 
-DecoratedSymbolExpression::DecoratedSymbolExpression(string value)
-    : value(std::move(value))
+DecoratedEnumValueExpression::DecoratedEnumValueExpression(
+    const plugins::EnumType& type,
+    int index)
+    : type(type)
+    , index(index)
 {
 }
 
-void DecoratedSymbolExpression::emit(bytecode::Emitter& emitter) const
+void DecoratedEnumValueExpression::emit(bytecode::Emitter& emitter) const
 {
-    emitter.emit_constant(value);
+    emitter.emit_constant(
+        bytecode::Constant(*type.get_value_operations(), index));
 }
 
-void DecoratedSymbolExpression::print(
+void DecoratedEnumValueExpression::print(
     std::ostream& out,
     std::size_t indent,
     bool) const
 {
-    std::print(out, "{}", std::string(indent, ' '));
-    std::print(out, "{}", value);
+    std::print(
+        out,
+        "{}{}::{}",
+        std::string(indent, ' '),
+        type.name(),
+        type.get_documented_enum_values()[index].first);
 }
 
 DecoratedConvertExpression::DecoratedConvertExpression(

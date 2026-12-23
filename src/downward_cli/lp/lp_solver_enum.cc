@@ -13,6 +13,7 @@ namespace downward::cli::lp {
 void add_lp_solver_enum(language::plugins::RawRegistry& raw_registry)
 {
     raw_registry.insert_enum_information<LPSolverType>(
+        {"lp", "LPSolverType"},
         {{"cplex", "commercial solver by IBM"},
          {"soplex", "open source solver by ZIB"}});
 }

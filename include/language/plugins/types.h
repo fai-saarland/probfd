@@ -33,8 +33,6 @@ public:
 
     virtual bool is_enum_type() const;
 
-    virtual bool is_symbol_type() const;
-
     virtual bool is_function_type() const;
 
     virtual bool can_convert_into(const Type& other) const;
@@ -147,12 +145,14 @@ public:
 };
 
 /*
-  The type of an enum, identified and named by the C++ type of the enum. Its
-  values are written as symbols. The type has no values until an
-  EnumInformation defines them.
+  The type of an enum, identified by the C++ type of the enum. Its values are
+  written as enumerators in the scope of the enum, as in E::value. The type has
+  no name and no values until an EnumInformation defines them, and is named by
+  the C++ type until then.
 */
 class EnumType : public Type {
     const ValueOperations& operations;
+    std::vector<std::string> name_path;
     std::vector<std::string> values;
     EnumInfo documented_values;
 
@@ -161,7 +161,13 @@ public:
 
     bool operator==(const Type& other) const override;
 
+    // Defines the name of the enum with its namespace, from the outermost
+    // namespace to the name.
+    void define_name(const std::vector<std::string>& name_path);
+
     void define_values(const EnumInfo& documented_values);
+
+    const std::vector<std::string>& get_name_path() const;
 
     bool is_enum_type() const override;
 
@@ -173,22 +179,8 @@ public:
 
     const EnumInfo& get_documented_enum_values() const;
 
-    int get_enum_index(const std::string& value, const Context& context) const;
-};
-
-class SymbolType : public Type {
-public:
-    bool operator==(const Type& other) const override;
-
-    bool is_symbol_type() const override;
-
-    bool can_convert_into(const Type& other) const override;
-
-    std::string name() const override;
-
-    size_t get_hash() const override;
-
-    const ValueOperations* get_value_operations() const override;
+    // The index of the enumerator, or -1 if the enum has no such enumerator.
+    int find_enum_index(const std::string& value) const;
 };
 
 /*

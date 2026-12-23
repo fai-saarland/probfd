@@ -109,7 +109,8 @@ public:
               Argument(
                   "terminate_trial",
                   "The trial termination condition.",
-                  "consistent"),
+                  "probfd::algorithms::trap_aware_lrtdp::"
+                  "TrialTerminationCondition::consistent"),
               Argument(
                   "reexpand_traps",
                   "Immediately re-expand the collapsed trap state.",
@@ -131,6 +132,10 @@ void add_ta_lrtdp_feature(RawRegistry& raw_registry)
     raw_registry.insert_feature_plugin<TrapAwareLRTDPSolverFeature>();
 
     raw_registry.insert_enum_information<TrialTerminationCondition>(
+        {"probfd",
+         "algorithms",
+         "trap_aware_lrtdp",
+         "TrialTerminationCondition"},
         {{"terminal", "Stop trials at terminal states"},
          {"consistent", "Stop trials at epsilon consistent states"},
          {"inconsistent", "Stop trials at epsilon inconsistent states"},

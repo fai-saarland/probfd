@@ -23,6 +23,7 @@ enum class TokenType {
     ELSE,
     USING,
     NAMESPACE,
+    ENUM,
     TRUE,
     FALSE,
     STRING,

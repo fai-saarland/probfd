@@ -2,12 +2,16 @@
 
 #include "language/plugins/plugin.h"
 #include "language/plugins/registry.h"
+#include "language/plugins/type_registry.h"
+#include "language/plugins/types.h"
 
 #include "language/keywords.h"
 
 #include <algorithm>
 #include <format>
+#include <map>
 #include <ranges>
+#include <set>
 #include <string>
 #include <unordered_set>
 #include <utility>
@@ -122,7 +126,7 @@ Features RawRegistry::collect_features(
     vector<string>& errors) const
 {
     Features features;
-    unordered_map<string, int> feature_key_occurrences;
+    map<NamePath, int> feature_key_occurrences;
     for (const auto& [plugin, namespace_path] : plugins) {
         shared_ptr<Feature> feature = plugin->create_feature();
         for (const string& component : namespace_path) {
@@ -136,22 +140,25 @@ Features RawRegistry::collect_features(
             }
         }
         feature->set_namespace(namespace_path);
-        string feature_key = feature->get_qualified_name();
-        feature_key_occurrences[feature_key]++;
-        features[feature_key] = move(feature);
+        NamePath name_path = feature->get_name_path();
+        feature_key_occurrences[name_path]++;
+        features[std::move(name_path)] = move(feature);
     }
 
     // Check that feature_keys  are unique
-    for (const auto& [feature_key, occurrences] : feature_key_occurrences) {
+    for (const auto& [name_path, occurrences] : feature_key_occurrences) {
         if (occurrences > 1) {
             errors.push_back(
-                to_string(occurrences) + " Features are defined for the key '" +
-                feature_key + "'.");
+                std::format(
+                    "{} Features are defined for the key '{}'.",
+                    occurrences,
+                    format_qualified_name(name_path)));
         }
     }
 
     // Check that all subcategories used in features are defined
-    for (const auto& [feature_key, feature] : features) {
+    for (const auto& feature : features | views::values) {
+        const string feature_key = feature->get_qualified_name();
         string subcategory = feature->get_subcategory();
 
         if (!subcategory.empty() &&
@@ -165,7 +172,8 @@ Features RawRegistry::collect_features(
 
     // Check that the types used in features are supported. Only the
     // arithmetic types bool, int and double are.
-    for (const auto& [feature_key, feature] : features) {
+    for (const auto& feature : features | views::values) {
+        const string feature_key = feature->get_qualified_name();
         const Type& type = feature->get_type();
         if (type == TypeRegistry::NO_TYPE) {
             errors.push_back(
@@ -203,53 +211,122 @@ Features RawRegistry::collect_features(
     return features;
 }
 
-void RawRegistry::validate_enum_values(
+Enums RawRegistry::collect_enums(
     const Features& features,
     vector<string>& errors) const
 {
-    // A bare identifier names a feature or an enum value, so they must not
-    // have the same names. A feature in a namespace may be named by a bare
-    // identifier after a using-expression.
-    unordered_set<string> feature_keys;
-    for (const auto& feature : features | views::values) {
-        feature_keys.insert(feature->get_key());
-    }
-
+    Enums enums;
     for (const auto& information : enum_information) {
-        for (const string& value : information->get_enum_info() | views::keys) {
-            if (feature_keys.contains(value)) {
+        const vector<string>& name_path = information->get_name_path();
+        const EnumType& type = static_cast<const EnumType&>(
+            TypeRegistry::instance()->find_type(information->get_type()));
+
+        if (name_path.empty()) {
+            errors.push_back(
+                std::format(
+                    "The enum '{}' has no name.",
+                    information->get_class_name()));
+            continue;
+        }
+
+        const string name = format_qualified_name(name_path);
+
+        for (const string& component : name_path) {
+            if (!is_identifier(component)) {
                 errors.push_back(
                     std::format(
-                        "The value '{}' of the enum '{}' has the same name as "
-                        "a feature.",
-                        value,
-                        TypeRegistry::instance()
-                            ->find_type(information->get_type())
-                            .name()));
+                        "The name component '{}' of the enum '{}' is not an "
+                        "identifier or is a keyword.",
+                        component,
+                        name));
             }
         }
+
+        unordered_set<string> values;
+        for (const string& value : information->get_enum_info() | views::keys) {
+            if (!is_identifier(value)) {
+                errors.push_back(
+                    std::format(
+                        "The value '{}' of the enum '{}' is not an identifier "
+                        "or is a keyword.",
+                        value,
+                        name));
+            }
+
+            if (!values.insert(value).second) {
+                errors.push_back(
+                    std::format(
+                        "The value '{}' of the enum '{}' is defined multiple "
+                        "times.",
+                        value,
+                        name));
+            }
+        }
+
+        // The same enum may be defined twice, which is reported elsewhere.
+        if (const auto [it, inserted] = enums.emplace(name_path, &type);
+            !inserted && it->second != &type) {
+            errors.push_back(
+                std::format("Multiple enums are named '{}'.", name));
+        }
+
+        if (features.contains(name_path)) {
+            errors.push_back(
+                std::format(
+                    "The enum '{}' has the same name as a feature.",
+                    name));
+        }
     }
+
+    return enums;
 }
 
 void RawRegistry::validate_namespaces(
     const Features& features,
+    const Enums& enums,
     vector<string>& errors) const
 {
-    // As in C++, a namespace must not have the same name as a feature in the
-    // same scope.
+    vector<const vector<string>*> namespace_paths;
+    vector<vector<string>> enum_namespace_paths;
     for (const auto& feature : features | views::values) {
-        const vector<string>& namespace_path = feature->get_namespace();
-        for (size_t i = 0; i != namespace_path.size(); ++i) {
-            const string name = qualify_name(
-                vector<string>(
-                    namespace_path.begin(),
-                    namespace_path.begin() + i),
-                namespace_path[i]);
+        namespace_paths.push_back(&feature->get_namespace());
+    }
+
+    for (const EnumType* type : enums | views::values) {
+        const vector<string>& name_path = type->get_name_path();
+        enum_namespace_paths.emplace_back(
+            name_path.begin(),
+            name_path.end() - 1);
+    }
+
+    for (const vector<string>& namespace_path : enum_namespace_paths) {
+        namespace_paths.push_back(&namespace_path);
+    }
+
+    // As in C++, a namespace must not have the same name as a feature or an
+    // enum in the same scope.
+    set<NamePath> reported;
+    for (const vector<string>* namespace_path : namespace_paths) {
+        for (size_t i = 1; i <= namespace_path->size(); ++i) {
+            const NamePath name(
+                namespace_path->begin(),
+                namespace_path->begin() + i);
+            if (reported.contains(name)) {
+                continue;
+            }
+
             if (features.contains(name)) {
                 errors.push_back(
                     std::format(
                         "The namespace '{}' has the same name as a feature.",
-                        name));
+                        format_qualified_name(name)));
+                reported.insert(name);
+            } else if (enums.contains(name)) {
+                errors.push_back(
+                    std::format(
+                        "The namespace '{}' has the same name as an enum.",
+                        format_qualified_name(name)));
+                reported.insert(name);
             }
         }
     }
@@ -297,8 +374,8 @@ Registry RawRegistry::construct_registry() const
     SubcategoryPlugins subcategory_plugins =
         collect_subcategory_plugins(errors);
     Features features = collect_features(subcategory_plugins, errors);
-    validate_enum_values(features, errors);
-    validate_namespaces(features, errors);
+    Enums enums = collect_enums(features, errors);
+    validate_namespaces(features, enums, errors);
     add_conversions(errors);
 
     if (!errors.empty()) {
@@ -312,6 +389,7 @@ Registry RawRegistry::construct_registry() const
     return Registry(
         move(feature_types),
         move(subcategory_plugins),
-        move(features));
+        move(features),
+        move(enums));
 }
 } // namespace language::plugins

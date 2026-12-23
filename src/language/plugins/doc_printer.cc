@@ -44,7 +44,7 @@ void DocPrinter::print_category(const string& name, bool recursive) const
     print_category(**it, recursive);
 }
 
-void DocPrinter::print_feature(const string& name) const
+void DocPrinter::print_feature(const NamePath& name) const
 {
     print_feature(*registry.get_feature(name));
 }

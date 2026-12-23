@@ -140,6 +140,9 @@ public:
         ::new (data) T(std::move(value));
     }
 
+    // The value with the given index of the enum with the given operations.
+    Constant(const plugins::ValueOperations& operations, int enum_index);
+
     ~Constant();
 
     Constant(Constant&& other) noexcept;

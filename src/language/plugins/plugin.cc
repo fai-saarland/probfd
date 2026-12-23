@@ -1,19 +1,12 @@
 #include "language/plugins/plugin.h"
 
+#include "language/keywords.h"
+
 #include <utility>
 
 using namespace std;
 
 namespace language::plugins {
-string qualify_name(const vector<string>& namespace_path, const string& name)
-{
-    string result;
-    for (const string& component : namespace_path) {
-        result.append(component).append("::");
-    }
-    result.append(name);
-    return result;
-}
 
 Feature::Feature(const Type& type, const string& key, VmFunction vm_function)
     : type(type)
@@ -82,9 +75,16 @@ const vector<string>& Feature::get_namespace() const
     return namespace_path;
 }
 
+NamePath Feature::get_name_path() const
+{
+    NamePath path = namespace_path;
+    path.push_back(key);
+    return path;
+}
+
 string Feature::get_qualified_name() const
 {
-    return qualify_name(namespace_path, key);
+    return format_qualified_name(get_name_path());
 }
 
 string Feature::get_title() const
@@ -229,9 +229,11 @@ string SubcategoryPlugin::get_synopsis() const
 EnumInformation::EnumInformation(
     const ValueOperations& operations,
     const string& class_name,
+    initializer_list<string> name_path,
     initializer_list<pair<string, string>> enum_values)
     : operations(operations)
     , class_name(class_name)
+    , name_path(name_path)
     , enum_info(enum_values)
 {
 }
@@ -249,6 +251,11 @@ const ValueOperations& EnumInformation::get_value_operations() const
 string EnumInformation::get_class_name() const
 {
     return class_name;
+}
+
+const vector<string>& EnumInformation::get_name_path() const
+{
+    return name_path;
 }
 
 const EnumInfo& EnumInformation::get_enum_info() const

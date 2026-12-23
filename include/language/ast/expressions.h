@@ -74,8 +74,8 @@ public:
 
 /*
   A call whose callee is a name, as in f(...) or a::f(...). An unqualified name
-  names the innermost variable with this name or, if there is none, a feature.
-  A qualified name always names a feature. The call
+  names the innermost variable or enumerator with this name or, if there is
+  none, a feature. A qualified name never names a variable. The call
   of a feature is resolved statically, so its arguments may be passed by
   keyword, and the arguments with a default value may be omitted. The call of
   a variable calls its function value like an indirect call.
@@ -138,8 +138,8 @@ private:
 };
 
 /*
-  A name used as a value: a variable, a feature or a symbol. Qualified names
-  always name features.
+  A name used as a value: a variable, an enumerator or a feature. Qualified
+  names never name variables.
 */
 class IdentifierExpression : public Expression {
     QualifiedName identifier;
@@ -203,6 +203,30 @@ public:
         std::unique_ptr<Expression> nested_value);
 
     const std::vector<std::vector<std::string>>& get_namespaces() const;
+
+    const Expression& get_nested_value() const;
+
+private:
+    void do_accept(ExpressionVisitor& visitor, void* result) const override;
+
+    void do_accept(VoidExpressionVisitor& visitor) const override;
+};
+
+/*
+  The expression 'using enum a::E, F in x'. Within x, the enumerators of the
+  enums can be named without qualifiers, as after a using-enum-declaration in
+  a block scope in C++: they hide the declarations of the enclosing scopes.
+*/
+class UsingEnumExpression : public Expression {
+    std::vector<QualifiedName> enums;
+    std::unique_ptr<Expression> nested_value;
+
+public:
+    UsingEnumExpression(
+        std::vector<QualifiedName> enums,
+        std::unique_ptr<Expression> nested_value);
+
+    const std::vector<QualifiedName>& get_enums() const;
 
     const Expression& get_nested_value() const;
 

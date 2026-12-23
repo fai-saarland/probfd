@@ -55,12 +55,13 @@ class RawRegistry {
     Features collect_features(
         const SubcategoryPlugins& subcategory_plugins,
         std::vector<std::string>& errors) const;
-    void validate_enum_values(
-        const Features& features,
-        std::vector<std::string>& errors) const;
+    Enums
+    collect_enums(const Features& features, std::vector<std::string>& errors)
+        const;
     void add_conversions(std::vector<std::string>& errors) const;
     void validate_namespaces(
         const Features& features,
+        const Enums& enums,
         std::vector<std::string>& errors) const;
 
 public:
@@ -88,12 +89,18 @@ public:
         }
     }
 
+    /*
+      Defines the enum T with the given name and values. The name is given by
+      its components, from the outermost namespace to the name of the enum,
+      e.g. {"utils", "Verbosity"} for utils::Verbosity.
+    */
     template <typename T>
     void insert_enum_information(
+        std::initializer_list<std::string> name_path,
         std::initializer_list<std::pair<std::string, std::string>> enum_values)
     {
         enum_information.emplace_back(
-            std::make_unique<TypedEnumInformation<T>>(enum_values));
+            std::make_unique<TypedEnumInformation<T>>(name_path, enum_values));
     }
 
     /*

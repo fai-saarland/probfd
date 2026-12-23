@@ -66,14 +66,22 @@ class Registry {
     */
     Features features;
 
+    // Maps the qualified names of the enums to them.
+    Enums enums;
+
 public:
     Registry(
         FeatureTypes&& feature_types,
         SubcategoryPlugins&& subcategory_plugins,
-        Features&& features);
+        Features&& features,
+        Enums&& enums);
 
-    bool has_feature(const std::string& name) const;
-    std::shared_ptr<const Feature> get_feature(const std::string& name) const;
+    bool has_enum(const NamePath& name) const;
+    const EnumType& get_enum(const NamePath& name) const;
+    const Enums& get_enums() const;
+
+    bool has_feature(const NamePath& name) const;
+    std::shared_ptr<const Feature> get_feature(const NamePath& name) const;
     const SubcategoryPlugin&
     get_subcategory_plugin(const std::string& subcategory) const;
 

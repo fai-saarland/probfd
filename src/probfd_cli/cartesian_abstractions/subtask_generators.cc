@@ -45,7 +45,7 @@ public:
               Argument(
                   "order",
                   "ordering of goal or landmark facts",
-                  "hadd_down"),
+                  "probfd::cartesian_abstractions::FactOrder::hadd_down"),
               get_rng_arguments())
     {
     }
@@ -71,7 +71,7 @@ public:
               Argument(
                   "order",
                   "ordering of goal or landmark facts",
-                  "hadd_down"),
+                  "probfd::cartesian_abstractions::FactOrder::hadd_down"),
               get_rng_arguments(),
               Argument(
                   "combine_facts",
@@ -97,6 +97,7 @@ void add_subtask_generator_features(RawRegistry& raw_registry)
     raw_registry.insert_feature_plugin<LandmarkDecompositionFeature>();
 
     raw_registry.insert_enum_information<FactOrder>(
+        {"probfd", "cartesian_abstractions", "FactOrder"},
         {{"enum_original", "according to their (internal) variable index"},
          {"enum_random", "according to a random permutation"},
          {"hadd_up", "according to their h^add value, lowest first"},

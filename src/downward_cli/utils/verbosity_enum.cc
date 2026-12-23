@@ -16,6 +16,7 @@ namespace downward::cli::utils {
 void add_verbosity_enum(plugins::RawRegistry& raw_registry)
 {
     raw_registry.insert_enum_information<Verbosity>(
+        {"utils", "Verbosity"},
         {{"silent", "only the most basic output"},
          {"normal", "relevant information to monitor progress"},
          {"verbose", "full output"},

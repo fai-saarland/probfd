@@ -150,7 +150,7 @@ class MergeAndShrinkHeuristicFeature
 public:
     MergeAndShrinkHeuristicFeature()
         : FunctionFeature(
-              "merge_and_shrink",
+              "merge_and_shrink_heuristic",
               get_merge_and_shrink_algorithm_arguments(),
               get_heuristic_arguments("merge_and_shrink"))
     {
@@ -257,9 +257,11 @@ public:
             "can be expensive to compute, we also recommend limiting time by "
             "setting {{{main_loop_max_time}}} to a finite value. A sensible "
             "value would be half of the time allocated for the planner.\n"
-            "{{{\nmerge_and_shrink(shrink_strategy=shrink_bisimulation(greedy="
+            "{{{\nmerge_and_shrink_heuristic(shrink_strategy=shrink_"
+            "bisimulation(greedy="
             "false),"
-            "merge_strategy=merge_sccs(order_of_sccs=topological,merge_"
+            "merge_strategy=merge_sccs(order_of_sccs=merge_and_shrink::"
+            "OrderOfSCCs::topological,merge_"
             "selector="
             "score_based_filtering(scoring_functions=[goal_relevance(),dfp(),"
             "total_order()])),label_reduction=exact(before_shrinking=true,"

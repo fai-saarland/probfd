@@ -290,6 +290,10 @@ void add_depth_first_heuristic_search_features(RawRegistry& raw_registry)
     raw_registry.insert_feature_plugins<HDPSolverFeature>();
 
     raw_registry.insert_enum_information<BacktrackingUpdateType>(
+        {"probfd",
+         "algorithms",
+         "heuristic_depth_first_search",
+         "BacktrackingUpdateType"},
         {{"disabled",
           "No update is performed when backtracking from a state during the "
           "dfs "

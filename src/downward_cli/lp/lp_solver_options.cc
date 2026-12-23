@@ -18,7 +18,7 @@ plugins::ArgumentGroup<std::tuple_size_v<LPSolverArgs>> get_lp_solver_argument()
         plugins::Argument(
             "lpsolver",
             "external solver that should be used to solve linear programs",
-            "cplex"));
+            "lp::LPSolverType::cplex"));
 }
 
 void document_lp_solver_notes(plugins::Feature& feature)

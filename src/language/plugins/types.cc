@@ -1,6 +1,7 @@
 #include "language/plugins/types.h"
 
 #include "language/context.h"
+#include "language/keywords.h"
 #include "language/plugins/function_value.h"
 #include "language/plugins/plugin.h"
 #include "language/plugins/registry.h"
@@ -65,11 +66,6 @@ bool Type::is_empty_list_type() const
 }
 
 bool Type::is_enum_type() const
-{
-    return false;
-}
-
-bool Type::is_symbol_type() const
 {
     return false;
 }
@@ -276,6 +272,16 @@ bool EnumType::operator==(const Type& other) const
            operations.type == other_ptr->operations.type;
 }
 
+void EnumType::define_name(const vector<string>& name_path)
+{
+    this->name_path = name_path;
+}
+
+const vector<string>& EnumType::get_name_path() const
+{
+    return name_path;
+}
+
 void EnumType::define_values(const EnumInfo& documented_values)
 {
     this->documented_values = documented_values;
@@ -291,18 +297,10 @@ bool EnumType::is_enum_type() const
     return true;
 }
 
-int EnumType::get_enum_index(const string& value, const Context& context) const
+int EnumType::find_enum_index(const string& value) const
 {
     const auto it = ranges::find(values, value);
-    const int enum_index = static_cast<int>(it - values.begin());
-    if (enum_index >= static_cast<int>(values.size())) {
-        context.error(
-            "Invalid enum value: {}\nOptions: {:s}",
-            value,
-            std::views::join_with(values, ", "));
-    }
-
-    return enum_index;
+    return it != values.end() ? static_cast<int>(it - values.begin()) : -1;
 }
 
 const EnumInfo& EnumType::get_documented_enum_values() const
@@ -312,7 +310,11 @@ const EnumInfo& EnumType::get_documented_enum_values() const
 
 string EnumType::name() const
 {
-    return get_readable_name(operations.type);
+    if (name_path.empty()) {
+        return get_readable_name(operations.type);
+    }
+
+    return format_qualified_name(name_path);
 }
 
 size_t EnumType::get_hash() const
@@ -326,37 +328,6 @@ size_t EnumType::get_hash() const
 const ValueOperations* EnumType::get_value_operations() const
 {
     return &operations;
-}
-
-bool SymbolType::operator==(const Type& other) const
-{
-    return other.is_symbol_type();
-}
-
-bool SymbolType::is_symbol_type() const
-{
-    return true;
-}
-
-bool SymbolType::can_convert_into(const Type& other) const
-{
-    return *this == other || other.is_enum_type();
-}
-
-string SymbolType::name() const
-{
-    return "symbol";
-}
-
-size_t SymbolType::get_hash() const
-{
-    return hash<type_index>()(typeid(SymbolType));
-}
-
-const ValueOperations* SymbolType::get_value_operations() const
-{
-    // Symbols are represented by their names.
-    return &plugins::get_value_operations<string>();
 }
 
 FunctionType::FunctionType(
@@ -513,14 +484,6 @@ void convert(
     if (const ConversionFunction conversion =
             TypeRegistry::instance()->find_conversion(from_type, to_type)) {
         conversion(from, to);
-        return;
-    }
-
-    if (from_type.is_symbol_type() && to_type.is_enum_type()) {
-        const int index = static_cast<const EnumType&>(to_type).get_enum_index(
-            *static_cast<const string*>(from),
-            context);
-        to_type.get_value_operations()->construct_enum(to, index);
         return;
     }
 

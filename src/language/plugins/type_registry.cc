@@ -14,7 +14,6 @@ using namespace std;
 
 namespace language::plugins {
 
-SymbolType TypeRegistry::SYMBOL_TYPE;
 EmptyListType TypeRegistry::EMPTY_LIST_TYPE;
 BasicType TypeRegistry::NO_TYPE = BasicType(typeid(void), "<no type>", nullptr);
 
@@ -98,6 +97,7 @@ TypeRegistry::define_enum_type(const EnumInformation& information)
             type.name());
     }
 
+    enum_type->define_name(information.get_name_path());
     enum_type->define_values(information.get_enum_info());
     return *enum_type;
 }

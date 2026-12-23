@@ -31,7 +31,8 @@ public:
               Argument(
                   "at_limit",
                   "what to do when the size limit is hit",
-                  "return"),
+                  "probfd::merge_and_shrink::"
+                  "ShrinkStrategyProbabilisticBisimulation::AtLimit::return"),
               Argument(
                   "require_goal_distances",
                   "whether goal distances are required",
@@ -56,6 +57,10 @@ void add_shrink_strategy_probabilistic_bisimulation_feature(
 
     raw_registry.insert_enum_information<
         ShrinkStrategyProbabilisticBisimulation::AtLimit>(
+        {"probfd",
+         "merge_and_shrink",
+         "ShrinkStrategyProbabilisticBisimulation",
+         "AtLimit"},
         {{"return", "stop without refining the equivalence class further"},
          {"use_up",
           "continue refining the equivalence class until "

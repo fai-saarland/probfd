@@ -15,6 +15,7 @@
 #include "language/plugins/types.h"
 
 #include "language/context.h"
+#include "language/keywords.h"
 #include "language/token.h"
 #include "language/token_stream.h"
 
@@ -36,9 +37,14 @@ using namespace std;
 namespace language::ast {
 
 namespace {
+/*
+  A variable or an enumerator in a scope. For an enumerator, the definition is
+  nullptr and the type is the enum type.
+*/
 struct TypedDefinition {
     const plugins::Type* type;
     VariableDefinition* definition;
+    int enum_index = -1;
 };
 
 class Scope {
@@ -54,6 +60,28 @@ public:
         }
     }
 
+    void
+    insert_enumerators(const Context& context, const plugins::EnumType& type)
+    {
+        const plugins::EnumInfo& values = type.get_documented_enum_values();
+        for (int index = 0; index != static_cast<int>(values.size()); ++index) {
+            const string& value = values[index].first;
+            if (!variables
+                     .emplace(
+                         value,
+                         TypedDefinition{.type = &type,
+                                         .definition = nullptr,
+                                         .enum_index = index})
+                     .second) {
+                context.error(
+                    "The value '{}' of the enum '{}' is already declared in "
+                    "the current scope.",
+                    value,
+                    type.name());
+            }
+        }
+    }
+
     const TypedDefinition* get_typed_definition(const string& name) const
     {
         if (const auto it = variables.find(name); it != variables.end()) {
@@ -63,15 +91,6 @@ public:
         return nullptr;
     }
 };
-
-// The qualified name for the path of components, e.g. "a::b" for {"a", "b"}.
-string join_path(const vector<string>& namespace_path)
-{
-    assert(!namespace_path.empty());
-    return plugins::qualify_name(
-        vector<string>(namespace_path.begin(), namespace_path.end() - 1),
-        namespace_path.back());
-}
 
 class DecorateContext : public Context {
     const plugins::Registry registry;
@@ -118,6 +137,12 @@ public:
         return nullptr;
     }
 
+    // Declares the values of the enum in the innermost scope.
+    void add_enumerators(const plugins::EnumType& type)
+    {
+        scopes.back().insert_enumerators(*this, type);
+    }
+
     void enter_scope()
     {
         scopes.emplace_back();
@@ -141,56 +166,104 @@ public:
         using_namespaces.resize(using_namespaces.size() - namespaces.size());
     }
 
-    // A namespace exists if a feature is declared in it or in a nested one.
+    /*
+      A namespace exists if a feature or an enum is declared in it or in a
+      nested one.
+    */
     bool has_namespace(const vector<string>& namespace_path) const
     {
         return std::ranges::any_of(
-            registry.get_features(),
-            [&](const shared_ptr<const plugins::Feature>& feature) {
-                return std::ranges::starts_with(
-                    feature->get_namespace(),
-                    namespace_path);
-            });
+                   registry.get_features(),
+                   [&](const shared_ptr<const plugins::Feature>& feature) {
+                       return std::ranges::starts_with(
+                           feature->get_namespace(),
+                           namespace_path);
+                   }) ||
+               std::ranges::any_of(
+                   registry.get_enums() | views::values,
+                   [&](const plugins::EnumType* type) {
+                       const vector<string>& name_path = type->get_name_path();
+                       return std::ranges::starts_with(
+                           name_path | views::take(name_path.size() - 1),
+                           namespace_path);
+                   });
     }
 
-    /*
-      Returns the feature with the name, or nullptr if there is none. As in
-      C++, an absolute name is looked up in the global namespace only. For a
-      qualified name like a::b::f, the namespace a is looked up like an
-      unqualified name, and b::f must be in it. An unqualified name is looked
-      up in the current namespace and then in its enclosing namespaces, up to
-      the first namespace in which it is declared. The namespaces of the
-      using-expressions belong to the global namespace, as the namespaces of
-      using-directives at namespace scope in C++. If several of them declare
-      the name, it is ambiguous.
-    */
-    shared_ptr<const plugins::Feature> find_feature(const QualifiedName& name)
+    bool is_enum(const vector<string>& path) const
     {
-        if (name.absolute) {
-            return find_feature(
-                plugins::qualify_name(name.qualifiers, name.name));
-        }
+        return !path.empty() && registry.has_enum(path);
+    }
 
-        if (name.qualifiers.empty()) {
+    // What a name declared in a namespace or an enum names.
+    struct Declaration {
+        shared_ptr<const plugins::Feature> feature;
+        const plugins::EnumType* enum_type = nullptr;
+        int enum_index = -1;
+    };
+
+    /*
+      Looks up the name in the namespaces and enums, and returns an empty
+      declaration if it names nothing. As in C++, the qualifiers of an
+      absolute name are looked up from the global namespace. For another
+      qualified name like a::b::f, the namespace or enum a is looked up like an
+      unqualified name, and b::f must be in it. An unqualified name names a
+      feature. It is looked up in the current namespace and then in its
+      enclosing namespaces, up to the first namespace in which it is declared.
+      The namespaces of the using-expressions belong to the global namespace,
+      as the namespaces of using-directives at namespace scope in C++. If
+      several of them declare the name, it is ambiguous.
+    */
+    Declaration find_declaration(const QualifiedName& name) const
+    {
+        if (!name.is_qualified()) {
             const vector<string> key =
                 find_unqualified(name.name, [&](const vector<string>& path) {
-                    return registry.has_feature(join_path(path));
+                    return registry.has_feature(path);
                 });
-            return key.empty() ? nullptr : registry.get_feature(join_path(key));
+            return {.feature =
+                        key.empty() ? nullptr : registry.get_feature(key)};
         }
 
-        vector<string> namespace_path = find_unqualified(
-            name.qualifiers.front(),
-            [&](const vector<string>& path) { return has_namespace(path); });
-        if (namespace_path.empty()) {
-            error("Undeclared namespace '{}'.", name.qualifiers.front());
+        const vector<string> scope = find_scope(name);
+        if (is_enum(scope)) {
+            const plugins::EnumType& type = registry.get_enum(scope);
+            const int index = type.find_enum_index(name.name);
+            if (index == -1) {
+                error(
+                    "The enum '{}' has no value '{}'.",
+                    type.name(),
+                    name.name);
+            }
+
+            return {.feature = nullptr,
+                    .enum_type = &type,
+                    .enum_index = index};
         }
 
-        namespace_path.insert(
-            namespace_path.end(),
-            name.qualifiers.begin() + 1,
-            name.qualifiers.end());
-        return find_feature(plugins::qualify_name(namespace_path, name.name));
+        vector<string> path = scope;
+        path.push_back(name.name);
+        return {.feature = find_feature(path)};
+    }
+
+    // Returns the enum with the name, looked up as described for
+    // find_declaration.
+    const plugins::EnumType& find_enum(const QualifiedName& name) const
+    {
+        vector<string> path;
+        if (name.is_qualified()) {
+            path = find_scope(name);
+            path.push_back(name.name);
+        } else {
+            path = find_unqualified(name.name, [&](const vector<string>& path) {
+                return is_enum(path);
+            });
+        }
+
+        if (!is_enum(path)) {
+            error("Undeclared enum '{}'.", name.to_string());
+        }
+
+        return registry.get_enum(path);
     }
 
     /*
@@ -245,9 +318,36 @@ public:
     }
 
 private:
-    shared_ptr<const plugins::Feature> find_feature(const string& key) const
+    shared_ptr<const plugins::Feature>
+    find_feature(const plugins::NamePath& key) const
     {
         return registry.has_feature(key) ? registry.get_feature(key) : nullptr;
+    }
+
+    // The namespace or enum named by the qualifiers of the qualified name.
+    vector<string> find_scope(const QualifiedName& name) const
+    {
+        assert(name.is_qualified());
+        if (name.absolute) {
+            return name.qualifiers;
+        }
+
+        vector<string> scope = find_unqualified(
+            name.qualifiers.front(),
+            [&](const vector<string>& path) {
+                return has_namespace(path) || is_enum(path);
+            });
+        if (scope.empty()) {
+            error(
+                "Undeclared namespace or enum '{}'.",
+                name.qualifiers.front());
+        }
+
+        scope.insert(
+            scope.end(),
+            name.qualifiers.begin() + 1,
+            name.qualifiers.end());
+        return scope;
     }
 
     /*
@@ -290,7 +390,7 @@ private:
                     candidate_list.append(", ");
                 }
                 candidate_list.append(
-                    std::format("'{}'", join_path(candidate)));
+                    std::format("'{}'", format_qualified_name(candidate)));
             }
 
             error(
@@ -350,6 +450,9 @@ public:
     visit_conditional(const ConditionalExpression& expression);
 
     TypedDecoratedExpressionPtr visit_using(const UsingExpression& expression);
+
+    TypedDecoratedExpressionPtr
+    visit_using_enum(const UsingEnumExpression& expression);
 
 private:
     TypedDecoratedExpressionPtr decorate_feature_call(
@@ -687,8 +790,8 @@ TypedDecoratedExpressionPtr ExpressionDecorator::visit_direct_function_call(
 
     const QualifiedName& callee = expression.get_callee();
 
-    // As in C++, a variable hides a feature with the same name. A qualified
-    // name never names a variable.
+    // As in C++, a variable or an enumerator hides a feature with the same
+    // name. A qualified name never names a variable.
     if (!callee.is_qualified() && context.get_typed_definition(callee.name)) {
         TypedDecoratedExpressionPtr decorated_callee;
         {
@@ -700,7 +803,18 @@ TypedDecoratedExpressionPtr ExpressionDecorator::visit_direct_function_call(
             expression);
     }
 
-    shared_ptr<const plugins::Feature> feature = context.find_feature(callee);
+    auto [feature, enum_type, enum_index] = context.find_declaration(callee);
+    if (enum_type) {
+        // The call of an enumerator is reported as the call of a value that
+        // is not a function.
+        return decorate_function_value_call(
+            {.expression = std::make_unique<DecoratedEnumValueExpression>(
+                 *enum_type,
+                 enum_index),
+             .type = enum_type},
+            expression);
+    }
+
     if (!feature) {
         context.error("Undeclared symbol '{}'.", callee.to_string());
     }
@@ -875,29 +989,38 @@ TypedDecoratedExpressionPtr ExpressionDecorator::visit_identifier(
     if (const auto* td = identifier.is_qualified()
                              ? nullptr
                              : context.get_typed_definition(identifier.name)) {
+        if (!td->definition) {
+            return {.expression =
+                        std::make_unique<DecoratedEnumValueExpression>(
+                            static_cast<const plugins::EnumType&>(*td->type),
+                            td->enum_index),
+                    .type = td->type};
+        }
+
         auto n = std::make_unique<DecoratedLocalIdentifierExpression>(
             *td->definition);
         td->definition->usages.push_back(n.get());
         return {.expression = std::move(n), .type = td->type};
     }
 
+    auto [feature, enum_type, enum_index] =
+        context.find_declaration(identifier);
+    if (enum_type) {
+        return {.expression = std::make_unique<DecoratedEnumValueExpression>(
+                    *enum_type,
+                    enum_index),
+                .type = enum_type};
+    }
+
     // A feature that is not called is its function value.
-    if (shared_ptr<const plugins::Feature> feature =
-            context.find_feature(identifier)) {
+    if (feature) {
         const plugins::Type& type = get_function_type(*feature);
         return {.expression = std::make_unique<DecoratedFeatureExpression>(
                     std::move(feature)),
                 .type = &type};
     }
 
-    // Only bare identifiers are symbols.
-    if (identifier.is_qualified()) {
-        context.error("Undeclared feature '{}'.", identifier.to_string());
-    }
-
-    return {.expression =
-                std::make_unique<DecoratedSymbolExpression>(identifier.name),
-            .type = &plugins::TypeRegistry::SYMBOL_TYPE};
+    context.error("Undeclared symbol '{}'.", identifier.to_string());
 }
 
 TypedDecoratedExpressionPtr
@@ -983,13 +1106,13 @@ ExpressionDecorator::visit_using(const UsingExpression& expression)
     TraceBlock _(
         context,
         "Checking Using: {:n}",
-        namespaces | views::transform(join_path));
+        namespaces | views::transform(format_qualified_name));
 
     for (const vector<string>& namespace_path : namespaces) {
         if (!context.has_namespace(namespace_path)) {
             context.error(
                 "Undeclared namespace '{}'.",
-                join_path(namespace_path));
+                format_qualified_name(namespace_path));
         }
     }
 
@@ -1002,6 +1125,34 @@ ExpressionDecorator::visit_using(const UsingExpression& expression)
     }
 
     context.leave_using(namespaces);
+
+    return decorated_nested_value;
+}
+
+TypedDecoratedExpressionPtr
+ExpressionDecorator::visit_using_enum(const UsingEnumExpression& expression)
+{
+    const auto& enums = expression.get_enums();
+
+    TraceBlock _(
+        context,
+        "Checking Using Enum: {:n}",
+        enums | views::transform(&QualifiedName::to_string));
+
+    // As in C++, the enumerators are declared in a new block scope, which
+    // hides the declarations of the enclosing scopes.
+    context.enter_scope();
+    for (const QualifiedName& name : enums) {
+        context.add_enumerators(context.find_enum(name));
+    }
+
+    TypedDecoratedExpressionPtr decorated_nested_value;
+    {
+        TraceBlock _(context, "Check nested expression.");
+        decorated_nested_value = (*this)(expression.get_nested_value());
+    }
+
+    context.leave_scope();
 
     return decorated_nested_value;
 }

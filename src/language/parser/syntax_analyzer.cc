@@ -322,30 +322,23 @@ absolute_name_parselet(TokenStream& tokens, SyntaxAnalyzerContext& context)
         parse_qualified_name(tokens, context, true));
 }
 
-std::unique_ptr<Expression>
-parse_using(TokenStream& tokens, SyntaxAnalyzerContext& context)
+/*
+  Parses the comma-separated names of a using-expression up to 'in' with the
+  given parser for one name.
+*/
+template <typename ParseName>
+void parse_using_names(
+    TokenStream& tokens,
+    SyntaxAnalyzerContext& context,
+    const ParseName& parse_name)
 {
-    TraceBlock _(context, "Parsing Using");
-    tokens.pop(context);
-
-    {
-        TraceBlock _(context, "Parsing 'namespace' after 'using'.");
-        tokens.pop(context, TokenType::NAMESPACE);
-    }
-
-    std::vector<std::vector<std::string>> namespaces;
     for (;;) {
         {
-            TraceBlock _(context, "Parsing namespace name");
-            // All namespaces are named from the global namespace, so a
-            // leading '::' changes nothing.
-            if (tokens.peek(context).type == TokenType::SCOPE_RESOLUTION) {
-                tokens.pop(context);
-            }
-            namespaces.push_back(parse_name_components(tokens, context));
+            TraceBlock _(context, "Parsing name");
+            parse_name();
         }
 
-        TraceBlock _(context, "Parsing comma or 'in' after namespace name.");
+        TraceBlock _(context, "Parsing comma or 'in' after name.");
         const auto next = tokens.pop(context);
 
         if (next.type == TokenType::COMMA) {
@@ -358,6 +351,42 @@ parse_using(TokenStream& tokens, SyntaxAnalyzerContext& context)
 
         context.error("Got token {}. Expected either comma or 'in'.", next);
     }
+}
+
+std::unique_ptr<Expression>
+parse_using(TokenStream& tokens, SyntaxAnalyzerContext& context)
+{
+    TraceBlock _(context, "Parsing Using");
+    tokens.pop(context);
+
+    Token kind;
+    {
+        TraceBlock _(context, "Parsing 'namespace' or 'enum' after 'using'.");
+        kind = tokens.pop(context);
+        if (kind.type != TokenType::NAMESPACE && kind.type != TokenType::ENUM) {
+            context.error(
+                "Got token {}. Expected either 'namespace' or 'enum'.",
+                kind);
+        }
+    }
+
+    std::vector<std::vector<std::string>> namespaces;
+    std::vector<QualifiedName> enums;
+    parse_using_names(tokens, context, [&] {
+        const bool absolute =
+            tokens.peek(context).type == TokenType::SCOPE_RESOLUTION;
+        if (absolute) {
+            tokens.pop(context);
+        }
+
+        if (kind.type == TokenType::NAMESPACE) {
+            // All namespaces are named from the global namespace, so a
+            // leading '::' changes nothing.
+            namespaces.push_back(parse_name_components(tokens, context));
+        } else {
+            enums.push_back(parse_qualified_name(tokens, context, absolute));
+        }
+    });
 
     std::unique_ptr<Expression> nested_value;
     {
@@ -365,8 +394,14 @@ parse_using(TokenStream& tokens, SyntaxAnalyzerContext& context)
         nested_value = parse_expression(tokens, context);
     }
 
-    return std::make_unique<UsingExpression>(
-        std::move(namespaces),
+    if (kind.type == TokenType::NAMESPACE) {
+        return std::make_unique<UsingExpression>(
+            std::move(namespaces),
+            std::move(nested_value));
+    }
+
+    return std::make_unique<UsingEnumExpression>(
+        std::move(enums),
         std::move(nested_value));
 }
 

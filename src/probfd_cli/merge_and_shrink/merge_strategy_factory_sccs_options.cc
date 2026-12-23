@@ -22,7 +22,7 @@ get_merge_strategy_sccs_arguments()
     return join_arguments(Argument(
         "order_of_sccs",
         "how the SCCs should be ordered",
-        "topological"));
+        "probfd::merge_and_shrink::OrderOfSCCs::topological"));
 }
 
 } // namespace probfd::cli::merge_and_shrink

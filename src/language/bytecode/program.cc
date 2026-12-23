@@ -1,8 +1,23 @@
 #include "language/bytecode/program.h"
 
+#include "language/plugins/value_operations.h"
+
+#include <cassert>
+#include <new>
 #include <utility>
 
 namespace language::bytecode {
+
+Constant::Constant(const plugins::ValueOperations& operations, int enum_index)
+    : operations(&operations)
+    , data(
+          ::operator new(
+              operations.size,
+              std::align_val_t(operations.alignment)))
+{
+    assert(operations.construct_enum);
+    operations.construct_enum(data, enum_index);
+}
 
 Constant::~Constant()
 {

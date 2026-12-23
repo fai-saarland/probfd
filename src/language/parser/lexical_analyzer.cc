@@ -185,8 +185,8 @@ private:
                 pos += 2;
                 return TokenType::DEFINED_AS;
             }
-            if (char_is(pos + 1, ':')) {
-                pos += 2;
+            if (text.substr(pos).starts_with(SCOPE_RESOLUTION_OPERATOR)) {
+                pos += SCOPE_RESOLUTION_OPERATOR.size();
                 return TokenType::SCOPE_RESOLUTION;
             }
             return nullopt;

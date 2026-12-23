@@ -50,18 +50,20 @@ public:
             "To obtain the configurations called DFP-B-50K described in the "
             "paper, "
             "use the following configuration of the merge-and-shrink heuristic "
-            "and adapt the tie-breaking criteria of {{{total_order}}} as "
+            "and adapt the tie-breaking criteria of {{{ptotal_order}}} as "
             "desired:\n"
-            "{{{\nmerge_and_shrink(merge_strategy=merge_stateless(merge_"
-            "selector="
-            "score_based_filtering(scoring_functions=[goal_relevance,dfp,total_"
-            "order("
-            "atomic_ts_order=reverse_level,product_ts_order=new_to_old,"
-            "atomic_before_product=true)])),shrink_strategy=shrink_"
-            "bisimulation("
-            "greedy=false),label_reduction=exact(before_shrinking=true,"
-            "before_merging=false),max_states=50000,threshold_before_merge=1)"
-            "\n}}}");
+            "{{{\npa_merge_and_shrink(merge_strategy=pmerge_stateless("
+            "merge_selector=pscore_based_filtering(scoring_functions=["
+            "pgoal_relevance(),pdfp(),ptotal_order("
+            "atomic_ts_order=probfd::merge_and_shrink::AtomicTSOrder::reverse_"
+            "level,"
+            "product_ts_order=probfd::merge_and_shrink::ProductTSOrder::new_to_"
+            "old,"
+            "atomic_before_product=true)])),shrink_strategy=pshrink_"
+            "bisimulation(),"
+            "label_reduction=pexact(before_shrinking=true,before_merging=false)"
+            ","
+            "max_states=50000,threshold_before_merge=1)\n}}}");
     }
 };
 } // namespace

@@ -49,7 +49,7 @@ public:
 
     void print_all() const;
     void print_category(const std::string& name, bool recursive) const;
-    void print_feature(const std::string& name) const;
+    void print_feature(const NamePath& name) const;
 };
 
 class Txt2TagsPrinter : public DocPrinter {

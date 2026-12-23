@@ -139,7 +139,8 @@ public:
               Argument(
                   "bwup",
                   "Value updates on the way back of exploration",
-                  "ondemand"),
+                  "probfd::algorithms::trap_aware_dfhs::"
+                  "BacktrackingUpdateType::on_demand"),
               Argument(
                   "cutoff_tip",
                   "Do not follow tip states during policy exploration.",
@@ -305,6 +306,7 @@ void add_ta_depth_first_heuristic_search_feature(RawRegistry& raw_registry)
     raw_registry.insert_feature_plugin<TrapAwareHDPSolverFeature>();
 
     raw_registry.insert_enum_information<BacktrackingUpdateType>(
+        {"probfd", "algorithms", "trap_aware_dfhs", "BacktrackingUpdateType"},
         {{"disabled",
           "No update is performed when backtracking from a state during the "
           "dfs "

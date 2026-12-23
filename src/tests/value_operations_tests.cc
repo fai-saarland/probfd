@@ -61,6 +61,7 @@ class ColorInformation : public TypedEnumInformation<Color> {
 public:
     ColorInformation()
         : TypedEnumInformation<Color>(
+              {"Color"},
               {{"red", ""}, {"green", ""}, {"blue", ""}})
     {
     }
@@ -182,9 +183,6 @@ TEST(TypeValueOperationsTests, test_types_have_operations_of_representation)
         registry.get_type<std::shared_ptr<Aligned>>().get_value_operations(),
         &get_value_operations<std::shared_ptr<Aligned>>());
     EXPECT_EQ(
-        TypeRegistry::SYMBOL_TYPE.get_value_operations(),
-        &get_value_operations<std::string>());
-    EXPECT_EQ(
         TypeRegistry::EMPTY_LIST_TYPE.get_value_operations(),
         &get_value_operations<EmptyList>());
     EXPECT_EQ(TypeRegistry::NO_TYPE.get_value_operations(), nullptr);
@@ -212,12 +210,6 @@ TEST(TypeValueOperationsTests, test_list_types)
     EXPECT_EQ(
         list.get_value_operations(),
         &get_value_operations<std::vector<std::vector<int>>>());
-
-    // Lists of symbols are lists of their names.
-    EXPECT_EQ(
-        registry.create_list_type(TypeRegistry::SYMBOL_TYPE)
-            .get_value_operations(),
-        &get_value_operations<std::vector<std::string>>());
 
     // Lists that are nested more deeply have no representation.
     EXPECT_EQ(registry.create_list_type(list).get_value_operations(), nullptr);
