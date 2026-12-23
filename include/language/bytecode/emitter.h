@@ -130,6 +130,7 @@ public:
 
     void emit_make_list(std::size_t num_elements, const plugins::Type& type);
 
+    // Negates the int or the double on top of the stack.
     void emit_negate();
 
     void

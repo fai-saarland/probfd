@@ -1862,3 +1862,23 @@ TEST(LiteralSuffixTests, test_time_suffixes_as_durations)
     EXPECT_DOUBLE_EQ(evaluate_durations("wait(2_min)"), 120);
     EXPECT_DOUBLE_EQ(evaluate_durations("wait(250_ms)"), 0.25);
 }
+
+TEST(LiteralSuffixTests, test_signs_of_doubles)
+{
+    EXPECT_DOUBLE_EQ(evaluate_durations("-1.5"), -1.5);
+    EXPECT_DOUBLE_EQ(evaluate_durations("+2.5"), 2.5);
+    EXPECT_DOUBLE_EQ(evaluate_durations("-1_h"), -3600);
+    EXPECT_DOUBLE_EQ(evaluate_durations("wait(-250_ms)"), -0.25);
+    EXPECT_DOUBLE_EQ(evaluate_durations("- -1.5"), 1.5);
+}
+
+TEST(LiteralSuffixTests, test_signs_apply_to_numbers_only)
+{
+    const std::string message = get_error("-true");
+    EXPECT_NE(
+        message.find(
+            "The operand of '-' has the type 'bool', but must have "
+            "the type int or double."),
+        std::string::npos)
+        << message;
+}

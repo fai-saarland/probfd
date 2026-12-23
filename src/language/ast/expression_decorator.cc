@@ -1330,17 +1330,23 @@ ExpressionDecorator::visit_prefix(const PrefixExpression& expression)
 
     switch (expr_operator.type) {
     case TokenType::PLUS:
-    case TokenType::MINUS:
-        if (type != &plugins::TypeRegistry::instance()->get_type<int>()) {
-            throw ContextError(
-                "Operand does not have type int.",
-                token_type_name(expr_operator.type));
+    case TokenType::MINUS: {
+        // A sign applies to an int or a double, and keeps its type.
+        plugins::TypeRegistry& types = *plugins::TypeRegistry::instance();
+        if (*type != types.get_type<int>() &&
+            *type != types.get_type<double>()) {
+            context.error(
+                "The operand of '{}' has the type '{}', but must have the "
+                "type int or double.",
+                expr_operator.content,
+                type->name());
         }
 
         return {.expression = std::make_unique<DecoratedUnaryExpression>(
                     expr_operator,
                     std::move(decorated_expression)),
-                .type = &plugins::TypeRegistry::instance()->get_type<int>()};
+                .type = type};
+    }
     default:
         throw ContextError(
             "Unary expression expression has unexpected token type '{}'.",

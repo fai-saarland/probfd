@@ -560,7 +560,8 @@ void DecoratedUnaryExpression::emit(bytecode::Emitter& emitter) const
 
     switch (token.type) {
     case TokenType::PLUS:
-        // The operand is an int, which the unary plus leaves unchanged.
+        // The operand is an int or a double, which the unary plus leaves
+        // unchanged.
         break;
     case TokenType::MINUS: emitter.emit_negate(); break;
     default: emitter.error("Unknown unary expression operand: {}", token);

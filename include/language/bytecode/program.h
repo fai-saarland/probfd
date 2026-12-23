@@ -69,9 +69,9 @@ struct MakeList {
     std::vector<std::size_t> elements;
 };
 
-/// Negates the int in place.
+/// Negates the int or the double in place.
 struct Negate {
-    std::size_t value;
+    Slot value;
 };
 
 /// Converts a value from one type into another and destroys it.
