@@ -53,7 +53,8 @@ public:
                   "options reduce_labels_before_shrinking or "
                   "reduce_labels_before_merging in order to use "
                   "the chosen label reduction configuration.",
-                  "merge_and_shrink::LabelReductionMethod::all_transition_"
+                  "downward::merge_and_shrink::LabelReductionMethod::all_"
+                  "transition_"
                   "systems_with_fixpoint"),
               Argument(
                   "system_order",
@@ -63,7 +64,8 @@ public:
                   "all_transition_systems and "
                   "all_transition_systems_with_fixpoint for the option "
                   "label_reduction_method.",
-                  "merge_and_shrink::LabelReductionSystemOrder::enum_random"),
+                  "downward::merge_and_shrink::LabelReductionSystemOrder::enum_"
+                  "random"),
               get_rng_arguments())
     {
         document_title("Exact generalized label reduction");
@@ -98,7 +100,7 @@ void add_label_reduction_features(RawRegistry& raw_registry)
     raw_registry.insert_feature_plugin<LabelReductionFeature>();
 
     raw_registry.insert_enum_information<LabelReductionMethod>(
-        {"merge_and_shrink", "LabelReductionMethod"},
+        {"downward", "merge_and_shrink", "LabelReductionMethod"},
         {{"two_transition_systems",
           "compute the 'combinable relation' only for the two transition "
           "systems being merged next"},
@@ -110,7 +112,7 @@ void add_label_reduction_features(RawRegistry& raw_registry)
           "for all transition systems until no more labels can be reduced"}});
 
     raw_registry.insert_enum_information<LabelReductionSystemOrder>(
-        {"merge_and_shrink", "LabelReductionSystemOrder"},
+        {"downward", "merge_and_shrink", "LabelReductionSystemOrder"},
         {{"regular",
           "transition systems are considered in the order given in the planner "
           "input if atomic and in the order of their creation if composite."},

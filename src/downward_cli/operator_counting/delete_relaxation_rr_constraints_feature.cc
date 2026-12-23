@@ -42,7 +42,8 @@ public:
                   "cycles "
                   "can be excluded with additional auxilliary varibles and "
                   "constraints.",
-                  "operator_counting::AcyclicityType::vertex_elimination"),
+                  "downward::operator_counting::AcyclicityType::vertex_"
+                  "elimination"),
               Argument(
                   "use_integer_vars",
                   "restrict auxiliary variables to integer values. These "
@@ -106,7 +107,7 @@ void add_delete_relaxation_rr_constraints_feature(RawRegistry& raw_registry)
     raw_registry.insert_feature_plugin<DeleteRelaxationRRConstraintsFeature>();
 
     raw_registry.insert_enum_information<AcyclicityType>(
-        {"operator_counting", "AcyclicityType"},
+        {"downward", "operator_counting", "AcyclicityType"},
         {{"time_labels",
           "introduces MIP variables that encode the time at which each fact is "
           "reached. Acyclicity is enforced with constraints that ensure that "

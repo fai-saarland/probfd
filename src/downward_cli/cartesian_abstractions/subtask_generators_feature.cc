@@ -35,7 +35,7 @@ ArgumentGroup<tuple_size_v<FactOrderArgs>> get_fact_order_arguments()
         Argument(
             "order",
             "ordering of goal or landmark facts",
-            "cartesian_abstractions::FactOrder::hadd_down"),
+            "downward::cartesian_abstractions::FactOrder::hadd_down"),
         get_rng_arguments());
 }
 
@@ -98,7 +98,7 @@ void add_subtask_generators_features(RawRegistry& raw_registry)
     raw_registry.insert_feature_plugin<LandmarkDecompositionFeature>();
 
     raw_registry.insert_enum_information<FactOrder>(
-        {"cartesian_abstractions", "FactOrder"},
+        {"downward", "cartesian_abstractions", "FactOrder"},
         {{"enum_original", "according to their (internal) variable index"},
          {"enum_random", "according to a random permutation"},
          {"hadd_up", "according to their h^add value, lowest first"},

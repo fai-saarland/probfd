@@ -30,7 +30,7 @@ public:
               Argument(
                   "at_limit",
                   "what to do when the size limit is hit",
-                  "merge_and_shrink::AtLimit::return"))
+                  "downward::merge_and_shrink::AtLimit::return"))
     {
         document_title("Bismulation based shrink strategy");
         document_synopsis(
@@ -86,7 +86,7 @@ void add_shrink_bisimulation_feature(RawRegistry& raw_registry)
     raw_registry.insert_feature_plugin<ShrinkBisimulationFeature>();
 
     raw_registry.insert_enum_information<AtLimit>(
-        {"merge_and_shrink", "AtLimit"},
+        {"downward", "merge_and_shrink", "AtLimit"},
         {{"return", "stop without refining the equivalence class further"},
          {"use_up",
           "continue refining the equivalence class until "

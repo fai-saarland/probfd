@@ -18,7 +18,7 @@ ArgumentGroup<tuple_size_v<LogArgs>> get_log_arguments()
     return join_arguments(Argument(
         "verbosity",
         "Option to specify the verbosity level.",
-        "utils::Verbosity::normal"));
+        "downward::utils::Verbosity::normal"));
 }
 
 } // namespace downward::cli::utils

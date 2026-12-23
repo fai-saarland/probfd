@@ -39,13 +39,13 @@ public:
                   "The order in which atomic transition systems are considered "
                   "when "
                   "considering pairs of potential merges.",
-                  "merge_and_shrink::AtomicTSOrder::reverse_level"),
+                  "downward::merge_and_shrink::AtomicTSOrder::reverse_level"),
               Argument(
                   "product_ts_order",
                   "The order in which product transition systems are "
                   "considered when "
                   "considering pairs of potential merges.",
-                  "merge_and_shrink::ProductTSOrder::new_to_old"),
+                  "downward::merge_and_shrink::ProductTSOrder::new_to_old"),
               Argument(
                   "atomic_before_product",
                   "Consider atomic transition systems before composite ones "
@@ -91,13 +91,13 @@ void add_merge_scoring_function_total_order_feature(RawRegistry& raw_registry)
     raw_registry.insert_feature_plugin<MergeScoringFunctionTotalOrderFeature>();
 
     raw_registry.insert_enum_information<AtomicTSOrder>(
-        {"merge_and_shrink", "AtomicTSOrder"},
+        {"downward", "merge_and_shrink", "AtomicTSOrder"},
         {{"reverse_level", "the variable order of Fast Downward"},
          {"level", "opposite of reverse_level"},
          {"enum_random", "a randomized order"}});
 
     raw_registry.insert_enum_information<ProductTSOrder>(
-        {"merge_and_shrink", "ProductTSOrder"},
+        {"downward", "merge_and_shrink", "ProductTSOrder"},
         {{"old_to_new",
           "consider composite transition systems from oldest to most recent"},
          {"new_to_old", "opposite of old_to_new"},

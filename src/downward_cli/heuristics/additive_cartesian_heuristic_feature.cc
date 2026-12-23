@@ -133,7 +133,8 @@ public:
               Argument(
                   "pick",
                   "how to choose on which variable to split the flaw state",
-                  "cartesian_abstractions::PickSplit::enum_max_refined"),
+                  "downward::cartesian_abstractions::PickSplit::enum_max_"
+                  "refined"),
               Argument(
                   "use_general_costs",
                   "allow negative costs in cost partitioning",
@@ -196,7 +197,7 @@ void add_additive_cartesian_heuristic_feature(RawRegistry& raw_registry)
     raw_registry.insert_feature_plugin<AdditiveCartesianHeuristicFeature>();
 
     raw_registry.insert_enum_information<PickSplit>(
-        {"cartesian_abstractions", "PickSplit"},
+        {"downward", "cartesian_abstractions", "PickSplit"},
         {{"enum_random",
           "select a random variable (among all eligible variables)"},
          {"enum_min_unwanted",

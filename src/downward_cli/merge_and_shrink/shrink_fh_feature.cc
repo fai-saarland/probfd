@@ -37,11 +37,11 @@ public:
               Argument(
                   "shrink_f",
                   "in which direction the f based shrink priority is ordered",
-                  "merge_and_shrink::ShrinkFH::HighLow::high"),
+                  "downward::merge_and_shrink::ShrinkFH::HighLow::high"),
               Argument(
                   "shrink_h",
                   "in which direction the h based shrink priority is ordered",
-                  "merge_and_shrink::ShrinkFH::HighLow::low"))
+                  "downward::merge_and_shrink::ShrinkFH::HighLow::low"))
     {
         document_title("f-preserving shrink strategy");
         document_synopsis(
@@ -100,7 +100,7 @@ void add_shrink_fh_feature(RawRegistry& raw_registry)
     raw_registry.insert_feature_plugin<ShrinkFHFeature>();
 
     raw_registry.insert_enum_information<ShrinkFH::HighLow>(
-        {"merge_and_shrink", "ShrinkFH", "HighLow"},
+        {"downward", "merge_and_shrink", "ShrinkFH", "HighLow"},
         {{"high", "prefer shrinking states with high value"},
          {"low", "prefer shrinking states with low value"}});
 }

@@ -37,7 +37,7 @@ public:
               Argument(
                   "order_of_sccs",
                   "how the SCCs should be ordered",
-                  "merge_and_shrink::OrderOfSCCs::topological"),
+                  "downward::merge_and_shrink::OrderOfSCCs::topological"),
               Argument("merge_selector", "the fallback merge strategy to use."))
     {
         document_title("Merge strategy SSCs");
@@ -75,7 +75,7 @@ void add_merge_strategy_factory_sccs_feature(RawRegistry& raw_registry)
     raw_registry.insert_feature_plugin<MergeStrategyFactorySCCsFeature>();
 
     raw_registry.insert_enum_information<OrderOfSCCs>(
-        {"merge_and_shrink", "OrderOfSCCs"},
+        {"downward", "merge_and_shrink", "OrderOfSCCs"},
         {{"topological",
           "according to the topological ordering of the directed graph "
           "where each obtained SCC is a 'supervertex'"},

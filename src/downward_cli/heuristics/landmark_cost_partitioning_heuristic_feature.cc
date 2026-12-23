@@ -111,7 +111,7 @@ public:
               Argument(
                   "cost_partitioning",
                   "strategy for partitioning operator costs among landmarks",
-                  "landmarks::CostPartitioningMethod::uniform"),
+                  "downward::landmarks::CostPartitioningMethod::uniform"),
               Argument("alm", "use action landmarks", "true"),
               get_lp_solver_argument())
     {
@@ -200,7 +200,7 @@ void add_landmark_cost_partitioning_heuristic_feature(RawRegistry& raw_registry)
         .insert_feature_plugin<LandmarkCostPartitioningHeuristicFeature>();
 
     raw_registry.insert_enum_information<CostPartitioningMethod>(
-        {"landmarks", "CostPartitioningMethod"},
+        {"downward", "landmarks", "CostPartitioningMethod"},
         {
             {"optimal", "use optimal (LP-based) cost partitioning"},
             {"uniform",

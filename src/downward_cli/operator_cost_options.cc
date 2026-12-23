@@ -19,11 +19,11 @@ ArgumentGroup<tuple_size_v<CostTypeArgs>> get_cost_type_arguments()
         "No matter what this setting is, axioms will always be considered "
         "as actions of cost 0 by the heuristics that treat axioms as "
         "actions.",
-        "OperatorCost::normal"));
+        "downward::OperatorCost::normal"));
 }
 
 TypedEnumInformation<OperatorCost> _enum_information(
-    {"OperatorCost"},
+    {"downward", "OperatorCost"},
     {{"normal", "all actions are accounted for with their real cost"},
      {"one", "all actions are accounted for as unit cost"},
      {"plusone",
