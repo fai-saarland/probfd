@@ -9,12 +9,12 @@
 
 #include "language/tuples.h"
 
-#include <any>
 #include <array>
 #include <cassert>
 #include <chrono>
 #include <cstddef>
 #include <format>
+#include <new>
 #include <optional>
 #include <span>
 #include <stdexcept>
@@ -85,19 +85,7 @@ protected:
 namespace detail {
 // The type under which an argument of type T is declared.
 template <typename T>
-struct DeclaredType {
-    using type = T;
-};
-
-template <>
-struct DeclaredType<std::chrono::duration<double>> {
-    using type = double;
-};
-
-template <typename T>
-struct DeclaredType<std::vector<T>> {
-    using type = std::vector<typename DeclaredType<T>::type>;
-};
+using DeclaredType = typename ArgumentCaster<T>::Declared;
 
 // The declared type of a parameter and whether it may have no value.
 struct ParameterInfo {
@@ -107,52 +95,55 @@ struct ParameterInfo {
 
 /*
   The arguments of a VM function, given for all arguments of the feature in
-  their declared order. An optional argument without a value is an empty
-  std::any. The values are moved out when they are read.
+  their declared order. An optional argument without a value has no value
+  pointer. The values are moved out when they are read.
 */
 class VmFunctionArguments {
-    std::span<std::any> values;
+    std::span<const ArgumentValue> arguments;
 
 public:
-    explicit VmFunctionArguments(std::span<std::any> values)
-        : values(values)
+    explicit VmFunctionArguments(std::span<const ArgumentValue> arguments)
+        : arguments(arguments)
     {
     }
 
     /*
       Throws std::out_of_range if there is no value for the argument, and
-      std::invalid_argument if the value does not have type T.
+      std::invalid_argument if the value does not have the declared type of T.
     */
     template <typename T>
     T get(std::size_t index) const
     {
-        std::any value = std::move(values[index]);
-        if (!value.has_value()) {
+        using Declared = DeclaredType<T>;
+
+        const ArgumentValue& argument = arguments[index];
+        if (!argument.value) {
             throw std::out_of_range(
                 std::format(
                     "Attempt to retrieve the non-existing argument {} "
                     "(type: {})",
                     index,
-                    typeid(T).name()));
+                    typeid(Declared).name()));
         }
 
-        try {
-            return ArgumentCaster<T>::cast(value);
-        } catch (const std::bad_any_cast&) {
+        if (argument.operations->type != typeid(Declared)) {
             throw std::invalid_argument(
                 std::format(
                     "Invalid conversion while retrieving argument {}: it is "
                     "not of type {} but of type {}",
                     index,
-                    typeid(T).name(),
-                    value.type().name()));
+                    typeid(Declared).name(),
+                    argument.operations->type.name()));
         }
+
+        return ArgumentCaster<T>::cast(
+            std::move(*static_cast<Declared*>(argument.value)));
     }
 
     template <typename T>
     std::optional<T> get_optional(std::size_t index) const
     {
-        if (!values[index].has_value()) return std::nullopt;
+        if (!arguments[index].value) return std::nullopt;
         return get<T>(index);
     }
 };
@@ -176,9 +167,7 @@ struct ParameterReader {
     static void collect(std::vector<ParameterInfo>& infos)
     {
         infos.push_back(
-            {&TypeRegistry::instance()
-                  ->get_type<typename DeclaredType<T>::type>(),
-             false});
+            {&TypeRegistry::instance()->get_type<DeclaredType<T>>(), false});
     }
 };
 
@@ -195,9 +184,7 @@ struct ParameterReader<std::optional<T>> {
     static void collect(std::vector<ParameterInfo>& infos)
     {
         infos.push_back(
-            {&TypeRegistry::instance()
-                  ->get_type<typename DeclaredType<T>::type>(),
-             true});
+            {&TypeRegistry::instance()->get_type<DeclaredType<T>>(), true});
     }
 };
 
@@ -336,13 +323,15 @@ public:
     }
 
 private:
-    static std::any construct_from_arguments(std::span<std::any> arguments)
+    static void construct_from_arguments(
+        std::span<const ArgumentValue> arguments,
+        void* result)
     {
         assert(arguments.size() == Reader::width);
-        ReturnType component = std::apply(
-            F,
-            Reader::read(detail::VmFunctionArguments(arguments), 0));
-        return component;
+        ::new (result) ReturnType(
+            std::apply(
+                F,
+                Reader::read(detail::VmFunctionArguments(arguments), 0)));
     }
 };
 
@@ -392,7 +381,7 @@ public:
   documentation and in messages.
 */
 class TypeInformation {
-    std::type_index pointer_type;
+    const ValueOperations& operations;
     std::string class_name;
 
     /*
@@ -411,7 +400,7 @@ class TypeInformation {
 
 protected:
     TypeInformation(
-        std::type_index pointer_type,
+        const ValueOperations& operations,
         const std::string& class_name,
         const std::string& category_name);
 
@@ -421,6 +410,7 @@ public:
     void document_synopsis(const std::string& synopsis);
 
     std::type_index get_pointer_type() const;
+    const ValueOperations& get_value_operations() const;
     std::string get_category_name() const;
     std::string get_class_name() const;
     std::string get_synopsis() const;
@@ -431,9 +421,52 @@ class TypedTypeInformation : public TypeInformation {
 public:
     explicit TypedTypeInformation(const std::string& category_name)
         : TypeInformation(
-              typeid(std::shared_ptr<T>),
+              plugins::get_value_operations<std::shared_ptr<T>>(),
               typeid(std::shared_ptr<T>).name(),
               category_name)
+    {
+    }
+};
+
+/*
+  The ConversionInformation class defines an implicit conversion from one type
+  into another, like a converting constructor in C++. As in C++, an implicit
+  conversion uses at most one such conversion, so conversions are not chained.
+*/
+class ConversionInformation {
+    const Type& from_type;
+    const Type& to_type;
+    ConversionFunction function;
+
+protected:
+    ConversionInformation(
+        const Type& from_type,
+        const Type& to_type,
+        ConversionFunction function);
+
+public:
+    virtual ~ConversionInformation() = default;
+
+    const Type& get_from_type() const;
+    const Type& get_to_type() const;
+    ConversionFunction get_function() const;
+};
+
+// The conversion that constructs a To from a From.
+template <typename From, typename To>
+class TypedConversionInformation : public ConversionInformation {
+    static_assert(
+        std::is_constructible_v<To, From&&>,
+        "The target type must be constructible from the source type.");
+
+public:
+    TypedConversionInformation()
+        : ConversionInformation(
+              TypeRegistry::instance()->get_type<From>(),
+              TypeRegistry::instance()->get_type<To>(),
+              [](void* from, void* to) {
+                  ::new (to) To(std::move(*static_cast<From*>(from)));
+              })
     {
     }
 };
@@ -459,18 +492,19 @@ public:
   are written as symbols. Without it, an enum type has no values.
 */
 class EnumInformation {
-    std::type_index type;
+    const ValueOperations& operations;
     std::string class_name;
     EnumInfo enum_info;
 
 protected:
     EnumInformation(
-        std::type_index type,
+        const ValueOperations& operations,
         const std::string& class_name,
         std::initializer_list<std::pair<std::string, std::string>> enum_values);
 
 public:
     std::type_index get_type() const;
+    const ValueOperations& get_value_operations() const;
     std::string get_class_name() const;
     const EnumInfo& get_enum_info() const;
 };
@@ -481,7 +515,7 @@ public:
     TypedEnumInformation(
         std::initializer_list<std::pair<std::string, std::string>> enum_values)
         : EnumInformation(
-              typeid(T),
+              plugins::get_value_operations<T>(),
               typeid(std::shared_ptr<T>).name(),
               enum_values)
     {

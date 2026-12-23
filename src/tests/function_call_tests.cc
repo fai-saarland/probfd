@@ -17,9 +17,10 @@
 #include "language/plugins/raw_registry.h"
 #include "language/plugins/registry.h"
 
-#include <any>
+#include <memory>
 #include <stdexcept>
 #include <string>
+#include <vector>
 
 using namespace language;
 
@@ -55,6 +56,213 @@ public:
     }
 };
 
+// A move-only value, which counts the boxes that are alive.
+struct Box {
+    static inline int alive = 0;
+
+    int value;
+
+    explicit Box(int value)
+        : value(value)
+    {
+        ++alive;
+    }
+
+    ~Box()
+    {
+        --alive;
+    }
+
+    Box(const Box&) = delete;
+    Box& operator=(const Box&) = delete;
+};
+
+constexpr auto box = [](int value) { return std::make_unique<Box>(value); };
+
+// box(value) returns the box of the value.
+class BoxFeature : public plugins::FunctionFeature<std::unique_ptr<Box>, box> {
+public:
+    BoxFeature()
+        : FunctionFeature("box", plugins::Argument("value"))
+    {
+    }
+};
+
+constexpr auto unbox = [](std::unique_ptr<Box> box) { return box->value; };
+
+// unbox(box) returns the value of the box.
+class UnboxFeature : public plugins::FunctionFeature<int, unbox> {
+public:
+    UnboxFeature()
+        : FunctionFeature("unbox", plugins::Argument("box"))
+    {
+    }
+};
+
+constexpr auto sum = [](std::vector<std::unique_ptr<Box>> boxes) {
+    int result = 0;
+    for (const auto& box : boxes) {
+        result += box->value;
+    }
+    return result;
+};
+
+// sum(boxes) returns the sum of the values of the boxes.
+class SumFeature : public plugins::FunctionFeature<int, sum> {
+public:
+    SumFeature()
+        : FunctionFeature("sum", plugins::Argument("boxes"))
+    {
+    }
+};
+
+// Tiny converts into Small, and Small into Large, but Tiny not into Large.
+struct Tiny {
+    int value;
+};
+
+struct Small {
+    int value;
+
+    explicit Small(Tiny tiny)
+        : value(tiny.value * 10)
+    {
+    }
+
+    explicit Small(int value)
+        : value(value)
+    {
+    }
+};
+
+struct Large {
+    int value;
+
+    explicit Large(Small small)
+        : value(small.value * 100)
+    {
+        if (small.value < 0) {
+            throw std::invalid_argument("small must not be negative");
+        }
+    }
+
+    explicit Large(int value)
+        : value(value)
+    {
+    }
+};
+
+// Left and Right convert into each other.
+struct Right;
+
+struct Left {
+    int value;
+
+    explicit Left(int value)
+        : value(value)
+    {
+    }
+
+    explicit Left(const Right& right);
+};
+
+struct Right {
+    int value;
+
+    explicit Right(int value)
+        : value(value)
+    {
+    }
+
+    explicit Right(const Left& left)
+        : value(left.value)
+    {
+    }
+};
+
+Left::Left(const Right& right)
+    : value(right.value)
+{
+}
+
+template <typename T>
+class MakeFeature
+    : public plugins::FunctionFeature<T, [](int value) { return T(value); }> {
+public:
+    explicit MakeFeature(const std::string& key)
+        : MakeFeature::FunctionFeature(key, plugins::Argument("value"))
+    {
+    }
+};
+
+class TinyFeature : public MakeFeature<Tiny> {
+public:
+    TinyFeature()
+        : MakeFeature("tiny")
+    {
+    }
+};
+
+class SmallFeature : public MakeFeature<Small> {
+public:
+    SmallFeature()
+        : MakeFeature("small")
+    {
+    }
+};
+
+class LargeFeature : public MakeFeature<Large> {
+public:
+    LargeFeature()
+        : MakeFeature("large")
+    {
+    }
+};
+
+class LeftFeature : public MakeFeature<Left> {
+public:
+    LeftFeature()
+        : MakeFeature("left")
+    {
+    }
+};
+
+class RightFeature : public MakeFeature<Right> {
+public:
+    RightFeature()
+        : MakeFeature("right")
+    {
+    }
+};
+
+constexpr auto measure = [](Large large) { return large.value; };
+
+// measure(large) returns the value of the large.
+class MeasureFeature : public plugins::FunctionFeature<int, measure> {
+public:
+    MeasureFeature()
+        : FunctionFeature("measure", plugins::Argument("large"))
+    {
+    }
+};
+
+constexpr auto total = [](std::vector<Large> larges) {
+    int result = 0;
+    for (const Large& large : larges) {
+        result += large.value;
+    }
+    return result;
+};
+
+// total(larges) returns the sum of the values of the larges.
+class TotalFeature : public plugins::FunctionFeature<int, total> {
+public:
+    TotalFeature()
+        : FunctionFeature("total", plugins::Argument("larges"))
+    {
+    }
+};
+
 enum class Clash { COMBINE };
 
 plugins::RawRegistry make_registry()
@@ -62,6 +270,20 @@ plugins::RawRegistry make_registry()
     plugins::RawRegistry raw_registry;
     raw_registry.insert_feature_plugin<CombineFeature>();
     raw_registry.insert_feature_plugin<WrapFeature>();
+    raw_registry.insert_feature_plugin<BoxFeature>();
+    raw_registry.insert_feature_plugin<UnboxFeature>();
+    raw_registry.insert_feature_plugin<SumFeature>();
+    raw_registry.insert_feature_plugin<TinyFeature>();
+    raw_registry.insert_feature_plugin<SmallFeature>();
+    raw_registry.insert_feature_plugin<LargeFeature>();
+    raw_registry.insert_feature_plugin<LeftFeature>();
+    raw_registry.insert_feature_plugin<RightFeature>();
+    raw_registry.insert_feature_plugin<MeasureFeature>();
+    raw_registry.insert_feature_plugin<TotalFeature>();
+    raw_registry.insert_conversion<Tiny, Small>();
+    raw_registry.insert_conversion<Small, Large>();
+    raw_registry.insert_conversion<Left, Right>();
+    raw_registry.insert_conversion<Right, Left>();
     return raw_registry;
 }
 
@@ -70,7 +292,7 @@ int evaluate(const std::string& expression)
     const auto parsed = parser::tokenize_and_parse(expression);
     const auto decorated = ast::decorate(*parsed, make_registry());
     const bytecode::Program program = bytecode::compile(*decorated);
-    return std::any_cast<int>(bytecode::execute(program));
+    return bytecode::execute<int>(program);
 }
 
 // The message of the ContextError thrown by the evaluation.
@@ -261,4 +483,161 @@ TEST(ConditionalTests, test_else_branch_is_required)
         message.find("Parsing 'else' after then-branch."),
         std::string::npos)
         << message;
+}
+
+namespace {
+// Checks that every box is destroyed.
+class MoveOnlyTests : public ::testing::Test {
+protected:
+    void TearDown() override
+    {
+        EXPECT_EQ(Box::alive, 0);
+    }
+};
+
+// Expects that the expression uses the variable b with a box twice.
+void expect_second_use_error(const std::string& expression)
+{
+    const std::string message = get_error(expression);
+    EXPECT_NE(
+        message.find("The value of the variable 'b' of type"),
+        std::string::npos)
+        << message;
+    EXPECT_NE(
+        message.find("cannot be copied, so the variable can only be used once"),
+        std::string::npos)
+        << message;
+}
+} // namespace
+
+TEST_F(MoveOnlyTests, test_move_only_value_is_passed_on)
+{
+    EXPECT_EQ(evaluate("unbox(box(5))"), 5);
+}
+
+TEST_F(MoveOnlyTests, test_variable_with_move_only_value)
+{
+    EXPECT_EQ(evaluate("let b := box(5) in unbox(b)"), 5);
+    EXPECT_EQ(evaluate("let b := box(5), c := b in unbox(c)"), 5);
+}
+
+TEST_F(MoveOnlyTests, test_list_of_move_only_values)
+{
+    EXPECT_EQ(evaluate("let b := box(2) in sum([box(1), b])"), 3);
+}
+
+TEST_F(MoveOnlyTests, test_function_value_with_move_only_values)
+{
+    EXPECT_EQ(evaluate("let f := unbox in f(box(3))"), 3);
+}
+
+TEST_F(MoveOnlyTests, test_move_only_variable_can_only_be_used_once)
+{
+    expect_second_use_error("let b := box(5) in combine(unbox(b), unbox(b))");
+    expect_second_use_error(
+        "let b := box(5) in combine(if true then unbox(b) else 0, unbox(b))");
+}
+
+TEST_F(MoveOnlyTests, test_variable_moved_in_one_branch)
+{
+    EXPECT_EQ(evaluate("let b := box(5) in if true then unbox(b) else 0"), 5);
+    EXPECT_EQ(evaluate("let b := box(5) in if false then unbox(b) else 0"), 0);
+}
+
+TEST_F(MoveOnlyTests, test_variable_moved_in_both_branches)
+{
+    EXPECT_EQ(
+        evaluate(
+            "let b := box(5) in "
+            "if false then unbox(b) else combine(unbox(b))"),
+        52);
+}
+
+TEST_F(MoveOnlyTests, test_values_are_destroyed_after_error)
+{
+    // The box of b is in the list when combine fails.
+    const std::string message =
+        get_error("let b := box(5) in sum([b, box(combine(-1))])");
+    EXPECT_NE(message.find("a must not be negative"), std::string::npos)
+        << message;
+}
+
+TEST(ConversionTests, test_registered_conversion)
+{
+    EXPECT_EQ(evaluate("measure(small(3))"), 300);
+    EXPECT_EQ(evaluate("let s := small(3) in measure(s)"), 300);
+}
+
+TEST(ConversionTests, test_lists_convert_their_elements)
+{
+    EXPECT_EQ(evaluate("total([small(1), small(2)])"), 300);
+    EXPECT_EQ(evaluate("total([small(1), large(5)])"), 105);
+}
+
+TEST(ConversionTests, test_common_type_of_conditional)
+{
+    EXPECT_EQ(evaluate("measure(if true then small(1) else large(5))"), 100);
+    EXPECT_EQ(evaluate("measure(if false then small(1) else large(5))"), 5);
+}
+
+TEST(ConversionTests, test_conversions_are_not_chained)
+{
+    const std::string message = get_error("measure(tiny(1))");
+    EXPECT_NE(message.find("Cannot convert from type"), std::string::npos)
+        << message;
+}
+
+TEST(ConversionTests, test_common_type_needs_direct_conversions)
+{
+    // Large is the last candidate, but Tiny does not convert into it.
+    const std::string message =
+        get_error("total([tiny(1), small(2), large(3)])");
+    EXPECT_NE(
+        message.find("List contains elements of different types"),
+        std::string::npos)
+        << message;
+}
+
+TEST(ConversionTests, test_mutual_conversions_are_ambiguous)
+{
+    const std::string message = get_error("[left(1), right(2)]");
+    EXPECT_NE(
+        message.find("List contains elements of different types"),
+        std::string::npos)
+        << message;
+}
+
+TEST(ConversionTests, test_conversion_error_is_reported_with_trace)
+{
+    const std::string message = get_error("measure(small(-1))");
+    EXPECT_NE(message.find("small must not be negative"), std::string::npos)
+        << message;
+    EXPECT_NE(message.find("Converting constructed value"), std::string::npos)
+        << message;
+}
+
+TEST(ConversionTests, test_invalid_conversions_are_registry_errors)
+{
+    const auto expect_error = [](const plugins::RawRegistry& raw_registry,
+                                 const std::string& expected) {
+        try {
+            raw_registry.construct_registry();
+            ADD_FAILURE() << "Expected a registry error.";
+        } catch (const std::runtime_error& e) {
+            EXPECT_NE(std::string(e.what()).find(expected), std::string::npos)
+                << e.what();
+        }
+    };
+
+    plugins::RawRegistry same_type;
+    same_type.insert_conversion<Small, Small>();
+    expect_error(same_type, "converts into the same type");
+
+    plugins::RawRegistry list_type;
+    list_type.insert_conversion<int, std::vector<int>>();
+    expect_error(list_type, "is not between basic, feature and enum types");
+
+    plugins::RawRegistry other_function;
+    other_function.insert_conversion<int, double>();
+    expect_error(other_function, "Multiple conversions are defined");
 }

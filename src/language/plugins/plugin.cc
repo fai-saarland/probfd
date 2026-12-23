@@ -105,10 +105,10 @@ void Feature::add_argument(
 }
 
 TypeInformation::TypeInformation(
-    type_index pointer_type,
+    const ValueOperations& operations,
     const string& class_name,
     const string& category_name)
-    : pointer_type(pointer_type)
+    : operations(operations)
     , class_name(class_name)
     , category_name(category_name)
 {
@@ -116,7 +116,12 @@ TypeInformation::TypeInformation(
 
 type_index TypeInformation::get_pointer_type() const
 {
-    return pointer_type;
+    return operations.type;
+}
+
+const ValueOperations& TypeInformation::get_value_operations() const
+{
+    return operations;
 }
 
 string TypeInformation::get_category_name() const
@@ -137,6 +142,31 @@ string TypeInformation::get_synopsis() const
 void TypeInformation::document_synopsis(const string& synopsis)
 {
     this->synopsis = synopsis;
+}
+
+ConversionInformation::ConversionInformation(
+    const Type& from_type,
+    const Type& to_type,
+    ConversionFunction function)
+    : from_type(from_type)
+    , to_type(to_type)
+    , function(function)
+{
+}
+
+const Type& ConversionInformation::get_from_type() const
+{
+    return from_type;
+}
+
+const Type& ConversionInformation::get_to_type() const
+{
+    return to_type;
+}
+
+ConversionFunction ConversionInformation::get_function() const
+{
+    return function;
 }
 
 SubcategoryPlugin::SubcategoryPlugin(const string& subcategory)
@@ -170,10 +200,10 @@ string SubcategoryPlugin::get_synopsis() const
 }
 
 EnumInformation::EnumInformation(
-    type_index type,
+    const ValueOperations& operations,
     const string& class_name,
     initializer_list<pair<string, string>> enum_values)
-    : type(type)
+    : operations(operations)
     , class_name(class_name)
     , enum_info(enum_values)
 {
@@ -181,7 +211,12 @@ EnumInformation::EnumInformation(
 
 type_index EnumInformation::get_type() const
 {
-    return type;
+    return operations.type;
+}
+
+const ValueOperations& EnumInformation::get_value_operations() const
+{
+    return operations;
 }
 
 string EnumInformation::get_class_name() const

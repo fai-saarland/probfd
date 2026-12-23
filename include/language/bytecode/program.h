@@ -2,11 +2,13 @@
 #define LANGUAGE_BYTECODE_PROGRAM_H
 
 #include "language/plugins/function_value.h"
+#include "language/plugins/value_operations.h"
 
-#include <any>
 #include <cstddef>
-#include <cstdint>
+#include <new>
 #include <string>
+#include <utility>
+#include <variant>
 #include <vector>
 
 namespace language::plugins {
@@ -16,67 +18,136 @@ class Type;
 namespace language::bytecode {
 
 /**
- * @brief The operations of the virtual machine.
- *
- * The virtual machine evaluates a program on a stack of values. The comment of
- * each operation describes the meaning of the operand of the instruction.
+ * @brief A value in the buffer of the virtual machine: its offset in the
+ * buffer and the operations of its type.
  */
-enum class OpCode : std::uint8_t {
-    /// Pushes the constant with the index given by the operand.
-    PUSH_CONSTANT,
-    /// Pushes the value of the local variable in the slot given by the
-    /// operand.
-    LOAD_LOCAL,
-    /// Pops a value and stores it in the local variable slot given by the
-    /// operand.
-    STORE_LOCAL,
-    /// Destroys the value in the local variable slot given by the operand.
-    CLEAR_LOCAL,
-    /// Pops as many values as given by the operand and pushes the list of
-    /// them, in the order in which they were pushed.
-    MAKE_LIST,
-    /// Pops an int and pushes its negation. The operand is unused.
-    NEGATE,
-    /// Pops a value, converts it with the conversion given by the operand,
-    /// and pushes the result.
-    CONVERT,
-    /// Pops the arguments of the call given by the operand, constructs the
-    /// feature of the call from them, and pushes the result.
-    CALL,
-    /// Pops as many arguments as given by the operand and then the function
-    /// value that was pushed before them, calls the function value with the
-    /// arguments, and pushes the result.
-    CALL_INDIRECT,
-    /// Pops a bool and continues with the instruction given by the operand if
-    /// it is false.
-    JUMP_IF_FALSE,
-    /// Continues with the instruction given by the operand.
-    JUMP
+struct Slot {
+    std::size_t offset;
+    const plugins::ValueOperations* operations;
+
+    friend bool operator==(const Slot&, const Slot&) = default;
 };
 
-struct Instruction {
-    OpCode op_code;
-    std::size_t operand;
+/*
+  The instructions of the virtual machine. The virtual machine constructs the
+  values in a buffer, whose layout is fixed when the program is compiled.
+  Every value is constructed by one instruction and destroyed by another one:
+  an instruction that consumes values destroys them.
+*/
+
+/// Copies the constant with the given index into the slot to.
+struct PushConstant {
+    std::size_t constant;
+    std::size_t to;
 };
 
-/// A conversion of a value from one type into another.
-struct Conversion {
+/// Copies a value.
+struct Copy {
+    Slot from;
+    std::size_t to;
+};
+
+/// Moves a value. The moved-from value stays alive until it is destroyed.
+struct Move {
+    Slot from;
+    std::size_t to;
+};
+
+struct Destroy {
+    Slot value;
+};
+
+/// Constructs the list of the elements, which are moved into it and
+/// destroyed. The elements have the element type of the list.
+struct MakeList {
+    Slot list;
+    std::vector<std::size_t> elements;
+};
+
+/// Negates the int in place.
+struct Negate {
+    std::size_t value;
+};
+
+/// Converts a value from one type into another and destroys it.
+struct Convert {
     const plugins::Type* from_type;
     const plugins::Type* to_type;
+    Slot from;
+    Slot to;
 };
 
 /**
- * @brief A call of a feature, which calls the VM function of the feature.
+ * @brief Calls the VM function of a feature and destroys the arguments.
  *
- * The arguments of the call are pushed in the order in which they are
- * constructed. The positions give, for each pushed argument, the index of the
- * feature argument it is passed for. Feature arguments for which no value is
- * passed are left empty.
+ * The arguments are constructed in the order in which they are written. The
+ * positions give, for each argument, the index of the feature argument it is
+ * passed for. Feature arguments for which no value is passed have no value.
  */
 struct Call {
     plugins::VmFunction function;
     std::size_t num_parameters;
     std::vector<std::size_t> argument_positions;
+    std::vector<Slot> arguments;
+    Slot result;
+};
+
+/// Calls a function value with the arguments and destroys both.
+struct CallIndirect {
+    Slot callee;
+    std::vector<Slot> arguments;
+    Slot result;
+};
+
+/// Destroys the bool condition and continues with the instruction target if
+/// it is false.
+struct JumpIfFalse {
+    Slot condition;
+    std::size_t target;
+};
+
+/// Continues with the instruction target.
+struct Jump {
+    std::size_t target;
+};
+
+using Instruction = std::variant<
+    PushConstant,
+    Copy,
+    Move,
+    Destroy,
+    MakeList,
+    Negate,
+    Convert,
+    Call,
+    CallIndirect,
+    JumpIfFalse,
+    Jump>;
+
+/**
+ * @brief A value owned by a program, like the value of a literal.
+ */
+class Constant {
+    const plugins::ValueOperations* operations;
+    void* data;
+
+public:
+    template <typename T>
+    explicit Constant(T value)
+        : operations(&plugins::get_value_operations<T>())
+        , data(::operator new(sizeof(T), std::align_val_t(alignof(T))))
+    {
+        ::new (data) T(std::move(value));
+    }
+
+    ~Constant();
+
+    Constant(Constant&& other) noexcept;
+    Constant& operator=(Constant&& other) noexcept;
+
+    const plugins::ValueOperations& get_operations() const;
+
+    const void* get() const;
 };
 
 /**
@@ -89,10 +160,14 @@ struct Call {
  */
 struct Program {
     std::vector<Instruction> instructions;
-    std::vector<std::any> constants;
-    std::vector<Conversion> conversions;
-    std::vector<Call> calls;
-    std::size_t num_local_slots = 0;
+    std::vector<Constant> constants;
+
+    /// The size and the alignment of the buffer that holds the values.
+    std::size_t buffer_size = 0;
+    std::size_t buffer_alignment = 1;
+
+    /// The constructed value, which is left in the buffer.
+    Slot result{0, nullptr};
 
     std::vector<std::vector<std::string>> traces;
     std::vector<std::size_t> instruction_traces;

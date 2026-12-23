@@ -146,6 +146,14 @@ void DecoratedLetExpression::prune_unused_definitions(
     decorated_variable_definitions.erase(r.begin(), r.end());
 }
 
+void DecoratedLetExpression::collect_variable_uses(VariableUses& uses) const
+{
+    for (const auto& declaration : decorated_variable_definitions) {
+        declaration.variable_expression->collect_variable_uses(uses);
+    }
+    nested_value->collect_variable_uses(uses);
+}
+
 void DecoratedLetExpression::remove_variable_usages()
 {
     for (const auto& declaration : decorated_variable_definitions) {
@@ -170,13 +178,18 @@ DecoratedExpression* DecoratedLetExpression::compress()
 void DecoratedLetExpression::emit(bytecode::Emitter& emitter) const
 {
     TraceBlock _(emitter, "Constructing let-expression");
+
+    // A variable may be used by the definitions after it.
+    VariableUses uses;
+    collect_variable_uses(uses);
+
     for (const auto& declaration : decorated_variable_definitions) {
         TraceBlock _(
             emitter,
             "Constructing variable '{}'",
             declaration.identifier);
         declaration.variable_expression->emit(emitter);
-        emitter.emit_store_local(declaration);
+        emitter.define_local(declaration, uses[&declaration]);
     }
 
     {
@@ -186,7 +199,7 @@ void DecoratedLetExpression::emit(bytecode::Emitter& emitter) const
 
     for (const auto& declaration :
          std::views::reverse(decorated_variable_definitions)) {
-        emitter.emit_clear_local(declaration);
+        emitter.emit_end_local(declaration);
     }
 }
 
@@ -226,6 +239,14 @@ DecoratedFunctionCallExpression::DecoratedFunctionCallExpression(
     : feature(feature)
     , arguments(std::move(arguments))
 {
+}
+
+void DecoratedFunctionCallExpression::collect_variable_uses(
+    VariableUses& uses) const
+{
+    for (const auto& arg : arguments | views::values) {
+        arg.get_value().collect_variable_uses(uses);
+    }
 }
 
 void DecoratedFunctionCallExpression::remove_variable_usages()
@@ -304,10 +325,21 @@ void DecoratedFunctionCallExpression::print(
 DecoratedIndirectFunctionCallExpression::
     DecoratedIndirectFunctionCallExpression(
         std::unique_ptr<DecoratedExpression> callee,
-        vector<std::unique_ptr<DecoratedExpression>>&& arguments)
+        vector<std::unique_ptr<DecoratedExpression>>&& arguments,
+        const plugins::Type& result_type)
     : callee(std::move(callee))
     , arguments(std::move(arguments))
+    , result_type(result_type)
 {
+}
+
+void DecoratedIndirectFunctionCallExpression::collect_variable_uses(
+    VariableUses& uses) const
+{
+    callee->collect_variable_uses(uses);
+    for (const auto& argument : arguments) {
+        argument->collect_variable_uses(uses);
+    }
 }
 
 void DecoratedIndirectFunctionCallExpression::remove_variable_usages()
@@ -348,7 +380,7 @@ void DecoratedIndirectFunctionCallExpression::emit(
         arguments[i]->emit(emitter);
     }
 
-    emitter.emit_call_indirect(arguments.size());
+    emitter.emit_call_indirect(arguments.size(), result_type);
 }
 
 void DecoratedIndirectFunctionCallExpression::print(
@@ -402,11 +434,21 @@ void DecoratedFeatureExpression::print(
 DecoratedConditionalExpression::DecoratedConditionalExpression(
     std::unique_ptr<DecoratedExpression> condition,
     std::unique_ptr<DecoratedExpression> then_branch,
-    std::unique_ptr<DecoratedExpression> else_branch)
+    std::unique_ptr<DecoratedExpression> else_branch,
+    const plugins::Type& type)
     : condition(std::move(condition))
     , then_branch(std::move(then_branch))
     , else_branch(std::move(else_branch))
+    , type(type)
 {
+}
+
+void DecoratedConditionalExpression::collect_variable_uses(
+    VariableUses& uses) const
+{
+    condition->collect_variable_uses(uses);
+    then_branch->collect_variable_uses(uses);
+    else_branch->collect_variable_uses(uses);
 }
 
 void DecoratedConditionalExpression::remove_variable_usages()
@@ -436,22 +478,23 @@ void DecoratedConditionalExpression::emit(bytecode::Emitter& emitter) const
         condition->emit(emitter);
     }
 
-    const std::size_t jump_to_else = emitter.emit_jump_if_false();
+    VariableUses then_uses;
+    then_branch->collect_variable_uses(then_uses);
+    VariableUses else_uses;
+    else_branch->collect_variable_uses(else_uses);
 
-    {
-        TraceBlock _(emitter, "Constructing then-branch");
-        then_branch->emit(emitter);
-    }
-
-    const std::size_t jump_to_end = emitter.emit_jump();
-    emitter.set_jump_target(jump_to_else);
-
-    {
-        TraceBlock _(emitter, "Constructing else-branch");
-        else_branch->emit(emitter);
-    }
-
-    emitter.set_jump_target(jump_to_end);
+    emitter.emit_conditional(
+        type,
+        then_uses,
+        else_uses,
+        [&] {
+            TraceBlock _(emitter, "Constructing then-branch");
+            then_branch->emit(emitter);
+        },
+        [&] {
+            TraceBlock _(emitter, "Constructing else-branch");
+            else_branch->emit(emitter);
+        });
 }
 
 void DecoratedConditionalExpression::print(
@@ -468,9 +511,18 @@ void DecoratedConditionalExpression::print(
 }
 
 DecoratedListExpression::DecoratedListExpression(
-    vector<std::unique_ptr<DecoratedExpression>>&& elements)
+    vector<std::unique_ptr<DecoratedExpression>>&& elements,
+    const plugins::Type& type)
     : elements(std::move(elements))
+    , type(type)
 {
+}
+
+void DecoratedListExpression::collect_variable_uses(VariableUses& uses) const
+{
+    for (const auto& element : elements) {
+        element->collect_variable_uses(uses);
+    }
 }
 
 void DecoratedListExpression::remove_variable_usages()
@@ -501,7 +553,7 @@ void DecoratedListExpression::emit(bytecode::Emitter& emitter) const
         element->emit(emitter);
         ++i;
     }
-    emitter.emit_make_list(elements.size());
+    emitter.emit_make_list(elements.size(), type);
 }
 
 void DecoratedListExpression::print(
@@ -532,6 +584,11 @@ DecoratedUnaryExpression::DecoratedUnaryExpression(
     : token(std::move(token))
     , operand(std::move(operand))
 {
+}
+
+void DecoratedUnaryExpression::collect_variable_uses(VariableUses& uses) const
+{
+    operand->collect_variable_uses(uses);
 }
 
 void DecoratedUnaryExpression::remove_variable_usages()
@@ -577,6 +634,12 @@ DecoratedLocalIdentifierExpression::DecoratedLocalIdentifierExpression(
     VariableDefinition& declaration)
     : declaration(&declaration)
 {
+}
+
+void DecoratedLocalIdentifierExpression::collect_variable_uses(
+    VariableUses& uses) const
+{
+    ++uses[declaration];
 }
 
 void DecoratedLocalIdentifierExpression::remove_variable_usages()
@@ -812,6 +875,11 @@ DecoratedConvertExpression::DecoratedConvertExpression(
     , from_type(from_type)
     , to_type(to_type)
 {
+}
+
+void DecoratedConvertExpression::collect_variable_uses(VariableUses& uses) const
+{
+    value->collect_variable_uses(uses);
 }
 
 void DecoratedConvertExpression::remove_variable_usages()

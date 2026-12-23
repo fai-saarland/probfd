@@ -1,14 +1,17 @@
 #include "language/plugins/types.h"
 
 #include "language/context.h"
+#include "language/plugins/function_value.h"
 #include "language/plugins/plugin.h"
 #include "language/plugins/registry.h"
+#include "language/plugins/value_operations.h"
 
 #include <algorithm>
 #include <chrono>
 #include <cstdlib>
 #include <format>
 #include <memory>
+#include <new>
 #include <ranges>
 #include <regex>
 #include <sstream>
@@ -78,12 +81,17 @@ bool Type::is_function_type() const
 
 bool Type::can_convert_into(const Type& other) const
 {
-    return *this == other;
+    return *this == other ||
+           TypeRegistry::instance()->find_conversion(*this, other) != nullptr;
 }
 
-BasicType::BasicType(type_index type, const string& class_name)
+BasicType::BasicType(
+    type_index type,
+    const string& class_name,
+    const ValueOperations* operations)
     : type(type)
     , class_name(class_name)
+    , operations(operations)
 {
 }
 
@@ -103,14 +111,6 @@ const type_index& BasicType::get_basic_type_index() const
     return type;
 }
 
-bool BasicType::can_convert_into(const Type& other) const
-{
-    return Type::can_convert_into(other) ||
-           (other.is_basic_type() && get_basic_type_index() == typeid(int) &&
-            static_cast<const BasicType&>(other).get_basic_type_index() ==
-                typeid(double));
-}
-
 string BasicType::name() const
 {
     return class_name;
@@ -121,16 +121,22 @@ size_t BasicType::get_hash() const
     return hash<type_index>()(type);
 }
 
-FeatureType::FeatureType(type_index pointer_type)
-    : pointer_type(pointer_type)
-    , type_name(get_readable_name(pointer_type))
+const ValueOperations* BasicType::get_value_operations() const
+{
+    return operations;
+}
+
+FeatureType::FeatureType(const ValueOperations& operations)
+    : operations(operations)
+    , type_name(get_readable_name(operations.type))
 {
 }
 
 bool FeatureType::operator==(const Type& other) const
 {
     const auto other_ptr = dynamic_cast<const FeatureType*>(&other);
-    return other_ptr != nullptr && pointer_type == other_ptr->pointer_type;
+    return other_ptr != nullptr &&
+           operations.type == other_ptr->operations.type;
 }
 
 void FeatureType::document(const string& type_name, const string& synopsis)
@@ -157,11 +163,30 @@ string FeatureType::name() const
 size_t FeatureType::get_hash() const
 {
     return hash<type_index>()(typeid(FeatureType)) ^
-           hash<type_index>()(pointer_type);
+           hash<type_index>()(operations.type);
 }
+
+const ValueOperations* FeatureType::get_value_operations() const
+{
+    return &operations;
+}
+
+namespace {
+// The operations of the lists of the type, if it has any.
+const ValueOperations* get_list_operations(const Type& nested_type)
+{
+    const ValueOperations* nested = nested_type.get_value_operations();
+    if (!nested || !nested->list_type) {
+        return nullptr;
+    }
+
+    return &nested->list_type();
+}
+} // namespace
 
 ListType::ListType(const Type& nested_type)
     : nested_type(nested_type)
+    , operations(get_list_operations(nested_type))
 {
 }
 
@@ -183,7 +208,8 @@ const Type& ListType::get_nested_type() const
 
 bool ListType::can_convert_into(const Type& other) const
 {
-    return other.is_list_type() &&
+    // Lists convert their elements, but never into the empty list type.
+    return other.is_list_type() && !other.is_empty_list_type() &&
            nested_type.can_convert_into(
                static_cast<const ListType&>(other).get_nested_type());
 }
@@ -196,6 +222,11 @@ string ListType::name() const
 size_t ListType::get_hash() const
 {
     return hash<type_index>()(typeid(ListType)) ^ nested_type.get_hash();
+}
+
+const ValueOperations* ListType::get_value_operations() const
+{
+    return operations;
 }
 
 bool EmptyListType::operator==(const Type& other) const
@@ -228,15 +259,21 @@ size_t EmptyListType::get_hash() const
     return hash<type_index>()(typeid(EmptyListType));
 }
 
-EnumType::EnumType(type_index type)
-    : type(type)
+const ValueOperations* EmptyListType::get_value_operations() const
+{
+    return &plugins::get_value_operations<EmptyList>();
+}
+
+EnumType::EnumType(const ValueOperations& operations)
+    : operations(operations)
 {
 }
 
 bool EnumType::operator==(const Type& other) const
 {
     const auto other_ptr = dynamic_cast<const EnumType*>(&other);
-    return other_ptr != nullptr && type == other_ptr->type;
+    return other_ptr != nullptr &&
+           operations.type == other_ptr->operations.type;
 }
 
 void EnumType::define_values(const EnumInfo& documented_values)
@@ -275,14 +312,20 @@ const EnumInfo& EnumType::get_documented_enum_values() const
 
 string EnumType::name() const
 {
-    return get_readable_name(type);
+    return get_readable_name(operations.type);
 }
 
 size_t EnumType::get_hash() const
 {
     // The values are defined after the type is created, so they must not
     // change the hash.
-    return hash<type_index>()(typeid(EnumType)) ^ hash<type_index>()(type);
+    return hash<type_index>()(typeid(EnumType)) ^
+           hash<type_index>()(operations.type);
+}
+
+const ValueOperations* EnumType::get_value_operations() const
+{
+    return &operations;
 }
 
 bool SymbolType::operator==(const Type& other) const
@@ -308,6 +351,12 @@ string SymbolType::name() const
 size_t SymbolType::get_hash() const
 {
     return hash<type_index>()(typeid(SymbolType));
+}
+
+const ValueOperations* SymbolType::get_value_operations() const
+{
+    // Symbols are represented by their names.
+    return &plugins::get_value_operations<string>();
 }
 
 FunctionType::FunctionType(
@@ -353,6 +402,11 @@ size_t FunctionType::get_hash() const
     return hash_value;
 }
 
+const ValueOperations* FunctionType::get_value_operations() const
+{
+    return &plugins::get_value_operations<FunctionValue>();
+}
+
 const vector<const Type*>& FunctionType::get_parameter_types() const
 {
     return parameter_types;
@@ -363,65 +417,126 @@ const Type& FunctionType::get_result_type() const
     return result_type;
 }
 
-std::any convert(
-    const std::any& value,
+namespace {
+/*
+  Aligned storage for one value. The value in it is destroyed together with the
+  storage once it is marked as constructed.
+*/
+class TemporaryValue {
+    const ValueOperations& operations;
+    void* data;
+    bool constructed = false;
+
+public:
+    explicit TemporaryValue(const ValueOperations& operations)
+        : operations(operations)
+        , data(
+              ::operator new(
+                  operations.size,
+                  align_val_t(operations.alignment)))
+    {
+    }
+
+    ~TemporaryValue()
+    {
+        if (constructed) {
+            operations.destroy(data);
+        }
+        ::operator delete(data, align_val_t(operations.alignment));
+    }
+
+    TemporaryValue(const TemporaryValue&) = delete;
+    TemporaryValue& operator=(const TemporaryValue&) = delete;
+
+    void* get() const
+    {
+        return data;
+    }
+
+    void mark_constructed()
+    {
+        constructed = true;
+    }
+};
+
+// Converts the elements of the list from one by one into the list to.
+void convert_list(
+    void* from,
+    const ListType& from_type,
+    void* to,
+    const ListType& to_type,
+    Context& context)
+{
+    const ListOperations& from_list = *from_type.get_value_operations()->list;
+    const ValueOperations& to_operations = *to_type.get_value_operations();
+    const ListOperations& to_list = *to_operations.list;
+
+    const size_t size = from_list.size(from);
+    to_list.construct_empty(to, size);
+
+    try {
+        for (size_t i = 0; i != size; ++i) {
+            TemporaryValue element(*from_list.element);
+            from_list.move_element(from, i, element.get());
+            element.mark_constructed();
+
+            TemporaryValue converted(*to_list.element);
+            convert(
+                element.get(),
+                from_type.get_nested_type(),
+                converted.get(),
+                to_type.get_nested_type(),
+                context);
+            converted.mark_constructed();
+
+            to_list.append(to, converted.get());
+        }
+    } catch (...) {
+        to_operations.destroy(to);
+        throw;
+    }
+}
+} // namespace
+
+void convert(
+    void* from,
     const Type& from_type,
+    void* to,
     const Type& to_type,
     Context& context)
 {
     if (from_type == to_type) {
-        return value;
+        from_type.get_value_operations()->move_construct(to, from);
+        return;
     }
 
-    if (from_type.is_basic_type() &&
-        static_cast<const BasicType&>(from_type).get_basic_type_index() ==
-            typeid(int) &&
-        to_type.is_basic_type() &&
-        static_cast<const BasicType&>(to_type).get_basic_type_index() ==
-            typeid(double)) {
-        const int int_value = any_cast<int>(value);
-        if (int_value == numeric_limits<int>::max()) {
-            return std::any(numeric_limits<double>::infinity());
-        }
-
-        if (int_value == numeric_limits<int>::min()) {
-            return std::any(-numeric_limits<double>::infinity());
-        }
-
-        return std::any(static_cast<double>(int_value));
+    if (const ConversionFunction conversion =
+            TypeRegistry::instance()->find_conversion(from_type, to_type)) {
+        conversion(from, to);
+        return;
     }
 
     if (from_type.is_symbol_type() && to_type.is_enum_type()) {
-        const auto str_value = any_cast<string>(value);
-        return std::any(
-            static_cast<const EnumType&>(to_type).get_enum_index(
-                str_value,
-                context));
+        const int index = static_cast<const EnumType&>(to_type).get_enum_index(
+            *static_cast<const string*>(from),
+            context);
+        to_type.get_value_operations()->construct_enum(to, index);
+        return;
     }
 
-    if (from_type.is_list_type() && to_type.is_list_type()) {
+    if (from_type.is_list_type() && to_type.is_list_type() &&
+        !to_type.is_empty_list_type()) {
         if (from_type.is_empty_list_type()) {
-            return value;
+            to_type.get_value_operations()->list->construct_empty(to, 0);
+            return;
         }
 
-        const Type& from_nested_type =
-            static_cast<const ListType&>(from_type).get_nested_type();
-        const Type& to_nested_type =
-            static_cast<const ListType&>(to_type).get_nested_type();
-
-        if (from_nested_type.can_convert_into(to_nested_type)) {
-            const vector<std::any>& elements =
-                any_cast<vector<std::any>>(value);
-            vector<std::any> converted_elements;
-            converted_elements.reserve(elements.size());
-            for (const std::any& element : elements) {
-                converted_elements.push_back(convert(
-                    element,
-                    from_nested_type,
-                    to_nested_type,
-                    context));
-            }
-            return std::any(converted_elements);
+        const auto& from_list_type = static_cast<const ListType&>(from_type);
+        const auto& to_list_type = static_cast<const ListType&>(to_type);
+        if (from_list_type.get_nested_type().can_convert_into(
+                to_list_type.get_nested_type())) {
+            convert_list(from, from_list_type, to, to_list_type, context);
+            return;
         }
     }
 

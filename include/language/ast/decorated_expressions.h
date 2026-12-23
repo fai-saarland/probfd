@@ -35,6 +35,8 @@ public:
 
     void emit(bytecode::Emitter& emitter) const override;
 
+    void collect_variable_uses(VariableUses& uses) const override;
+
     void print(std::ostream& out, std::size_t indent, bool print_default_args)
         const override;
 
@@ -69,6 +71,8 @@ public:
 
     void emit(bytecode::Emitter& emitter) const override;
 
+    void collect_variable_uses(VariableUses& uses) const override;
+
     void print(std::ostream& out, std::size_t indent, bool print_default_args)
         const override;
 
@@ -84,13 +88,17 @@ public:
 class DecoratedIndirectFunctionCallExpression : public DecoratedExpression {
     std::unique_ptr<DecoratedExpression> callee;
     std::vector<std::unique_ptr<DecoratedExpression>> arguments;
+    const plugins::Type& result_type;
 
 public:
     DecoratedIndirectFunctionCallExpression(
         std::unique_ptr<DecoratedExpression> callee,
-        std::vector<std::unique_ptr<DecoratedExpression>>&& arguments);
+        std::vector<std::unique_ptr<DecoratedExpression>>&& arguments,
+        const plugins::Type& result_type);
 
     void emit(bytecode::Emitter& emitter) const override;
+
+    void collect_variable_uses(VariableUses& uses) const override;
 
     void print(std::ostream& out, std::size_t indent, bool print_default_args)
         const override;
@@ -125,14 +133,18 @@ class DecoratedConditionalExpression : public DecoratedExpression {
     std::unique_ptr<DecoratedExpression> condition;
     std::unique_ptr<DecoratedExpression> then_branch;
     std::unique_ptr<DecoratedExpression> else_branch;
+    const plugins::Type& type;
 
 public:
     DecoratedConditionalExpression(
         std::unique_ptr<DecoratedExpression> condition,
         std::unique_ptr<DecoratedExpression> then_branch,
-        std::unique_ptr<DecoratedExpression> else_branch);
+        std::unique_ptr<DecoratedExpression> else_branch,
+        const plugins::Type& type);
 
     void emit(bytecode::Emitter& emitter) const override;
+
+    void collect_variable_uses(VariableUses& uses) const override;
 
     void print(std::ostream& out, std::size_t indent, bool print_default_args)
         const override;
@@ -144,12 +156,16 @@ public:
 
 class DecoratedListExpression : public DecoratedExpression {
     std::vector<std::unique_ptr<DecoratedExpression>> elements;
+    const plugins::Type& type;
 
 public:
-    explicit DecoratedListExpression(
-        std::vector<std::unique_ptr<DecoratedExpression>>&& elements);
+    DecoratedListExpression(
+        std::vector<std::unique_ptr<DecoratedExpression>>&& elements,
+        const plugins::Type& type);
 
     void emit(bytecode::Emitter& emitter) const override;
+
+    void collect_variable_uses(VariableUses& uses) const override;
 
     void print(std::ostream& out, std::size_t indent, bool print_default_args)
         const override;
@@ -176,6 +192,8 @@ public:
 
     void emit(bytecode::Emitter& emitter) const override;
 
+    void collect_variable_uses(VariableUses& uses) const override;
+
     void print(std::ostream& out, std::size_t indent, bool print_default_args)
         const override;
 
@@ -196,6 +214,8 @@ public:
         VariableDefinition& declaration);
 
     void emit(bytecode::Emitter& emitter) const override;
+
+    void collect_variable_uses(VariableUses& uses) const override;
 
     void print(std::ostream& out, std::size_t indent, bool print_default_args)
         const override;
@@ -277,6 +297,8 @@ public:
         const plugins::Type& to_type);
 
     void emit(bytecode::Emitter& emitter) const override;
+
+    void collect_variable_uses(VariableUses& uses) const override;
 
     void print(std::ostream& out, std::size_t indent, bool print_default_args)
         const override;

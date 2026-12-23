@@ -6,14 +6,18 @@
 
 #include "language/plugins/function_value.h"
 #include "language/plugins/types.h"
+#include "language/plugins/value_operations.h"
 
+#include <algorithm>
 #include <cassert>
+#include <cstddef>
 #include <exception>
 #include <format>
-#include <iterator>
-#include <span>
+#include <new>
+#include <ranges>
 #include <string>
 #include <utility>
+#include <variant>
 #include <vector>
 
 namespace language::bytecode {
@@ -50,151 +54,223 @@ public:
 class VirtualMachine {
     const Program& program;
     ExecutionContext context;
-    std::vector<std::any> stack;
-    std::vector<std::any> locals;
+    std::byte* buffer;
+
+    // The values that are alive, in the order in which they were constructed.
+    std::vector<Slot> alive;
 
 public:
     explicit VirtualMachine(const Program& program)
         : program(program)
-        , locals(program.num_local_slots)
+        , buffer(
+              static_cast<std::byte*>(::operator new(
+                  std::max<std::size_t>(program.buffer_size, 1),
+                  std::align_val_t(program.buffer_alignment))))
     {
     }
 
-    std::any run()
+    ~VirtualMachine()
+    {
+        // Destroys the values that an error left alive.
+        for (const Slot& slot : alive | std::views::reverse) {
+            slot.operations->destroy(at(slot.offset));
+        }
+
+        ::operator delete(buffer, std::align_val_t(program.buffer_alignment));
+    }
+
+    VirtualMachine(const VirtualMachine&) = delete;
+    VirtualMachine& operator=(const VirtualMachine&) = delete;
+
+    void run(void* result)
     {
         std::size_t next = 0;
         while (next != program.instructions.size()) {
-            next = execute_instruction(next);
+            next = std::visit(
+                [this, next](const auto& instruction) {
+                    return execute(next, instruction);
+                },
+                program.instructions[next]);
         }
 
-        assert(stack.size() == 1);
-        return std::move(stack.back());
+        assert(alive.size() == 1 && alive.back() == program.result);
+        program.result.operations->move_construct(
+            result,
+            at(program.result.offset));
+        destroy(program.result);
     }
 
 private:
+    void* at(std::size_t offset) const
+    {
+        return buffer + offset;
+    }
+
     const std::vector<std::string>& get_trace(std::size_t instruction) const
     {
         return program.traces[program.instruction_traces[instruction]];
     }
 
-    std::any pop()
+    void constructed(const Slot& slot)
     {
-        assert(!stack.empty());
-        std::any value = std::move(stack.back());
-        stack.pop_back();
-        return value;
+        alive.push_back(slot);
     }
 
-    // Executes the instruction and returns the instruction to execute next.
-    std::size_t execute_instruction(std::size_t instruction)
+    void destroy(const Slot& slot)
     {
-        const auto& [op_code, operand] = program.instructions[instruction];
+        const auto it = std::ranges::find(alive | std::views::reverse, slot);
+        assert(it != alive.rend());
+        alive.erase(std::prev(it.base()));
+        slot.operations->destroy(at(slot.offset));
+    }
 
-        switch (op_code) {
-        case OpCode::PUSH_CONSTANT:
-            stack.push_back(program.constants[operand]);
-            break;
-        case OpCode::LOAD_LOCAL: stack.push_back(locals[operand]); break;
-        case OpCode::STORE_LOCAL: locals[operand] = pop(); break;
-        case OpCode::CLEAR_LOCAL: locals[operand].reset(); break;
-        case OpCode::MAKE_LIST: make_list(operand); break;
-        case OpCode::NEGATE:
-            stack.back() = -std::any_cast<int>(stack.back());
-            break;
-        case OpCode::CONVERT: convert(instruction, operand); break;
-        case OpCode::CALL: call(instruction, operand); break;
-        case OpCode::CALL_INDIRECT: call_indirect(instruction, operand); break;
-        case OpCode::JUMP_IF_FALSE:
-            if (!std::any_cast<bool>(pop())) return operand;
-            break;
-        case OpCode::JUMP: return operand;
+    std::size_t execute(std::size_t instruction, const PushConstant& push)
+    {
+        const Constant& constant = program.constants[push.constant];
+        constant.get_operations().copy_construct(at(push.to), constant.get());
+        constructed({push.to, &constant.get_operations()});
+        return instruction + 1;
+    }
+
+    std::size_t execute(std::size_t instruction, const Copy& copy)
+    {
+        copy.from.operations->copy_construct(at(copy.to), at(copy.from.offset));
+        constructed({copy.to, copy.from.operations});
+        return instruction + 1;
+    }
+
+    std::size_t execute(std::size_t instruction, const Move& move)
+    {
+        move.from.operations->move_construct(at(move.to), at(move.from.offset));
+        constructed({move.to, move.from.operations});
+        return instruction + 1;
+    }
+
+    std::size_t execute(std::size_t instruction, const Destroy& destruction)
+    {
+        destroy(destruction.value);
+        return instruction + 1;
+    }
+
+    std::size_t execute(std::size_t instruction, const MakeList& make_list)
+    {
+        const plugins::ListOperations& list = *make_list.list.operations->list;
+        void* storage = at(make_list.list.offset);
+
+        list.construct_empty(storage, make_list.elements.size());
+        constructed(make_list.list);
+
+        for (const std::size_t element : make_list.elements) {
+            list.append(storage, at(element));
+            destroy({element, list.element});
         }
 
         return instruction + 1;
     }
 
-    void make_list(std::size_t num_elements)
+    std::size_t execute(std::size_t instruction, const Negate& negate)
     {
-        assert(stack.size() >= num_elements);
-        const auto first = std::prev(stack.end(), num_elements);
-
-        std::vector<std::any> list(
-            std::make_move_iterator(first),
-            std::make_move_iterator(stack.end()));
-
-        stack.erase(first, stack.end());
-        stack.emplace_back(std::move(list));
+        int& value = *static_cast<int*>(at(negate.value));
+        value = -value;
+        return instruction + 1;
     }
 
-    void convert(std::size_t instruction, std::size_t index)
+    std::size_t execute(std::size_t instruction, const Convert& convert)
     {
-        const Conversion& conversion = program.conversions[index];
-
+        // A converting constructor may report an error by an exception.
         context.set_trace(get_trace(instruction));
-        stack.back() = plugins::convert(
-            stack.back(),
-            *conversion.from_type,
-            *conversion.to_type,
-            context);
+        report_errors(get_trace(instruction), [&] {
+            plugins::convert(
+                at(convert.from.offset),
+                *convert.from_type,
+                at(convert.to.offset),
+                *convert.to_type,
+                context);
+        });
         context.clear_trace();
+
+        constructed(convert.to);
+        destroy(convert.from);
+        return instruction + 1;
     }
 
-    void call(std::size_t instruction, std::size_t index)
+    std::size_t execute(std::size_t instruction, const Call& call)
     {
-        const Call& call = program.calls[index];
-
-        const std::size_t num_arguments = call.argument_positions.size();
-        assert(stack.size() >= num_arguments);
-        const auto first = std::prev(stack.end(), num_arguments);
-
-        std::vector<std::any> values(call.num_parameters);
-        for (std::size_t i = 0; i != num_arguments; ++i) {
-            values[call.argument_positions[i]] = std::move(first[i]);
+        std::vector<plugins::ArgumentValue> arguments(
+            call.num_parameters,
+            {nullptr, nullptr});
+        for (std::size_t i = 0; i != call.arguments.size(); ++i) {
+            const Slot& argument = call.arguments[i];
+            arguments[call.argument_positions[i]] = {at(argument.offset),
+                                                     argument.operations};
         }
 
-        stack.erase(first, stack.end());
-
         // The trace of the instruction ends with the block of the feature.
-        stack.push_back(report_errors(get_trace(instruction), [&] {
-            return call.function(values);
-        }));
+        report_errors(get_trace(instruction), [&] {
+            call.function(arguments, at(call.result.offset));
+        });
+        constructed(call.result);
+
+        for (const Slot& argument : call.arguments | std::views::reverse) {
+            destroy(argument);
+        }
+
+        return instruction + 1;
     }
 
-    void call_indirect(std::size_t instruction, std::size_t num_arguments)
+    std::size_t execute(std::size_t instruction, const CallIndirect& call)
     {
-        assert(stack.size() >= num_arguments + 1);
-        const auto first = std::prev(stack.end(), num_arguments);
-        const auto callee = std::prev(first);
-
         const auto& function =
-            std::any_cast<const plugins::FunctionValue&>(*callee);
+            *static_cast<const plugins::FunctionValue*>(at(call.callee.offset));
+
+        std::vector<plugins::ArgumentValue> arguments;
+        arguments.reserve(call.arguments.size());
+        for (const Slot& argument : call.arguments) {
+            arguments.push_back({at(argument.offset), argument.operations});
+        }
 
         // The feature is only known now, so its block is added to the trace
         // of the instruction.
         std::vector<std::string> trace = get_trace(instruction);
         trace.push_back(std::format("Constructing feature '{}'", function.key));
 
-        // The function moves the arguments out of the stack.
-        std::any result = report_errors(trace, [&] {
-            return function.function(std::span<std::any>(first, stack.end()));
+        report_errors(trace, [&] {
+            function.function(arguments, at(call.result.offset));
         });
+        constructed(call.result);
 
-        stack.erase(callee, stack.end());
-        stack.push_back(std::move(result));
+        for (const Slot& argument : call.arguments | std::views::reverse) {
+            destroy(argument);
+        }
+        destroy(call.callee);
+
+        return instruction + 1;
+    }
+
+    std::size_t execute(std::size_t instruction, const JumpIfFalse& jump)
+    {
+        const bool condition =
+            *static_cast<const bool*>(at(jump.condition.offset));
+        destroy(jump.condition);
+        return condition ? instruction + 1 : jump.target;
+    }
+
+    std::size_t execute(std::size_t, const Jump& jump)
+    {
+        return jump.target;
     }
 
     /*
-      Returns the component that construct_component constructs. The
-      constructors of the components report invalid arguments by throwing an
-      exception. Report it with the trace of the call, so that the error
-      message shows the trace to the feature.
+      Calls construct_component. The constructors of the components report
+      invalid arguments by throwing an exception. Report it with the trace of
+      the call, so that the error message shows the trace to the feature.
     */
     template <typename F>
-    std::any
+    void
     report_errors(const std::vector<std::string>& trace, F construct_component)
     {
         try {
-            return construct_component();
+            construct_component();
         } catch (const ContextError&) {
             throw;
         } catch (const std::exception& e) {
@@ -206,9 +282,9 @@ private:
 
 } // namespace
 
-std::any execute(const Program& program)
+void execute(const Program& program, void* result)
 {
-    return VirtualMachine(program).run();
+    VirtualMachine(program).run(result);
 }
 
 } // namespace language::bytecode

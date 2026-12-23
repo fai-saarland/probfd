@@ -256,14 +256,35 @@ get_common_element_type(const std::vector<const plugins::Type*>& types)
 {
     const plugins::Type* common_element_type = nullptr;
     for (const plugins::Type* element_type : types) {
-        if (!common_element_type ||
-            (!element_type->can_convert_into(*common_element_type) &&
-             common_element_type->can_convert_into(*element_type))) {
+        if (!common_element_type || *element_type == *common_element_type) {
             common_element_type = element_type;
-        } else if (!element_type->can_convert_into(*common_element_type)) {
+            continue;
+        }
+
+        const bool into_common =
+            element_type->can_convert_into(*common_element_type);
+        const bool from_common =
+            common_element_type->can_convert_into(*element_type);
+
+        // As in C++, the common type is ambiguous if both types convert into
+        // each other.
+        if (into_common == from_common) {
+            return nullptr;
+        }
+
+        if (from_common) {
+            common_element_type = element_type;
+        }
+    }
+
+    // Conversions are not chained, so every type must convert into the common
+    // type directly.
+    for (const plugins::Type* element_type : types) {
+        if (!element_type->can_convert_into(*common_element_type)) {
             return nullptr;
         }
     }
+
     return common_element_type;
 }
 } // namespace
@@ -293,7 +314,8 @@ ExpressionDecorator::visit_let(const LetExpression& expression)
         auto [decorated_expression, type] = (*this)(*variable_definition);
         auto& definition = decorated_variable_definitions.emplace_back(
             variable_name,
-            std::move(decorated_expression));
+            std::move(decorated_expression),
+            *type);
 
         context.add_variable(variable_name, *type, definition);
     }
@@ -613,7 +635,8 @@ TypedDecoratedExpressionPtr ExpressionDecorator::decorate_function_value_call(
     return {.expression =
                 std::make_unique<DecoratedIndirectFunctionCallExpression>(
                     std::move(callee.expression),
-                    std::move(arguments)),
+                    std::move(arguments),
+                    function_type.get_result_type()),
             .type = &function_type.get_result_type()};
 }
 
@@ -628,7 +651,8 @@ ExpressionDecorator::visit_list(const ListExpression& expression)
 
     if (elements.empty()) {
         return {.expression = std::make_unique<DecoratedListExpression>(
-                    std::move(decorated_elements)),
+                    std::move(decorated_elements),
+                    plugins::TypeRegistry::EMPTY_LIST_TYPE),
                 .type = &plugins::TypeRegistry::EMPTY_LIST_TYPE};
     }
 
@@ -666,10 +690,14 @@ ExpressionDecorator::visit_list(const ListExpression& expression)
         }
     }
 
+    const plugins::Type& list_type =
+        plugins::TypeRegistry::instance()->create_list_type(
+            *common_element_type);
+
     return {.expression = std::make_unique<DecoratedListExpression>(
-                std::move(decorated_elements)),
-            .type = &plugins::TypeRegistry::instance()->create_list_type(
-                *common_element_type)};
+                std::move(decorated_elements),
+                list_type),
+            .type = &list_type};
 }
 
 TypedDecoratedExpressionPtr ExpressionDecorator::visit_identifier(
@@ -831,7 +859,8 @@ ExpressionDecorator::visit_conditional(const ConditionalExpression& expression)
     return {.expression = std::make_unique<DecoratedConditionalExpression>(
                 std::move(condition),
                 std::move(then_branch.expression),
-                std::move(else_branch.expression)),
+                std::move(else_branch.expression),
+                *type),
             .type = type};
 }
 

@@ -4,117 +4,293 @@
 #include "language/ast/decorated_expression.h"
 
 #include "language/plugins/plugin.h"
+#include "language/plugins/types.h"
 
 #include <algorithm>
 #include <cassert>
+#include <ranges>
 #include <utility>
 
 namespace language::bytecode {
 
-void Emitter::emit_constant(std::any value)
+namespace {
+std::size_t align_up(std::size_t offset, std::size_t alignment)
 {
-    const std::size_t index = program.constants.size();
-    program.constants.push_back(std::move(value));
-    emit(OpCode::PUSH_CONSTANT, index);
+    return (offset + alignment - 1) / alignment * alignment;
 }
 
-void Emitter::emit_store_local(const ast::VariableDefinition& definition)
+std::vector<std::size_t> get_offsets(const std::vector<Slot>& slots)
 {
-    const std::size_t slot = num_live_locals++;
-    program.num_local_slots =
-        std::max(program.num_local_slots, num_live_locals);
+    std::vector<std::size_t> offsets;
+    offsets.reserve(slots.size());
+    for (const Slot& slot : slots) {
+        offsets.push_back(slot.offset);
+    }
+    return offsets;
+}
+} // namespace
 
+void Emitter::emit_constant(Constant constant)
+{
+    const Slot to = allocate(constant.get_operations());
+    const std::size_t index = program.constants.size();
+    program.constants.push_back(std::move(constant));
+    emit(PushConstant{index, to.offset});
+    state.operands.push_back(to);
+}
+
+void Emitter::define_local(
+    const ast::VariableDefinition& definition,
+    std::size_t num_uses)
+{
     [[maybe_unused]]
-    const bool inserted = local_slots.emplace(&definition, slot).second;
+    const bool inserted =
+        state.locals
+            .emplace(
+                &definition,
+                LocalVariable{.slot = pop(), .remaining_uses = num_uses})
+            .second;
     assert(inserted);
-
-    emit(OpCode::STORE_LOCAL, slot);
 }
 
 void Emitter::emit_load_local(const ast::VariableDefinition& definition)
 {
-    const auto it = local_slots.find(&definition);
-    assert(it != local_slots.end());
-    emit(OpCode::LOAD_LOCAL, it->second);
+    LocalVariable& local = state.locals.at(&definition);
+    assert(local.remaining_uses > 0);
+
+    const Slot to = allocate(*local.slot.operations);
+
+    if (--local.remaining_uses == 0) {
+        emit(Move{local.slot, to.offset});
+    } else {
+        if (!local.slot.operations->copy_construct) {
+            error(
+                "The value of the variable '{}' of type '{}' cannot be copied, "
+                "so the variable can only be used once.",
+                definition.identifier,
+                definition.type->name());
+        }
+
+        emit(Copy{local.slot, to.offset});
+    }
+
+    state.operands.push_back(to);
 }
 
-void Emitter::emit_clear_local(const ast::VariableDefinition& definition)
+void Emitter::emit_end_local(const ast::VariableDefinition& definition)
 {
-    const auto it = local_slots.find(&definition);
-    assert(it != local_slots.end());
+    const auto it = state.locals.find(&definition);
+    assert(it != state.locals.end());
 
-    const std::size_t slot = it->second;
-    assert(slot + 1 == num_live_locals);
-
-    local_slots.erase(it);
-    --num_live_locals;
-
-    emit(OpCode::CLEAR_LOCAL, slot);
+    emit(Destroy{it->second.slot});
+    free(it->second.slot);
+    state.locals.erase(it);
 }
 
-void Emitter::emit_make_list(std::size_t num_elements)
+void Emitter::emit_make_list(
+    std::size_t num_elements,
+    const plugins::Type& type)
 {
-    emit(OpCode::MAKE_LIST, num_elements);
+    if (type.is_empty_list_type()) {
+        assert(num_elements == 0);
+        emit_constant(plugins::EmptyList{});
+        return;
+    }
+
+    const Slot list = allocate(get_value_operations(type));
+    const std::vector<Slot> elements = pop(num_elements);
+    emit(MakeList{list, get_offsets(elements)});
+
+    for (const Slot& element : elements) {
+        free(element);
+    }
+
+    state.operands.push_back(list);
 }
 
 void Emitter::emit_negate()
 {
-    emit(OpCode::NEGATE, 0);
+    assert(!state.operands.empty());
+    emit(Negate{state.operands.back().offset});
 }
 
 void Emitter::emit_convert(
     const plugins::Type& from_type,
     const plugins::Type& to_type)
 {
-    const std::size_t index = program.conversions.size();
-    program.conversions.push_back({&from_type, &to_type});
-    emit(OpCode::CONVERT, index);
+    const Slot to = allocate(get_value_operations(to_type));
+    const Slot from = pop();
+    emit(Convert{&from_type, &to_type, from, to});
+    free(from);
+    state.operands.push_back(to);
 }
 
 void Emitter::emit_call(
     std::shared_ptr<const plugins::Feature> feature,
     std::vector<std::size_t> argument_positions)
 {
-    const std::size_t index = program.calls.size();
-    program.calls.push_back(
-        {feature->get_vm_function(),
-         feature->get_arguments().size(),
-         std::move(argument_positions)});
-    emit(OpCode::CALL, index);
+    const Slot result = allocate(get_value_operations(feature->get_type()));
+    std::vector<Slot> arguments = pop(argument_positions.size());
+
+    for (const Slot& argument : arguments) {
+        free(argument);
+    }
+
+    emit(
+        Call{feature->get_vm_function(),
+             feature->get_arguments().size(),
+             std::move(argument_positions),
+             std::move(arguments),
+             result});
+
+    state.operands.push_back(result);
 }
 
-void Emitter::emit_call_indirect(std::size_t num_arguments)
+void Emitter::emit_call_indirect(
+    std::size_t num_arguments,
+    const plugins::Type& result_type)
 {
-    emit(OpCode::CALL_INDIRECT, num_arguments);
+    const Slot result = allocate(get_value_operations(result_type));
+    std::vector<Slot> arguments = pop(num_arguments);
+    const Slot callee = pop();
+
+    free(callee);
+    for (const Slot& argument : arguments) {
+        free(argument);
+    }
+
+    emit(CallIndirect{callee, std::move(arguments), result});
+    state.operands.push_back(result);
 }
 
-std::size_t Emitter::emit_jump_if_false()
+void Emitter::emit_conditional(
+    const plugins::Type& type,
+    const ast::VariableUses& then_uses,
+    const ast::VariableUses& else_uses,
+    const std::function<void()>& emit_then,
+    const std::function<void()>& emit_else)
 {
-    emit(OpCode::JUMP_IF_FALSE, 0);
-    return program.instructions.size() - 1;
-}
+    const Slot condition = pop();
+    const std::size_t jump_to_else = program.instructions.size();
+    emit(JumpIfFalse{condition, 0});
+    free(condition);
 
-std::size_t Emitter::emit_jump()
-{
-    emit(OpCode::JUMP, 0);
-    return program.instructions.size() - 1;
-}
+    const Slot result = allocate(get_value_operations(type));
+    const State start = state;
 
-void Emitter::set_jump_target(std::size_t jump)
-{
-    assert(
-        program.instructions[jump].op_code == OpCode::JUMP_IF_FALSE ||
-        program.instructions[jump].op_code == OpCode::JUMP);
-    program.instructions[jump].operand = program.instructions.size();
+    // Each branch only uses the variables that the other branch does not use.
+    const auto skip_uses = [this](const ast::VariableUses& uses) {
+        for (const auto& [definition, num_uses] : uses) {
+            if (const auto it = state.locals.find(definition);
+                it != state.locals.end()) {
+                it->second.remaining_uses -= num_uses;
+            }
+        }
+    };
+
+    skip_uses(else_uses);
+    emit_then();
+    finish_branch(result);
+
+    const std::size_t jump_to_end = program.instructions.size();
+    emit(Jump{0});
+    std::get<JumpIfFalse>(program.instructions[jump_to_else]).target =
+        program.instructions.size();
+
+    [[maybe_unused]]
+    const State then_end = state;
+    state = start;
+
+    skip_uses(then_uses);
+    emit_else();
+    finish_branch(result);
+
+    assert(state.allocations == then_end.allocations);
+    assert(state.operands == then_end.operands);
+
+    std::get<Jump>(program.instructions[jump_to_end]).target =
+        program.instructions.size();
 }
 
 Program Emitter::release_program()
 {
-    assert(num_live_locals == 0);
+    assert(state.operands.size() == 1);
+    assert(state.allocations.size() == 1);
+    assert(state.locals.empty());
+    program.result = state.operands.back();
     return std::move(program);
 }
 
-void Emitter::emit(OpCode op_code, std::size_t operand)
+const plugins::ValueOperations&
+Emitter::get_value_operations(const plugins::Type& type) const
+{
+    const plugins::ValueOperations* operations = type.get_value_operations();
+    if (!operations) {
+        if (type.is_list_type()) {
+            error(
+                "The values of type '{}' cannot be constructed: lists cannot "
+                "be nested more than {} times.",
+                type.name(),
+                plugins::MAX_LIST_DEPTH);
+        }
+
+        error("The values of type '{}' cannot be constructed.", type.name());
+    }
+
+    return *operations;
+}
+
+Slot Emitter::allocate(const plugins::ValueOperations& operations)
+{
+    const std::size_t top = state.allocations.empty()
+                                ? 0
+                                : state.allocations.back().offset +
+                                      state.allocations.back().operations->size;
+    const Slot slot{align_up(top, operations.alignment), &operations};
+
+    state.allocations.push_back(slot);
+    program.buffer_size =
+        std::max(program.buffer_size, slot.offset + operations.size);
+    program.buffer_alignment =
+        std::max(program.buffer_alignment, operations.alignment);
+
+    return slot;
+}
+
+void Emitter::free(const Slot& slot)
+{
+    const auto it = std::ranges::find(state.allocations, slot);
+    assert(it != state.allocations.end());
+    state.allocations.erase(it);
+}
+
+Slot Emitter::pop()
+{
+    assert(!state.operands.empty());
+    const Slot slot = state.operands.back();
+    state.operands.pop_back();
+    return slot;
+}
+
+std::vector<Slot> Emitter::pop(std::size_t num_operands)
+{
+    assert(state.operands.size() >= num_operands);
+    const auto first = std::prev(state.operands.end(), num_operands);
+    std::vector<Slot> slots(first, state.operands.end());
+    state.operands.erase(first, state.operands.end());
+    return slots;
+}
+
+void Emitter::finish_branch(const Slot& result)
+{
+    const Slot value = pop();
+    emit(Move{value, result.offset});
+    emit(Destroy{value});
+    free(value);
+    state.operands.push_back(result);
+}
+
+void Emitter::emit(Instruction instruction)
 {
     const auto [it, inserted] =
         trace_indices.try_emplace(block_stack, program.traces.size());
@@ -123,7 +299,7 @@ void Emitter::emit(OpCode op_code, std::size_t operand)
         program.traces.push_back(block_stack);
     }
 
-    program.instructions.push_back({op_code, operand});
+    program.instructions.push_back(std::move(instruction));
     program.instruction_traces.push_back(it->second);
 }
 
