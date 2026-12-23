@@ -17,6 +17,7 @@
 #include "language/plugins/raw_registry.h"
 
 #include "language/context.h"
+#include "language/keywords.h"
 #include "language/token_stream.h"
 
 #include "probfd/tasks/root_task.h"
@@ -47,6 +48,7 @@
 #include <iostream>
 #include <limits>
 #include <print>
+#include <ranges>
 #include <stdexcept>
 #include <typeindex>
 #include <typeinfo>
@@ -228,6 +230,79 @@ static int search(const argparse::ArgumentParser& parser)
     return static_cast<int>(exitcode);
 }
 
+// The help text of the feature expression, with the grammar of the language.
+static std::string get_feature_expression_help()
+{
+    std::vector<std::string> quoted_keywords;
+    for (const auto& keyword : language::keywords | std::views::keys) {
+        quoted_keywords.push_back(std::format("'{}'", keyword));
+    }
+
+    return std::format(
+        "A factory that produces a generic solver for the input planning "
+        "task. This generic solver will then be run after it was created, "
+        "which may for example output a policy.\n"
+        "The solver factory is expressed using a formal expression "
+        "language. The expression grammar is according to the BNF:\n"
+        "\n"
+        "EXPRESSION := LET_EXPRESSION | IF_EXPRESSION | USING_EXPRESSION | "
+        "FUNCTION_CALL | LIST_EXPRESSION | '(' EXPRESSION ')' | "
+        "SIGN EXPRESSION | NAME | BOOLEAN | STRING | INTEGER | FLOAT\n"
+        "LET_EXPRESSION := 'let' VARIABLE_DEFINITION [ ',' "
+        "VARIABLE_DEFINITION ]* 'in' EXPRESSION\n"
+        "VARIABLE_DEFINITION := IDENTIFIER ':=' EXPRESSION\n"
+        "IF_EXPRESSION := 'if' EXPRESSION 'then' EXPRESSION 'else' "
+        "EXPRESSION\n"
+        "USING_EXPRESSION := 'using' ( 'namespace' | 'enum' ) NAME "
+        "[ ',' NAME ]* 'in' EXPRESSION\n"
+        "FUNCTION_CALL := EXPRESSION '(' [ ARGUMENTS ] ')'\n"
+        "ARGUMENTS := EXPRESSION_LIST [ ',' KEYWORD_ARGUMENTS ] | "
+        "KEYWORD_ARGUMENTS\n"
+        "KEYWORD_ARGUMENTS := IDENTIFIER '=' EXPRESSION [ ',' IDENTIFIER "
+        "'=' EXPRESSION ]*\n"
+        "LIST_EXPRESSION := '[' [ EXPRESSION_LIST ] ']'\n"
+        "EXPRESSION_LIST := EXPRESSION [ ',' EXPRESSION ]*\n"
+        "SIGN := '+' | '-'\n"
+        "NAME := [ '{0}' ] IDENTIFIER [ '{0}' IDENTIFIER ]*\n"
+        "IDENTIFIER := ( LETTER | '_' ) [ LETTER | DIGIT | '_' ]* (except "
+        "the keywords {1})\n"
+        "BOOLEAN := 'true' | 'false'\n"
+        "STRING := '\"' [ <any character except '\"' and '\\'> | '\\\\' | "
+        "'\\\"' | '\\n' ]* '\"'\n"
+        "INTEGER := DIGIT+ [ 'k' | 'K' | 'm' | 'M' | 'g' | 'G' ] | "
+        "'infinity'\n"
+        "FLOAT := DIGIT+ '.' DIGIT* [ EXPONENT ] | '.' DIGIT+ [ EXPONENT ] | "
+        "DIGIT+ EXPONENT\n"
+        "EXPONENT := 'e' [ '+' | '-' ] DIGIT+\n"
+        "\n"
+        "Names can either be declared in let-expressions to be used within "
+        "their body, pre-defined in a definitions file (see option "
+        "--definitions-file) or are pre-defined by the planner itself and "
+        "designate a specific planner feature, e.g., a specific solver "
+        "factory implementation, or a value of an enum. The features and "
+        "enums of the planner are declared in namespaces, e.g. "
+        "probfd::solvers or downward::heuristics, and are named as in C++. A "
+        "using-expression makes the names declared in the given namespaces, "
+        "or the values of the given enums, available without qualifiers in "
+        "its body. By default, the expression is evaluated as the body of "
+        "'using namespace probfd' (see option --using-namespace-probfd). All "
+        "available pre-defined variables and expression types can be listed "
+        "via the sub-command 'list-features' (see 'list-features --help'). "
+        "The root expression must have type 'TaskSolverFactory'.\n\n"
+        "Example:\nlet h := heuristics::pdbs_heuristic() in "
+        "solvers::ilao(heuristic=h)\n\n"
+        "Declares a variable h that is bound to the result of the "
+        "expression heuristics::pdbs_heuristic(). "
+        "Evaluates to a TaskSolverFactory that will create an instance of "
+        "the iLAO* algorithm to solve the input task, which will use "
+        "the heuristic for the task that is constructed with the "
+        "TaskHeuristicFactory bound to h, here a probabilistic PDB "
+        "heuristic (see also 'list-features TaskSolverFactory "
+        "probfd::solvers::ilao probfd::heuristics::pdbs_heuristic').",
+        language::SCOPE_RESOLUTION_OPERATOR,
+        downward::utils::join(quoted_keywords, ", "));
+}
+
 void add_search_subcommand(argparse::ArgumentParser& arg_parser)
 {
     argparse::ArgumentParser& search_parser = arg_parser.emplace_subparser(
@@ -271,70 +346,7 @@ void add_search_subcommand(argparse::ArgumentParser& arg_parser)
         .default_value(true);
 
     search_parser.add_argument("algorithm")
-        .help(
-            "A factory that produces a generic solver for the input planning "
-            "task. This generic solver will then be run after it was created, "
-            "which may for example output a policy.\n"
-            "The solver factory is expressed using a formal expression "
-            "language. The expression grammar is according to the BNF:\n"
-            "\n"
-            "EXPRESSION := LET_EXPRESSION | LIST_EXPRESSION | FUNCTION_CALL | "
-            "IDENTIFIER | BOOLEAN | STRING | INTEGER | FLOAT\n"
-            "LET_EXPRESSION := 'let' VARIABLE_DEFINITION [ , "
-            "VARIABLE_DEFINITION ]* 'in' EXPRESSION\n"
-            "VARIABLE_DEFINITION := EXPRESSION 'as' IDENTIFIER\n"
-            "IDENTIFIER := LETTER [ LETTER | DIGIT ]* (except 'infinity', "
-            "'in', 'as', 'let', 'true', 'false')\n"
-            "LIST_EXPRESSION := '[' [ EXPRESSION_LIST ] ']'\n"
-            "EXPRESSION_LIST := EXPRESSION [ , EXPRESSION ]*\n"
-            "FUNCTION_CALL := IDENTIFIER '(' [ POSITIONAL_ARGUMENTS ] [ "
-            "KEYWORD_ARGUMENTS ] ')'\n"
-            "POSITIONAL_ARGUMENTS := EXPRESSION_LIST\n"
-            "KEYWORD_ARGUMENTS := IDENTIFIER '=' EXPRESSION [ , IDENTIFIER '=' "
-            "EXPRESSION ]*\n"
-            "BOOLEAN := 'true' | 'false'\n"
-            "STRING := '\"' <any non-control character except '\"'> '\"'\n"
-            "INTEGER := [ '+' | '-' ] POSITIVE_INTEGER | 'infinity' \n"
-            "POSITIVE_INTEGER := '0' | [ 1-9 ] [ 0-9 ]*\n"
-            "FLOAT := INTEGER [ '.' POSITIVE_INTEGER ] [ 'e' INTEGER ] [ 'k' | "
-            "'m' | 'g' ]\n"
-            "\n"
-            //"The BNF corresponds to the following syntactic constructs:"
-            //"Let[x_1, e_1, ..., x_n, e_n, b], where x_1, ... x_n are the "
-            //"declared identifiers, e_1, ..., e_n are the variable definition "
-            //"expressions, and b is the body expression\n"
-            //"Call[f, a_1, ... a_m, x_1, ..., x_n, e_1, ..., e_n], where f is "
-            //"the function identifier, a_1, ..., a_m are the positional "
-            //"argument expressions, x_1, ..., x_n are the used keyword "
-            //"identifiers and e_1, ..., e_n are the keyword argument "
-            //"expressions\n"
-            //"List[e_1, ...., e_n], where e_1, ..., e_n are the list element "
-            //"expressions\n"
-            //"Id[x], where x is a string\n"
-            //"Bool[b], where b is true or false\n"
-            //"String[s], where s is a string\n"
-            //"Int[i], where i a a natural number\n"
-            //"Float[f], where f is a real number\n"
-            "Identifiers can either be declared in let-expressions to be used "
-            "within their body, pre-defined in a definitions file "
-            "(see option --definitions-file) or are pre-defined by the planner "
-            "itself and designate a specific planner feature, e.g., a specific "
-            "solver factory implementation. All available pre-defined "
-            "variables and expression types can be listed via the sub-command "
-            "'list-features' (see 'list-features --help')."
-            "The root expression must have type 'TaskSolverFactory'.\n\n"
-            "Example:\nlet heuristics::pdbs_heuristic() as h in "
-            "solvers::ilao(heuristic=h)"
-            "\n\n"
-            "Declares a variable h that is bound to the result of the "
-            "expression heuristics::pdbs_heuristic(). "
-            "Evaluates to a TaskSolverFactory that will create an instance of "
-            "the iLAO* algorithm to solve the input task, which will use "
-            "the heuristic for the task that is constructed with the "
-            "TaskHeuristicFactory bound to h, here a probabilistic PDB "
-            "heuristic (see also 'list-features TaskSolverFactory "
-            "probfd::solvers::ilao "
-            "probfd::heuristics::pdbs_heuristic'.")
+        .help(get_feature_expression_help())
         .required()
         .metavar("FEATURE_EXPRESSION");
 
