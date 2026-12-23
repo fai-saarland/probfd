@@ -33,6 +33,11 @@ struct Slot {
   values in a buffer, whose layout is fixed when the program is compiled.
   Every value is constructed by one instruction and destroyed by another one:
   an instruction that consumes values destroys them.
+
+  The body of a lambda is executed in a stack frame of its own, which starts
+  at an offset in the buffer that is only known when the lambda is called. The
+  offsets of the instructions are relative to the stack frame of the code they
+  belong to. The stack frame of the program starts at the offset 0.
 */
 
 /// Copies the constant with the given index into the slot to.
@@ -99,6 +104,34 @@ struct CallIndirect {
     Slot result;
 };
 
+/**
+ * @brief Calls a lambda and destroys the callee.
+ *
+ * Establishes the stack frame of the lambda at the offset frame, moves the
+ * arguments into the parameters at the given offsets in the stack frame,
+ * destroys the arguments and continues with the instruction entry, which is
+ * the first instruction of the body of the lambda. The Return of the body
+ * constructs the result.
+ */
+struct CallLambda {
+    Slot callee;
+    std::vector<Slot> arguments;
+    std::vector<std::size_t> parameters;
+    std::size_t frame;
+    std::size_t entry;
+    Slot result;
+};
+
+/**
+ * @brief Returns from the body of a lambda.
+ *
+ * Moves the value into the result of the call and destroys it, removes the
+ * stack frame of the lambda and continues with the instruction after the call.
+ */
+struct Return {
+    Slot value;
+};
+
 /// Destroys the bool condition and continues with the instruction target if
 /// it is false.
 struct JumpIfFalse {
@@ -121,6 +154,8 @@ using Instruction = std::variant<
     Convert,
     Call,
     CallIndirect,
+    CallLambda,
+    Return,
     JumpIfFalse,
     Jump>;
 

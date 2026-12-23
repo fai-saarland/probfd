@@ -8,8 +8,10 @@
 #include "language/token.h"
 #include "language/token_stream.h"
 
+#include <algorithm>
 #include <functional>
 #include <map>
+#include <optional>
 #include <ranges>
 #include <sstream>
 #include <unordered_set>
@@ -72,7 +74,7 @@ std::unique_ptr<Expression> parse_expression(
 void parse_argument(
     TokenStream& tokens,
     vector<std::unique_ptr<Expression>>& positional_arguments,
-    unordered_map<string, std::unique_ptr<Expression>>& keyword_arguments,
+    KeywordArguments& keyword_arguments,
     SyntaxAnalyzerContext& context)
 {
     if (tokens.has_tokens(2) &&
@@ -80,12 +82,16 @@ void parse_argument(
         tokens.peek(context, 1).type == TokenType::EQUALS) {
         string argument_name = tokens.pop(context).content;
         tokens.pop(context, TokenType::EQUALS);
-        if (keyword_arguments.contains(argument_name)) {
+        if (std::ranges::contains(
+                keyword_arguments | std::views::keys,
+                argument_name)) {
             context.error(
                 "Multiple definitions of the same keyword argument '{}'.",
                 argument_name);
         }
-        keyword_arguments[argument_name] = parse_expression(tokens, context);
+        keyword_arguments.emplace_back(
+            std::move(argument_name),
+            parse_expression(tokens, context));
     } else {
         if (!keyword_arguments.empty()) {
             context.error(
@@ -405,6 +411,65 @@ parse_using(TokenStream& tokens, SyntaxAnalyzerContext& context)
         std::move(nested_value));
 }
 
+/*
+  Parses the name of a type, which is written like the name of an
+  identifier, e.g. int, utils::Verbosity or ::downward::utils::Verbosity.
+*/
+QualifiedName
+parse_type_name(TokenStream& tokens, SyntaxAnalyzerContext& context)
+{
+    TraceBlock _(context, "Parsing type name");
+    const bool absolute =
+        tokens.peek(context).type == TokenType::SCOPE_RESOLUTION;
+    if (absolute) {
+        tokens.pop(context);
+    }
+    return parse_qualified_name(tokens, context, absolute);
+}
+
+// Parses the lambda expression 'fun(x_1 : T_1, ..., x_n : T_n) -> R: body'.
+std::unique_ptr<Expression>
+parse_lambda(TokenStream& tokens, SyntaxAnalyzerContext& context)
+{
+    TraceBlock _(context, "Parsing Lambda");
+    tokens.pop(context);
+    tokens.pop(context, TokenType::OPENING_PARENTHESIS);
+
+    std::vector<LambdaParameter> parameters;
+    {
+        TraceBlock _(context, "Parsing parameters");
+        parse_sequence(tokens, context, TokenType::CLOSING_PARENTHESIS, [&] {
+            std::string name =
+                tokens.pop(context, TokenType::IDENTIFIER).content;
+            tokens.pop(context, TokenType::COLON);
+            parameters.push_back(
+                {.name = std::move(name),
+                 .type = parse_type_name(tokens, context)});
+        });
+    }
+    tokens.pop(context, TokenType::CLOSING_PARENTHESIS);
+
+    // The return type is optional.
+    std::optional<QualifiedName> return_type;
+    if (tokens.has_tokens(1) && tokens.peek(context).type == TokenType::ARROW) {
+        TraceBlock _(context, "Parsing return type");
+        tokens.pop(context, TokenType::ARROW);
+        return_type = parse_type_name(tokens, context);
+    }
+    tokens.pop(context, TokenType::COLON);
+
+    std::unique_ptr<Expression> body;
+    {
+        TraceBlock _(context, "Parsing body");
+        body = parse_expression(tokens, context);
+    }
+
+    return std::make_unique<LambdaExpression>(
+        std::move(parameters),
+        std::move(return_type),
+        std::move(body));
+}
+
 std::unique_ptr<Expression>
 prefix_parselet(TokenStream& tokens, SyntaxAnalyzerContext& context)
 {
@@ -422,7 +487,7 @@ std::unique_ptr<Expression> function_call_parselet(
     tokens.pop(context);
 
     vector<std::unique_ptr<Expression>> positional_arguments;
-    unordered_map<string, std::unique_ptr<Expression>> keyword_arguments;
+    KeywordArguments keyword_arguments;
     {
         TraceBlock _(context, "Parsing plugin arguments");
         auto callback = [&]() -> void {
@@ -476,6 +541,7 @@ map<TokenType, PrefixParselet> prefix_parselets{
     {TokenType::LET, parse_let},
     {TokenType::IF, parse_conditional},
     {TokenType::USING, parse_using},
+    {TokenType::FUNCTIONAL, parse_lambda},
     {TokenType::SCOPE_RESOLUTION, absolute_name_parselet},
     {TokenType::TRUE, parse_literal},
     {TokenType::FALSE, parse_literal},

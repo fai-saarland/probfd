@@ -95,7 +95,7 @@ bool has_error_description(std::string_view text, std::string_view description)
 TEST(LexerTests, test_punctuation)
 {
     EXPECT_EQ(
-        lex("( ) [ ] , = + - :="),
+        lex("( ) [ ] , = + - := : ->"),
         (Tokens{{OPENING_PARENTHESIS, "("},
                 {CLOSING_PARENTHESIS, ")"},
                 {OPENING_BRACKET, "["},
@@ -104,14 +104,79 @@ TEST(LexerTests, test_punctuation)
                 {EQUALS, "="},
                 {PLUS, "+"},
                 {MINUS, "-"},
-                {DEFINED_AS, ":="}}));
+                {DEFINED_AS, ":="},
+                {COLON, ":"},
+                {ARROW, "->"}}));
 }
 
 TEST(LexerTests, test_keywords)
 {
     EXPECT_EQ(
-        lex("let in true false"),
-        (Tokens{{LET, "let"}, {IN, "in"}, {TRUE, "true"}, {FALSE, "false"}}));
+        lex("let in true false fun"),
+        (Tokens{{LET, "let"},
+                {IN, "in"},
+                {TRUE, "true"},
+                {FALSE, "false"},
+                {FUNCTIONAL, "fun"}}));
+}
+
+TEST(LexerTests, test_colons)
+{
+    // The longest token is read: '::' and ':=' before ':'.
+    EXPECT_EQ(
+        lex("x : 1"),
+        (Tokens{{IDENTIFIER, "x"}, {COLON, ":"}, {INTEGER, "1"}}));
+    EXPECT_EQ(lex(": ="), (Tokens{{COLON, ":"}, {EQUALS, "="}}));
+    EXPECT_EQ(
+        lex(":::="),
+        (Tokens{{SCOPE_RESOLUTION, "::"}, {DEFINED_AS, ":="}}));
+    EXPECT_EQ(
+        lex("a:b::c"),
+        (Tokens{{IDENTIFIER, "a"},
+                {COLON, ":"},
+                {IDENTIFIER, "b"},
+                {SCOPE_RESOLUTION, "::"},
+                {IDENTIFIER, "c"}}));
+}
+
+TEST(LexerTests, test_arrows)
+{
+    EXPECT_EQ(
+        lex("x->y"),
+        (Tokens{{IDENTIFIER, "x"}, {ARROW, "->"}, {IDENTIFIER, "y"}}));
+    EXPECT_EQ(lex("-->"), (Tokens{{MINUS, "-"}, {ARROW, "->"}}));
+    EXPECT_EQ(
+        lex("->-1"),
+        (Tokens{{ARROW, "->"}, {MINUS, "-"}, {INTEGER, "1"}}));
+    // A '>' is no token by itself.
+    EXPECT_TRUE(lex_error("- >").has_value());
+    EXPECT_TRUE(lex_error(">").has_value());
+}
+
+TEST(LexerTests, test_lambda)
+{
+    EXPECT_EQ(
+        lex("fun(x : int) -> int: x"),
+        (Tokens{{FUNCTIONAL, "fun"},
+                {OPENING_PARENTHESIS, "("},
+                {IDENTIFIER, "x"},
+                {COLON, ":"},
+                {IDENTIFIER, "int"},
+                {CLOSING_PARENTHESIS, ")"},
+                {ARROW, "->"},
+                {IDENTIFIER, "int"},
+                {COLON, ":"},
+                {IDENTIFIER, "x"}}));
+}
+
+TEST(LexerTests, test_identifiers_starting_with_fun)
+{
+    EXPECT_EQ(
+        lex("funny fun_ fun1 Fun"),
+        (Tokens{{IDENTIFIER, "funny"},
+                {IDENTIFIER, "fun_"},
+                {IDENTIFIER, "fun1"},
+                {IDENTIFIER, "Fun"}}));
 }
 
 TEST(LexerTests, test_infinity_is_an_integer)
@@ -415,13 +480,6 @@ TEST(LexerTests, test_unknown_characters)
     for (const std::string_view text : {"#", "?", "!", "x * y", "a;b", "@"}) {
         EXPECT_TRUE(lex_error(text).has_value()) << "Input: '" << text << "'";
     }
-}
-
-TEST(LexerTests, test_colon_without_equals)
-{
-    EXPECT_TRUE(lex_error(":").has_value());
-    EXPECT_TRUE(lex_error("x : 1").has_value());
-    EXPECT_TRUE(lex_error(": =").has_value());
 }
 
 TEST(LexerTests, test_lone_point)

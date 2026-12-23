@@ -18,6 +18,7 @@
 #include <vector>
 
 namespace language::ast {
+class DecoratedLambdaExpression;
 struct VariableDefinition;
 } // namespace language::ast
 
@@ -44,11 +45,31 @@ namespace language::bytecode {
  * the end of the scope of the variable, as in C++. The last use of a variable
  * moves its value, the uses before copy it. The moved-from value is destroyed
  * at the end of the scope as well.
+ *
+ * The body of a lambda is emitted once, with a stack frame of its own. A call
+ * of the lambda places the stack frame above all values that are alive in the
+ * stack frame of the caller. Since lambdas cannot call themselves, the size of
+ * the buffer is known when the program is compiled.
  */
 class Emitter : public Context {
     struct LocalVariable {
         Slot slot;
         std::size_t remaining_uses;
+    };
+
+    // The size and the alignment that a stack frame needs, including the stack
+    // frames of the calls in it.
+    struct Frame {
+        std::size_t size = 0;
+        std::size_t alignment = 1;
+    };
+
+    // The emitted body of a lambda.
+    struct LambdaFunction {
+        std::size_t entry;
+        std::vector<std::size_t> parameters;
+        const plugins::ValueOperations* result;
+        Frame frame;
     };
 
     // The part of the emitter that the branches of a conditional start from.
@@ -66,6 +87,20 @@ class Emitter : public Context {
     Program program;
     std::map<std::vector<std::string>, std::size_t> trace_indices;
     State state;
+
+    // The stack frame of the code that is emitted.
+    Frame frame;
+
+    std::unordered_map<const ast::DecoratedLambdaExpression*, LambdaFunction>
+        lambdas;
+
+    /*
+      The number of blocks of the trace that are left out of the traces of the
+      instructions. The instructions of the body of a lambda leave out the
+      blocks outside of the body, because the virtual machine prefixes their
+      traces with the trace of the call.
+    */
+    std::size_t trace_base = 0;
 
 public:
     template <typename T>
@@ -118,6 +153,25 @@ public:
      * that each branch moves the variables it uses last. Both branches move
      * their value into the same slot.
      */
+    /**
+     * @brief Emits the lambda, whose value is pushed, and its body.
+     *
+     * The uses give the number of uses of the parameters in the body, so that
+     * the last use moves the value of a parameter. The body is emitted by
+     * emit_body and pushes the result of the lambda.
+     */
+    void emit_lambda(
+        const ast::DecoratedLambdaExpression& lambda,
+        const std::vector<const ast::VariableDefinition*>& parameters,
+        const ast::VariableUses& uses,
+        const std::function<void()>& emit_body);
+
+    /// Emits the call of the emitted lambda, which is pushed before the
+    /// arguments for its parameters.
+    void emit_call_lambda(
+        const ast::DecoratedLambdaExpression& lambda,
+        std::size_t num_arguments);
+
     void emit_conditional(
         const plugins::Type& type,
         const ast::VariableUses& then_uses,

@@ -48,7 +48,7 @@ void LetExpression::do_accept(VoidExpressionVisitor& visitor) const
 
 FunctionCallExpression::FunctionCallExpression(
     vector<std::unique_ptr<Expression>>&& positional_arguments,
-    unordered_map<string, std::unique_ptr<Expression>>&& keyword_arguments)
+    KeywordArguments&& keyword_arguments)
     : positional_arguments(std::move(positional_arguments))
     , keyword_arguments(std::move(keyword_arguments))
 {
@@ -60,8 +60,7 @@ FunctionCallExpression::get_positional_arguments() const
     return positional_arguments;
 }
 
-const std::unordered_map<std::string, std::unique_ptr<Expression>>&
-FunctionCallExpression::get_keyword_arguments() const
+const KeywordArguments& FunctionCallExpression::get_keyword_arguments() const
 {
     return keyword_arguments;
 }
@@ -84,7 +83,7 @@ string QualifiedName::to_string() const
 DirectFunctionCallExpression::DirectFunctionCallExpression(
     QualifiedName callee,
     vector<std::unique_ptr<Expression>>&& positional_arguments,
-    unordered_map<string, std::unique_ptr<Expression>>&& keyword_arguments)
+    KeywordArguments&& keyword_arguments)
     : FunctionCallExpression(
           std::move(positional_arguments),
           std::move(keyword_arguments))
@@ -113,7 +112,7 @@ void DirectFunctionCallExpression::do_accept(
 IndirectFunctionCallExpression::IndirectFunctionCallExpression(
     std::unique_ptr<Expression> callee,
     vector<std::unique_ptr<Expression>>&& positional_arguments,
-    unordered_map<string, std::unique_ptr<Expression>>&& keyword_arguments)
+    KeywordArguments&& keyword_arguments)
     : FunctionCallExpression(
           std::move(positional_arguments),
           std::move(keyword_arguments))
@@ -285,6 +284,41 @@ void UsingEnumExpression::do_accept(ExpressionVisitor& visitor, void* result)
 void UsingEnumExpression::do_accept(VoidExpressionVisitor& visitor) const
 {
     visitor.visit_using_enum(*this);
+}
+
+LambdaExpression::LambdaExpression(
+    vector<LambdaParameter> parameters,
+    std::optional<QualifiedName> return_type,
+    std::unique_ptr<Expression> body)
+    : parameters(std::move(parameters))
+    , return_type(std::move(return_type))
+    , body(std::move(body))
+{
+}
+
+const vector<LambdaParameter>& LambdaExpression::get_parameters() const
+{
+    return parameters;
+}
+
+const std::optional<QualifiedName>& LambdaExpression::get_return_type() const
+{
+    return return_type;
+}
+
+const Expression& LambdaExpression::get_body() const
+{
+    return *body;
+}
+
+void LambdaExpression::do_accept(ExpressionVisitor& visitor, void* result) const
+{
+    visitor.visit(*this, result);
+}
+
+void LambdaExpression::do_accept(VoidExpressionVisitor& visitor) const
+{
+    visitor.visit_lambda(*this);
 }
 
 ConditionalExpression::ConditionalExpression(

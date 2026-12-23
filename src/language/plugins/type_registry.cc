@@ -128,6 +128,14 @@ const FunctionType& TypeRegistry::create_function_type(
     return type_ref;
 }
 
+const LambdaType& TypeRegistry::create_lambda_type(
+    std::vector<const Type*> parameter_types,
+    const Type& result_type)
+{
+    return *lambda_types.emplace_back(
+        std::make_unique<LambdaType>(std::move(parameter_types), result_type));
+}
+
 const Type& TypeRegistry::find_type(type_index type) const
 {
     if (!registered_types.contains(type)) {

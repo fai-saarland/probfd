@@ -48,6 +48,8 @@ public:
 
     void visit_using_enum(const UsingEnumExpression& expression) override;
 
+    void visit_lambda(const LambdaExpression& expression) override;
+
 private:
     // Dumps the expression with the given indentation.
     void dump(const Expression& expression, std::string nested_indent);

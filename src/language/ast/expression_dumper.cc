@@ -95,6 +95,24 @@ void ExpressionDumper::visit_using_enum(const UsingEnumExpression& expression)
     dump(expression.get_nested_value(), std::format("| {}", indent));
 }
 
+void ExpressionDumper::visit_lambda(const LambdaExpression& expression)
+{
+    std::cout << indent << "LAMBDA: (";
+    bool first = true;
+    for (const LambdaParameter& parameter : expression.get_parameters()) {
+        if (!first) std::cout << ", ";
+        first = false;
+        std::cout << parameter.name << " : " << parameter.type.to_string();
+    }
+    std::cout << ")";
+    if (const auto& return_type = expression.get_return_type()) {
+        std::cout << " -> " << return_type->to_string();
+    }
+    std::cout << std::endl;
+    std::cout << indent << "BODY:" << std::endl;
+    dump(expression.get_body(), std::format("| {}", indent));
+}
+
 void ExpressionDumper::visit_using(const UsingExpression& expression)
 {
     std::cout << indent << "USING NAMESPACE:";

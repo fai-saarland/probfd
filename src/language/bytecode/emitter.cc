@@ -163,6 +163,111 @@ void Emitter::emit_call_indirect(
     state.operands.push_back(result);
 }
 
+void Emitter::emit_lambda(
+    const ast::DecoratedLambdaExpression& lambda,
+    const std::vector<const ast::VariableDefinition*>& parameters,
+    const ast::VariableUses& uses,
+    const std::function<void()>& emit_body)
+{
+    // The body is only executed by calls, so the code jumps over it.
+    const std::size_t jump_over_body = program.instructions.size();
+    emit(Jump{0});
+
+    State outer_state = std::exchange(state, {});
+    const Frame outer_frame = std::exchange(frame, {});
+    const std::size_t outer_trace_base =
+        std::exchange(trace_base, block_stack.size());
+
+    LambdaFunction function{.entry = program.instructions.size(),
+                            .parameters = {},
+                            .result = nullptr,
+                            .frame = {}};
+
+    {
+        TraceBlock _(*this, "Executing the body of the lambda");
+
+        for (const ast::VariableDefinition* parameter : parameters) {
+            const Slot slot = allocate(get_value_operations(*parameter->type));
+            function.parameters.push_back(slot.offset);
+
+            const auto it = uses.find(parameter);
+            state.locals.emplace(
+                parameter,
+                LocalVariable{.slot = slot,
+                              .remaining_uses =
+                                  it == uses.end() ? 0 : it->second});
+        }
+
+        emit_body();
+
+        const Slot result = pop();
+        for (const ast::VariableDefinition* parameter :
+             std::views::reverse(parameters)) {
+            emit_end_local(*parameter);
+        }
+
+        emit(Return{result});
+        free(result);
+        function.result = result.operations;
+    }
+
+    assert(state.allocations.empty());
+    assert(state.operands.empty());
+    assert(state.locals.empty());
+    function.frame = frame;
+
+    state = std::move(outer_state);
+    frame = outer_frame;
+    trace_base = outer_trace_base;
+
+    std::get<Jump>(program.instructions[jump_over_body]).target =
+        program.instructions.size();
+
+    [[maybe_unused]]
+    const bool inserted = lambdas.emplace(&lambda, std::move(function)).second;
+    assert(inserted);
+
+    emit_constant(plugins::LambdaValue{});
+}
+
+void Emitter::emit_call_lambda(
+    const ast::DecoratedLambdaExpression& lambda,
+    std::size_t num_arguments)
+{
+    // The lambda is emitted before its calls, because it is the value of the
+    // variable that the calls name.
+    const auto it = lambdas.find(&lambda);
+    assert(it != lambdas.end());
+    const LambdaFunction& function = it->second;
+    assert(function.parameters.size() == num_arguments);
+
+    const Slot result = allocate(*function.result);
+    std::vector<Slot> arguments = pop(num_arguments);
+    const Slot callee = pop();
+
+    // The stack frame of the lambda is above all values that are alive. The
+    // stack frame of the caller is aligned for the stack frame of the lambda.
+    const std::size_t frame_offset = align_up(
+        result.offset + result.operations->size,
+        function.frame.alignment);
+    frame.size = std::max(frame.size, frame_offset + function.frame.size);
+    frame.alignment = std::max(frame.alignment, function.frame.alignment);
+
+    free(callee);
+    for (const Slot& argument : arguments) {
+        free(argument);
+    }
+
+    emit(
+        CallLambda{callee,
+                   std::move(arguments),
+                   function.parameters,
+                   frame_offset,
+                   function.entry,
+                   result});
+    state.operands.push_back(result);
+}
+
 void Emitter::emit_conditional(
     const plugins::Type& type,
     const ast::VariableUses& then_uses,
@@ -218,6 +323,8 @@ Program Emitter::release_program()
     assert(state.allocations.size() == 1);
     assert(state.locals.empty());
     program.result = state.operands.back();
+    program.buffer_size = frame.size;
+    program.buffer_alignment = frame.alignment;
     return std::move(program);
 }
 
@@ -249,10 +356,8 @@ Slot Emitter::allocate(const plugins::ValueOperations& operations)
     const Slot slot{align_up(top, operations.alignment), &operations};
 
     state.allocations.push_back(slot);
-    program.buffer_size =
-        std::max(program.buffer_size, slot.offset + operations.size);
-    program.buffer_alignment =
-        std::max(program.buffer_alignment, operations.alignment);
+    frame.size = std::max(frame.size, slot.offset + operations.size);
+    frame.alignment = std::max(frame.alignment, operations.alignment);
 
     return slot;
 }
@@ -292,11 +397,14 @@ void Emitter::finish_branch(const Slot& result)
 
 void Emitter::emit(Instruction instruction)
 {
+    std::vector<std::string> trace(
+        block_stack.begin() + trace_base,
+        block_stack.end());
     const auto [it, inserted] =
-        trace_indices.try_emplace(block_stack, program.traces.size());
+        trace_indices.try_emplace(trace, program.traces.size());
 
     if (inserted) {
-        program.traces.push_back(block_stack);
+        program.traces.push_back(std::move(trace));
     }
 
     program.instructions.push_back(std::move(instruction));

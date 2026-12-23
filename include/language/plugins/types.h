@@ -17,6 +17,12 @@ struct ValueOperations;
 // The value of the empty list, whose type converts into every list type.
 struct EmptyList {};
 
+/*
+  The value of a lambda. Lambdas have no captures, and the type of a lambda
+  determines the lambda, so the value holds nothing.
+*/
+struct LambdaValue {};
+
 class Type {
 public:
     virtual ~Type() = default;
@@ -34,6 +40,8 @@ public:
     virtual bool is_enum_type() const;
 
     virtual bool is_function_type() const;
+
+    virtual bool is_lambda_type() const;
 
     virtual bool can_convert_into(const Type& other) const;
 
@@ -201,6 +209,35 @@ public:
     bool operator==(const Type& other) const override;
 
     bool is_function_type() const override;
+
+    std::string name() const override;
+
+    size_t get_hash() const override;
+
+    const ValueOperations* get_value_operations() const override;
+
+    const std::vector<const Type*>& get_parameter_types() const;
+
+    const Type& get_result_type() const;
+};
+
+/*
+  The type of a lambda expression. As in C++, every lambda expression has its
+  own type, so a lambda type is only equal to itself. It is never equal to a
+  function type and does not convert into one.
+*/
+class LambdaType : public Type {
+    std::vector<const Type*> parameter_types;
+    const Type& result_type;
+
+public:
+    LambdaType(
+        std::vector<const Type*> parameter_types,
+        const Type& result_type);
+
+    bool operator==(const Type& other) const override;
+
+    bool is_lambda_type() const override;
 
     std::string name() const override;
 

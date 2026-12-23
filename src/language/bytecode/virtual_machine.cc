@@ -52,11 +52,29 @@ public:
 };
 
 class VirtualMachine {
+    // A call of a lambda whose body is executed.
+    struct ActiveCall {
+        // The index of the CallLambda instruction.
+        std::size_t call;
+
+        // The offset of the stack frame of the caller.
+        std::size_t frame;
+
+        // The result of the call, at its offset in the buffer.
+        Slot result;
+    };
+
     const Program& program;
     ExecutionContext context;
     std::byte* buffer;
 
-    // The values that are alive, in the order in which they were constructed.
+    // The offset of the stack frame of the executed code in the buffer.
+    std::size_t frame = 0;
+
+    std::vector<ActiveCall> calls;
+
+    // The values that are alive, at their offsets in the buffer, in the order
+    // in which they were constructed.
     std::vector<Slot> alive;
 
 public:
@@ -73,7 +91,7 @@ public:
     {
         // Destroys the values that an error left alive.
         for (const Slot& slot : alive | std::views::reverse) {
-            slot.operations->destroy(at(slot.offset));
+            slot.operations->destroy(buffer + slot.offset);
         }
 
         ::operator delete(buffer, std::align_val_t(program.buffer_alignment));
@@ -93,6 +111,7 @@ public:
                 program.instructions[next]);
         }
 
+        assert(calls.empty());
         assert(alive.size() == 1 && alive.back() == program.result);
         program.result.operations->move_construct(
             result,
@@ -101,27 +120,49 @@ public:
     }
 
 private:
+    // The storage at the offset in the stack frame of the executed code.
     void* at(std::size_t offset) const
     {
-        return buffer + offset;
+        return buffer + frame + offset;
     }
 
-    const std::vector<std::string>& get_trace(std::size_t instruction) const
+    // The slot at its offset in the buffer.
+    Slot get_buffer_slot(const Slot& slot) const
     {
-        return program.traces[program.instruction_traces[instruction]];
+        return {frame + slot.offset, slot.operations};
+    }
+
+    /*
+      The trace of the instruction. The trace of an instruction in the body of
+      a lambda starts in the body, so it is prefixed with the traces of the
+      calls that are executed.
+    */
+    std::vector<std::string> get_trace(std::size_t instruction) const
+    {
+        std::vector<std::string> trace;
+        for (const ActiveCall& call : calls) {
+            trace.append_range(
+                program.traces[program.instruction_traces[call.call]]);
+        }
+
+        trace.append_range(
+            program.traces[program.instruction_traces[instruction]]);
+        return trace;
     }
 
     void constructed(const Slot& slot)
     {
-        alive.push_back(slot);
+        alive.push_back(get_buffer_slot(slot));
     }
 
     void destroy(const Slot& slot)
     {
-        const auto it = std::ranges::find(alive | std::views::reverse, slot);
+        const Slot buffer_slot = get_buffer_slot(slot);
+        const auto it =
+            std::ranges::find(alive | std::views::reverse, buffer_slot);
         assert(it != alive.rend());
         alive.erase(std::prev(it.base()));
-        slot.operations->destroy(at(slot.offset));
+        buffer_slot.operations->destroy(buffer + buffer_slot.offset);
     }
 
     std::size_t execute(std::size_t instruction, const PushConstant& push)
@@ -178,8 +219,9 @@ private:
     std::size_t execute(std::size_t instruction, const Convert& convert)
     {
         // A converting constructor may report an error by an exception.
-        context.set_trace(get_trace(instruction));
-        report_errors(get_trace(instruction), [&] {
+        const std::vector<std::string> trace = get_trace(instruction);
+        context.set_trace(trace);
+        report_errors(trace, [&] {
             plugins::convert(
                 at(convert.from.offset),
                 *convert.from_type,
@@ -245,6 +287,47 @@ private:
         destroy(call.callee);
 
         return instruction + 1;
+    }
+
+    std::size_t execute(std::size_t instruction, const CallLambda& call)
+    {
+        const std::size_t lambda_frame = frame + call.frame;
+        for (std::size_t i = 0; i != call.arguments.size(); ++i) {
+            const Slot& argument = call.arguments[i];
+            const std::size_t parameter = lambda_frame + call.parameters[i];
+            argument.operations->move_construct(
+                buffer + parameter,
+                at(argument.offset));
+            alive.push_back({parameter, argument.operations});
+        }
+
+        for (const Slot& argument : call.arguments | std::views::reverse) {
+            destroy(argument);
+        }
+        destroy(call.callee);
+
+        calls.push_back(
+            {.call = instruction,
+             .frame = frame,
+             .result = get_buffer_slot(call.result)});
+        frame = lambda_frame;
+        return call.entry;
+    }
+
+    std::size_t execute(std::size_t, const Return& return_)
+    {
+        assert(!calls.empty());
+        const ActiveCall call = calls.back();
+        calls.pop_back();
+
+        call.result.operations->move_construct(
+            buffer + call.result.offset,
+            at(return_.value.offset));
+        alive.push_back(call.result);
+        destroy(return_.value);
+
+        frame = call.frame;
+        return call.call + 1;
     }
 
     std::size_t execute(std::size_t instruction, const JumpIfFalse& jump)
