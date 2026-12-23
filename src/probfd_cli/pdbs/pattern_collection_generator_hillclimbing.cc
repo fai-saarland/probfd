@@ -55,15 +55,15 @@ public:
               Argument(
                   "pdb_max_size",
                   "maximal number of states per pattern database ",
-                  "2M"),
+                  "2_M"),
               Argument(
                   "collection_max_size",
                   "maximal number of states in the pattern collection",
-                  "10M"),
+                  "10_M"),
               Argument(
                   "search_space_max_size",
                   "maximal number of states in the pattern search space",
-                  "30M"),
+                  "30_M"),
               Argument(
                   "num_samples",
                   "number of samples (random states) on which to evaluate each "

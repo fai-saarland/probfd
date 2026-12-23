@@ -38,6 +38,7 @@ std::string_view token_type_name(TokenType token_type)
     case TokenType::STRING: return "String";
     case TokenType::INTEGER: return "Integer";
     case TokenType::FLOAT: return "Float";
+    case TokenType::LITERAL_SUFFIX: return "Literal suffix";
     case TokenType::IDENTIFIER: return "Identifier";
     default: abort();
     }

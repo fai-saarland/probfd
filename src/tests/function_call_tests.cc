@@ -13,6 +13,7 @@
 #include "language/context.h"
 
 #include "language/plugins/argument.h"
+#include "language/plugins/literal_suffixes.h"
 #include "language/plugins/plugin.h"
 #include "language/plugins/raw_registry.h"
 #include "language/plugins/registry.h"
@@ -20,6 +21,7 @@
 #include <algorithm>
 #include <cstddef>
 #include <memory>
+#include <sstream>
 #include <stdexcept>
 #include <string>
 #include <vector>
@@ -1622,4 +1624,197 @@ TEST(LambdaTests, test_error_in_body_is_reported_with_call)
         EXPECT_LT(call, body) << message;
         EXPECT_LT(body, error) << message;
     }
+}
+
+namespace {
+
+constexpr auto milliseconds = [](int value) { return value; };
+
+// _ms(value) returns the number of milliseconds.
+class MillisecondsSuffix : public plugins::FunctionFeature<int, milliseconds> {
+public:
+    MillisecondsSuffix()
+        : FunctionFeature("_ms", plugins::Argument("value"))
+    {
+    }
+};
+
+constexpr auto seconds = [](double value) {
+    return static_cast<int>(value * 1000);
+};
+
+// _s(value) returns the number of milliseconds of the seconds.
+class SecondsSuffix : public plugins::FunctionFeature<int, seconds> {
+public:
+    SecondsSuffix()
+        : FunctionFeature("_s", plugins::Argument("value"))
+    {
+    }
+};
+
+plugins::RawRegistry make_suffix_registry()
+{
+    plugins::RawRegistry raw_registry;
+    plugins::add_number_suffixes(raw_registry);
+    raw_registry.insert_literal_suffix_plugin<MillisecondsSuffix>("units");
+    raw_registry.insert_literal_suffix_plugin<SecondsSuffix>("units");
+    raw_registry.insert_feature_plugin<CombineFeature>();
+    return raw_registry;
+}
+
+int evaluate_with_suffixes(const std::string& expression)
+{
+    const auto parsed = parser::tokenize_and_parse(expression);
+    const auto decorated = ast::decorate(*parsed, make_suffix_registry());
+    const bytecode::Program program = bytecode::compile(*decorated);
+    return bytecode::execute<int>(program);
+}
+
+void expect_suffix_error(
+    const std::string& expression,
+    const std::string& expected)
+{
+    try {
+        evaluate_with_suffixes(expression);
+        ADD_FAILURE() << "Expected a ContextError for " << expression;
+    } catch (const ContextError& e) {
+        EXPECT_NE(std::string(e.what()).find(expected), std::string::npos)
+            << e.what();
+    }
+}
+
+std::string print_with_suffixes(const std::string& expression)
+{
+    const auto parsed = parser::tokenize_and_parse(expression);
+    const auto decorated = ast::decorate(*parsed, make_suffix_registry());
+    std::ostringstream out;
+    decorated->print(out, 0, false);
+    return out.str();
+}
+
+} // namespace
+
+TEST(LiteralSuffixTests, test_number_suffixes)
+{
+    EXPECT_EQ(evaluate_with_suffixes("10_k"), 10000);
+    EXPECT_EQ(evaluate_with_suffixes("10_K"), 10000);
+    EXPECT_EQ(evaluate_with_suffixes("2_m"), 2'000'000);
+    EXPECT_EQ(evaluate_with_suffixes("2_M"), 2'000'000);
+    EXPECT_EQ(evaluate_with_suffixes("1_g"), 1'000'000'000);
+    EXPECT_EQ(evaluate_with_suffixes("1_G"), 1'000'000'000);
+    EXPECT_EQ(evaluate_with_suffixes("-3_k"), -3000);
+    EXPECT_EQ(evaluate_with_suffixes("combine(1_k, 2)"), 10002);
+}
+
+TEST(LiteralSuffixTests, test_number_suffix_overflow)
+{
+    expect_suffix_error(
+        "3_g",
+        "The value 3 multiplied by 1000000000 is too large for an int.");
+    expect_suffix_error("3_g", "Applying literal suffix '_g'");
+}
+
+TEST(LiteralSuffixTests, test_suffixes_are_looked_up_like_features)
+{
+    expect_suffix_error("10_ms", "Undeclared literal suffix '_ms'.");
+    EXPECT_EQ(evaluate_with_suffixes("using namespace units in 10_ms"), 10);
+    expect_suffix_error("10_x", "Undeclared literal suffix '_x'.");
+}
+
+TEST(LiteralSuffixTests, test_variables_do_not_hide_suffixes)
+{
+    EXPECT_EQ(evaluate_with_suffixes("let _k := 5 in combine(2_k, _k)"), 20005);
+}
+
+TEST(LiteralSuffixTests, test_suffixes_cannot_be_called)
+{
+    expect_suffix_error("_k(10)", "Undeclared symbol '_k'.");
+    expect_suffix_error("units::_ms(10)", "Undeclared symbol 'units::_ms'.");
+    expect_suffix_error("_k", "Undeclared symbol '_k'.");
+}
+
+TEST(LiteralSuffixTests, test_suffix_with_double_parameter)
+{
+    EXPECT_EQ(evaluate_with_suffixes("using namespace units in 1.5_s"), 1500);
+    // An integer is passed as a double.
+    EXPECT_EQ(evaluate_with_suffixes("using namespace units in 2_s"), 2000);
+    // A float is not passed as an int.
+    expect_suffix_error(
+        "1.5_k",
+        "The literal suffix '_k' takes an int, so it cannot be applied to the "
+        "float '1.5'.");
+}
+
+TEST(LiteralSuffixTests, test_printed_suffixes)
+{
+    EXPECT_EQ(print_with_suffixes("10_k"), "10_k");
+    EXPECT_EQ(print_with_suffixes("using namespace units in 2_s"), "2_s");
+}
+
+namespace {
+
+constexpr auto add = [](int a, int b) { return a + b; };
+
+class TwoParameterSuffix : public plugins::FunctionFeature<int, add> {
+public:
+    TwoParameterSuffix()
+        : FunctionFeature(
+              "_two",
+              plugins::Argument("a"),
+              plugins::Argument("b"))
+    {
+    }
+};
+
+constexpr auto length = [](std::string value) {
+    return static_cast<int>(value.size());
+};
+
+class StringSuffix : public plugins::FunctionFeature<int, length> {
+public:
+    StringSuffix()
+        : FunctionFeature("_len", plugins::Argument("value"))
+    {
+    }
+};
+
+class NoUnderscoreSuffix : public plugins::FunctionFeature<int, milliseconds> {
+public:
+    NoUnderscoreSuffix()
+        : FunctionFeature("ms", plugins::Argument("value"))
+    {
+    }
+};
+
+} // namespace
+
+TEST(LiteralSuffixTests, test_invalid_suffixes_are_registry_errors)
+{
+    plugins::RawRegistry no_underscore;
+    no_underscore.insert_literal_suffix_plugin<NoUnderscoreSuffix>();
+    expect_registry_error(
+        no_underscore,
+        "The literal suffix 'ms' does not start with '_' or is not an "
+        "identifier.");
+
+    plugins::RawRegistry two_parameters;
+    two_parameters.insert_literal_suffix_plugin<TwoParameterSuffix>();
+    expect_registry_error(
+        two_parameters,
+        "The literal suffix '_two' must have exactly one parameter, of type "
+        "int or double.");
+
+    plugins::RawRegistry string_parameter;
+    string_parameter.insert_literal_suffix_plugin<StringSuffix>();
+    expect_registry_error(
+        string_parameter,
+        "The literal suffix '_len' must have exactly one parameter, of type "
+        "int or double.");
+
+    plugins::RawRegistry duplicate;
+    duplicate.insert_literal_suffix_plugin<MillisecondsSuffix>("units");
+    duplicate.insert_literal_suffix_plugin<MillisecondsSuffix>("units");
+    expect_registry_error(
+        duplicate,
+        "2 literal suffixes are defined for the key 'units::_ms'.");
 }

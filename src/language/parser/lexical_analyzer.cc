@@ -37,21 +37,24 @@ bool is_digit(char c)
     return c >= '0' && c <= '9';
 }
 
-bool is_integer_suffix(char c)
-{
-    return c == 'k' || c == 'K' || c == 'm' || c == 'M' || c == 'g' || c == 'G';
-}
+// A number, which may be followed by a literal suffix.
+struct Number {
+    TokenType type;
+
+    // The length of the number without its suffix.
+    size_t length;
+};
 
 /*
-  Returns whether the text is a float or an integer, or std::nullopt if it is
-  neither.
+  Returns whether the text is a float or an integer, and where its literal
+  suffix starts, or std::nullopt if it is neither.
 
   A float is a decimal number with a point ('1.5', '.5' or '1.'), an exponent
   with a lowercase 'e' ('1e5') or both ('1.5e-3'). An integer is a sequence of
-  digits, optionally followed by one of the suffixes k, m or g (in either
-  case).
+  digits. Both may be followed by a literal suffix, which is an identifier
+  that starts with '_', as in '10_k'.
 */
-optional<TokenType> classify_number(string_view number)
+optional<Number> classify_number(string_view number)
 {
     size_t index = 0;
 
@@ -84,14 +87,17 @@ optional<TokenType> classify_number(string_view number)
         is_float = true;
     }
 
-    if (!is_float && index < number.size() &&
-        is_integer_suffix(number[index])) {
-        ++index;
+    const size_t length = index;
+    if (char_is('_')) {
+        while (index < number.size() && is_identifier_char(number[index])) {
+            ++index;
+        }
     }
 
     if (index != number.size()) return nullopt;
 
-    return is_float ? TokenType::FLOAT : TokenType::INTEGER;
+    return Number{.type = is_float ? TokenType::FLOAT : TokenType::INTEGER,
+                  .length = length};
 }
 
 string
@@ -120,6 +126,10 @@ highlight_position(string_view text, const string_view::const_iterator& pos)
 class Lexer {
     string_view text;
     size_t pos = 0;
+
+    // The end of the literal suffix of the number that was read last, which is
+    // the next token.
+    optional<size_t> suffix_end;
 
 public:
     explicit Lexer(string_view text)
@@ -169,6 +179,12 @@ private:
     */
     optional<TokenType> read_token(const Context& context)
     {
+        if (suffix_end) {
+            pos = *suffix_end;
+            suffix_end.reset();
+            return TokenType::LITERAL_SUFFIX;
+        }
+
         const char c = text[pos];
 
         switch (c) {
@@ -246,8 +262,9 @@ private:
       followed by a digit and continues with letters, digits, underscores,
       points, and signs directly after an 'e' or 'E'. Then the sequence must be
       a valid integer or float as a whole (see classify_number); otherwise, it
-      is an error. For example, '10kb', '123abc', '1.5k' and '1..2' are invalid
-      numbers rather than a number followed by other tokens.
+      is an error. For example, '10k', '123abc', '1.5k' and '1..2' are invalid
+      numbers rather than a number followed by other tokens. A literal suffix
+      of the number, as in '10_k', is a token of its own.
     */
     optional<TokenType> read_number(const Context& context)
     {
@@ -267,17 +284,21 @@ private:
         }
 
         const string_view number = text.substr(start, index - start);
-        const optional<TokenType> type = classify_number(number);
+        const optional<Number> classified = classify_number(number);
 
-        if (!type) {
+        if (!classified) {
             context.error(
                 "Invalid number '{}':\n{}",
                 number,
                 highlight_position(text, text.begin() + start));
         }
 
-        pos = index;
-        return type;
+        pos = start + classified->length;
+        if (pos != index) {
+            suffix_end = index;
+        }
+
+        return classified->type;
     }
 
     optional<TokenType> read_identifier_or_keyword()

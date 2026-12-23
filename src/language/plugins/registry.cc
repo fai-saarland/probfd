@@ -14,10 +14,12 @@ Registry::Registry(
     FeatureTypes&& feature_types,
     SubcategoryPlugins&& subcategory_plugins,
     Features&& features,
+    Features&& literal_suffixes,
     Enums&& enums)
     : feature_types(move(feature_types))
     , subcategory_plugins(move(subcategory_plugins))
     , features(move(features))
+    , literal_suffixes(move(literal_suffixes))
     , enums(move(enums))
 {
 }
@@ -81,6 +83,31 @@ vector<shared_ptr<const Feature>> Registry::get_features() const
 {
     vector<shared_ptr<const Feature>> result;
     for (const auto& val : features | views::values) {
+        result.push_back(val);
+    }
+    return result;
+}
+
+bool Registry::has_literal_suffix(const NamePath& name) const
+{
+    return literal_suffixes.contains(name);
+}
+
+shared_ptr<const Feature>
+Registry::get_literal_suffix(const NamePath& name) const
+{
+    if (!has_literal_suffix(name)) {
+        throw MissingFeatureError(
+            "could not find a literal suffix named '{}' in the registry",
+            format_qualified_name(name));
+    }
+    return literal_suffixes.at(name);
+}
+
+vector<shared_ptr<const Feature>> Registry::get_literal_suffixes() const
+{
+    vector<shared_ptr<const Feature>> result;
+    for (const auto& val : literal_suffixes | views::values) {
         result.push_back(val);
     }
     return result;

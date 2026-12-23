@@ -247,18 +247,22 @@ public:
     }
 
     /*
-      A namespace exists if a feature or an enum is declared in it or in a
-      nested one.
+      A namespace exists if a feature, a literal suffix or an enum is declared
+      in it or in a nested one.
     */
     bool has_namespace(const vector<string>& namespace_path) const
     {
-        return std::ranges::any_of(
-                   registry.get_features(),
-                   [&](const shared_ptr<const plugins::Feature>& feature) {
-                       return std::ranges::starts_with(
-                           feature->get_namespace(),
-                           namespace_path);
-                   }) ||
+        const auto in_namespace =
+            [&](const shared_ptr<const plugins::Feature>& feature) {
+                return std::ranges::starts_with(
+                    feature->get_namespace(),
+                    namespace_path);
+            };
+
+        return std::ranges::any_of(registry.get_features(), in_namespace) ||
+               std::ranges::any_of(
+                   registry.get_literal_suffixes(),
+                   in_namespace) ||
                std::ranges::any_of(
                    registry.get_enums() | views::values,
                    [&](const plugins::EnumType* type) {
@@ -344,6 +348,25 @@ public:
         }
 
         return registry.get_enum(path);
+    }
+
+    /*
+      Returns the literal suffix with the name, which is looked up like the
+      unqualified name of a feature. A variable or an enumerator does not hide
+      it, because a literal suffix can only name a literal suffix.
+    */
+    shared_ptr<const plugins::Feature>
+    find_literal_suffix(const string& name) const
+    {
+        const vector<string> path =
+            find_unqualified(name, [&](const vector<string>& path) {
+                return registry.has_literal_suffix(path);
+            });
+        if (path.empty()) {
+            error("Undeclared literal suffix '{}'.", name);
+        }
+
+        return registry.get_literal_suffix(path);
     }
 
     // Returns the type with the name, looked up as described for
@@ -544,6 +567,9 @@ public:
 
     TypedDecoratedExpressionPtr
     visit_literal(const LiteralExpression& expression) const;
+
+    TypedDecoratedExpressionPtr
+    decorate_literal_suffix(const Token& value, const string& suffix) const;
 
     TypedDecoratedExpressionPtr
     visit_prefix(const PrefixExpression& expression);
@@ -1211,12 +1237,55 @@ TypedDecoratedExpressionPtr ExpressionDecorator::visit_identifier(
     context.error("Undeclared symbol '{}'.", identifier.to_string());
 }
 
+/*
+  The literal suffix is applied to the number. Its parameter has the type int
+  or double. An integer is passed to a parameter of type double as the double
+  with its value, but a float cannot be passed to a parameter of type int.
+*/
+TypedDecoratedExpressionPtr ExpressionDecorator::decorate_literal_suffix(
+    const Token& value,
+    const string& suffix) const
+{
+    TraceBlock block(context, "Checking literal suffix '{}'", suffix);
+
+    shared_ptr<const plugins::Feature> feature =
+        context.find_literal_suffix(suffix);
+
+    plugins::TypeRegistry& types = *plugins::TypeRegistry::instance();
+    const plugins::Type& parameter_type = feature->get_arguments().front().type;
+
+    std::unique_ptr<DecoratedExpression> literal;
+    if (parameter_type == types.get_type<double>()) {
+        literal =
+            std::make_unique<DecoratedFloatLiteralExpression>(value.content);
+    } else if (value.type == TokenType::INTEGER) {
+        literal =
+            std::make_unique<DecoratedIntLiteralExpression>(value.content);
+    } else {
+        context.error(
+            "The literal suffix '{}' takes an int, so it cannot be applied to "
+            "the float '{}'.",
+            suffix,
+            value.content);
+    }
+
+    const plugins::Type& type = feature->get_type();
+    return {.expression = std::make_unique<DecoratedLiteralSuffixExpression>(
+                std::move(feature),
+                std::move(literal)),
+            .type = &type};
+}
+
 TypedDecoratedExpressionPtr
 ExpressionDecorator::visit_literal(const LiteralExpression& expression) const
 {
     const Token& value = expression.get_value();
 
     TraceBlock block(context, "Checking Literal: {}", value.content);
+
+    if (const auto& suffix = expression.get_suffix()) {
+        return decorate_literal_suffix(value, *suffix);
+    }
 
     switch (value.type) {
     case TokenType::TRUE:

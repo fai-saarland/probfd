@@ -47,6 +47,7 @@ class RawRegistry {
     std::vector<std::unique_ptr<EnumInformation>> enum_information;
     std::vector<std::unique_ptr<ConversionInformation>> conversion_information;
     std::vector<PluginInNamespace> plugins;
+    std::vector<PluginInNamespace> literal_suffix_plugins;
 
     FeatureTypes collect_types(std::vector<std::string>& errors) const;
     void validate_category_names(std::vector<std::string>& errors) const;
@@ -55,12 +56,14 @@ class RawRegistry {
     Features collect_features(
         const SubcategoryPlugins& subcategory_plugins,
         std::vector<std::string>& errors) const;
+    Features collect_literal_suffixes(std::vector<std::string>& errors) const;
     Enums
     collect_enums(const Features& features, std::vector<std::string>& errors)
         const;
     void add_conversions(std::vector<std::string>& errors) const;
     void validate_namespaces(
         const Features& features,
+        const Features& literal_suffixes,
         const Enums& enums,
         std::vector<std::string>& errors) const;
 
@@ -133,6 +136,22 @@ public:
     void insert_feature_plugins(const Components&... components)
     {
         insert_feature_plugins_into<T, b...>({std::string(components)...});
+    }
+
+    /*
+      Inserts the plugin of the literal suffix T into the namespace with the
+      given components, as insert_feature_plugin does for features. A literal
+      suffix is a feature whose key starts with '_' and that has one parameter
+      of type int or double. It is applied to a number literal, as in 10_k, and
+      cannot be called by its name.
+    */
+    template <typename T, typename... Components>
+        requires(std::convertible_to<const Components&, std::string> && ...)
+    void insert_literal_suffix_plugin(const Components&... components)
+    {
+        literal_suffix_plugins.push_back(
+            {std::make_unique<FeaturePlugin<T>>(),
+             {std::string(components)...}});
     }
 
     Registry construct_registry() const;

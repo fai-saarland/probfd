@@ -264,7 +264,7 @@ public:
             "order_of_sccs=OrderOfSCCs::topological,"
             "merge_selector=score_based_filtering(scoring_functions=["
             "goal_relevance(),dfp(),total_order()])),label_reduction=exact("
-            "before_shrinking=true,before_merging=false),max_states=50k,"
+            "before_shrinking=true,before_merging=false),max_states=50_k,"
             "threshold_before_merge=1)\n}}}\n");
 
         document_language_support("action costs", "supported");

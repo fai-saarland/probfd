@@ -66,6 +66,9 @@ class Registry {
     */
     Features features;
 
+    // Maps the qualified names of the literal suffixes (e.g. '_k') to them.
+    Features literal_suffixes;
+
     // Maps the qualified names of the enums to them.
     Enums enums;
 
@@ -74,6 +77,7 @@ public:
         FeatureTypes&& feature_types,
         SubcategoryPlugins&& subcategory_plugins,
         Features&& features,
+        Features&& literal_suffixes,
         Enums&& enums);
 
     bool has_enum(const NamePath& name) const;
@@ -88,6 +92,11 @@ public:
     const FeatureTypes& get_feature_types() const;
     std::vector<const SubcategoryPlugin*> get_subcategory_plugins() const;
     std::vector<std::shared_ptr<const Feature>> get_features() const;
+
+    bool has_literal_suffix(const NamePath& name) const;
+    std::shared_ptr<const Feature>
+    get_literal_suffix(const NamePath& name) const;
+    std::vector<std::shared_ptr<const Feature>> get_literal_suffixes() const;
 };
 } // namespace language::plugins
 

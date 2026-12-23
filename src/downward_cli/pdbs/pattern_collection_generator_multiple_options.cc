@@ -65,12 +65,12 @@ get_multiple_arguments()
             "by compute_pattern (possibly ignored by singleton patterns "
             "consisting "
             "of a goal variable)",
-            "1M"),
+            "1_M"),
         plugins::Argument(
             "max_collection_size",
             "maximum number of states in all pattern databases of the "
             "collection (possibly ignored, see max_pdb_size)",
-            "10M"),
+            "10_M"),
         plugins::Argument(
             "pattern_generation_max_time",
             "maximum time in seconds for each call to the algorithm for "

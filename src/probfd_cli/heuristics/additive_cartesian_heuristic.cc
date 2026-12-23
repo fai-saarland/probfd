@@ -62,7 +62,7 @@ public:
                   "max_transitions",
                   "maximum sum of real transitions (excluding self-loops) over "
                   " all abstractions",
-                  "1m"),
+                  "1_m"),
               Argument(
                   "max_time",
                   "maximum time in seconds for building abstractions",
