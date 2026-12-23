@@ -1,5 +1,7 @@
 #include "register_definitions.h"
 
+#include "language/plugins/literal_suffixes.h"
+
 #include "downward_cli/cartesian_abstractions/subtask_generators_category.h"
 #include "downward_cli/cartesian_abstractions/subtask_generators_features.h"
 
@@ -122,6 +124,7 @@
 #include "downward_cli/tasks/identity_task_transformation_feature.h"
 #include "downward_cli/tasks/task_transformation_category.h"
 
+#include "downward_cli/utils/byte_literal_suffixes.h"
 #include "downward_cli/utils/rng_options.h"
 #include "downward_cli/utils/verbosity_enum.h"
 
@@ -380,6 +383,7 @@ static void register_fast_downward_definitions(RawRegistry& raw_registry)
 
     // Utils
     utils::add_verbosity_enum(raw_registry);
+    utils::add_byte_literal_suffixes(raw_registry);
     utils::add_rng_category(raw_registry);
     utils::add_rng_features(raw_registry);
 
@@ -550,6 +554,8 @@ static void register_probfd_definitions(RawRegistry& raw_registry)
 
 void register_definitions(RawRegistry& raw_registry)
 {
+    language::plugins::add_number_suffixes(raw_registry);
+    language::plugins::add_time_suffixes(raw_registry);
     register_fast_downward_definitions(raw_registry);
     register_probfd_definitions(raw_registry);
 }

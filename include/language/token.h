@@ -32,6 +32,7 @@ enum class TokenType {
     STRING,
     INTEGER,
     FLOAT,
+    LITERAL_SUFFIX,
     IDENTIFIER
 };
 

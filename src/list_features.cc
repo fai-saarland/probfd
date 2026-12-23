@@ -111,7 +111,8 @@ protected:
         assert(!feature.get_key().empty());
         std::println(
             os,
-            "===== Variable {} =====",
+            "===== {} {} =====",
+            is_literal_suffix(feature) ? "Literal suffix" : "Variable",
             feature.get_qualified_name());
     }
 
@@ -173,6 +174,13 @@ protected:
         if (has_optional) {
             os << "  The symbol '*' indicates an optional argument."
                << std::endl;
+        }
+
+        if (is_literal_suffix(feature)) {
+            std::println(
+                os,
+                "  Written directly after a number, as in 10{}.",
+                feature.get_key());
         }
 
         /*if (has_kw) {
@@ -341,6 +349,44 @@ protected:
     void print_category_footer() const override
     {
     }
+
+    void print_literal_suffixes_header() const override
+    {
+        os << "##### Literal suffixes #####\n\n";
+        std::println(
+            os,
+            "Description:\nA literal suffix is written directly after a "
+            "number, as in 10_k, and applies a function to the number. It is "
+            "looked up like the name of a pre-defined variable.\n");
+    }
+
+    void print_literal_suffixes_members(
+        const std::vector<const Feature*>& suffixes) const override
+    {
+        if (suffixes.empty()) {
+            os << "There are no literal suffixes.\n" << std::endl;
+            return;
+        }
+
+        os << "Members:\n";
+
+        std::size_t max_width = 0;
+        for (const Feature* suffix : suffixes) {
+            max_width =
+                std::max(max_width, suffix->get_qualified_name().size());
+        }
+
+        for (const Feature* suffix : suffixes) {
+            std::println(
+                os,
+                "  {:{}}  {}",
+                suffix->get_qualified_name(),
+                max_width,
+                suffix->get_title());
+        }
+
+        std::println(os);
+    }
 };
 
 } // namespace
@@ -381,21 +427,36 @@ static int list_features(argparse::ArgumentParser& parser)
         doc_printer = std::make_unique<FeaturePrinter>(cout, registry);
     }
 
+    const bool list_literal_suffixes = parser.get<bool>("--literal-suffixes");
+    if (list_literal_suffixes) {
+        doc_printer->print_literal_suffixes(parser.get<bool>("full"));
+
+        // Without identifiers, only the literal suffixes are listed.
+        if (!parser.is_used("identifiers")) {
+            return 0;
+        }
+    }
+
     auto ids = parser.get<std::vector<std::string>>("identifiers");
 
     for (const string& name : ids) {
         try {
             doc_printer->print_category(name, parser.get<bool>("full"));
         } catch (const MissingCategoryError&) {
+            const NamePath path = parse_name_path(name);
             try {
-                doc_printer->print_feature(parse_name_path(name));
+                doc_printer->print_feature(path);
             } catch (const MissingFeatureError&) {
-                std::println(
-                    std::cerr,
-                    "Neither an expression type, nor a pre-definition "
-                    "named '{}' exists.",
-                    name);
-                return 1;
+                try {
+                    doc_printer->print_literal_suffix(path);
+                } catch (const MissingFeatureError&) {
+                    std::println(
+                        std::cerr,
+                        "Neither an expression type, nor a pre-definition or "
+                        "a literal suffix named '{}' exists.",
+                        name);
+                    return 1;
+                }
             }
         }
     }
@@ -421,6 +482,11 @@ void add_list_features_subcommand(argparse::ArgumentParser& arg_parser)
 
     feature_list_parser.add_argument("--txt2tags")
         .help("Emit output in txt2tags format.")
+        .flag();
+    feature_list_parser.add_argument("--literal-suffixes")
+        .help(
+            "List the literal suffixes, which are written directly after a "
+            "number, as in 10_k.")
         .flag();
     feature_list_parser.add_argument("--full", "-f")
         .help(

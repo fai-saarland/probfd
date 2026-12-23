@@ -252,7 +252,18 @@ std::unique_ptr<Expression>
 parse_literal(TokenStream& tokens, SyntaxAnalyzerContext& context)
 {
     TraceBlock _(context, "Parsing Literal");
-    return std::make_unique<LiteralExpression>(tokens.pop(context));
+    Token value = tokens.pop(context);
+
+    // The lexer only reads a literal suffix directly after a number.
+    std::optional<std::string> suffix;
+    if (tokens.has_tokens(1) &&
+        tokens.peek(context).type == TokenType::LITERAL_SUFFIX) {
+        suffix = tokens.pop(context).content;
+    }
+
+    return std::make_unique<LiteralExpression>(
+        std::move(value),
+        std::move(suffix));
 }
 
 std::unique_ptr<Expression>

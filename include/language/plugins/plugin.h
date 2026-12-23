@@ -444,6 +444,20 @@ public:
     }
 };
 
+// Describes the feature type whose values are the values of T, not pointers to
+// them as for TypedTypeInformation.
+template <typename T>
+class TypedValueTypeInformation : public TypeInformation {
+public:
+    explicit TypedValueTypeInformation(const std::string& category_name)
+        : TypeInformation(
+              plugins::get_value_operations<T>(),
+              typeid(T).name(),
+              category_name)
+    {
+    }
+};
+
 /*
   The ConversionInformation class defines an implicit conversion from one type
   into another, like a converting constructor in C++. As in C++, an implicit
@@ -468,12 +482,17 @@ public:
     ConversionFunction get_function() const;
 };
 
-// The conversion that constructs a To from a From.
+// Constructs a To from a From.
 template <typename From, typename To>
+    requires std::is_constructible_v<To, From&&>
+constexpr auto construct_from = [](From&& from) { return To(std::move(from)); };
+
+// The conversion that gives the To that the function convert gives for a From.
+template <typename From, typename To, auto convert = construct_from<From, To>>
 class TypedConversionInformation : public ConversionInformation {
     static_assert(
-        std::is_constructible_v<To, From&&>,
-        "The target type must be constructible from the source type.");
+        std::is_invocable_r_v<To, decltype(convert), From&&>,
+        "The conversion must give the target type for the source type.");
 
 public:
     TypedConversionInformation()
@@ -481,7 +500,7 @@ public:
               TypeRegistry::instance()->get_type<From>(),
               TypeRegistry::instance()->get_type<To>(),
               [](void* from, void* to) {
-                  ::new (to) To(std::move(*static_cast<From*>(from)));
+                  ::new (to) To(convert(std::move(*static_cast<From*>(from))));
               })
     {
     }

@@ -205,26 +205,55 @@ TEST(LexerTests, test_integers)
         (Tokens{{INTEGER, "0"}, {INTEGER, "42"}, {INTEGER, "007"}}));
 }
 
-TEST(LexerTests, test_integer_suffixes)
+TEST(LexerTests, test_literal_suffixes)
 {
+    // A literal suffix directly after a number is a token of its own.
     EXPECT_EQ(
-        lex("10k 10K 2m 2M 3g 3G"),
-        (Tokens{{INTEGER, "10k"},
-                {INTEGER, "10K"},
-                {INTEGER, "2m"},
-                {INTEGER, "2M"},
-                {INTEGER, "3g"},
-                {INTEGER, "3G"}}));
+        lex("10_k 2_M 3_1 4__x"),
+        (Tokens{{INTEGER, "10"},
+                {LITERAL_SUFFIX, "_k"},
+                {INTEGER, "2"},
+                {LITERAL_SUFFIX, "_M"},
+                {INTEGER, "3"},
+                {LITERAL_SUFFIX, "_1"},
+                {INTEGER, "4"},
+                {LITERAL_SUFFIX, "__x"}}));
+    EXPECT_EQ(
+        lex("1.5_s .5_s 1._s 1e3_ms 1.5e-3_s"),
+        (Tokens{{FLOAT, "1.5"},
+                {LITERAL_SUFFIX, "_s"},
+                {FLOAT, ".5"},
+                {LITERAL_SUFFIX, "_s"},
+                {FLOAT, "1."},
+                {LITERAL_SUFFIX, "_s"},
+                {FLOAT, "1e3"},
+                {LITERAL_SUFFIX, "_ms"},
+                {FLOAT, "1.5e-3"},
+                {LITERAL_SUFFIX, "_s"}}));
 }
 
-TEST(LexerTests, test_integer_suffix_followed_by_punctuation)
+TEST(LexerTests, test_literal_suffix_followed_by_punctuation)
 {
     EXPECT_EQ(
-        lex("f(10k)"),
+        lex("f(10_k, 2_m)-3_g"),
         (Tokens{{IDENTIFIER, "f"},
                 {OPENING_PARENTHESIS, "("},
-                {INTEGER, "10k"},
-                {CLOSING_PARENTHESIS, ")"}}));
+                {INTEGER, "10"},
+                {LITERAL_SUFFIX, "_k"},
+                {COMMA, ","},
+                {INTEGER, "2"},
+                {LITERAL_SUFFIX, "_m"},
+                {CLOSING_PARENTHESIS, ")"},
+                {MINUS, "-"},
+                {INTEGER, "3"},
+                {LITERAL_SUFFIX, "_g"}}));
+}
+
+TEST(LexerTests, test_identifier_after_space_is_no_literal_suffix)
+{
+    EXPECT_EQ(
+        lex("10 _k _k"),
+        (Tokens{{INTEGER, "10"}, {IDENTIFIER, "_k"}, {IDENTIFIER, "_k"}}));
 }
 
 TEST(LexerTests, test_numbers_followed_by_operators)
@@ -271,7 +300,7 @@ TEST(LexerTests, test_number_followed_by_word_character)
 {
     // The regex lexer split these into a number and an identifier.
     for (const std::string_view text :
-         {"10kb", "10k1", "10k_", "10kk", "10x", "123abc", "1_000", "1.5x"}) {
+         {"10kb", "10k1", "10k_", "10kk", "10x", "123abc", "1.5x"}) {
         EXPECT_TRUE(has_error_description(text, "Invalid number"))
             << "Input: '" << text << "'";
     }
@@ -294,12 +323,57 @@ TEST(LexerTests, test_exponent_is_lowercase_only)
     }
 }
 
-TEST(LexerTests, test_floats_have_no_suffix)
+TEST(LexerTests, test_literal_suffixes_start_with_underscore)
 {
-    for (const std::string_view text : {"1.5k", "1e3M", ".5g"}) {
+    // The integer suffixes k, m and g are no longer built in.
+    for (const std::string_view text :
+         {"10k", "10K", "2m", "2M", "3g", "3G", "1.5k", "1e3M", ".5g"}) {
         EXPECT_TRUE(has_error_description(text, "Invalid number"))
             << "Input: '" << text << "'";
     }
+}
+
+TEST(LexerTests, test_literal_suffix_is_an_identifier)
+{
+    for (const std::string_view text : {"10_k.5", "1_e+5", "1.5_s.5"}) {
+        EXPECT_TRUE(has_error_description(text, "Invalid number"))
+            << "Input: '" << text << "'";
+    }
+}
+
+TEST(LexerTests, test_digit_separators)
+{
+    // The separators stay in the token.
+    EXPECT_EQ(
+        lex("1'000 1'000'000 1'2'3 12'34_k f(1'0)"),
+        (Tokens{{INTEGER, "1'000"},
+                {INTEGER, "1'000'000"},
+                {INTEGER, "1'2'3"},
+                {INTEGER, "12'34"},
+                {LITERAL_SUFFIX, "_k"},
+                {IDENTIFIER, "f"},
+                {OPENING_PARENTHESIS, "("},
+                {INTEGER, "1'0"},
+                {CLOSING_PARENTHESIS, ")"}}));
+}
+
+TEST(LexerTests, test_digit_separators_stand_between_digits)
+{
+    // Floats have no separators.
+    for (const std::string_view text : {"1'",
+                                        "1''0",
+                                        "1'_k",
+                                        "1_k'0",
+                                        "1'000.5",
+                                        "1.0'5",
+                                        "1'0e5",
+                                        "1e1'0"}) {
+        EXPECT_TRUE(has_error_description(text, "Invalid number"))
+            << "Input: '" << text << "'";
+    }
+
+    // A separator cannot start a number.
+    EXPECT_TRUE(has_error_description("'1", "Unable to recognize next token"));
 }
 
 TEST(LexerTests, test_number_with_several_points)

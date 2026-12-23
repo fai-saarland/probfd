@@ -313,6 +313,25 @@ public:
 };
 
 /*
+  A number with a literal suffix, as in 10_k. The literal suffix is applied to
+  the number like a feature to its argument.
+*/
+class DecoratedLiteralSuffixExpression : public DecoratedExpression {
+    std::shared_ptr<const plugins::Feature> suffix;
+    std::unique_ptr<DecoratedExpression> literal;
+
+public:
+    DecoratedLiteralSuffixExpression(
+        std::shared_ptr<const plugins::Feature> suffix,
+        std::unique_ptr<DecoratedExpression> literal);
+
+    void emit(bytecode::Emitter& emitter) const override;
+
+    void print(std::ostream& out, std::size_t indent, bool print_default_args)
+        const override;
+};
+
+/*
   A lambda expression. Its parameters are variables that only its body can
   use.
 */

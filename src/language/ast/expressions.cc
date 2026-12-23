@@ -180,14 +180,22 @@ void IdentifierExpression::do_accept(VoidExpressionVisitor& visitor) const
     visitor.visit_identifier(*this);
 }
 
-LiteralExpression::LiteralExpression(Token value)
+LiteralExpression::LiteralExpression(
+    Token value,
+    std::optional<std::string> suffix)
     : value(std::move(value))
+    , suffix(std::move(suffix))
 {
 }
 
 const Token& LiteralExpression::get_value() const
 {
     return value;
+}
+
+const std::optional<std::string>& LiteralExpression::get_suffix() const
+{
+    return suffix;
 }
 
 void LiteralExpression::do_accept(ExpressionVisitor& visitor, void* result)

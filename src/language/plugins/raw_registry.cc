@@ -211,6 +211,86 @@ Features RawRegistry::collect_features(
     return features;
 }
 
+LiteralSuffixes
+RawRegistry::collect_literal_suffixes(vector<string>& errors) const
+{
+    const Type& int_type = TypeRegistry::instance()->get_type<int>();
+    const Type& double_type = TypeRegistry::instance()->get_type<double>();
+
+    LiteralSuffixes literal_suffixes;
+    // The number of overloads of each name with a parameter of type int and of
+    // type double.
+    map<NamePath, pair<int, int>> occurrences;
+    for (const auto& [plugin, namespace_path] : literal_suffix_plugins) {
+        shared_ptr<Feature> suffix = plugin->create_feature();
+        const string key = suffix->get_key();
+
+        if (!key.starts_with('_') || !is_identifier(key)) {
+            errors.push_back(
+                std::format(
+                    "The literal suffix '{}' does not start with '_' or is "
+                    "not an identifier.",
+                    key));
+        }
+
+        for (const string& component : namespace_path) {
+            if (!is_identifier(component)) {
+                errors.push_back(
+                    std::format(
+                        "The namespace component '{}' of the literal suffix "
+                        "'{}' is not an identifier or is a keyword.",
+                        component,
+                        key));
+            }
+        }
+
+        const vector<ArgumentInfo>& arguments = suffix->get_arguments();
+        if (arguments.size() != 1 || (arguments.front().type != int_type &&
+                                      arguments.front().type != double_type)) {
+            errors.push_back(
+                std::format(
+                    "The literal suffix '{}' must have exactly one parameter, "
+                    "of type int or double.",
+                    key));
+            continue;
+        }
+
+        if (suffix->get_type() == TypeRegistry::NO_TYPE) {
+            errors.push_back(
+                std::format("Unsupported type of literal suffix '{}'.", key));
+        }
+
+        suffix->set_namespace(namespace_path);
+        NamePath name_path = suffix->get_name_path();
+        auto& [int_occurrences, double_occurrences] = occurrences[name_path];
+        LiteralSuffix& overloads = literal_suffixes[std::move(name_path)];
+        if (arguments.front().type == int_type) {
+            ++int_occurrences;
+            overloads.integer_overload = std::move(suffix);
+        } else {
+            ++double_occurrences;
+            overloads.float_overload = std::move(suffix);
+        }
+    }
+
+    for (const auto& [name_path, occurrence] : occurrences) {
+        for (const auto& [count, type] : {pair{occurrence.first, "int"},
+                                          pair{occurrence.second, "double"}}) {
+            if (count > 1) {
+                errors.push_back(
+                    std::format(
+                        "{} literal suffixes with a parameter of type {} are "
+                        "defined for the key '{}'.",
+                        count,
+                        type,
+                        format_qualified_name(name_path)));
+            }
+        }
+    }
+
+    return literal_suffixes;
+}
+
 Enums RawRegistry::collect_enums(
     const Features& features,
     vector<string>& errors) const
@@ -283,6 +363,7 @@ Enums RawRegistry::collect_enums(
 
 void RawRegistry::validate_namespaces(
     const Features& features,
+    const LiteralSuffixes& literal_suffixes,
     const Enums& enums,
     vector<string>& errors) const
 {
@@ -290,6 +371,14 @@ void RawRegistry::validate_namespaces(
     vector<vector<string>> enum_namespace_paths;
     for (const auto& feature : features | views::values) {
         namespace_paths.push_back(&feature->get_namespace());
+    }
+
+    // The overloads of a literal suffix have the same namespace.
+    for (const auto& [integer_overload, float_overload] :
+         literal_suffixes | views::values) {
+        const auto& suffix =
+            integer_overload ? integer_overload : float_overload;
+        namespace_paths.push_back(&suffix->get_namespace());
     }
 
     for (const EnumType* type : enums | views::values) {
@@ -374,8 +463,9 @@ Registry RawRegistry::construct_registry() const
     SubcategoryPlugins subcategory_plugins =
         collect_subcategory_plugins(errors);
     Features features = collect_features(subcategory_plugins, errors);
+    LiteralSuffixes literal_suffixes = collect_literal_suffixes(errors);
     Enums enums = collect_enums(features, errors);
-    validate_namespaces(features, enums, errors);
+    validate_namespaces(features, literal_suffixes, enums, errors);
     add_conversions(errors);
 
     if (!errors.empty()) {
@@ -390,6 +480,7 @@ Registry RawRegistry::construct_registry() const
         move(feature_types),
         move(subcategory_plugins),
         move(features),
+        move(literal_suffixes),
         move(enums));
 }
 } // namespace language::plugins

@@ -111,7 +111,7 @@ void Emitter::emit_make_list(
 void Emitter::emit_negate()
 {
     assert(!state.operands.empty());
-    emit(Negate{state.operands.back().offset});
+    emit(Negate{state.operands.back()});
 }
 
 void Emitter::emit_convert(

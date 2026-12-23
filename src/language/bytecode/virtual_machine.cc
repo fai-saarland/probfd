@@ -211,8 +211,15 @@ private:
 
     std::size_t execute(std::size_t instruction, const Negate& negate)
     {
-        int& value = *static_cast<int*>(at(negate.value));
-        value = -value;
+        void* value = at(negate.value.offset);
+        if (negate.value.operations->type == typeid(int)) {
+            int& number = *static_cast<int*>(value);
+            number = -number;
+        } else {
+            assert(negate.value.operations->type == typeid(double));
+            double& number = *static_cast<double*>(value);
+            number = -number;
+        }
         return instruction + 1;
     }
 

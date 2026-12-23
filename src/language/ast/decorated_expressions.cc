@@ -19,61 +19,6 @@
 
 using namespace std;
 
-namespace {
-
-bool is_product_within_limit(int factor1, int factor2, int limit)
-{
-    assert(factor1 >= 0);
-    assert(factor2 >= 0);
-    assert(limit >= 0);
-    return factor2 == 0 || factor1 <= limit / factor2;
-}
-
-bool is_product_within_limit_unsigned(
-    unsigned int factor1,
-    unsigned int factor2,
-    unsigned int limit)
-{
-    return factor2 == 0 || factor1 <= limit / factor2;
-}
-
-unsigned int safe_abs(int x)
-{
-    // Don't call abs() if the call would overflow.
-    if (x == numeric_limits<int>::min()) {
-        return static_cast<unsigned int>(-(x + 1)) + 1u;
-    }
-    return abs(x);
-}
-
-bool is_product_within_limits(
-    int factor1,
-    int factor2,
-    int lower_limit,
-    int upper_limit)
-{
-    assert(lower_limit < 0);
-    assert(upper_limit >= 0);
-
-    if (factor1 >= 0 && factor2 >= 0) {
-        return is_product_within_limit(factor1, factor2, upper_limit);
-    }
-
-    if (factor1 < 0 && factor2 < 0) {
-        return is_product_within_limit_unsigned(
-            safe_abs(factor1),
-            safe_abs(factor2),
-            upper_limit);
-    }
-
-    return is_product_within_limit_unsigned(
-        safe_abs(factor1),
-        safe_abs(factor2),
-        safe_abs(lower_limit));
-}
-
-} // namespace
-
 namespace language::ast {
 
 std::vector<VariableDefinition> DecoratedExpression::prune_unused_definitions()
@@ -615,7 +560,8 @@ void DecoratedUnaryExpression::emit(bytecode::Emitter& emitter) const
 
     switch (token.type) {
     case TokenType::PLUS:
-        // The operand is an int, which the unary plus leaves unchanged.
+        // The operand is an int or a double, which the unary plus leaves
+        // unchanged.
         break;
     case TokenType::MINUS: emitter.emit_negate(); break;
     default: emitter.error("Unknown unary expression operand: {}", token);
@@ -765,28 +711,11 @@ void DecoratedIntLiteralExpression::emit(bytecode::Emitter& emitter) const
         return;
     }
 
-    char suffix = value.back();
-    string prefix = value;
-    int factor = 1;
-    if (isalpha(suffix)) {
-        suffix = static_cast<char>(tolower(suffix));
-        if (suffix == 'k' || suffix == 'K') {
-            factor = 1000;
-        } else if (suffix == 'm' || suffix == 'M') {
-            factor = 1'000'000;
-        } else if (suffix == 'g' || suffix == 'G') {
-            factor = 1'000'000'000;
-        } else {
-            emitter.error(
-                "Invalid suffix in int constant '{}'"
-                " (this should have been caught before constructing this "
-                "Expression).",
-                value);
-        }
-        prefix.pop_back();
-    }
+    // The separators of the digits have no meaning.
+    string digits = value;
+    std::erase(digits, '\'');
 
-    istringstream stream(prefix);
+    istringstream stream(digits);
     int x;
     stream >> noskipws >> x;
     if (stream.fail() || !stream.eof()) {
@@ -797,15 +726,13 @@ void DecoratedIntLiteralExpression::emit(bytecode::Emitter& emitter) const
             value);
     }
 
-    constexpr int min_int = numeric_limits<int>::min();
     // Reserve highest value for "infinity".
-    constexpr int max_int = numeric_limits<int>::max() - 1;
-    if (!is_product_within_limits(x, factor, min_int, max_int)) {
+    if (x == numeric_limits<int>::max()) {
         emitter.error(
             "Absolute value of integer constant too large: '{}'",
             value);
     }
-    emitter.emit_constant(x * factor);
+    emitter.emit_constant(x);
 }
 
 void DecoratedIntLiteralExpression::print(
@@ -830,7 +757,11 @@ void DecoratedFloatLiteralExpression::emit(bytecode::Emitter& emitter) const
         return;
     }
 
-    istringstream stream(value);
+    // The separators of the digits have no meaning.
+    string digits = value;
+    std::erase(digits, '\'');
+
+    istringstream stream(digits);
     double x;
     stream >> noskipws >> x;
     if (stream.fail() || !stream.eof()) {
@@ -934,6 +865,33 @@ void DecoratedConvertExpression::print(
     bool print_default_args) const
 {
     value->print(out, indent, print_default_args);
+}
+
+DecoratedLiteralSuffixExpression::DecoratedLiteralSuffixExpression(
+    std::shared_ptr<const plugins::Feature> suffix,
+    std::unique_ptr<DecoratedExpression> literal)
+    : suffix(std::move(suffix))
+    , literal(std::move(literal))
+{
+}
+
+void DecoratedLiteralSuffixExpression::emit(bytecode::Emitter& emitter) const
+{
+    TraceBlock _(
+        emitter,
+        "Applying literal suffix '{}'",
+        suffix->get_qualified_name());
+    literal->emit(emitter);
+    emitter.emit_call(suffix, {0});
+}
+
+void DecoratedLiteralSuffixExpression::print(
+    std::ostream& out,
+    std::size_t indent,
+    bool print_default_args) const
+{
+    literal->print(out, indent, print_default_args);
+    std::print(out, "{}", suffix->get_key());
 }
 
 DecoratedLambdaExpression::DecoratedLambdaExpression(

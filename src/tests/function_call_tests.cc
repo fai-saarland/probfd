@@ -12,14 +12,22 @@
 
 #include "language/context.h"
 
+#include "downward_cli/utils/byte_literal_suffixes.h"
+
+#include "downward/utils/byte_units.h"
+
 #include "language/plugins/argument.h"
+#include "language/plugins/literal_suffixes.h"
 #include "language/plugins/plugin.h"
 #include "language/plugins/raw_registry.h"
 #include "language/plugins/registry.h"
 
 #include <algorithm>
+#include <chrono>
 #include <cstddef>
+#include <format>
 #include <memory>
+#include <sstream>
 #include <stdexcept>
 #include <string>
 #include <vector>
@@ -1622,4 +1630,459 @@ TEST(LambdaTests, test_error_in_body_is_reported_with_call)
         EXPECT_LT(call, body) << message;
         EXPECT_LT(body, error) << message;
     }
+}
+
+namespace {
+
+constexpr auto milliseconds = [](int value) { return value; };
+
+// _ms(value) returns the number of milliseconds.
+class MillisecondsSuffix : public plugins::FunctionFeature<int, milliseconds> {
+public:
+    MillisecondsSuffix()
+        : FunctionFeature("_ms", plugins::Argument("value"))
+    {
+    }
+};
+
+constexpr auto seconds = [](double value) {
+    return static_cast<int>(value * 1000);
+};
+
+// _s(value) returns the number of milliseconds of the seconds.
+class SecondsSuffix : public plugins::FunctionFeature<int, seconds> {
+public:
+    SecondsSuffix()
+        : FunctionFeature("_s", plugins::Argument("value"))
+    {
+    }
+};
+
+plugins::RawRegistry make_suffix_registry()
+{
+    plugins::RawRegistry raw_registry;
+    plugins::add_number_suffixes(raw_registry);
+    raw_registry.insert_literal_suffix_plugin<MillisecondsSuffix>("units");
+    raw_registry.insert_literal_suffix_plugin<SecondsSuffix>("units");
+    raw_registry.insert_feature_plugin<CombineFeature>();
+    return raw_registry;
+}
+
+int evaluate_with_suffixes(const std::string& expression)
+{
+    const auto parsed = parser::tokenize_and_parse(expression);
+    const auto decorated = ast::decorate(*parsed, make_suffix_registry());
+    const bytecode::Program program = bytecode::compile(*decorated);
+    return bytecode::execute<int>(program);
+}
+
+void expect_suffix_error(
+    const std::string& expression,
+    const std::string& expected)
+{
+    try {
+        evaluate_with_suffixes(expression);
+        ADD_FAILURE() << "Expected a ContextError for " << expression;
+    } catch (const ContextError& e) {
+        EXPECT_NE(std::string(e.what()).find(expected), std::string::npos)
+            << e.what();
+    }
+}
+
+std::string print_with_suffixes(const std::string& expression)
+{
+    const auto parsed = parser::tokenize_and_parse(expression);
+    const auto decorated = ast::decorate(*parsed, make_suffix_registry());
+    std::ostringstream out;
+    decorated->print(out, 0, false);
+    return out.str();
+}
+
+} // namespace
+
+TEST(LiteralSuffixTests, test_number_suffixes)
+{
+    EXPECT_EQ(evaluate_with_suffixes("10_k"), 10000);
+    EXPECT_EQ(evaluate_with_suffixes("10_K"), 10000);
+    EXPECT_EQ(evaluate_with_suffixes("2_m"), 2'000'000);
+    EXPECT_EQ(evaluate_with_suffixes("2_M"), 2'000'000);
+    EXPECT_EQ(evaluate_with_suffixes("1_g"), 1'000'000'000);
+    EXPECT_EQ(evaluate_with_suffixes("1_G"), 1'000'000'000);
+    EXPECT_EQ(evaluate_with_suffixes("-3_k"), -3000);
+    EXPECT_EQ(evaluate_with_suffixes("combine(1_k, 2)"), 10002);
+}
+
+TEST(LiteralSuffixTests, test_number_suffix_overflow)
+{
+    expect_suffix_error(
+        "3_g",
+        "The value 3 multiplied by 1000000000 is too large for an int.");
+    expect_suffix_error("3_g", "Applying literal suffix '_g'");
+}
+
+TEST(LiteralSuffixTests, test_suffixes_are_looked_up_like_features)
+{
+    expect_suffix_error("10_ms", "Undeclared literal suffix '_ms'.");
+    EXPECT_EQ(evaluate_with_suffixes("using namespace units in 10_ms"), 10);
+    expect_suffix_error("10_x", "Undeclared literal suffix '_x'.");
+}
+
+TEST(LiteralSuffixTests, test_variables_do_not_hide_suffixes)
+{
+    EXPECT_EQ(evaluate_with_suffixes("let _k := 5 in combine(2_k, _k)"), 20005);
+}
+
+TEST(LiteralSuffixTests, test_suffixes_cannot_be_called)
+{
+    expect_suffix_error("_k(10)", "Undeclared symbol '_k'.");
+    expect_suffix_error("units::_ms(10)", "Undeclared symbol 'units::_ms'.");
+    expect_suffix_error("_k", "Undeclared symbol '_k'.");
+}
+
+TEST(LiteralSuffixTests, test_suffix_with_double_parameter)
+{
+    EXPECT_EQ(evaluate_with_suffixes("using namespace units in 1.5_s"), 1500);
+    // An integer is passed as a double.
+    EXPECT_EQ(evaluate_with_suffixes("using namespace units in 2_s"), 2000);
+    // A float is not passed as an int.
+    expect_suffix_error(
+        "1.5_k",
+        "The literal suffix '_k' takes an int, so it cannot be applied to the "
+        "float '1.5'.");
+}
+
+TEST(LiteralSuffixTests, test_printed_suffixes)
+{
+    EXPECT_EQ(print_with_suffixes("10_k"), "10_k");
+    EXPECT_EQ(print_with_suffixes("using namespace units in 2_s"), "2_s");
+}
+
+namespace {
+
+constexpr auto add = [](int a, int b) { return a + b; };
+
+class TwoParameterSuffix : public plugins::FunctionFeature<int, add> {
+public:
+    TwoParameterSuffix()
+        : FunctionFeature(
+              "_two",
+              plugins::Argument("a"),
+              plugins::Argument("b"))
+    {
+    }
+};
+
+constexpr auto length = [](std::string value) {
+    return static_cast<int>(value.size());
+};
+
+class StringSuffix : public plugins::FunctionFeature<int, length> {
+public:
+    StringSuffix()
+        : FunctionFeature("_len", plugins::Argument("value"))
+    {
+    }
+};
+
+class NoUnderscoreSuffix : public plugins::FunctionFeature<int, milliseconds> {
+public:
+    NoUnderscoreSuffix()
+        : FunctionFeature("ms", plugins::Argument("value"))
+    {
+    }
+};
+
+} // namespace
+
+TEST(LiteralSuffixTests, test_invalid_suffixes_are_registry_errors)
+{
+    plugins::RawRegistry no_underscore;
+    no_underscore.insert_literal_suffix_plugin<NoUnderscoreSuffix>();
+    expect_registry_error(
+        no_underscore,
+        "The literal suffix 'ms' does not start with '_' or is not an "
+        "identifier.");
+
+    plugins::RawRegistry two_parameters;
+    two_parameters.insert_literal_suffix_plugin<TwoParameterSuffix>();
+    expect_registry_error(
+        two_parameters,
+        "The literal suffix '_two' must have exactly one parameter, of type "
+        "int or double.");
+
+    plugins::RawRegistry string_parameter;
+    string_parameter.insert_literal_suffix_plugin<StringSuffix>();
+    expect_registry_error(
+        string_parameter,
+        "The literal suffix '_len' must have exactly one parameter, of type "
+        "int or double.");
+
+    plugins::RawRegistry duplicate;
+    duplicate.insert_literal_suffix_plugin<MillisecondsSuffix>("units");
+    duplicate.insert_literal_suffix_plugin<MillisecondsSuffix>("units");
+    expect_registry_error(
+        duplicate,
+        "2 literal suffixes with a parameter of type int are defined for the "
+        "key 'units::_ms'.");
+}
+
+namespace {
+
+constexpr auto duration_seconds = [](std::chrono::duration<double> duration) {
+    return duration.count();
+};
+
+// wait(duration) returns the duration in seconds, as a time limit reads it.
+class WaitFeature : public plugins::FunctionFeature<double, duration_seconds> {
+public:
+    WaitFeature()
+        : FunctionFeature("wait", plugins::Argument("duration"))
+    {
+    }
+};
+
+double evaluate_durations(const std::string& expression)
+{
+    plugins::RawRegistry raw_registry;
+    plugins::add_time_suffixes(raw_registry);
+    raw_registry.insert_feature_plugin<WaitFeature>();
+
+    const auto parsed = parser::tokenize_and_parse(expression);
+    const auto decorated = ast::decorate(*parsed, raw_registry);
+    const bytecode::Program program = bytecode::compile(*decorated);
+    return bytecode::execute<double>(program);
+}
+
+} // namespace
+
+TEST(LiteralSuffixTests, test_time_suffixes_give_seconds)
+{
+    EXPECT_DOUBLE_EQ(evaluate_durations("10_ms"), 0.01);
+    EXPECT_DOUBLE_EQ(evaluate_durations("1.5_s"), 1.5);
+    EXPECT_DOUBLE_EQ(evaluate_durations("2_min"), 120);
+    EXPECT_DOUBLE_EQ(evaluate_durations("0.5_h"), 1800);
+}
+
+TEST(LiteralSuffixTests, test_time_suffixes_as_durations)
+{
+    EXPECT_DOUBLE_EQ(evaluate_durations("wait(2_min)"), 120);
+    EXPECT_DOUBLE_EQ(evaluate_durations("wait(250_ms)"), 0.25);
+}
+
+TEST(LiteralSuffixTests, test_signs_of_doubles)
+{
+    EXPECT_DOUBLE_EQ(evaluate_durations("-1.5"), -1.5);
+    EXPECT_DOUBLE_EQ(evaluate_durations("+2.5"), 2.5);
+    EXPECT_DOUBLE_EQ(evaluate_durations("-1_h"), -3600);
+    EXPECT_DOUBLE_EQ(evaluate_durations("wait(-250_ms)"), -0.25);
+    EXPECT_DOUBLE_EQ(evaluate_durations("- -1.5"), 1.5);
+}
+
+TEST(LiteralSuffixTests, test_signs_apply_to_numbers_only)
+{
+    const std::string message = get_error("-true");
+    EXPECT_NE(
+        message.find(
+            "The operand of '-' has the type 'bool', but must have "
+            "the type int or double."),
+        std::string::npos)
+        << message;
+}
+
+TEST(LiteralSuffixTests, test_digit_separators_have_no_meaning)
+{
+    EXPECT_EQ(evaluate_with_suffixes("1'000"), 1000);
+    EXPECT_EQ(evaluate_with_suffixes("-2'147'483'646"), -2'147'483'646);
+    EXPECT_EQ(evaluate_with_suffixes("1'5_k"), 15000);
+    EXPECT_EQ(
+        evaluate_with_suffixes("using namespace units in 1'500_ms"),
+        1500);
+    EXPECT_EQ(
+        evaluate_with_suffixes("using namespace units in 1'500_s"),
+        1'500'000);
+    expect_suffix_error(
+        "2'147'483'647",
+        "Absolute value of integer constant too large: '2'147'483'647'");
+}
+
+TEST(LiteralSuffixTests, test_digit_separators_are_printed)
+{
+    EXPECT_EQ(print_with_suffixes("1'000"), "1'000");
+    EXPECT_EQ(print_with_suffixes("1'0_k"), "1'0_k");
+}
+
+namespace {
+
+constexpr auto milliseconds_of_seconds = [](double value) {
+    return static_cast<int>(value * 1000);
+};
+
+// _ms(value) for floats returns the value multiplied by 1000.
+class FloatMillisecondsSuffix
+    : public plugins::FunctionFeature<int, milliseconds_of_seconds> {
+public:
+    FloatMillisecondsSuffix()
+        : FunctionFeature("_ms", plugins::Argument("value"))
+    {
+    }
+};
+
+int evaluate_overloads(const std::string& expression)
+{
+    plugins::RawRegistry raw_registry;
+    raw_registry.insert_literal_suffix_plugin<MillisecondsSuffix>();
+    raw_registry.insert_literal_suffix_plugin<FloatMillisecondsSuffix>();
+
+    const auto parsed = parser::tokenize_and_parse(expression);
+    const auto decorated = ast::decorate(*parsed, raw_registry);
+    const bytecode::Program program = bytecode::compile(*decorated);
+    return bytecode::execute<int>(program);
+}
+
+} // namespace
+
+TEST(LiteralSuffixTests, test_overloads_by_literal)
+{
+    // An integer is passed to the overload for integers.
+    EXPECT_EQ(evaluate_overloads("2_ms"), 2);
+    // A float is passed to the overload for floats.
+    EXPECT_EQ(evaluate_overloads("2.0_ms"), 2000);
+}
+
+TEST(LiteralSuffixTests, test_duplicate_float_overloads_are_registry_errors)
+{
+    plugins::RawRegistry duplicate;
+    duplicate.insert_literal_suffix_plugin<FloatMillisecondsSuffix>("units");
+    duplicate.insert_literal_suffix_plugin<FloatMillisecondsSuffix>("units");
+    expect_registry_error(
+        duplicate,
+        "2 literal suffixes with a parameter of type double are defined for "
+        "the key 'units::_ms'.");
+}
+
+namespace {
+
+using downward::utils::Bytes;
+using downward::utils::FBytes;
+using downward::utils::Kilobytes;
+
+constexpr auto count_bytes = [](Bytes size) {
+    return static_cast<double>(size.count());
+};
+
+// bytes(size) returns the number of bytes of the size.
+class BytesFeature : public plugins::FunctionFeature<double, count_bytes> {
+public:
+    BytesFeature()
+        : FunctionFeature("bytes", plugins::Argument("size"))
+    {
+    }
+};
+
+constexpr auto count_float_bytes = [](FBytes size) {
+    return static_cast<double>(size.count());
+};
+
+// float_bytes(size) returns the number of bytes of the size.
+class FloatBytesFeature
+    : public plugins::FunctionFeature<double, count_float_bytes> {
+public:
+    FloatBytesFeature()
+        : FunctionFeature("float_bytes", plugins::Argument("size"))
+    {
+    }
+};
+
+constexpr auto count_kilobytes = [](Kilobytes size) {
+    return static_cast<double>(size.count());
+};
+
+// kilobytes(size) returns the number of kilobytes of the size.
+class KilobytesFeature
+    : public plugins::FunctionFeature<double, count_kilobytes> {
+public:
+    KilobytesFeature()
+        : FunctionFeature("kilobytes", plugins::Argument("size"))
+    {
+    }
+};
+
+plugins::RawRegistry make_byte_registry()
+{
+    plugins::RawRegistry raw_registry;
+    downward::cli::utils::add_byte_literal_suffixes(raw_registry);
+    raw_registry.insert_feature_plugin<BytesFeature>();
+    raw_registry.insert_feature_plugin<FloatBytesFeature>();
+    raw_registry.insert_feature_plugin<KilobytesFeature>();
+    return raw_registry;
+}
+
+double evaluate_bytes(const std::string& expression)
+{
+    const auto parsed = parser::tokenize_and_parse(
+        std::format(
+            "using namespace downward::byte_literals in {}",
+            expression));
+    const auto decorated = ast::decorate(*parsed, make_byte_registry());
+    const bytecode::Program program = bytecode::compile(*decorated);
+    return bytecode::execute<double>(program);
+}
+
+std::string get_byte_error(const std::string& expression)
+{
+    try {
+        evaluate_bytes(expression);
+    } catch (const std::exception& e) {
+        return e.what();
+    }
+    ADD_FAILURE() << "Expected an error for " << expression;
+    return "";
+}
+
+} // namespace
+
+TEST(ByteLiteralSuffixTests, test_suffixes_give_their_unit)
+{
+    EXPECT_DOUBLE_EQ(evaluate_bytes("bytes(10_B)"), 10);
+    EXPECT_DOUBLE_EQ(evaluate_bytes("kilobytes(10_KB)"), 10);
+    EXPECT_DOUBLE_EQ(evaluate_bytes("float_bytes(1.5_B)"), 1.5);
+}
+
+TEST(ByteLiteralSuffixTests, test_lossless_conversions)
+{
+    EXPECT_DOUBLE_EQ(evaluate_bytes("bytes(10_KB)"), 10000);
+    EXPECT_DOUBLE_EQ(evaluate_bytes("bytes(1_KiB)"), 1024);
+    EXPECT_DOUBLE_EQ(evaluate_bytes("bytes(1_MiB)"), 1'048'576);
+    EXPECT_DOUBLE_EQ(evaluate_bytes("bytes(2_GB)"), 2'000'000'000);
+    EXPECT_DOUBLE_EQ(evaluate_bytes("bytes(1_EiB)"), 1LL << 60);
+    EXPECT_DOUBLE_EQ(evaluate_bytes("kilobytes(3_MB)"), 3000);
+    EXPECT_DOUBLE_EQ(evaluate_bytes("float_bytes(1.5_KB)"), 1500);
+    EXPECT_DOUBLE_EQ(evaluate_bytes("float_bytes(2_KiB)"), 2048);
+    EXPECT_DOUBLE_EQ(evaluate_bytes("float_bytes(0.5_KiB)"), 512);
+}
+
+TEST(ByteLiteralSuffixTests, test_lossy_conversions_are_errors)
+{
+    // A floating size does not convert into an integer size.
+    EXPECT_NE(
+        get_byte_error("bytes(1.5_KB)").find("FKilobytes"),
+        std::string::npos);
+    // Kibibytes are not a multiple of kilobytes.
+    EXPECT_NE(
+        get_byte_error("kilobytes(1_KiB)").find("Kibibytes"),
+        std::string::npos);
+    // Bytes are not a multiple of kilobytes.
+    EXPECT_NE(
+        get_byte_error("kilobytes(1_B)").find("Bytes"),
+        std::string::npos);
+}
+
+TEST(ByteLiteralSuffixTests, test_conversion_overflow)
+{
+    EXPECT_DOUBLE_EQ(evaluate_bytes("bytes(9_EB)"), 9e18);
+    const std::string message = get_byte_error("bytes(10_EB)");
+    EXPECT_NE(
+        message.find("The size 10EB is too large to be represented in B."),
+        std::string::npos)
+        << message;
 }

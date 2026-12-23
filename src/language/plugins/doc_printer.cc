@@ -26,6 +26,54 @@ void DocPrinter::print_all() const
     for (const FeatureType* type : feature_types) {
         print_category(*type, true);
     }
+
+    if (!registry.get_literal_suffixes().empty()) {
+        print_literal_suffixes(true);
+    }
+}
+
+void DocPrinter::print_literal_suffixes(bool recursive) const
+{
+    vector<const Feature*> suffixes;
+    for (const shared_ptr<const Feature>& suffix :
+         registry.get_literal_suffixes()) {
+        suffixes.push_back(suffix.get());
+    }
+    ranges::sort(suffixes, {}, &Feature::get_qualified_name);
+
+    print_literal_suffixes_header();
+    print_literal_suffixes_members(suffixes);
+
+    if (recursive) {
+        for (const Feature* suffix : suffixes) {
+            print_feature(*suffix);
+        }
+    }
+
+    print_category_footer();
+}
+
+void DocPrinter::print_literal_suffix(const NamePath& name) const
+{
+    const auto& [integer_overload, float_overload] =
+        registry.get_literal_suffix(name);
+    if (integer_overload) print_feature(*integer_overload);
+    if (float_overload) print_feature(*float_overload);
+}
+
+void DocPrinter::print_literal_suffixes_header() const
+{
+    os << "Literal suffixes" << endl;
+}
+
+bool DocPrinter::is_literal_suffix(const Feature& feature) const
+{
+    const NamePath name = feature.get_name_path();
+    if (!registry.has_literal_suffix(name)) return false;
+    const auto& [integer_overload, float_overload] =
+        registry.get_literal_suffix(name);
+    return integer_overload.get() == &feature ||
+           float_overload.get() == &feature;
 }
 
 void DocPrinter::print_category(const string& name, bool recursive) const
@@ -141,6 +189,11 @@ void Txt2TagsPrinter::print_synopsis(const Feature& feature) const
 
 void Txt2TagsPrinter::print_usage(const Feature& feature) const
 {
+    if (is_literal_suffix(feature)) {
+        std::println(os, "``` 10{}\n\n", feature.get_key());
+        return;
+    }
+
     if (!feature.get_key().empty()) {
         os << "``` " << feature.get_qualified_name() << "(";
         vector<string> argument_help_strings;
@@ -224,6 +277,11 @@ void Txt2TagsPrinter::print_category_synopsis(const string& synopsis) const
 void Txt2TagsPrinter::print_category_footer() const
 {
     os << endl << ">>>>CATEGORYEND<<<<" << endl;
+}
+
+void Txt2TagsPrinter::print_literal_suffixes_header() const
+{
+    os << ">>>>CATEGORY: Literal suffixes<<<<" << endl;
 }
 
 PlainPrinter::PlainPrinter(ostream& out, Registry& registry, bool print_all)

@@ -25,6 +25,19 @@ using FeatureTypes = std::vector<const FeatureType*>;
 using EnumInfo = std::vector<std::pair<std::string, std::string>>;
 // Maps the qualified names of the features to them.
 using Features = std::map<NamePath, std::shared_ptr<Feature>>;
+
+/*
+  The overloads of a literal suffix with one name, as in C++. The overload for
+  integers has a parameter of type int, the overload for floats a parameter of
+  type double. Either may be missing.
+*/
+struct LiteralSuffix {
+    std::shared_ptr<Feature> integer_overload;
+    std::shared_ptr<Feature> float_overload;
+};
+
+// Maps the qualified names of the literal suffixes to their overloads.
+using LiteralSuffixes = std::map<NamePath, LiteralSuffix>;
 // Maps the qualified names of the enums to them.
 using Enums = std::map<NamePath, const EnumType*>;
 using SubcategoryPlugins =

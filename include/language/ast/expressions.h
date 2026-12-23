@@ -155,13 +155,22 @@ private:
     void do_accept(VoidExpressionVisitor& visitor) const override;
 };
 
+/*
+  A literal. A number may have a literal suffix, as in 10_k, which names the
+  registered literal suffix that is applied to the number.
+*/
 class LiteralExpression : public Expression {
     Token value;
+    std::optional<std::string> suffix;
 
 public:
-    explicit LiteralExpression(Token value);
+    explicit LiteralExpression(
+        Token value,
+        std::optional<std::string> suffix = std::nullopt);
 
     const Token& get_value() const;
+
+    const std::optional<std::string>& get_suffix() const;
 
 private:
     void do_accept(ExpressionVisitor& visitor, void* result) const override;

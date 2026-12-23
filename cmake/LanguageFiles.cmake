@@ -11,6 +11,7 @@ create_library(
     HELP "Plugin definition"
     SOURCES
     language/plugins/doc_printer
+    language/plugins/literal_suffixes
     language/plugins/plugin
     language/plugins/plugin_info
     language/plugins/raw_registry

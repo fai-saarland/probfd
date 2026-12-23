@@ -127,8 +127,11 @@ void ExpressionDumper::visit_using(const UsingExpression& expression)
 void ExpressionDumper::visit_literal(const LiteralExpression& expression)
 {
     const Token& value = expression.get_value();
-    std::cout << indent << token_type_name(value.type) << ": " << value.content
-              << std::endl;
+    std::cout << indent << token_type_name(value.type) << ": " << value.content;
+    if (const auto& suffix = expression.get_suffix()) {
+        std::cout << " SUFFIX: " << *suffix;
+    }
+    std::cout << std::endl;
 }
 
 void ExpressionDumper::visit_prefix(const PrefixExpression& expression)
