@@ -19,6 +19,7 @@
 #include "language/plugins/registry.h"
 
 #include <algorithm>
+#include <chrono>
 #include <cstddef>
 #include <memory>
 #include <sstream>
@@ -1817,4 +1818,47 @@ TEST(LiteralSuffixTests, test_invalid_suffixes_are_registry_errors)
     expect_registry_error(
         duplicate,
         "2 literal suffixes are defined for the key 'units::_ms'.");
+}
+
+namespace {
+
+constexpr auto duration_seconds = [](std::chrono::duration<double> duration) {
+    return duration.count();
+};
+
+// wait(duration) returns the duration in seconds, as a time limit reads it.
+class WaitFeature : public plugins::FunctionFeature<double, duration_seconds> {
+public:
+    WaitFeature()
+        : FunctionFeature("wait", plugins::Argument("duration"))
+    {
+    }
+};
+
+double evaluate_durations(const std::string& expression)
+{
+    plugins::RawRegistry raw_registry;
+    plugins::add_time_suffixes(raw_registry);
+    raw_registry.insert_feature_plugin<WaitFeature>();
+
+    const auto parsed = parser::tokenize_and_parse(expression);
+    const auto decorated = ast::decorate(*parsed, raw_registry);
+    const bytecode::Program program = bytecode::compile(*decorated);
+    return bytecode::execute<double>(program);
+}
+
+} // namespace
+
+TEST(LiteralSuffixTests, test_time_suffixes_give_seconds)
+{
+    EXPECT_DOUBLE_EQ(evaluate_durations("10_ms"), 0.01);
+    EXPECT_DOUBLE_EQ(evaluate_durations("1.5_s"), 1.5);
+    EXPECT_DOUBLE_EQ(evaluate_durations("2_min"), 120);
+    EXPECT_DOUBLE_EQ(evaluate_durations("0.5_h"), 1800);
+}
+
+TEST(LiteralSuffixTests, test_time_suffixes_as_durations)
+{
+    EXPECT_DOUBLE_EQ(evaluate_durations("wait(2_min)"), 120);
+    EXPECT_DOUBLE_EQ(evaluate_durations("wait(250_ms)"), 0.25);
 }

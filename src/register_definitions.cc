@@ -553,6 +553,7 @@ static void register_probfd_definitions(RawRegistry& raw_registry)
 void register_definitions(RawRegistry& raw_registry)
 {
     language::plugins::add_number_suffixes(raw_registry);
+    language::plugins::add_time_suffixes(raw_registry);
     register_fast_downward_definitions(raw_registry);
     register_probfd_definitions(raw_registry);
 }

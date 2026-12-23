@@ -43,6 +43,18 @@ protected:
 
     virtual void print_category_footer() const = 0;
 
+    // The header of the section of the literal suffixes.
+    virtual void print_literal_suffixes_header() const;
+
+    // The list of the literal suffixes in their section.
+    virtual void
+    print_literal_suffixes_members(const std::vector<const Feature*>&) const
+    {
+    }
+
+    // Whether the feature is a literal suffix rather than a feature.
+    bool is_literal_suffix(const Feature& feature) const;
+
 public:
     DocPrinter(std::ostream& out, Registry& registry);
     virtual ~DocPrinter() = default;
@@ -50,6 +62,12 @@ public:
     void print_all() const;
     void print_category(const std::string& name, bool recursive) const;
     void print_feature(const NamePath& name) const;
+
+    // Prints the section of the literal suffixes, with the documentation of
+    // each literal suffix if recursive is true.
+    void print_literal_suffixes(bool recursive) const;
+
+    void print_literal_suffix(const NamePath& name) const;
 };
 
 class Txt2TagsPrinter : public DocPrinter {
@@ -65,6 +83,7 @@ protected:
     virtual void
     print_category_synopsis(const std::string& synopsis) const override;
     virtual void print_category_footer() const override;
+    virtual void print_literal_suffixes_header() const override;
 
 public:
     Txt2TagsPrinter(std::ostream& out, Registry& registry);
