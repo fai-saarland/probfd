@@ -59,6 +59,11 @@ Timer::Timer()
 {
 }
 
+double Timer::get_cpu_time() const
+{
+    return get_process_cpu_time() - start_clock;
+}
+
 std::string Timer::to_string() const
 {
     const std::chrono::duration<double> wall_time =

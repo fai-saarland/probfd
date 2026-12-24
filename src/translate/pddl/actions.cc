@@ -55,6 +55,21 @@ void Action::dump(std::ostream& out) const
     }
 }
 
+std::vector<DeterminizedAction> Action::determinize() const
+{
+    std::vector<DeterminizedAction> result;
+    for (std::size_t i = 0; i != outcomes.size(); ++i) {
+        result.emplace_back(
+            std::format("{}_outcome_{}", name, i),
+            parameters,
+            num_external_parameters,
+            precondition,
+            outcomes[i].effects,
+            weight);
+    }
+    return result;
+}
+
 void Action::uniquify_variables()
 {
     type_map.clear();
@@ -66,6 +81,32 @@ void Action::uniquify_variables()
         for (Effect& effect : outcome.effects) {
             effect.uniquify_variables(type_map);
         }
+    }
+}
+
+DeterminizedAction::DeterminizedAction(
+    std::string name,
+    std::vector<TypedObject> parameters,
+    int num_external_parameters,
+    ConditionPtr precondition,
+    std::vector<Effect> effects,
+    std::optional<Increase> weight)
+    : name(std::move(name))
+    , parameters(std::move(parameters))
+    , num_external_parameters(num_external_parameters)
+    , precondition(std::move(precondition))
+    , effects(std::move(effects))
+    , weight(std::move(weight))
+{
+    assert(
+        0 <= num_external_parameters &&
+        num_external_parameters <= static_cast<int>(this->parameters.size()));
+    for (const TypedObject& parameter : this->parameters) {
+        type_map.insert_or_assign(parameter.name, parameter.type_name);
+    }
+    this->precondition = this->precondition->uniquify_variables(type_map);
+    for (Effect& effect : this->effects) {
+        effect.uniquify_variables(type_map);
     }
 }
 

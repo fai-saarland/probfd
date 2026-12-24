@@ -551,8 +551,15 @@ def pddl_to_sas(task):
 
     with timers.timing("Computing fact groups", block=True):
         determinization = task.get_determinization()
+        # The outcomes of an action share its reachable parameters.
+        det_action_params = {}
+        det_actions = iter(determinization.actions)
+        for action in task.actions:
+            for _ in action.outcomes:
+                det_action_params[next(det_actions)] = (
+                    reachable_action_params[action])
         groups, mutex_groups, translation_key = fact_groups.compute_groups(
-            determinization, atoms, reachable_action_params)
+            determinization, atoms, det_action_params)
 
     with timers.timing("Building STRIPS to SAS dictionary"):
         ranges, strips_to_sas = strips_to_sas_dictionary(

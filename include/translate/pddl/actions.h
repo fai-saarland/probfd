@@ -19,6 +19,8 @@ namespace translate::pddl {
 // A ground effect: its condition and its literal.
 using PropositionalEffect = std::pair<std::vector<LiteralPtr>, LiteralPtr>;
 
+struct DeterminizedAction;
+
 // A probabilistic action schema, like Action in actions.py.
 struct Action {
     std::string name;
@@ -54,8 +56,39 @@ struct Action {
 
     void dump(std::ostream& out) const;
 
+    /*
+      The outcomes as deterministic actions, named 'name_outcome_i' for the
+      outcome i.
+    */
+    std::vector<DeterminizedAction> determinize() const;
+
 private:
     void uniquify_variables();
+};
+
+// An outcome of an action, like DeterminizedAction in actions.py.
+struct DeterminizedAction {
+    std::string name;
+    std::vector<TypedObject> parameters;
+    int num_external_parameters;
+    ConditionPtr precondition;
+    std::vector<Effect> effects;
+    std::optional<Increase> weight;
+
+    // The types of the parameters and of all quantified variables.
+    TypeMap type_map;
+
+    /*
+      Gives quantified variables names that differ from all others, and
+      collects the types of all variables in the type map.
+    */
+    DeterminizedAction(
+        std::string name,
+        std::vector<TypedObject> parameters,
+        int num_external_parameters,
+        ConditionPtr precondition,
+        std::vector<Effect> effects,
+        std::optional<Increase> weight);
 };
 
 // A ground action, like PropositionalAction in actions.py.

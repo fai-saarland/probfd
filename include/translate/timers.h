@@ -15,6 +15,9 @@ class Timer {
 public:
     Timer();
 
+    // The CPU time since the start in seconds, as time.process_time().
+    double get_cpu_time() const;
+
     // Formats the times as '[0.123s CPU, 0.456s wall-clock]'.
     std::string to_string() const;
 };

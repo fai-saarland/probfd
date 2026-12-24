@@ -114,6 +114,17 @@ create_library(
 )
 
 create_library(
+    NAME translate_fact_groups_tests
+    HELP "Enables the tests of the fact groups of the translator"
+    SOURCES
+        tests/translate_fact_groups_tests
+    DEPENDS
+        GTest::gtest
+        translate
+    TARGET probfd_tests
+)
+
+create_library(
     NAME function_call_tests
     HELP "Enables function call tests"
     SOURCES

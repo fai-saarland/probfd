@@ -1,5 +1,6 @@
 #include "translate/translate.h"
 
+#include "translate/fact_groups.h"
 #include "translate/instantiate.h"
 #include "translate/normalize.h"
 #include "translate/options.h"
@@ -17,6 +18,7 @@
 #include <print>
 #include <tuple>
 #include <utility>
+#include <vector>
 
 namespace translate {
 
@@ -69,6 +71,27 @@ ExitCode translate(const Options& options)
         }
         if (options.dump_instantiated_task) {
             instantiated_task.dump(std::cout, task);
+            return ExitCode::SUCCESS;
+        }
+
+        if (!instantiated_task.relaxed_reachable) {
+            if (options.dump_fact_groups) {
+                std::println("No relaxed solution");
+                return ExitCode::SUCCESS;
+            }
+            std::println(
+                std::cerr,
+                "The C++ translator is not implemented yet.");
+            return ExitCode::CRITICAL_ERROR;
+        }
+
+        FactGroups fact_groups;
+        {
+            const Timing timing("Computing fact groups", true);
+            fact_groups = compute_groups(task, instantiated_task, options);
+        }
+        if (options.dump_fact_groups) {
+            fact_groups.dump(std::cout);
             return ExitCode::SUCCESS;
         }
     } catch (const pddl_parser::ParseError& e) {

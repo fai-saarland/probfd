@@ -62,6 +62,12 @@ struct Options {
       translate/options.py.
     */
     bool dump_instantiated_task = false;
+
+    /*
+      Prints the fact groups, the mutex groups and the translation key and
+      stops. Not part of translate/options.py.
+    */
+    bool dump_fact_groups = false;
 };
 
 // Adds the arguments of the translator, with the names and help texts of

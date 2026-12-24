@@ -81,6 +81,10 @@ void add_options(argparse::ArgumentParser& parser)
         .help("dump the instantiated task and stop")
         .flag()
         .hidden();
+    parser.add_argument("--dump-fact-groups")
+        .help("dump the fact groups and stop")
+        .flag()
+        .hidden();
     parser.add_argument("--enumerate-forall")
         .help("Tries to enumerate forall expression in preconditions")
         .flag();
@@ -149,7 +153,8 @@ Options read_options(const argparse::ArgumentParser& parser)
         .dump_pddl_task = parser.get<bool>("--dump-pddl-task"),
         .dump_normalized_task = parser.get<bool>("--dump-normalized-task"),
         .dump_datalog_program = parser.get<bool>("--dump-datalog-program"),
-        .dump_instantiated_task = parser.get<bool>("--dump-instantiated-task")};
+        .dump_instantiated_task = parser.get<bool>("--dump-instantiated-task"),
+        .dump_fact_groups = parser.get<bool>("--dump-fact-groups")};
 }
 
 } // namespace translate
