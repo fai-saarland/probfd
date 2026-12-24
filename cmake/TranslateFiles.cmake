@@ -5,6 +5,7 @@ create_library(
     HELP "Translator from PDDL to probabilistic SAS"
     SOURCES
         translate/graph
+        translate/normalize
         translate/options
         translate/pddl/actions
         translate/pddl/axioms

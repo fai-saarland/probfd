@@ -43,6 +43,13 @@ struct Options {
       with the Python parser. Not part of translate/options.py.
     */
     bool dump_pddl_task = false;
+
+    /*
+      Prints the dump of the normalized task and stops, to compare
+      normalizing with the Python translator. Not part of
+      translate/options.py.
+    */
+    bool dump_normalized_task = false;
 };
 
 // Adds the arguments of the translator, with the names and help texts of

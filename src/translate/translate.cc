@@ -1,5 +1,6 @@
 #include "translate/translate.h"
 
+#include "translate/normalize.h"
 #include "translate/options.h"
 #include "translate/system_exit.h"
 
@@ -36,8 +37,14 @@ int run_translate(const argparse::ArgumentParser& parser)
 ExitCode translate(const Options& options)
 {
     try {
-        const pddl::Task task = pddl_parser::open(options.domain, options.task);
+        pddl::Task task = pddl_parser::open(options.domain, options.task);
         if (options.dump_pddl_task) {
+            task.dump(std::cout);
+            return ExitCode::SUCCESS;
+        }
+
+        normalize(task, options.enumerate_forall);
+        if (options.dump_normalized_task) {
             task.dump(std::cout);
             return ExitCode::SUCCESS;
         }

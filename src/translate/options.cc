@@ -69,6 +69,10 @@ void add_options(argparse::ArgumentParser& parser)
         .help("dump the parsed PDDL task and stop")
         .flag()
         .hidden();
+    parser.add_argument("--dump-normalized-task")
+        .help("dump the normalized PDDL task and stop")
+        .flag()
+        .hidden();
     parser.add_argument("--enumerate-forall")
         .help("Tries to enumerate forall expression in preconditions")
         .flag();
@@ -134,7 +138,8 @@ Options read_options(const argparse::ArgumentParser& parser)
                                                       : BudgetCostType::COST,
         .give_up_cost = read_rational("--give-up-cost"),
         .discount_factor = read_rational("--discount-factor"),
-        .dump_pddl_task = parser.get<bool>("--dump-pddl-task")};
+        .dump_pddl_task = parser.get<bool>("--dump-pddl-task"),
+        .dump_normalized_task = parser.get<bool>("--dump-normalized-task")};
 }
 
 } // namespace translate

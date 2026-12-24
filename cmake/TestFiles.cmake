@@ -92,6 +92,17 @@ create_library(
 )
 
 create_library(
+    NAME translate_normalize_tests
+    HELP "Enables the tests of the normalization of the translator"
+    SOURCES
+        tests/translate_normalize_tests
+    DEPENDS
+        GTest::gtest
+        translate
+    TARGET probfd_tests
+)
+
+create_library(
     NAME function_call_tests
     HELP "Enables function call tests"
     SOURCES
