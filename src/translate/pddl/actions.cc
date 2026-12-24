@@ -2,8 +2,10 @@
 
 #include "translate/join.h"
 
+#include <algorithm>
 #include <cassert>
 #include <format>
+#include <print>
 #include <utility>
 
 namespace translate::pddl {
@@ -65,6 +67,92 @@ void Action::uniquify_variables()
             effect.uniquify_variables(type_map);
         }
     }
+}
+
+namespace {
+
+std::string format_condition(const std::vector<LiteralPtr>& condition)
+{
+    return join(condition, ", ", [](const LiteralPtr& literal) {
+        return literal->to_string();
+    });
+}
+
+bool equal_effects(
+    const PropositionalEffect& left,
+    const PropositionalEffect& right)
+{
+    return std::ranges::equal(
+               left.first,
+               right.first,
+               [](const auto& l, const auto& r) { return *l == *r; }) &&
+           *left.second == *right.second;
+}
+
+} // namespace
+
+PropositionalAction::PropositionalAction(
+    std::string name,
+    std::vector<LiteralPtr> precondition,
+    std::vector<std::pair<Rational, std::vector<PropositionalEffect>>> outcomes,
+    Rational weight)
+    : name(std::move(name))
+    , precondition(std::move(precondition))
+    , weight(weight)
+{
+    for (auto& [probability, effects] : outcomes) {
+        StripsOutcome strips_outcome{probability, {}, {}};
+        for (const PropositionalEffect& effect : effects) {
+            if (!effect.second->is_negated()) {
+                strips_outcome.add_effects.push_back(effect);
+            }
+        }
+        // Warning: This is O(N^2), as in the Python translator.
+        for (const auto& [condition, literal] : effects) {
+            if (!literal->is_negated()) {
+                continue;
+            }
+            PropositionalEffect del_effect{condition,
+                                           literal->negate_literal()};
+            if (std::ranges::none_of(
+                    strips_outcome.add_effects,
+                    [&](const PropositionalEffect& add_effect) {
+                        return equal_effects(add_effect, del_effect);
+                    })) {
+                strips_outcome.del_effects.push_back(std::move(del_effect));
+            }
+        }
+        strips_outcomes.push_back(std::move(strips_outcome));
+    }
+}
+
+void PropositionalAction::dump(std::ostream& out) const
+{
+    std::println(out, "{}", name);
+    for (const LiteralPtr& fact : precondition) {
+        std::println(out, "PRE: {}", fact->to_string());
+    }
+    for (const StripsOutcome& strips_outcome : strips_outcomes) {
+        std::println(
+            out,
+            "PROBABILITY: {}",
+            strips_outcome.probability.to_string());
+        for (const auto& [condition, fact] : strips_outcome.add_effects) {
+            std::println(
+                out,
+                "  ADD: {} -> {}",
+                format_condition(condition),
+                fact->to_string());
+        }
+        for (const auto& [condition, fact] : strips_outcome.del_effects) {
+            std::println(
+                out,
+                "  DEL: {} -> {}",
+                format_condition(condition),
+                fact->to_string());
+        }
+    }
+    std::println(out, "weight: {}", weight.to_string());
 }
 
 } // namespace translate::pddl

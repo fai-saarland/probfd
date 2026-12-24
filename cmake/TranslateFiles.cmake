@@ -4,7 +4,10 @@ create_library(
     NAME translate
     HELP "Translator from PDDL to probabilistic SAS"
     SOURCES
+        translate/build_model
         translate/graph
+        translate/greedy_join
+        translate/instantiate
         translate/normalize
         translate/options
         translate/pddl/actions
@@ -19,8 +22,11 @@ create_library(
         translate/pddl_parser/lisp_parser
         translate/pddl_parser/parsing_functions
         translate/pddl_parser/pddl_file
+        translate/pddl_to_prolog
         translate/python_repr
         translate/rational
+        translate/split_rules
+        translate/timers
         translate/translate
     DEPENDS
         argparse

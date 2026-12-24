@@ -1,8 +1,11 @@
 #include "translate/translate.h"
 
+#include "translate/instantiate.h"
 #include "translate/normalize.h"
 #include "translate/options.h"
+#include "translate/pddl_to_prolog.h"
 #include "translate/system_exit.h"
+#include "translate/timers.h"
 
 #include "translate/pddl_parser/parse_error.h"
 #include "translate/pddl_parser/pddl_file.h"
@@ -37,15 +40,35 @@ int run_translate(const argparse::ArgumentParser& parser)
 ExitCode translate(const Options& options)
 {
     try {
-        pddl::Task task = pddl_parser::open(options.domain, options.task);
+        pddl::Task task = [&] {
+            const Timing timing("Parsing", true);
+            return pddl_parser::open(options.domain, options.task);
+        }();
         if (options.dump_pddl_task) {
             task.dump(std::cout);
             return ExitCode::SUCCESS;
         }
 
-        normalize(task, options.enumerate_forall);
+        {
+            const Timing timing("Normalizing task");
+            normalize(task, options.enumerate_forall);
+        }
         if (options.dump_normalized_task) {
             task.dump(std::cout);
+            return ExitCode::SUCCESS;
+        }
+
+        InstantiatedTask instantiated_task;
+        {
+            const Timing timing("Instantiating", true);
+            if (options.dump_datalog_program) {
+                translate_to_prolog(task).dump(std::cout);
+                return ExitCode::SUCCESS;
+            }
+            instantiated_task = explore(task);
+        }
+        if (options.dump_instantiated_task) {
+            instantiated_task.dump(std::cout, task);
             return ExitCode::SUCCESS;
         }
     } catch (const pddl_parser::ParseError& e) {

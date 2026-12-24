@@ -50,6 +50,18 @@ struct Options {
       translate/options.py.
     */
     bool dump_normalized_task = false;
+
+    /*
+      Prints the Datalog program of the reachability analysis and stops.
+      Not part of translate/options.py.
+    */
+    bool dump_datalog_program = false;
+
+    /*
+      Prints the instantiated task and stops. Not part of
+      translate/options.py.
+    */
+    bool dump_instantiated_task = false;
 };
 
 // Adds the arguments of the translator, with the names and help texts of

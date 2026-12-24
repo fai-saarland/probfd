@@ -2,8 +2,10 @@
 
 #include "translate/join.h"
 
+#include <algorithm>
 #include <cassert>
 #include <format>
+#include <print>
 #include <span>
 #include <utility>
 
@@ -44,6 +46,37 @@ void Axiom::uniquify_variables()
         type_map.insert_or_assign(parameter.name, parameter.type_name);
     }
     condition = condition->uniquify_variables(type_map);
+}
+
+void PropositionalAxiom::dump(std::ostream& out) const
+{
+    if (effect->is_negated()) {
+        std::print(out, "not ");
+    }
+    std::println(out, "{}", name);
+    for (const LiteralPtr& fact : condition) {
+        std::println(out, "PRE: {}", fact->to_string());
+    }
+    std::println(out, "EFF: {}", effect->to_string());
+}
+
+bool operator<(const PropositionalAxiom& left, const PropositionalAxiom& right)
+{
+    if (left.name != right.name) {
+        return left.name < right.name;
+    }
+    const auto [left_part, right_part] = std::ranges::mismatch(
+        left.condition,
+        right.condition,
+        [](const auto& l, const auto& r) { return *l == *r; });
+    if (left_part != left.condition.end() &&
+        right_part != right.condition.end()) {
+        return **left_part < **right_part;
+    }
+    if (left.condition.size() != right.condition.size()) {
+        return left.condition.size() < right.condition.size();
+    }
+    return *left.effect < *right.effect;
 }
 
 } // namespace translate::pddl

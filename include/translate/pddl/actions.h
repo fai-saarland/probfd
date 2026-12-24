@@ -6,12 +6,18 @@
 #include "translate/pddl/f_expression.h"
 #include "translate/pddl/pddl_types.h"
 
+#include "translate/rational.h"
+
 #include <optional>
 #include <ostream>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace translate::pddl {
+
+// A ground effect: its condition and its literal.
+using PropositionalEffect = std::pair<std::vector<LiteralPtr>, LiteralPtr>;
 
 // A probabilistic action schema, like Action in actions.py.
 struct Action {
@@ -50,6 +56,37 @@ struct Action {
 
 private:
     void uniquify_variables();
+};
+
+// A ground action, like PropositionalAction in actions.py.
+struct PropositionalAction {
+    // The add and delete effects of an outcome.
+    struct StripsOutcome {
+        Rational probability;
+        std::vector<PropositionalEffect> add_effects;
+
+        // The delete effects, whose literals are the deleted atoms.
+        std::vector<PropositionalEffect> del_effects;
+    };
+
+    std::string name;
+    std::vector<LiteralPtr> precondition;
+    std::vector<StripsOutcome> strips_outcomes;
+    Rational weight;
+
+    /*
+      Splits the effects of each outcome into add and delete effects. A
+      delete effect is dropped if the outcome adds the atom under the same
+      condition.
+    */
+    PropositionalAction(
+        std::string name,
+        std::vector<LiteralPtr> precondition,
+        std::vector<std::pair<Rational, std::vector<PropositionalEffect>>>
+            outcomes,
+        Rational weight);
+
+    void dump(std::ostream& out) const;
 };
 
 } // namespace translate::pddl

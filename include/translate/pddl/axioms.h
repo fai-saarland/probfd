@@ -42,6 +42,24 @@ private:
     void uniquify_variables();
 };
 
+// A ground axiom, like PropositionalAxiom in axioms.py.
+struct PropositionalAxiom {
+    std::string name;
+    std::vector<LiteralPtr> condition;
+    LiteralPtr effect;
+
+    void dump(std::ostream& out) const;
+
+    /*
+      Orders axioms by name, condition and effect, as the key of
+      PropositionalAxiom does in Python: the conditions are compared at the
+      first part where they differ, and the effects only if the conditions
+      are equal.
+    */
+    friend bool
+    operator<(const PropositionalAxiom& left, const PropositionalAxiom& right);
+};
+
 } // namespace translate::pddl
 
 #endif
