@@ -4,6 +4,7 @@ create_library(
     NAME translate
     HELP "Translator from PDDL to probabilistic SAS"
     SOURCES
+        translate/axiom_rules
         translate/build_model
         translate/constraints
         translate/fact_groups
@@ -27,12 +28,17 @@ create_library(
         translate/pddl_parser/parsing_functions
         translate/pddl_parser/pddl_file
         translate/pddl_to_prolog
+        translate/python_int_set
         translate/python_random
         translate/python_repr
         translate/rational
+        translate/sas_tasks
+        translate/sccs
         translate/split_rules
         translate/timers
         translate/translate
+        translate/translate_to_sas
     DEPENDS
         argparse
+        utils
 )

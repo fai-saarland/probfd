@@ -7,6 +7,7 @@
 #include "translate/pddl_to_prolog.h"
 #include "translate/system_exit.h"
 #include "translate/timers.h"
+#include "translate/translate_to_sas.h"
 
 #include "translate/pddl_parser/parse_error.h"
 #include "translate/pddl_parser/pddl_file.h"
@@ -14,7 +15,9 @@
 #include <argparse/argparse.hpp>
 
 #include <exception>
+#include <fstream>
 #include <iostream>
+#include <optional>
 #include <print>
 #include <tuple>
 #include <utility>
@@ -23,6 +26,20 @@
 namespace translate {
 
 namespace {
+
+ExitCode report_not_implemented()
+{
+    std::println(std::cerr, "The C++ translator is not implemented yet.");
+    return ExitCode::CRITICAL_ERROR;
+}
+
+// Whether the options need parts of the translator that are not ported yet.
+bool needs_unported_parts(const Options& options)
+{
+    return options.filter_unreachable_facts || options.reorder_variables ||
+           options.filter_unimportant_vars || options.give_up_cost ||
+           options.budget || options.discount_factor;
+}
 
 int run_translate(const argparse::ArgumentParser& parser)
 {
@@ -41,6 +58,7 @@ int run_translate(const argparse::ArgumentParser& parser)
 
 ExitCode translate(const Options& options)
 {
+    const Timer timer;
     try {
         pddl::Task task = [&] {
             const Timing timing("Parsing", true);
@@ -54,6 +72,13 @@ ExitCode translate(const Options& options)
         {
             const Timing timing("Normalizing task");
             normalize(task, options.enumerate_forall);
+        }
+        if (options.generate_relaxed_task) {
+            /*
+              The Python translator fails for probabilistic actions, which
+              have no attribute 'effects'.
+            */
+            return report_not_implemented();
         }
         if (options.dump_normalized_task) {
             task.dump(std::cout);
@@ -74,26 +99,39 @@ ExitCode translate(const Options& options)
             return ExitCode::SUCCESS;
         }
 
+        std::optional<SASTask> sas_task;
         if (!instantiated_task.relaxed_reachable) {
             if (options.dump_fact_groups) {
                 std::println("No relaxed solution");
                 return ExitCode::SUCCESS;
             }
-            std::println(
-                std::cerr,
-                "The C++ translator is not implemented yet.");
-            return ExitCode::CRITICAL_ERROR;
+            sas_task = unsolvable_sas_task("No relaxed solution", task);
+        } else {
+            FactGroups fact_groups;
+            {
+                const Timing timing("Computing fact groups", true);
+                fact_groups = compute_groups(task, instantiated_task, options);
+            }
+            if (options.dump_fact_groups) {
+                fact_groups.dump(std::cout);
+                return ExitCode::SUCCESS;
+            }
+
+            sas_task =
+                translate_to_sas(task, instantiated_task, fact_groups, options);
+            if (needs_unported_parts(options)) {
+                return report_not_implemented();
+            }
         }
 
-        FactGroups fact_groups;
+        dump_statistics(*sas_task);
         {
-            const Timing timing("Computing fact groups", true);
-            fact_groups = compute_groups(task, instantiated_task, options);
+            const Timing timing("Writing output");
+            std::ofstream sas_output_file(options.sas_file);
+            std::ofstream mutex_output_file(options.mutex_file);
+            sas_task->output(sas_output_file, mutex_output_file);
         }
-        if (options.dump_fact_groups) {
-            fact_groups.dump(std::cout);
-            return ExitCode::SUCCESS;
-        }
+        std::println("Done! {}", timer.to_string());
     } catch (const pddl_parser::ParseError& e) {
         std::println(std::cerr, "{}", e.what());
         return ExitCode::SYSTEM_EXIT;
@@ -101,9 +139,7 @@ ExitCode translate(const Options& options)
         std::println(std::cerr, "{}", e.what());
         return ExitCode::SYSTEM_EXIT;
     }
-
-    std::println(std::cerr, "The C++ translator is not implemented yet.");
-    return ExitCode::CRITICAL_ERROR;
+    return ExitCode::SUCCESS;
 }
 
 void add_translate_subcommand(argparse::ArgumentParser& arg_parser)

@@ -471,7 +471,7 @@ def translate_task(strips_to_sas, ranges, translation_key, mutex_dict,
     if goal_dict_list is None:
         # "None" is a signal that the goal is unreachable because it
         # violates a mutex.
-        return unsolvable_sas_task("Goal violates a mutex")
+        return unsolvable_sas_task("Goal violates a mutex", metric, rewards)
 
     assert len(goal_dict_list) == 1, "Negative goal not supported"
     ## we could substitute the negative goal literal in
@@ -482,7 +482,7 @@ def translate_task(strips_to_sas, ranges, translation_key, mutex_dict,
     ## introducing axioms (that are not supported by all heuristics)
     goal_pairs = list(goal_dict_list[0].items())
     if not goal_pairs:
-        return solvable_sas_task("Empty goal")
+        return solvable_sas_task("Empty goal", metric, rewards)
     goal = sas_tasks.SASGoal(goal_pairs)
 
     operators = translate_strips_operators(actions, strips_to_sas, ranges,
@@ -502,7 +502,7 @@ def translate_task(strips_to_sas, ranges, translation_key, mutex_dict,
                              operators, axioms, metric, rewards)
 
 
-def trivial_task(solvable):
+def trivial_task(solvable, metric, rewards):
     variables = sas_tasks.SASVariables(
         [2], [-1], [["Atom dummy(val1)", "Atom dummy(val2)"]])
     # We create no mutexes: the only possible mutex is between
@@ -518,19 +518,18 @@ def trivial_task(solvable):
     goal = sas_tasks.SASGoal([goal_fact])
     operators = []
     axioms = []
-    metric = True
-    return sas_tasks.SASTask(variables, mutexes, init, goal, operators, axioms,
-                             metric)
+    return sas_tasks.SASTask(variables, mutexes, init, goal, None, operators,
+                             axioms, metric, rewards)
 
 
-def solvable_sas_task(msg):
+def solvable_sas_task(msg, metric, rewards):
     print("%s! Generating solvable task..." % msg)
-    return trivial_task(solvable=True)
+    return trivial_task(True, metric, rewards)
 
 
-def unsolvable_sas_task(msg):
+def unsolvable_sas_task(msg, metric, rewards):
     print("%s! Generating unsolvable task..." % msg)
-    return trivial_task(solvable=False)
+    return trivial_task(False, metric, rewards)
 
 
 def pddl_to_sas(task):
@@ -539,7 +538,8 @@ def pddl_to_sas(task):
          reachable_action_params) = instantiate.explore(task)
 
     if not relaxed_reachable:
-        return unsolvable_sas_task("No relaxed solution")
+        return unsolvable_sas_task("No relaxed solution", task.metric,
+                                   task.metric_fluent == "reward")
 
     # HACK! Goals should be treated differently.
     if isinstance(task.goal, pddl.Conjunction):
@@ -609,9 +609,12 @@ def pddl_to_sas(task):
                     sas_task, options.filter_unimportant_ops)
             except simplify.Impossible:
                 return unsolvable_sas_task(
-                    "Simplified to trivially false goal")
+                    "Simplified to trivially false goal", task.metric,
+                    task.metric_fluent == "reward")
             except simplify.TriviallySolvable:
-                return solvable_sas_task("Simplified to empty goal")
+                return solvable_sas_task("Simplified to empty goal",
+                                         task.metric,
+                                         task.metric_fluent == "reward")
 
     if options.reorder_variables or options.filter_unimportant_vars:
         with timers.timing("Reordering and filtering variables", block=True):
