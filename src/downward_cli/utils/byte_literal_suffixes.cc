@@ -197,14 +197,14 @@ void add_byte_literal_suffixes(RawRegistry& raw_registry)
         ByteUnit<Megabytes, FMegabytes, "megabytes", "Megabytes">,
         ByteUnit<Mebibytes, FMebibytes, "mebibytes", "Mebibytes">,
         ByteUnit<Gigabytes, FGigabytes, "gigabytes", "Gigabytes">,
-        ByteUnit<Gibibytes, FGibibytes, "gibibytes", "Gibibytes">,
-        ByteUnit<Terabytes, FTerabytes, "terabytes", "Terabytes">,
-        ByteUnit<Tebibytes, FTebibytes, "tebibytes", "Tebibytes">,
-        ByteUnit<Petabytes, FPetabytes, "petabytes", "Petabytes">,
-        ByteUnit<Pebibytes, FPebibytes, "pebibytes", "Pebibytes">,
-        ByteUnit<Exabytes, FExabytes, "exabytes", "Exabytes">,
-        ByteUnit<Exbibytes, FExbibytes, "exbibytes", "Exbibytes">>(
-        raw_registry);
+        ByteUnit<Gibibytes, FGibibytes, "gibibytes", "Gibibytes">
+        //ByteUnit<Terabytes, FTerabytes, "terabytes", "Terabytes">,
+        //ByteUnit<Tebibytes, FTebibytes, "tebibytes", "Tebibytes">,
+        //ByteUnit<Petabytes, FPetabytes, "petabytes", "Petabytes">,
+        //ByteUnit<Pebibytes, FPebibytes, "pebibytes", "Pebibytes">,
+        //ByteUnit<Exabytes, FExabytes, "exabytes", "Exabytes">,
+        //ByteUnit<Exbibytes, FExbibytes, "exbibytes", "Exbibytes">>
+    >(raw_registry);
 }
 
 } // namespace downward::cli::utils

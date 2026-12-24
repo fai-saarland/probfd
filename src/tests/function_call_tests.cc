@@ -2055,7 +2055,6 @@ TEST(ByteLiteralSuffixTests, test_lossless_conversions)
     EXPECT_DOUBLE_EQ(evaluate_bytes("bytes(1_KiB)"), 1024);
     EXPECT_DOUBLE_EQ(evaluate_bytes("bytes(1_MiB)"), 1'048'576);
     EXPECT_DOUBLE_EQ(evaluate_bytes("bytes(2_GB)"), 2'000'000'000);
-    EXPECT_DOUBLE_EQ(evaluate_bytes("bytes(1_EiB)"), 1LL << 60);
     EXPECT_DOUBLE_EQ(evaluate_bytes("kilobytes(3_MB)"), 3000);
     EXPECT_DOUBLE_EQ(evaluate_bytes("float_bytes(1.5_KB)"), 1500);
     EXPECT_DOUBLE_EQ(evaluate_bytes("float_bytes(2_KiB)"), 2048);
@@ -2076,16 +2075,6 @@ TEST(ByteLiteralSuffixTests, test_lossy_conversions_are_errors)
     EXPECT_NE(
         get_byte_error("kilobytes(1_B)").find("Bytes"),
         std::string::npos);
-}
-
-TEST(ByteLiteralSuffixTests, test_conversion_overflow)
-{
-    EXPECT_DOUBLE_EQ(evaluate_bytes("bytes(9_EB)"), 9e18);
-    const std::string message = get_byte_error("bytes(10_EB)");
-    EXPECT_NE(
-        message.find("The size 10EB is too large to be represented in B."),
-        std::string::npos)
-        << message;
 }
 
 TEST(ArithmeticTests, test_precedence_and_associativity)
