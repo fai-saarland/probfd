@@ -5,6 +5,15 @@ create_library(
     HELP "Translator from PDDL to probabilistic SAS"
     SOURCES
         translate/options
+        translate/pddl/actions
+        translate/pddl/axioms
+        translate/pddl/conditions
+        translate/pddl/effects
+        translate/pddl/f_expression
+        translate/pddl/functions
+        translate/pddl/pddl_types
+        translate/pddl/predicates
+        translate/pddl/tasks
         translate/rational
         translate/translate
     DEPENDS

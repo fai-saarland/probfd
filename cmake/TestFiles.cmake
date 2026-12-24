@@ -70,6 +70,17 @@ create_library(
 )
 
 create_library(
+    NAME translate_pddl_tests
+    HELP "Enables the tests of the PDDL model of the translator"
+    SOURCES
+        tests/translate_pddl_tests
+    DEPENDS
+        GTest::gtest
+        translate
+    TARGET probfd_tests
+)
+
+create_library(
     NAME function_call_tests
     HELP "Enables function call tests"
     SOURCES
