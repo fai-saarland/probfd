@@ -37,6 +37,12 @@ struct Options {
     BudgetCostType budget_cost_type = BudgetCostType::COST;
     std::optional<Rational> give_up_cost;
     std::optional<Rational> discount_factor;
+
+    /*
+      Prints the dump of the parsed task and stops, to compare the parser
+      with the Python parser. Not part of translate/options.py.
+    */
+    bool dump_pddl_task = false;
 };
 
 // Adds the arguments of the translator, with the names and help texts of

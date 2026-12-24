@@ -4,6 +4,7 @@ create_library(
     NAME translate
     HELP "Translator from PDDL to probabilistic SAS"
     SOURCES
+        translate/graph
         translate/options
         translate/pddl/actions
         translate/pddl/axioms
@@ -14,6 +15,10 @@ create_library(
         translate/pddl/pddl_types
         translate/pddl/predicates
         translate/pddl/tasks
+        translate/pddl_parser/lisp_parser
+        translate/pddl_parser/parsing_functions
+        translate/pddl_parser/pddl_file
+        translate/python_repr
         translate/rational
         translate/translate
     DEPENDS

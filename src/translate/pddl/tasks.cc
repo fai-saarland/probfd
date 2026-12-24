@@ -38,7 +38,8 @@ Requirements::Requirements(std::vector<std::string> requirements)
 {
     for (const std::string& requirement : this->requirements) {
         if (!std::ranges::contains(KNOWN_REQUIREMENTS, requirement)) {
-            throw std::invalid_argument(requirement);
+            throw std::invalid_argument(
+                std::format("Unknown requirement '{}'.", requirement));
         }
     }
 }

@@ -1,6 +1,10 @@
 #include "translate/translate.h"
 
 #include "translate/options.h"
+#include "translate/system_exit.h"
+
+#include "translate/pddl_parser/parse_error.h"
+#include "translate/pddl_parser/pddl_file.h"
 
 #include <argparse/argparse.hpp>
 
@@ -29,8 +33,22 @@ int run_translate(const argparse::ArgumentParser& parser)
 
 } // namespace
 
-ExitCode translate(const Options&)
+ExitCode translate(const Options& options)
 {
+    try {
+        const pddl::Task task = pddl_parser::open(options.domain, options.task);
+        if (options.dump_pddl_task) {
+            task.dump(std::cout);
+            return ExitCode::SUCCESS;
+        }
+    } catch (const pddl_parser::ParseError& e) {
+        std::println(std::cerr, "{}", e.what());
+        return ExitCode::SYSTEM_EXIT;
+    } catch (const SystemExit& e) {
+        std::println(std::cerr, "{}", e.what());
+        return ExitCode::SYSTEM_EXIT;
+    }
+
     std::println(std::cerr, "The C++ translator is not implemented yet.");
     return ExitCode::CRITICAL_ERROR;
 }

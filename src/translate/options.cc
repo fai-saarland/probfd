@@ -65,6 +65,10 @@ void add_options(argparse::ArgumentParser& parser)
     parser.add_argument("--dump-task")
         .help("dump human-readable SAS+ representation of the task")
         .flag();
+    parser.add_argument("--dump-pddl-task")
+        .help("dump the parsed PDDL task and stop")
+        .flag()
+        .hidden();
     parser.add_argument("--enumerate-forall")
         .help("Tries to enumerate forall expression in preconditions")
         .flag();
@@ -129,7 +133,8 @@ Options read_options(const argparse::ArgumentParser& parser)
                             : cost_type == "min_one"  ? BudgetCostType::MIN_ONE
                                                       : BudgetCostType::COST,
         .give_up_cost = read_rational("--give-up-cost"),
-        .discount_factor = read_rational("--discount-factor")};
+        .discount_factor = read_rational("--discount-factor"),
+        .dump_pddl_task = parser.get<bool>("--dump-pddl-task")};
 }
 
 } // namespace translate

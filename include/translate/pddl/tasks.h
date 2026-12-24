@@ -25,7 +25,10 @@ enum class Metric { NONE = 0, MINIMIZE = 1, MAXIMIZE = 2 };
 struct Requirements {
     std::vector<std::string> requirements;
 
-    // Throws std::invalid_argument for an unknown requirement.
+    /*
+      Throws std::invalid_argument for an unknown requirement. (The Python
+      translator fails an assertion.)
+    */
     explicit Requirements(std::vector<std::string> requirements);
 
     // Formats the requirements separated by ', '.

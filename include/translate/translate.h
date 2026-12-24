@@ -15,6 +15,8 @@ struct Options;
 */
 enum class ExitCode {
     SUCCESS = 0,
+    // Python exits with 1 for SystemExit and uncaught exceptions.
+    SYSTEM_EXIT = 1,
     OUT_OF_MEMORY = 20,
     OUT_OF_TIME = 21,
     // translate.py exits with 22 if the budget is negative.

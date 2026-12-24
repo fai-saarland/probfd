@@ -81,6 +81,17 @@ create_library(
 )
 
 create_library(
+    NAME translate_parser_tests
+    HELP "Enables the tests of the PDDL parser of the translator"
+    SOURCES
+        tests/translate_parser_tests
+    DEPENDS
+        GTest::gtest
+        translate
+    TARGET probfd_tests
+)
+
+create_library(
     NAME function_call_tests
     HELP "Enables function call tests"
     SOURCES
