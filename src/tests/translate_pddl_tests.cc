@@ -834,6 +834,44 @@ cost: Increase PNE total-cost() Arith +(Arith *(NumericConstant 1/2, NumericCons
 )");
 }
 
+TEST(TranslatePddlTests, test_normalize_conditional_conjunction_of_universals)
+{
+    EXPECT_EQ(
+        normalize(when(
+            atom("c"),
+            all_of(
+                {simple(atom("a")),
+                 for_each(
+                     {object("?x", "t")},
+                     when(atom("d", {"?x"}), simple(negated("p", {"?x"}))))}))),
+        R"(  and
+    if
+      Atom c()
+    then
+      Atom a()
+    forall ?x: t
+      if
+        Conjunction
+          Atom c()
+          Atom d(?x)
+      then
+        NegatedAtom p(?x)
+cost: None
+  and
+    if
+      Atom c()
+    then
+      Atom a()
+    forall ?x: t
+      if
+        Conjunction
+          Atom c()
+          Atom d(?x)
+      then
+        NegatedAtom p(?x)
+)");
+}
+
 TEST(TranslatePddlTests, test_unsupported_effects)
 {
     EXPECT_THROW(
@@ -858,12 +896,6 @@ TEST(TranslatePddlTests, test_unsupported_effects)
             probabilistic(
                 {{Rational(1, 2), all_of({simple(atom("a")), cost(1)})},
                  {Rational(1, 2), all_of({})}}))
-            ->normalize(),
-        SystemExit);
-    EXPECT_THROW(
-        when(
-            atom("c"),
-            all_of({for_each({object("?x")}, simple(atom("p", {"?x"})))}))
             ->normalize(),
         SystemExit);
 }

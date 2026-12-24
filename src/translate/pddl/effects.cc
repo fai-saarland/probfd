@@ -325,10 +325,19 @@ AnyEffectPtr ConditionalEffect::normalize() const
                 throw SystemExit(
                     "Costs within conditional effects are not supported.");
             }
-            if (as<UniversalEffect>(nested)) {
-                throw SystemExit(
-                    "Universal effects within conjunctions within "
-                    "conditional effects are not supported.");
+            if (const auto* universal = as<UniversalEffect>(nested)) {
+                /*
+                  As for a universal effect directly within the conditional
+                  effect, the condition moves into the universal effect.
+                  (The Python translator fails here.)
+                */
+                new_effects.push_back(
+                    std::make_shared<const UniversalEffect>(
+                        universal->get_parameters(),
+                        std::make_shared<const ConditionalEffect>(
+                            condition,
+                            universal->get_effect())));
+                continue;
             }
             assert(as<SimpleEffect>(nested) || as<ConditionalEffect>(nested));
             new_effects.push_back(
