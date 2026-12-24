@@ -1,0 +1,54 @@
+#include "translate/translate.h"
+
+#include "translate/options.h"
+
+#include <argparse/argparse.hpp>
+
+#include <exception>
+#include <iostream>
+#include <print>
+#include <tuple>
+#include <utility>
+
+namespace translate {
+
+namespace {
+
+int run_translate(const argparse::ArgumentParser& parser)
+{
+    Options options;
+    try {
+        options = read_options(parser);
+    } catch (const std::exception& e) {
+        std::println(std::cerr, "{}", e.what());
+        return std::to_underlying(ExitCode::INPUT_ERROR);
+    }
+
+    return std::to_underlying(translate(options));
+}
+
+} // namespace
+
+ExitCode translate(const Options&)
+{
+    std::println(std::cerr, "The C++ translator is not implemented yet.");
+    return ExitCode::CRITICAL_ERROR;
+}
+
+void add_translate_subcommand(argparse::ArgumentParser& arg_parser)
+{
+    argparse::ArgumentParser& translate_parser = arg_parser.emplace_subparser(
+        std::forward_as_tuple(
+            "translate",
+            "",
+            argparse::default_arguments::help),
+        run_translate);
+
+    translate_parser.add_description(
+        "Translates a PDDL task into a probabilistic SAS task, as the "
+        "translator in translate/translate.py.");
+
+    add_options(translate_parser);
+}
+
+} // namespace translate

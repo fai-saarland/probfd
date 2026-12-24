@@ -59,6 +59,17 @@ create_library(
 )
 
 create_library(
+    NAME translate_rational_tests
+    HELP "Enables the tests of the rationals of the translator"
+    SOURCES
+        tests/translate_rational_tests
+    DEPENDS
+        GTest::gtest
+        translate
+    TARGET probfd_tests
+)
+
+create_library(
     NAME function_call_tests
     HELP "Enables function call tests"
     SOURCES

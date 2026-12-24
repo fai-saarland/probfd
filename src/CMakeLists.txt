@@ -62,5 +62,9 @@ include(LanguageFiles)
 include(DownwardPlugins)
 include(ProbFDPlugins)
 
+# The translator is always part of the planner, as the subcommand 'translate'.
+include(TranslateFiles)
+target_link_libraries(probfd PUBLIC translate)
+
 # Add tests as a subproject.
 add_subdirectory(tests)
