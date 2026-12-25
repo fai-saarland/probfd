@@ -15,8 +15,7 @@ struct Options;
 
 /*
   Translates the instantiated task into a SAS task with the variables of
-  the fact groups, as pddl_to_sas in translate.py from the STRIPS to SAS
-  dictionary to the translation of the task.
+  the fact groups.
 */
 SASTask translate_to_sas(
     const pddl::Task& task,
@@ -26,18 +25,17 @@ SASTask translate_to_sas(
 
 /*
   A task with one binary variable whose goal holds initially, with the
-  metric of the task, as solvable_sas_task in translate.py.
+  metric of the task.
 */
 SASTask solvable_sas_task(std::string_view message, const pddl::Task& task);
 
 /*
   A task with one binary variable whose goal is unreachable, with the
-  metric of the task, as unsolvable_sas_task in translate.py.
+  metric of the task.
 */
 SASTask unsolvable_sas_task(std::string_view message, const pddl::Task& task);
 
-// Prints the sizes of the task and the peak memory, as dump_statistics in
-// translate.py.
+// Prints the sizes of the task and the peak memory.
 void dump_statistics(const SASTask& sas_task);
 
 } // namespace translate

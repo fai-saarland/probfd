@@ -26,7 +26,7 @@ using Renamings = std::unordered_map<std::string, std::string>;
 */
 std::string get_type_predicate_name(std::string_view type_name);
 
-// A PDDL type, like Type in pddl_types.py.
+// A PDDL type.
 struct Type {
     std::string name;
     std::optional<std::string> basetype_name;
@@ -38,20 +38,20 @@ struct Type {
         std::string name,
         std::optional<std::string> basetype_name = std::nullopt);
 
-    // The name, as str() in Python.
+    // The name.
     std::string to_string() const;
 
     std::string get_predicate_name() const;
 };
 
-// An object or variable with a type, like TypedObject in pddl_types.py.
+// An object or variable with a type.
 struct TypedObject {
     std::string name;
     std::string type_name;
 
     TypedObject(std::string name, std::string type_name);
 
-    // Formats the object as 'name: type', as str() in Python.
+    // Formats the object as 'name: type'.
     std::string to_string() const;
 
     /*

@@ -33,7 +33,7 @@ struct InvariantLiteral {
 struct InvariantEffect {
     std::vector<Term> parameters;
 
-    // The literals of the condition, as get_literals in invariants.py.
+    // The literals of the condition.
     std::vector<InvariantLiteral> condition;
 
     InvariantLiteral literal;
@@ -43,15 +43,14 @@ struct InvariantEffect {
 struct InvariantAction {
     std::vector<Term> parameters;
 
-    // The literals of the precondition, as get_literals in invariants.py.
+    // The literals of the precondition.
     std::vector<InvariantLiteral> precondition;
 
     std::vector<InvariantEffect> effects;
 };
 
 /*
-  The actions whose effects can threaten invariants, as BalanceChecker in
-  invariant_finder.py.
+  The actions whose effects can threaten invariants.
 */
 struct BalanceChecker {
     std::vector<InvariantAction> actions;
@@ -75,9 +74,8 @@ struct BalanceChecker {
 
 /*
   A part of an invariant: a predicate whose arguments are the invariant
-  parameters 0, 1, ... and possibly COUNTED at one position, as
-  InvariantPart in invariants.py. The counted position does not take part
-  in comparisons, because the arguments imply it.
+  parameters 0, 1, ... and possibly COUNTED at one position. The counted
+  position does not take part in comparisons, because the arguments imply it.
 */
 struct InvariantPart {
     int predicate;
@@ -91,7 +89,7 @@ struct InvariantPart {
     /*
       The parts with the predicate of the other literal that can balance an
       add effect on the own literal if the other literal is deleted, in the
-      order of the Python translator.
+      order of possible_mappings.
     */
     std::vector<InvariantPart> possible_matches(
         const InvariantLiteral& own_literal,
@@ -112,8 +110,7 @@ private:
 
 /*
   An invariant: for all values of its parameters, at most one atom of its
-  parts holds, where the counted arguments can have any value. Like
-  Invariant in invariants.py.
+  parts holds, where the counted arguments can have any value.
 */
 class Invariant {
     // The parts, sorted. Their predicates differ.

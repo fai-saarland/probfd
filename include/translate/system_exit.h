@@ -6,8 +6,8 @@
 namespace translate {
 
 /*
-  Ends the translator with exit code 1 and the message, as raise SystemExit
-  and failed assertions on the input do in the Python translator.
+  Ends the translator with exit code 1 and the message, for invalid or
+  unsupported input.
 */
 class SystemExit : public std::runtime_error {
 public:
@@ -15,8 +15,8 @@ public:
 };
 
 /*
-  Ends the translator with exit code 22 and the message, as
-  sys.exit(TRANSLATE_ERROR) does in the Python translator.
+  Ends the translator with exit code 22 and the message, for options that
+  do not fit the task.
 */
 class TranslateError : public std::runtime_error {
 public:

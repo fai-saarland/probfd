@@ -107,7 +107,7 @@ public:
 
 /*
   Replaces each atom with the counted argument '?X' by the reachable atoms
-  with an object in its place, as expand_group in fact_groups.py.
+  with an object in its place.
 */
 Group expand_group(
     const std::vector<pddl::AtomPtr>& group,
@@ -135,8 +135,7 @@ Group expand_group(
     return result;
 }
 
-// Sorts the atoms of each group and then the groups, as sort_groups in
-// fact_groups.py.
+// Sorts the atoms of each group and then the groups.
 void sort_groups(std::vector<Group>& groups, const Facts& facts)
 {
     const auto less = [&](std::size_t left, std::size_t right) {
@@ -174,8 +173,8 @@ Group get_uncovered_facts(const std::vector<Group>& groups, const Facts& facts)
 }
 
 /*
-  The groups by size, from which the largest is taken next, as
-  GroupCoverQueue in fact_groups.py. With the partial encoding, the atoms
+  The groups by size, from which the largest is taken next. With the partial
+  encoding, the atoms
   of a taken group are removed from the other groups.
 */
 class GroupCoverQueue {
@@ -247,7 +246,7 @@ private:
     }
 };
 
-// As choose_groups in fact_groups.py.
+// Takes the largest groups first and then each uncovered fact as a group.
 std::vector<Group> choose_groups(
     const std::vector<Group>& groups,
     const Facts& facts,
@@ -266,7 +265,7 @@ std::vector<Group> choose_groups(
     return result;
 }
 
-// As build_translation_key in fact_groups.py.
+// The value names of the variable of each group.
 std::vector<std::vector<std::string>>
 build_translation_key(const std::vector<std::vector<pddl::AtomPtr>>& groups)
 {

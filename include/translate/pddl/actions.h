@@ -21,7 +21,7 @@ using PropositionalEffect = std::pair<std::vector<LiteralPtr>, LiteralPtr>;
 
 struct DeterminizedAction;
 
-// A probabilistic action schema, like Action in actions.py.
+// A probabilistic action schema.
 struct Action {
     std::string name;
     std::vector<TypedObject> parameters;
@@ -66,7 +66,7 @@ private:
     void uniquify_variables();
 };
 
-// An outcome of an action, like DeterminizedAction in actions.py.
+// An outcome of an action as a deterministic action.
 struct DeterminizedAction {
     std::string name;
     std::vector<TypedObject> parameters;
@@ -91,7 +91,7 @@ struct DeterminizedAction {
         std::optional<Increase> weight);
 };
 
-// A ground action, like PropositionalAction in actions.py.
+// A ground action.
 struct PropositionalAction {
     // The add and delete effects of an outcome.
     struct StripsOutcome {

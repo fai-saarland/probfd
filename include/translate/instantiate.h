@@ -19,15 +19,14 @@ struct Task;
 
 class Model;
 
-// The reachable part of the grounded task, as explore in instantiate.py
-// returns it.
+// The reachable part of the grounded task.
 struct InstantiatedTask {
     // Whether the goal is reachable in the relaxed task.
     bool relaxed_reachable = false;
 
     /*
       The reachable atoms of predicates that actions or axioms change, in the
-      order of the model. (The Python translator returns a set.)
+      order of the model.
     */
     std::vector<pddl::AtomPtr> fluent_facts;
 
@@ -45,23 +44,21 @@ struct InstantiatedTask {
         reachable_action_parameters;
 
     /*
-      Prints the result as the main function of instantiate.py, with the
-      atoms sorted, and the reachable action parameters.
+      Prints the relaxed reachability, the sorted atoms, actions and axioms
+      and the reachable action parameters.
     */
     void dump(std::ostream& out, const pddl::Task& task) const;
 };
 
 /*
-  Grounds the actions and axioms of the atoms of the model, as instantiate in
-  instantiate.py. Throws SystemExit if the cost of an action uses a function
-  without a value in the initial state. (The Python translator fails an
-  assertion.)
+  Grounds the actions and axioms of the atoms of the model. Throws SystemExit
+  if the cost of an action uses a function without a value in the initial
+  state.
 */
 InstantiatedTask instantiate(const pddl::Task& task, const Model& model);
 
 /*
-  Computes the reachable part of the normalized task, as explore in
-  instantiate.py.
+  Computes the reachable part of the normalized task.
 */
 InstantiatedTask explore(const pddl::Task& task);
 

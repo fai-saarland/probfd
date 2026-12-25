@@ -192,7 +192,6 @@ LispList parse_nested_list(std::string_view contents)
 {
     TokenStream tokens(tokenize(contents));
     if (!tokens.has_next()) {
-        // The Python translator fails here.
         throw ParseError("Expected '(', got end of file.");
     }
     const std::string first_token = tokens.next();

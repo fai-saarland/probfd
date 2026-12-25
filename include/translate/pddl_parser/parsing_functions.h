@@ -8,10 +8,9 @@
 namespace translate::pddl_parser {
 
 /*
-  Builds the task from the parsed domain and task files, like parse_task in
-  parsing_functions.py. Throws ParseError with the same message as the
-  Python parser, which shows where the error is, and SystemExit for some
-  errors, as the Python parser does.
+  Builds the task from the parsed domain and task files. Throws ParseError
+  with a message that shows where the error is, and SystemExit for some
+  errors.
 */
 pddl::Task parse_task(const LispList& domain_pddl, const LispList& task_pddl);
 

@@ -29,7 +29,7 @@ namespace translate {
 
 namespace {
 
-// The text by which Python orders the predicate, without the address.
+// The text by which predicates are ordered.
 std::string get_sort_text(const DatalogPredicate& predicate)
 {
     switch (predicate.kind) {
@@ -338,7 +338,7 @@ std::vector<std::string> get_predicate_args(
     return variables;
 }
 
-// The body of the rule for the condition, as in normalize.py.
+// The body of the rule for the condition.
 std::vector<DatalogAtom> condition_to_rule_body(
     std::span<const pddl::TypedObject> parameters,
     pddl::ConditionPtr condition)
@@ -384,8 +384,7 @@ std::vector<DatalogAtom> condition_to_rule_body(
     return result;
 }
 
-// The rules of the reachability analysis, as build_exploration_rules in
-// normalize.py.
+// The rules of the reachability analysis.
 std::vector<Rule> build_exploration_rules(const pddl::Task& task)
 {
     std::vector<Rule> result;
@@ -447,7 +446,6 @@ void translate_facts(PrologProgram& prog, const pddl::Task& task)
     for (const pddl::TypedObject& object : task.objects) {
         const auto type = type_dict.find(object.type_name);
         if (type == type_dict.end()) {
-            // The Python translator fails with a KeyError.
             throw SystemExit(
                 std::format(
                     "error: object {} has undeclared type {}",

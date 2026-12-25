@@ -15,12 +15,12 @@ class Expression;
 
 using ExpressionPtr = std::shared_ptr<const Expression>;
 
-// A numeric expression, like Expression in f_expression.py. Immutable.
+// A numeric expression. Immutable.
 class Expression {
 public:
     virtual ~Expression() = default;
 
-    // The text of the expression, as str() in Python.
+    // The text of the expression, as the dumps show it.
     virtual std::string to_string() const = 0;
 
     void dump(std::ostream& out, std::string_view indent = "  ") const;
@@ -109,8 +109,7 @@ protected:
 };
 
 /*
-  The assignment of an expression to a fluent, like FunctionAssignment in
-  f_expression.py.
+  The assignment of an expression to a fluent.
 */
 class FunctionAssignment {
     ExpressionPtr fluent;
@@ -126,7 +125,7 @@ public:
 
     const ExpressionPtr& get_expression() const;
 
-    // The name of the class in the Python translator.
+    // The name of the class, as the dumps show it.
     virtual std::string_view get_class_name() const = 0;
 
     // Formats the assignment as 'Increase fluent expression'.

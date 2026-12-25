@@ -10,7 +10,7 @@
 
 namespace translate::pddl {
 
-// A derived predicate with its condition, like Axiom in axioms.py.
+// A derived predicate with its condition.
 struct Axiom {
     std::string name;
     std::vector<TypedObject> parameters;
@@ -42,7 +42,7 @@ private:
     void uniquify_variables();
 };
 
-// A ground axiom, like PropositionalAxiom in axioms.py.
+// A ground axiom.
 struct PropositionalAxiom {
     std::string name;
     std::vector<LiteralPtr> condition;
@@ -51,8 +51,8 @@ struct PropositionalAxiom {
     void dump(std::ostream& out) const;
 
     /*
-      Orders axioms by name, condition and effect, as the key of
-      PropositionalAxiom does in Python: the conditions are compared at the
+      Orders axioms by name, condition and effect: the conditions are
+      compared at the
       first part where they differ, and the effects only if the conditions
       are equal.
     */

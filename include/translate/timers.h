@@ -6,8 +6,7 @@
 
 namespace translate {
 
-// Measures the CPU time of the process and the wall-clock time, as Timer in
-// timers.py.
+// Measures the CPU time of the process and the wall-clock time.
 class Timer {
     double start_clock;
     std::chrono::steady_clock::time_point start_time;
@@ -23,8 +22,8 @@ public:
 };
 
 /*
-  Prints 'text...' and, when it is destroyed, the time it existed, as timing
-  in timers.py. With block, the text is on its own line and the time on a
+  Prints 'text...' and, when it is destroyed, the time it existed. With
+  block, the text is on its own line and the time on a
   line 'text: time'; otherwise both are on one line. If an exception ends
   the timing, it prints nothing.
 */

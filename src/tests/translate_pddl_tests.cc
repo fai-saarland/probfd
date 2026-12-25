@@ -26,8 +26,8 @@
 #include <vector>
 
 /*
-  The expected texts are the output of the Python translator for the same
-  objects, made by building them with the classes in translate/pddl.
+  The expected texts are the reference output of the translator for the
+  same objects.
 */
 
 using namespace translate::pddl;
@@ -154,8 +154,8 @@ std::string dump(const ConditionPtr& condition)
 }
 
 /*
-  Prints an effect tree as the dump methods of the effect classes in
-  effects.py do. The translator itself does not need them.
+  Prints an effect tree with the classes and fields of its effects. The
+  translator itself does not need such a dump.
 */
 void dump_effect(
     std::ostream& out,
@@ -531,7 +531,7 @@ TEST(TranslatePddlTests, test_condition_equality)
         *exists({object("?x")}, atom("p", {"?x"})),
         *exists({object("?x", "t")}, atom("p", {"?x"})));
 
-    // The Python translator crashes on these comparisons.
+    // Conditions of different kinds.
     EXPECT_NE(*atom("a"), *conjunction({atom("b"), atom("c")}));
     EXPECT_NE(
         Effect({}, atom("a"), atom("p")),
@@ -765,8 +765,8 @@ cost: Increase PNE total-cost() Arith +(Arith *(NumericConstant 1/3, NumericCons
 }
 
 /*
-  The Python translator fails for the following effects, so the expected
-  texts are not from Python.
+  The following effects test extensions of the input language, so their
+  expected texts are not reference output.
 */
 
 TEST(TranslatePddlTests, test_normalize_conditional_probabilistic_effect)

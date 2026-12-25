@@ -18,8 +18,7 @@ namespace {
 // The variable of the budget.
 constexpr int BUDGET_VAR = 0;
 
-// The amount by which the operator reduces the budget, as
-// budget_cost_function in budget_compilation.py.
+// The amount by which the operator reduces the budget.
 Rational get_budget_cost(const SASOperator& op, BudgetCostType cost_type)
 {
     switch (cost_type) {

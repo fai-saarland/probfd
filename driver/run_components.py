@@ -2,7 +2,6 @@ import logging
 import os.path
 import shutil
 import subprocess
-import sys
 
 from . import call
 from . import limits
@@ -17,9 +16,7 @@ elif os.name == "nt":
 else:
     returncodes.exit_with_driver_unsupported_error("Unsupported OS: " + os.name)
 
-# TODO: We might want to turn translate into a module and call it with "python3 -m translate".
-REL_TRANSLATE_PATH = os.path.join("translate", "translate.py")
-REL_SEARCH_PATH = f"probfd{BINARY_EXT}"
+REL_PLANNER_PATH = f"probfd{BINARY_EXT}"
 # Older versions of VAL use lower case, newer versions upper case. We prefer the
 # older version because this is what our build instructions recommend.
 VALIDATE = (shutil.which(f"validate{BINARY_EXT}") or
@@ -67,16 +64,22 @@ def get_executable(preset, build_configuration, rel_path):
     return binary_dir
 
 
+def get_planner_executable(args):
+    # The translator and the search are subcommands of the same executable.
+    if args.build is not None:
+        return get_executable_from_path(args.build, REL_PLANNER_PATH)
+    return get_executable(args.preset, args.build_config, REL_PLANNER_PATH)
+
+
 def run_translate(args):
     logging.info("Running translator.")
     time_limit = limits.get_time_limit(
         args.translate_time_limit, args.overall_time_limit)
     memory_limit = limits.get_memory_limit(
         args.translate_memory_limit, args.overall_memory_limit)
-    translate = os.path.join(util.REPO_ROOT_DIR, REL_TRANSLATE_PATH)
-    assert sys.executable, "Path to interpreter could not be found"
-    cmd = [sys.executable] + [
-        translate] + args.translate_inputs + args.translate_options
+    executable = get_planner_executable(args)
+    cmd = [executable, "translate"] + args.translate_inputs + \
+        args.translate_options
 
     stderr, returncode = call.get_error_output_and_returncode(
         "translator",
@@ -105,8 +108,7 @@ def run_translate(args):
     if returncode == 0:
         return (0, True)
     elif returncode == 1:
-        # Unlikely case that the translator crashed without raising an
-        # exception.
+        # The translator rejected the input or failed an internal check.
         return (returncodes.TRANSLATE_CRITICAL_ERROR, False)
     else:
         # Pass on any other exit code, including in particular signals or
@@ -121,11 +123,7 @@ def run_search(args):
     memory_limit = limits.get_memory_limit(
         args.search_memory_limit, args.overall_memory_limit)
 
-    if args.build is not None:
-        executable = get_executable_from_path(args.build, REL_SEARCH_PATH)
-    else:
-        executable = get_executable(
-            args.preset, args.build_config, REL_SEARCH_PATH)
+    executable = get_planner_executable(args)
 
     policy_manager = PolicyManager(args.policy_file)
     policy_manager.delete_existing_policies()

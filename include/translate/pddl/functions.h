@@ -8,7 +8,7 @@
 
 namespace translate::pddl {
 
-// A numeric function of the domain, like Function in functions.py.
+// A numeric function of the domain.
 struct Function {
     std::string name;
     std::vector<TypedObject> arguments;

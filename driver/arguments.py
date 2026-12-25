@@ -263,7 +263,7 @@ def _set_translator_output_options(parser, args):
     if any("--sas-file" in opt for opt in args.translate_options):
         print_usage_and_exit_with_driver_input_error(
             parser,
-            "Cannot pass the \"--sas-file\" option to translate.py from the "
+            "Cannot pass the \"--sas-file\" option to the translator from the "
             "fast-downward.py script. Pass it directly to fast-downward.py instead.")
 
     args.search_input = args.sas_file

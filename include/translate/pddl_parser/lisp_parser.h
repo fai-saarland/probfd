@@ -12,7 +12,7 @@ struct LispItem;
 
 using LispList = std::vector<LispItem>;
 
-// A word or a block of a PDDL file: a string or a list in the Python parser.
+// A word or a block of a PDDL file: a string or a list.
 struct LispItem {
     std::variant<std::string, LispList> value;
 
@@ -32,9 +32,8 @@ struct LispItem {
 std::string to_python_str(const LispItem& item);
 
 /*
-  Parses the contents of a PDDL file into nested lists, like
-  parse_nested_list in lisp_parser.py: comments are removed and the words
-  are converted to lower case. The bytes are read as Latin-1, but only
+  Parses the contents of a PDDL file into nested lists: comments are removed and
+  the words are converted to lower case. The bytes are read as Latin-1, but only
   comments may contain characters that are not ASCII. Throws ParseError.
 */
 LispList parse_nested_list(std::string_view contents);

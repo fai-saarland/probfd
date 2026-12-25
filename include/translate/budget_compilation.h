@@ -10,8 +10,8 @@ struct SASTask;
 /*
   Adds a budget variable with the initial value budget as variable 0 and
   replaces each operator with a positive cost by one copy for each budget
-  that suffices for it, which reduces the budget by the cost, as
-  augment_task_by_budget in budget_compilation.py. Operators whose cost
+  that suffices for it, which reduces the budget by the cost. Operators whose
+  cost
   exceeds the budget are removed. Throws TranslateError if a cost is not an
   integer.
 */

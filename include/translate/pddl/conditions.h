@@ -25,7 +25,7 @@ using AtomPtr = std::shared_ptr<const Atom>;
 using VariableMapping = std::unordered_map<std::string, std::string>;
 
 /*
-  A condition of any type, like Condition in conditions.py.
+  A condition of any type.
 
   Conditions are immutable, so they can be shared, and they are always held
   by a ConditionPtr. They must be created with std::make_shared. Each
@@ -52,7 +52,7 @@ public:
 
     std::size_t get_hash() const;
 
-    // The name of the class in the Python translator, as the dump shows it.
+    // The name of the class, as the dump shows it.
     virtual std::string_view get_class_name() const = 0;
 
     // Prints the condition and its parts, each part indented further.
@@ -323,9 +323,8 @@ public:
     std::set<std::string> free_variables() const final;
 
     /*
-      Orders literals by predicate and then by arguments, as the key of
-      Literal does in Python. An atom and a negated atom with the same
-      predicate and arguments are equivalent in this order.
+      Orders literals by predicate and then by arguments. An atom and a negated
+      atom with the same predicate and arguments are equivalent in this order.
     */
     friend bool operator<(const Literal& left, const Literal& right);
 

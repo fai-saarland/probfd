@@ -123,13 +123,13 @@ std::string_view get_condition_syntax(std::string_view tag)
     if (tag == "or") return SYNTAX_CONDITION_OR;
     if (tag == "imply") return SYNTAX_CONDITION_IMPLY;
     if (tag == "not") return SYNTAX_CONDITION_NOT;
-    // The Python parser has no syntax for 'exists' here and fails.
+    // 'forall' and 'exists' share their syntax.
     return SYNTAX_CONDITION_FORALL_EXISTS;
 }
 
 /*
   The text of an item for 'Got: ...' in error messages. Empty blocks are not
-  shown, as in the Python parser.
+  shown.
 */
 std::optional<std::string> describe(const LispItem& item)
 {
@@ -144,7 +144,7 @@ std::optional<std::string> describe(Items items)
     return describe(LispItem{LispList(items.begin(), items.end())});
 }
 
-// Thrown for invalid numbers, as ValueError in the Python parser.
+// Thrown for invalid numbers.
 class ValueError : public std::invalid_argument {
 public:
     using std::invalid_argument::invalid_argument;
@@ -338,7 +338,6 @@ std::vector<Result> parse_typed_list(
                            [](const LispItem& sub_type) {
                                return sub_type.is_word();
                            })) {
-                // The Python translator accepts them, but fails later.
                 context.error(
                     "Either types are not supported.",
                     describe(type_item));
@@ -517,7 +516,6 @@ std::vector<std::string> get_atom_arguments(
     result.reserve(args.size());
     for (const LispItem& arg : args) {
         if (!arg.is_word()) {
-            // The Python parser keeps the block as argument.
             context.expected_word_error(
                 std::format("Argument of predicate '{}'", predicate_name),
                 describe(arg));
@@ -609,7 +607,6 @@ ConditionPtr parse_condition_aux(
     const LispList& alist = item.get_list();
     const LispItem& tag_item = alist.front();
     if (!tag_item.is_word()) {
-        // The Python parser fails here.
         context.error(
             "Expected logical operator or predicate name",
             describe(tag_item));
@@ -741,9 +738,8 @@ ConditionPtr parse_condition(
 }
 
 /*
-  Parses a number. Invalid numbers throw ValueError if requested, as in the
-  Python parser, and give a parse error otherwise, where the Python parser
-  fails.
+  Parses a number. Invalid numbers throw ValueError if requested and give a
+  parse error otherwise.
 */
 ExpressionPtr parse_number(
     const Context& context,
@@ -794,7 +790,6 @@ ExpressionPtr parse_expression(
                 SYNTAX_EXPRESSION);
         }
         if (!alist.front().is_word()) {
-            // The Python parser keeps the block as function symbol.
             context.expected_word_error(
                 "Function symbol",
                 describe(alist.front()));
@@ -803,7 +798,6 @@ ExpressionPtr parse_expression(
         std::vector<std::string> args;
         for (const LispItem& arg : Items(alist).subspan(1)) {
             if (!arg.is_word()) {
-                // The Python parser keeps the block as argument.
                 context.expected_word_error(
                     std::format("Argument of function '{}'", symbol),
                     describe(arg));
@@ -867,14 +861,12 @@ std::variant<Assign, Increase> parse_assignment(
 Rational parse_probability(const Context& context, const LispItem& item)
 {
     if (!item.is_word()) {
-        // The Python parser fails here.
         context.expected_word_error("Probability", describe(item));
     }
     Rational probability;
     try {
         probability = Rational::parse(item.get_word());
     } catch (const std::exception& e) {
-        // The Python parser fails here.
         context.error(
             std::format("Invalid probability.\nReason: {}", e.what()),
             item.get_word());
@@ -1463,7 +1455,6 @@ void check_atom_consistency(
 pddl::AtomPtr parse_init_atom(const Context& context, const LispList& fact)
 {
     if (!fact.front().is_word()) {
-        // The Python parser keeps the block as predicate.
         context.expected_word_error("Predicate name", describe(fact.front()));
     }
     const std::string& predicate = fact.front().get_word();
@@ -1614,7 +1605,6 @@ DomainData parse_domain_pddl(Context& context, const LispList& domain_pddl)
 
     std::size_t position = 0;
     if (domain_pddl.empty()) {
-        // The Python parser fails here.
         context.error("Domain definition expected to start with '(define '.");
     }
     const LispItem& define_tag = domain_pddl[position++];
@@ -1892,7 +1882,6 @@ TaskData parse_task_pddl(
         }
         const LispList& alist = entry.get_list();
         if (alist.empty()) {
-            // The Python parser fails here.
             context.error(
                 "Invalid metric definition.",
                 std::nullopt,

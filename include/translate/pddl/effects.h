@@ -16,8 +16,7 @@ namespace translate::pddl {
 
 /*
   A normalized effect: a literal that holds after the action for all values
-  of the parameters for which the condition holds. Like Effect in
-  effects.py.
+  of the parameters for which the condition holds.
 */
 struct Effect {
     std::vector<TypedObject> parameters;
@@ -63,7 +62,7 @@ struct ExtractedCost {
 
 /*
   An effect as the parser reads it, before it is split into outcomes and
-  effects: AnyEffect in effects.py. Effects of this kind are immutable and
+  effects. Effects of this kind are immutable and
   must be created with std::make_shared.
 */
 class AnyEffect : public std::enable_shared_from_this<AnyEffect> {
@@ -186,8 +185,7 @@ public:
     AnyEffectPtr normalize() const override;
 
     /*
-      The remaining effect is an empty conjunctive effect. (The Python
-      translator has none and fails for such effects.)
+      The remaining effect is an empty conjunctive effect.
     */
     ExtractedCost extract_cost() const override;
 };

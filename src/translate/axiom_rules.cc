@@ -57,7 +57,7 @@ AxiomsByAtom get_axioms_by_atom(const std::vector<PropositionalAxiom>& axioms)
     return result;
 }
 
-// As compute_necessary_axiom_literals in axiom_rules.py.
+// The derived literals that the operators, the goal and their axioms need.
 LiteralSet compute_necessary_axiom_literals(
     const AxiomsByAtom& axioms_by_atom,
     const std::vector<pddl::PropositionalAction>& operators,
@@ -127,8 +127,7 @@ LiteralSet get_axiom_init(
 }
 
 /*
-  Removes duplicate axioms, duplicates within axioms and dominated axioms,
-  as simplify in axiom_rules.py.
+  Removes duplicate axioms, duplicates within axioms and dominated axioms.
 */
 std::vector<PropositionalAxiom> simplify(std::vector<PropositionalAxiom> axioms)
 {
@@ -174,9 +173,8 @@ std::vector<PropositionalAxiom> simplify(std::vector<PropositionalAxiom> axioms)
             return {axiom};
         }
         /*
-          The axioms whose conditions have all literals of this one. As in
-          the Python translator, the intersection changes the set of the
-          first literal.
+          The axioms whose conditions have all literals of this one. The
+          intersection changes the set of the first literal.
         */
         std::set<std::size_t>& dominated_axioms =
             axioms_by_literal.at(axiom.condition.front());
@@ -203,8 +201,7 @@ std::vector<PropositionalAxiom> simplify(std::vector<PropositionalAxiom> axioms)
     return result;
 }
 
-// The axioms of the negation of the derived atom of the axioms, as negate
-// in axiom_rules.py.
+// The axioms of the negation of the derived atom of the axioms.
 std::vector<PropositionalAxiom>
 negate(const std::vector<PropositionalAxiom>& axioms)
 {
@@ -243,7 +240,7 @@ negate(const std::vector<PropositionalAxiom>& axioms)
     return simplify(std::move(result));
 }
 
-// As compute_axiom_layers in axiom_rules.py.
+// The layer of each derived atom.
 std::vector<std::pair<pddl::AtomPtr, int>> compute_axiom_layers(
     const std::vector<PropositionalAxiom>& axioms,
     const LiteralSet& axiom_init)
@@ -378,7 +375,7 @@ HandledAxioms handle_axioms(
         }
     }
 
-    // As compute_negative_axioms in axiom_rules.py.
+    // The axioms of the necessary literals, negated ones included.
     HandledAxioms result;
     for (const LiteralPtr& literal : axiom_literals) {
         if (literal->is_negated()) {

@@ -17,7 +17,7 @@ namespace translate {
 // A variable and a value.
 using VarValPair = std::pair<int, int>;
 
-// The variables of a SAS task, as SASVariables in sas_tasks.py.
+// The variables of a SAS task.
 struct SASVariables {
     std::vector<int> ranges;
 
@@ -31,7 +31,7 @@ struct SASVariables {
     int get_encoding_size() const;
 };
 
-// As SASMutexGroup in sas_tasks.py.
+// A mutex group of a SAS task.
 struct SASMutexGroup {
     std::vector<VarValPair> facts;
 
@@ -43,14 +43,14 @@ struct SASMutexGroup {
     int get_encoding_size() const;
 };
 
-// As SASInit in sas_tasks.py.
+// The initial state of a SAS task.
 struct SASInit {
     std::vector<int> values;
 
     void output(std::ostream& out) const;
 };
 
-// As SASGoal in sas_tasks.py.
+// The goal of a SAS task.
 struct SASGoal {
     std::vector<VarValPair> pairs;
 
@@ -70,7 +70,7 @@ struct SASEffect {
     friend auto operator<=>(const SASEffect&, const SASEffect&) = default;
 };
 
-// As SASOutcome in sas_tasks.py.
+// An outcome of an operator, with its probability.
 struct SASOutcome {
     Rational probability;
     std::vector<SASEffect> cond_eff;
@@ -86,7 +86,7 @@ struct SASOutcome {
     friend bool operator<(const SASOutcome& left, const SASOutcome& right);
 };
 
-// As SASOperator in sas_tasks.py.
+// A probabilistic operator.
 struct SASOperator {
     std::string name;
     std::vector<VarValPair> precondition;
@@ -105,7 +105,7 @@ struct SASOperator {
     int get_encoding_size() const;
 };
 
-// As SASAxiom in sas_tasks.py.
+// An axiom, which derives its effect if its condition holds.
 struct SASAxiom {
     std::vector<VarValPair> condition;
     VarValPair effect;
@@ -118,8 +118,7 @@ struct SASAxiom {
     int get_encoding_size() const;
 };
 
-// A probabilistic task in finite-domain representation, as SASTask in
-// sas_tasks.py.
+// A probabilistic task in finite-domain representation.
 struct SASTask {
     SASVariables variables;
     std::vector<SASMutexGroup> mutexes;
@@ -133,9 +132,7 @@ struct SASTask {
 
     /*
       Sorts the operators by name and first outcome and the axioms by
-      condition and effect, as the Python translator does. (Python compares
-      only the first outcomes, because outcomes are equal only if they are
-      the same object.)
+      condition and effect, stably.
     */
     SASTask(
         SASVariables variables,

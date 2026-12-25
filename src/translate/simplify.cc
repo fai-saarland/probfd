@@ -16,8 +16,7 @@ namespace {
 
 /*
   The values that are reachable from the initial value in the domain
-  transition graph of each variable, as build_dtgs and
-  DomainTransitionGraph.reachable in simplify.py.
+  transition graph of each variable.
 */
 class DomainTransitionGraphs {
     // The successors of each value of each variable.
@@ -132,8 +131,7 @@ constexpr int ALWAYS_TRUE = -2;
 // The new variable of a removed variable.
 constexpr int REMOVED = -1;
 
-// The renaming of the variables and values, as VarValueRenaming in
-// simplify.py.
+// The renaming of the variables and values.
 class VarValueRenaming {
     // The new number of each variable, or REMOVED.
     std::vector<int> new_var_nos;
@@ -380,8 +378,7 @@ private:
 
     /*
       The effect with the renaming applied, or nothing if it never changes
-      the value of its variable, as translate_cond_eff in simplify.py. The
-      precondition is renamed already.
+      the value of its variable. The precondition is renamed already.
     */
     std::optional<SASEffect> translate_cond_eff(
         const SASEffect& effect,

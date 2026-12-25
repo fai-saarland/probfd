@@ -12,8 +12,7 @@ namespace translate {
 
 /*
   A term of a constraint: an invariant parameter, given by its number, or a
-  variable or an object, given by a number of its name. The Python
-  translator uses ints for parameters and strings for the names.
+  variable or an object, given by a number of its name.
 */
 struct Term {
     enum class Kind : std::uint8_t { PARAMETER, VARIABLE, OBJECT };
@@ -48,13 +47,12 @@ struct Term {
 using TermPair = std::pair<Term, Term>;
 
 /*
-  A conjunction of equalities x = y: EqualityConjunction in constraints.py.
+  A conjunction of equalities x = y.
 */
 using EqualityConjunction = std::vector<TermPair>;
 
 /*
-  A disjunction of inequalities x != y, which is not empty:
-  InequalityDisjunction in constraints.py.
+  A disjunction of inequalities x != y, which is not empty.
 */
 using InequalityDisjunction = std::vector<TermPair>;
 
@@ -83,8 +81,7 @@ public:
 
 /*
   A conjunction of disjunctions of equality conjunctions, of inequality
-  disjunctions and of terms that must not be constants, as ConstraintSystem
-  in constraints.py.
+  disjunctions and of terms that must not be constants.
 
   The system is solvable if one can pick an equality conjunction of each
   disjunction such that the finest equivalence relation of all their

@@ -91,8 +91,7 @@ public:
 };
 
 /*
-  Computes the model of the program, as compute_model in build_model.py, and
-  prints the statistics of Python.
+  Computes the model of the program and prints its statistics.
 */
 void compute_model(const PrologProgram& prog, Model& model);
 

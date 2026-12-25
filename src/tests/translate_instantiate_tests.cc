@@ -17,8 +17,8 @@
 #include <string_view>
 
 /*
-  The expected texts are the output of the Python translator for the same
-  files, except where the tests say otherwise.
+  The expected texts are the reference output of the translator for the
+  same files, except where the tests say otherwise.
 */
 
 using namespace translate;
@@ -176,8 +176,8 @@ reachable action parameters:
 }
 
 /*
-  The Python translator fails for the following inputs, so the expected texts
-  are not from Python.
+  The following inputs test extensions of the input language, so their
+  expected texts are not reference output.
 */
 
 TEST(TranslateInstantiateTests, test_deterministic_decrease)

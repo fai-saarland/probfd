@@ -9,8 +9,7 @@ struct SASTask;
 /*
   Multiplies the probability of each outcome with the discount factor and
   adds an outcome to each operator that reaches the goal with the remaining
-  probability, as augment_task_by_discount_factor in
-  discount_compilation.py.
+  probability.
 */
 void augment_task_by_discount_factor(
     SASTask& sas_task,

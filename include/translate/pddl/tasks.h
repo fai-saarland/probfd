@@ -21,13 +21,12 @@ namespace translate::pddl {
 
 enum class Metric { NONE = 0, MINIMIZE = 1, MAXIMIZE = 2 };
 
-// The requirements of a task, like Requirements in tasks.py.
+// The requirements of a task.
 struct Requirements {
     std::vector<std::string> requirements;
 
     /*
-      Throws std::invalid_argument for an unknown requirement. (The Python
-      translator fails an assertion.)
+      Throws std::invalid_argument for an unknown requirement.
     */
     explicit Requirements(std::vector<std::string> requirements);
 
@@ -38,10 +37,10 @@ struct Requirements {
 // An element of the initial state: a true atom or a numeric assignment.
 using InitElement = std::variant<AtomPtr, Assign>;
 
-// Formats the element as str() in Python.
+// Formats the element as the dumps show it.
 std::string to_string(const InitElement& element);
 
-// A PDDL task, like Task in tasks.py.
+// A PDDL task.
 struct Task {
     std::string domain_name;
     std::string task_name;

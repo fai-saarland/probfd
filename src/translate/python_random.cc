@@ -8,7 +8,7 @@ namespace translate {
 PythonRandom::PythonRandom(std::uint32_t seed)
 {
     // init_genrand(19650218) and init_by_array with the key [seed], as
-    // random_seed in Python's _randommodule.c.
+    // random_seed in CPython's _randommodule.c.
     state[0] = 19'650'218U;
     for (std::size_t i = 1; i != N; ++i) {
         state[i] = 1'812'433'253U * (state[i - 1] ^ (state[i - 1] >> 30)) +

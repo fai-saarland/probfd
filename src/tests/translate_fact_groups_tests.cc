@@ -19,8 +19,9 @@
 #include <vector>
 
 /*
-  The expected values are the output of Python's random module and of the
-  Python translator for the same files.
+  The expected random numbers are the output of Python's random module, and
+  the other expected values are the reference output of the translator for
+  the same files.
 */
 
 using namespace translate;

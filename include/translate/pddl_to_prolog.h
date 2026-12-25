@@ -38,8 +38,7 @@ struct DatalogPredicate {
 
     /*
       The text of the predicate in dumps: the name, or "<Action 'NAME'>" or
-      "<Axiom 'NAME'>". (The Python translator prints the object with its
-      address.)
+      "<Axiom 'NAME'>".
     */
     std::string to_string() const;
 
@@ -47,10 +46,10 @@ struct DatalogPredicate {
     operator==(const DatalogPredicate& left, const DatalogPredicate& right);
 
     /*
-      Orders predicates by str(predicate) in the Python translator: names by
-      themselves, actions as "<Action 'NAME' at 0x...>" and axioms as
+      Orders predicates by a text: names by themselves, actions by
+      "<Action 'NAME' at 0x...>" and axioms by
       "<pddl.axioms.Axiom object at 0x...>". Actions and axioms with equal
-      texts are ordered by their index instead of their address.
+      texts are ordered by their index.
     */
     friend std::strong_ordering
     operator<=>(const DatalogPredicate& left, const DatalogPredicate& right);
@@ -127,7 +126,7 @@ struct PrologProgram {
 
     /*
       Prints the facts, sorted as build_model sorts them, and the rules with
-      their types. (The Python translator prints the facts unsorted.)
+      their types.
     */
     void dump(std::ostream& out) const;
 
@@ -140,9 +139,8 @@ private:
 };
 
 /*
-  The Datalog program of the normalized task, as translate in
-  pddl_to_prolog.py. Throws SystemExit if an object has an undeclared type.
-  (The Python translator fails with a KeyError.)
+  The Datalog program of the normalized task. Throws SystemExit if an object
+  has an undeclared type.
 */
 PrologProgram translate_to_prolog(const pddl::Task& task);
 

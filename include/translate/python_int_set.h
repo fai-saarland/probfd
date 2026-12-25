@@ -9,8 +9,8 @@ namespace translate {
 /*
   A set of non-negative ints that iterates in the order of a Python set
   with the same history, as the hash table of CPython 3.12 does. The
-  Python translator iterates such sets of values, which decides the order
-  of the operators it creates.
+  translator iterates such sets of values, which decides the order of the
+  operators it creates.
 */
 class PythonIntSet {
     // The keys of the slots, or UNUSED or DUMMY.

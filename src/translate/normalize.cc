@@ -41,8 +41,9 @@ const T* as(const ConditionPtr& condition)
     return dynamic_cast<const T*>(condition.get());
 }
 
-// Calls the function for each condition of the task, in the order of
-// all_conditions in normalize.py.
+// Calls the function for each condition of the task: the preconditions and
+// effect conditions of the actions, the conditions of the axioms and the
+// goal.
 void for_each_condition(
     Task& task,
     const std::function<void(ConditionPtr&)>& function)
@@ -128,7 +129,6 @@ public:
         for (const std::string& parameter : parameters) {
             const auto type = type_map.find(parameter);
             if (type == type_map.end()) {
-                // The Python translator fails with a KeyError.
                 throw SystemExit(
                     std::format(
                         "error: variable {} is not declared",
@@ -143,7 +143,8 @@ public:
         if (axiom != new_axioms_by_condition.end()) {
             axiom_name = axiom->second;
         } else {
-            // As in the Python translator, the key is the new condition.
+            // The axiom is stored under the new condition, not under the one
+            // it was looked up with.
             ConditionPtr new_condition = recurse(axiom_condition, type_map);
             axiom_name = task.add_axiom(typed_parameters, new_condition).name;
             new_axioms_by_condition.insert_or_assign(
@@ -263,7 +264,7 @@ void remove_universal_quantifiers(Task& task, bool enumerate_forall)
     if (!enumerate_forall && task.goal->has_universal_part()) {
         /*
           The variables of the goal are already unique. Uniquifying them again
-          collects their types, as in the Python translator.
+          collects their types.
         */
         TypeMap type_map;
         task.goal->uniquify_variables(type_map);
@@ -311,7 +312,7 @@ ConditionPtr build_dnf(const ConditionPtr& condition)
         }
     }
     if (disjunctive_parts.empty()) {
-        // As in the Python translator, the new parts are dropped.
+        // The condition stays as it is, without the new parts.
         return condition;
     }
 
@@ -375,7 +376,7 @@ void build_dnf(Task& task)
 
 /*
   Replaces each effect whose condition is a disjunction by one copy for each
-  part, appended to the effects. (The Python translator fails here.)
+  part, appended to the effects.
 */
 void split_disjunctive_effects(std::vector<Effect>& effects)
 {
@@ -473,7 +474,7 @@ ConditionPtr move_existential_quantifiers(const ConditionPtr& condition)
         }
     }
     if (existential_parts.empty()) {
-        // As in the Python translator, the new parts are dropped.
+        // The condition stays as it is, without the new parts.
         return condition;
     }
 
@@ -617,7 +618,6 @@ ObjectsByType get_objects_by_type(
     for (const TypedObject& object : typed_objects) {
         const auto object_supertypes = supertypes.find(object.type_name);
         if (object_supertypes == supertypes.end()) {
-            // The Python translator fails with a KeyError.
             throw SystemExit(
                 std::format(
                     "error: object {} has undeclared type {}",

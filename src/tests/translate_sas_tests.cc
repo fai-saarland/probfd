@@ -25,8 +25,8 @@
 #include <vector>
 
 /*
-  The expected values are the output of the Python translator and of
-  Python 3.12 for the same operations.
+  The expected values are the reference output of the translator and the
+  results of Python 3.12 for the same operations.
 */
 
 using namespace translate;
@@ -606,7 +606,7 @@ TEST(TranslateSASTests, test_python_int_set)
 
 TEST(TranslateSASTests, test_sccs)
 {
-    // As the doctest of sccs.py, and a graph with a cycle through node 0.
+    // A graph with two cycles and one with a cycle through node 0.
     const std::vector<std::vector<int>> graph =
         {{1}, {2, 3}, {1}, {4}, {3, 5}, {}};
     const std::vector<std::vector<int>> expected = {{0}, {1, 2}, {3, 4}, {5}};

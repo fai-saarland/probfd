@@ -18,8 +18,8 @@ using ActionParameters = std::vector<std::vector<std::string>>;
 
 /*
   Finds invariants of the determinized actions and returns the groups of
-  atoms of the invariants that hold exactly one atom of the initial state,
-  as get_groups in invariant_finder.py. A counted argument of an atom is
+  atoms of the invariants that hold exactly one atom of the initial state.
+  A counted argument of an atom is
   '?X'. The reachable parameters of each action make inequalities of its
   parameters part of its precondition.
 */

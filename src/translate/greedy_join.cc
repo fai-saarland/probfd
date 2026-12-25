@@ -13,8 +13,8 @@
 #include <vector>
 
 /*
-  The port of greedy_join.py. It shares the header of split_rules, which
-  uses it.
+  The greedy join of rules. It shares the header of split_rules, which uses
+  it.
 */
 
 namespace translate {

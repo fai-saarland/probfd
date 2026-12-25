@@ -49,8 +49,8 @@ using WeightedEdges = std::vector<std::pair<int, Rational>>;
 
 /*
   Orders the nodes of an SCC of the causal graph by greedily picking a node
-  with the smallest weight of incoming arcs and removing its arcs, as MaxDAG
-  in variable_order.py. The input order breaks ties.
+  with the smallest weight of incoming arcs and removing its arcs. The input
+  order breaks ties.
 */
 std::vector<int> max_dag(
     const std::unordered_map<int, WeightedEdges>& weighted_graph,
@@ -65,8 +65,7 @@ std::vector<int> max_dag(
 
     /*
       The nodes by their incoming weights, with lazy deletion: a node can
-      have stale entries with higher weights. (Python keeps the weights in
-      a heap and the nodes in a dictionary with the same keys.)
+      have stale entries with higher weights.
     */
     std::map<Rational, std::deque<int>> weight_to_nodes;
     for (const int node : input_order) {
@@ -89,8 +88,7 @@ std::vector<int> max_dag(
             weight_to_nodes.erase(min_entry);
         }
         /*
-          As in Python, the last entry of a weight is taken even if it is
-          stale.
+          The last entry of a weight is taken even if it is stale.
         */
         if (!min_elem || done.contains(*min_elem)) {
             continue;
@@ -115,8 +113,7 @@ std::vector<int> max_dag(
 
 /*
   The causal graph with arcs from the variables of the conditions to the
-  variables of the effects, weighted by their probabilities, as
-  CausalGraph in variable_order.py.
+  variables of the effects, weighted by their probabilities.
 */
 class CausalGraph {
     // The weights of the arcs from each variable, by target.
@@ -171,7 +168,7 @@ public:
         }
     }
 
-    // As get_ordering and calculate_topological_pseudo_sort in Python.
+    // Orders the SCCs topologically and the variables in each SCC by max_dag.
     std::vector<int> get_ordering() const
     {
         std::vector<std::vector<int>> unweighted_graph;
@@ -198,7 +195,7 @@ public:
                     if (!std::ranges::contains(scc, target)) {
                         continue;
                     }
-                    // As in Python, an arc to a goal variable is added twice.
+                    // An arc to a goal variable is added twice.
                     if (is_goal_variable(target)) {
                         subgraph_edges.emplace_back(
                             target,
@@ -242,8 +239,7 @@ public:
 
 /*
   Applies the order of the variables to the task and removes the variables
-  that it does not contain, as VariableOrder in variable_order.py. As
-  there, the conditions are not sorted again.
+  that it does not contain. The conditions are not sorted again.
 */
 class VariableOrder {
     const std::vector<int>& ordering;

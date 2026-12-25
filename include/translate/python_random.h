@@ -9,8 +9,7 @@ namespace translate {
 
 /*
   The Mersenne Twister of Python's random module, with its seeding and its
-  randrange, so that random choices are the same as in the Python
-  translator.
+  randrange. The invariant search uses it for its random choices.
 */
 class PythonRandom {
     static constexpr std::size_t N = 624;

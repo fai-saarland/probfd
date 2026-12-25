@@ -14,7 +14,7 @@ from . import limits
 from . import returncodes
 from .arguments import EXAMPLES
 from .call import check_call
-from .run_components import get_executable, REL_SEARCH_PATH
+from .run_components import get_executable, REL_PLANNER_PATH
 from .util import REPO_ROOT_DIR, find_domain_filename
 
 
@@ -52,7 +52,7 @@ def _convert_to_standalone_config(config):
 def _run_search(config):
     check_call(
         "search",
-        [get_executable("release", REL_SEARCH_PATH)] + list(config),
+        [get_executable("release", REL_PLANNER_PATH)] + list(config),
         stdin="output.sas")
 
 

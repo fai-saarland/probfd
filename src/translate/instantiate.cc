@@ -390,7 +390,7 @@ private:
         return *schema;
     }
 
-    // Binds the parameters to the arguments, as zip in instantiate.py.
+    // Binds the parameters to the arguments.
     static void bind(
         const CompiledSchema& schema,
         std::span<const int> args,
@@ -511,10 +511,10 @@ private:
             return;
         }
         std::vector<LiteralPtr> effects;
+        // An impossible effect literal is not supported.
         [[maybe_unused]]
         const bool possible =
             instantiate_literal(effect.literal, binding, effects);
-        // The Python translator fails if the literal is impossible.
         assert(possible);
         if (!effects.empty()) {
             result.emplace_back(
@@ -538,15 +538,14 @@ private:
             return;
         }
 
-        // The bound objects, restored afterwards, because the Python
-        // translator binds the parameters in a copy of the mapping.
+        // The bound objects, restored afterwards, so that the binding of
+        // each effect stays local to it.
         std::vector<int> saved;
         for (const int slot : effect.parameter_slots) {
             saved.push_back(binding[static_cast<std::size_t>(slot)]);
         }
 
-        // The product of the object lists, the first one varying fastest, as
-        // cartesian_product in effects.py.
+        // The product of the object lists, the first one varying fastest.
         std::vector<std::size_t> indices(effect.object_lists.size(), 0);
         for (;;) {
             for (std::size_t i = 0; i != indices.size(); ++i) {
@@ -595,7 +594,6 @@ private:
                     .to_string();
             const auto value = init_assignments.find(text);
             if (value == init_assignments.end()) {
-                // The Python translator fails an assertion.
                 throw SystemExit(
                     std::format(
                         "Could not find instantiation for PNE: {}",
@@ -621,8 +619,8 @@ private:
             return value;
         }
         /*
-          The Python translator does not instantiate a unary minus at the top
-          of a cost, which a deterministic decrease effect has.
+          A deterministic decrease effect has a unary minus at the top of its
+          cost.
         */
         const auto& unary =
             dynamic_cast<const pddl::UnaryArithmeticExpression&>(expression);

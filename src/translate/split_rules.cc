@@ -15,8 +15,8 @@ namespace {
 
 /*
   The components of the conditions that are connected by common variables,
-  each sorted, in sorted order. Equal conditions are one node of the graph,
-  as in graph.py.
+  each sorted, in sorted order. Equal conditions are one node of the
+  graph.
 */
 std::vector<std::vector<DatalogAtom>>
 get_connected_conditions(const std::vector<DatalogAtom>& conditions)

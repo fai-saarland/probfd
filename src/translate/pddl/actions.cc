@@ -148,7 +148,7 @@ PropositionalAction::PropositionalAction(
                 strips_outcome.add_effects.push_back(effect);
             }
         }
-        // Warning: This is O(N^2), as in the Python translator.
+        // Warning: This is O(N^2).
         for (const auto& [condition, literal] : effects) {
             if (!literal->is_negated()) {
                 continue;

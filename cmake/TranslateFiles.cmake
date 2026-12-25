@@ -1,4 +1,4 @@
-# The C++ port of the translator in translate/, which the subcommand
+# The translator from PDDL to probabilistic SAS, which the subcommand
 # 'translate' runs.
 create_library(
     NAME translate

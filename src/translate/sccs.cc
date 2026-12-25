@@ -8,8 +8,7 @@ namespace translate {
 std::vector<std::vector<int>>
 get_sccs_adjacency_list(const std::vector<std::vector<int>>& adjacency_list)
 {
-    // Tarjan's algorithm with an explicit stack instead of recursion, as
-    // StronglyConnectedComponentComputation in sccs.py.
+    // Tarjan's algorithm with an explicit stack instead of recursion.
     const std::size_t num_nodes = adjacency_list.size();
     std::vector<int> indices(num_nodes, 0);
     std::vector<int> lowlinks(num_nodes, -1);

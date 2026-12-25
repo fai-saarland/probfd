@@ -8,8 +8,7 @@
 namespace translate {
 
 /*
-  The transitive closure of the relation given by the pairs, sorted, as
-  transitive_closure in graph.py.
+  The transitive closure of the relation given by the pairs, sorted.
 */
 std::vector<std::pair<std::string, std::string>> transitive_closure(
     const std::vector<std::pair<std::string, std::string>>& pairs);

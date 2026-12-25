@@ -18,19 +18,43 @@
 
 #include <argparse/argparse.hpp>
 
+#include <cstddef>
 #include <exception>
 #include <format>
 #include <fstream>
 #include <iostream>
+#include <memory>
+#include <new>
 #include <optional>
 #include <print>
 #include <tuple>
 #include <utility>
 #include <vector>
 
+#if defined(__unix__) || defined(__APPLE__)
+#include <csignal>
+#include <unistd.h>
+#endif
+
 namespace translate {
 
 namespace {
+
+// The memory that is freed when the translator runs out of memory, so that
+// it can report it.
+constexpr std::size_t EMERGENCY_MEMORY_BYTES = 10'000'000;
+
+#if defined(__unix__) || defined(__APPLE__)
+// Ends the translator when it hits the time limit. Only calls functions
+// that are safe in a signal handler.
+extern "C" void handle_sigxcpu(int)
+{
+    constexpr char message[] = "\nTranslator hit the time limit\n";
+    [[maybe_unused]]
+    const auto written = write(STDOUT_FILENO, message, sizeof(message) - 1);
+    _exit(std::to_underlying(ExitCode::OUT_OF_TIME));
+}
+#endif
 
 ExitCode report_not_implemented()
 {
@@ -39,8 +63,7 @@ ExitCode report_not_implemented()
 }
 
 /*
-  Simplifies the task and orders its variables, as pddl_to_sas in
-  translate.py after the translation. Returns false if the task was
+  Simplifies the task and orders its variables. Returns false if the task was
   replaced by a trivial task, which skips the remaining steps.
 */
 bool simplify_task(
@@ -77,7 +100,7 @@ bool simplify_task(
 
 /*
   Adds the give-up operator and compiles the budget and the discount factor
-  into the task, as pddl_to_sas in translate.py after the simplification.
+  into the task.
 */
 void compile_task(SASTask& sas_task, const Options& options)
 {
@@ -132,7 +155,19 @@ int run_translate(const argparse::ArgumentParser& parser)
         return std::to_underlying(ExitCode::INPUT_ERROR);
     }
 
-    return std::to_underlying(translate(options));
+#if defined(__unix__) || defined(__APPLE__)
+    std::signal(SIGXCPU, handle_sigxcpu);
+#endif
+
+    auto emergency_memory = std::make_unique<char[]>(EMERGENCY_MEMORY_BYTES);
+    try {
+        return std::to_underlying(translate(options));
+    } catch (const std::bad_alloc&) {
+        emergency_memory.reset();
+        std::println();
+        std::println("Translator ran out of memory");
+        return std::to_underlying(ExitCode::OUT_OF_MEMORY);
+    }
 }
 
 } // namespace
@@ -156,8 +191,7 @@ ExitCode translate(const Options& options)
         }
         if (options.generate_relaxed_task) {
             /*
-              The Python translator fails for probabilistic actions, which
-              have no attribute 'effects'.
+              Relaxed tasks are not supported for probabilistic actions.
             */
             return report_not_implemented();
         }
@@ -236,8 +270,7 @@ void add_translate_subcommand(argparse::ArgumentParser& arg_parser)
         run_translate);
 
     translate_parser.add_description(
-        "Translates a PDDL task into a probabilistic SAS task, as the "
-        "translator in translate/translate.py.");
+        "Translates a PDDL task into a probabilistic SAS task.");
 
     add_options(translate_parser);
 }

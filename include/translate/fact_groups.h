@@ -20,8 +20,7 @@ struct FactGroups {
 
     /*
       All groups of the invariants, sorted, and then each atom that none of
-      them has as a group of its own, sorted. (The Python translator has
-      these atoms in the order of a set.)
+      them has as a group of its own, sorted.
     */
     std::vector<std::vector<pddl::AtomPtr>> mutex_groups;
 
@@ -33,10 +32,8 @@ struct FactGroups {
 
 /*
   Computes the groups of atoms that become the variables, the mutex groups
-  and the translation key of the determinized task, as compute_groups in
-  fact_groups.py. The outcomes of an action share its reachable parameters.
-  (The Python translator looked their parameters up with the outcomes and
-  found none.)
+  and the translation key of the determinized task. The outcomes of an action
+  share its reachable parameters.
 */
 FactGroups compute_groups(
     const pddl::Task& task,

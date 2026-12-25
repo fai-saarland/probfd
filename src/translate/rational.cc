@@ -98,7 +98,7 @@ compare(std::int64_t a, std::int64_t b, std::int64_t c, std::int64_t d)
     }
 }
 
-// Reads digits that may be separated by single underscores, as in Python, and
+// Reads digits that may be separated by single underscores and
 // returns them without the underscores, or std::nullopt if there are none or
 // an underscore is misplaced.
 std::optional<std::string> read_digits(std::string_view text, std::size_t& pos)

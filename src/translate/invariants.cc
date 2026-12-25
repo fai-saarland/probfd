@@ -29,7 +29,7 @@ zip_args(std::span<const Term> left, std::span<const Term> right)
 
 /*
   Makes the system solvable only if the conjunction of the literals is
-  satisfiable, as ensure_conjunction_sat in invariants.py: the equalities
+  satisfiable: the equalities
   and inequalities become constraints, and each pair of an atom and a
   negated atom of the same predicate must differ in an argument.
 */
@@ -71,7 +71,7 @@ void ensure_conjunction_sat(
 
 /*
   Makes the system solvable only if the instantiations of the literals
-  differ, ignoring their signs, as ensure_inequality in invariants.py.
+  differ, ignoring their signs.
 */
 void ensure_inequality(
     ConstraintSystem& system,
@@ -86,8 +86,8 @@ void ensure_inequality(
 
 /*
   All bijections between the preimages and the images of the pairs that map
-  each preimage to its image, in the order of instantiate_factored_mapping
-  in invariants.py.
+  each preimage to its image, the permutations of the first pair varying
+  slowest.
 */
 std::vector<std::vector<std::pair<int, int>>> instantiate_factored_mapping(
     const std::vector<std::pair<std::vector<int>, std::vector<int>>>& pairs)
@@ -315,8 +315,8 @@ bool Invariant::check_balance(
 
     while (!actions.empty()) {
         /*
-          Draw the next action randomly from those not yet considered, as
-          the Python translator does for a better expected performance.
+          Draw the next action randomly from those not yet considered, for a
+          better expected performance.
         */
         const std::size_t pos =
             balance_checker.random.randrange(actions.size());
@@ -441,8 +441,7 @@ using LiteralsByPredicate =
 /*
   A constraint system that is solvable if the literals imply the deletion
   of the atom of the delete effect and the added and deleted atoms differ.
-  Returns nothing if it can never be solvable, as _balance_system in
-  invariants.py.
+  Returns nothing if it can never be solvable.
 */
 std::optional<ConstraintSystem> balance_system(
     const InvariantEffect& add_effect,
@@ -541,8 +540,7 @@ bool Invariant::add_effect_unbalanced(
     }
 
     for (const InvariantEffect* del_effect : del_effects) {
-        // Whether the delete effect is guaranteed to balance the add effect,
-        // as _balances in invariants.py.
+        // Whether the delete effect is guaranteed to balance the add effect.
         std::optional<ConstraintSystem> balance = balance_system(
             add_effect,
             *del_effect,

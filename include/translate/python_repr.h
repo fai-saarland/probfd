@@ -7,8 +7,8 @@
 namespace translate {
 
 /*
-  Formats an ASCII string as repr() does in Python, e.g. 'a' or "it's", so
-  that messages show strings as the Python translator does.
+  Formats an ASCII string as repr() does in Python, e.g. 'a' or "it's".
+  Messages of the translator show strings in this form.
 */
 std::string python_repr(std::string_view text);
 

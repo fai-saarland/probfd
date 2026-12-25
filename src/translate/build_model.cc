@@ -720,7 +720,7 @@ void compute_model(const PrologProgram& prog, Model& model)
             for (const std::string& arg : fact->args) {
                 atom.push_back(model.add_object(arg));
             }
-            // The queue keeps duplicate facts, as in the Python translator.
+            // The queue keeps duplicate facts.
             model.add_atom(atom, true);
         }
     }

@@ -21,8 +21,8 @@ namespace {
 
 /*
   Gives predicates, variables and objects numbers. The numbers of the
-  predicates are in the order of their names, so that parts are ordered as
-  in the Python translator.
+  predicates are in the order of their names, so that parts are ordered by
+  the names of their predicates.
 */
 class Names {
     std::vector<std::string> predicate_names;
@@ -83,8 +83,7 @@ public:
         return result;
     }
 
-    // The literals of a literal or a conjunction, as get_literals in
-    // invariants.py.
+    // The literals of a literal or a conjunction.
     std::vector<InvariantLiteral> get_literals(const pddl::Condition& condition)
     {
         std::vector<InvariantLiteral> result;
@@ -128,7 +127,7 @@ public:
 /*
   The action with inequalities of the parameters in its precondition that
   have different arguments in all reachable instances, or nothing if there
-  are none, as add_inequality_preconds in invariant_finder.py.
+  are none.
 */
 std::optional<pddl::DeterminizedAction> add_inequality_preconds(
     const pddl::DeterminizedAction& action,
@@ -168,7 +167,7 @@ std::optional<pddl::DeterminizedAction> add_inequality_preconds(
         action.weight);
 }
 
-// As the constructor of BalanceChecker in invariant_finder.py.
+// The actions of the balance checker, with their inequality preconditions.
 BalanceChecker create_balance_checker(
     std::span<const pddl::DeterminizedAction> actions,
     std::span<const ActionParameters* const> reachable_action_params,
@@ -223,8 +222,7 @@ BalanceChecker create_balance_checker(
     return result;
 }
 
-// The candidates to start with, as get_initial_invariants in
-// invariant_finder.py.
+// The candidates to start with.
 std::vector<Invariant> get_initial_invariants(
     const pddl::Task& task,
     std::span<const pddl::DeterminizedAction> actions,
@@ -265,7 +263,7 @@ std::vector<Invariant> get_initial_invariants(
     return result;
 }
 
-// As find_invariants in invariant_finder.py.
+// Refines the candidates until all are checked or the limits are hit.
 std::vector<Invariant> find_invariants(
     const pddl::Task& task,
     std::span<const pddl::DeterminizedAction> actions,
@@ -318,8 +316,7 @@ std::vector<Invariant> find_invariants(
 
 /*
   The groups of the invariants for each assignment of their parameters that
-  holds exactly one atom of the initial state, as useful_groups in
-  invariant_finder.py.
+  holds exactly one atom of the initial state.
 */
 std::vector<std::vector<pddl::AtomPtr>> useful_groups(
     const std::vector<Invariant>& invariants,

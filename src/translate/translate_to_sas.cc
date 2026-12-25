@@ -54,8 +54,7 @@ using Dictionary = std::unordered_map<
     LiteralEqual>;
 
 /*
-  A condition: a value of each of its variables, sorted by variable. (The
-  Python translator uses a dictionary, whose order does not matter here.)
+  A condition: a value of each of its variables, sorted by variable.
 */
 using FlatCondition = std::vector<VarValPair>;
 
@@ -78,7 +77,7 @@ void set_value(FlatCondition& condition, int var, int val)
     }
 }
 
-// As strips_to_sas_dictionary in translate.py.
+// The number of values of each variable and the variable values of each atom.
 std::pair<std::vector<int>, Dictionary> strips_to_sas_dictionary(
     const std::vector<std::vector<pddl::AtomPtr>>& groups,
     [[maybe_unused]] bool assert_partial)
@@ -121,11 +120,10 @@ struct VarValues {
 
 /*
   The conditions on the variables that are equivalent to the literals, or
-  nothing if they are inconsistent, as translate_strips_conditions_aux in
-  translate.py. A negative literal becomes a condition on the variable of
-  its atom with fewest values that does not already have one. The
-  conditions are then multiplied out, in the order of the Python
-  translator.
+  nothing if they are inconsistent. A negative literal becomes a condition on
+  the variable of its atom with fewest values that does not already have one.
+  The conditions are then multiplied out, the variables with fewest values first
+  and the values in the order of their sets.
 */
 std::optional<std::vector<FlatCondition>> translate_strips_conditions_aux(
     std::span<const LiteralPtr> conditions,
@@ -203,7 +201,7 @@ std::optional<std::vector<FlatCondition>> translate_strips_conditions_aux(
         }
     }
 
-    // Multiply out the conditions, as multiply_out in translate.py.
+    // Multiply out the conditions.
     std::ranges::stable_sort(condition, by_number_of_values);
     std::vector<FlatCondition> flat_conds(1);
     for (VarValues& entry : condition) {
@@ -228,7 +226,7 @@ std::optional<std::vector<FlatCondition>> translate_strips_conditions_aux(
 
 /*
   Conditions of effects. A condition of a delete effect is shared by the
-  variables of the deleted atom, as in the Python translator.
+  variables of the deleted atom.
 */
 using EffectConditions = std::vector<std::shared_ptr<FlatCondition>>;
 
@@ -272,8 +270,7 @@ EffectConditions& get_conditions(
 
 using ImpliedFacts = std::map<VarValPair, std::vector<VarValPair>>;
 
-// Translates conditions, operators and axioms, as the functions of
-// translate.py.
+// Translates conditions, operators and axioms.
 class Translator {
     const Dictionary& dictionary;
     const std::vector<int>& ranges;
@@ -302,7 +299,7 @@ public:
     {
     }
 
-    // As translate_strips_conditions in translate.py.
+    // The conditions on the variables that are equivalent to the literals.
     std::optional<std::vector<FlatCondition>>
     translate_strips_conditions(std::span<const LiteralPtr> conditions) const
     {
@@ -319,7 +316,7 @@ public:
         return translate_strips_conditions_aux(conditions, dictionary, ranges);
     }
 
-    // As translate_strips_operator in translate.py.
+    // Adds the SAS operators of the action, one for each condition.
     void translate_strips_operator(
         const pddl::PropositionalAction& op,
         std::vector<SASOperator>& result)
@@ -334,7 +331,7 @@ public:
         }
     }
 
-    // As translate_strips_axiom in translate.py.
+    // Adds the SAS axioms of the axiom, one for each condition.
     void translate_strips_axiom(
         const pddl::PropositionalAxiom& axiom,
         std::vector<SASAxiom>& result) const
@@ -362,8 +359,7 @@ public:
 private:
     /*
       The negation of the disjunction of conjunctions, as conditions on the
-      variables, or nothing if it is unsatisfiable, as
-      negate_and_translate_condition in translate.py.
+      variables, or nothing if it is unsatisfiable.
     */
     std::optional<std::vector<FlatCondition>> negate_and_translate_condition(
         const std::vector<const std::vector<LiteralPtr>*>& condition) const
@@ -404,7 +400,7 @@ private:
         }
     }
 
-    // As translate_strips_operator_aux in translate.py.
+    // The SAS operator of the action for one condition.
     SASOperator translate_strips_operator_aux(
         const pddl::PropositionalAction& op,
         const FlatCondition& condition)
@@ -516,7 +512,7 @@ private:
         return SASOperator(op.name, condition, std::move(outcomes), op.weight);
     }
 
-    // As build_sas_outcome in translate.py.
+    // The SAS outcome of an outcome of the action.
     SASOutcome build_sas_outcome(
         const Rational& probability,
         const FlatCondition& condition,
@@ -558,8 +554,8 @@ private:
                         ++simplified_effect_condition_counter;
                     }
                     /*
-                      The Python translator computes the implied
-                      precondition, but only counts it.
+                      The implied precondition is only counted, not
+                      added.
                     */
                     if (options.add_implied_preconditions && pre == -1 &&
                         implied_precondition.contains({var, 1 - post})) {
@@ -600,10 +596,9 @@ private:
 
     /*
       Simplifies the conditions of an effect that sets a binary variable to
-      the value, as prune_stupid_effect_conditions in translate.py: a
-      condition on the other value of the variable can be dropped if no
-      effect produces that value, and a disjunction with an empty condition
-      is true. Returns whether anything changed.
+      the value: a condition on the other value of the variable can be dropped
+      if no effect produces that value, and a disjunction with an empty
+      condition is true. Returns whether anything changed.
     */
     static bool prune_stupid_effect_conditions(
         int var,
@@ -637,7 +632,7 @@ private:
     }
 };
 
-// As trivial_task in translate.py.
+// A task with one binary variable whose goal holds initially if solvable.
 SASTask trivial_task(bool solvable, const pddl::Task& task)
 {
     /*
@@ -656,7 +651,7 @@ SASTask trivial_task(bool solvable, const pddl::Task& task)
         task.metric_fluent == "reward");
 }
 
-// As build_mutex_key in translate.py.
+// The variable values of the atoms of each mutex group.
 std::vector<std::vector<VarValPair>> build_mutex_key(
     const Dictionary& strips_to_sas,
     const std::vector<std::vector<pddl::AtomPtr>>& groups)
@@ -681,9 +676,8 @@ std::vector<std::vector<VarValPair>> build_mutex_key(
 }
 
 /*
-  The pairs that each pair implies, as build_implied_facts in translate.py:
-  an atom implies that each atom that is a mutex of it and has a variable
-  of its own is false.
+  The pairs that each pair implies: an atom implies that each atom that is a
+  mutex of it and has a variable of its own is false.
 */
 ImpliedFacts build_implied_facts(
     const Dictionary& strips_to_sas,
@@ -724,7 +718,7 @@ ImpliedFacts build_implied_facts(
     return implied_facts;
 }
 
-// Writes the file output.dump, as dump_task in translate.py.
+// Writes the file output.dump.
 void dump_task(
     const std::vector<pddl::AtomPtr>& init,
     const std::vector<LiteralPtr>& goals,
@@ -840,7 +834,7 @@ SASTask translate_to_sas(
         implied_facts,
         options);
 
-    // As translate_task in translate.py.
+    // Translates the task with the dictionary.
     const auto translate_task = [&]() -> SASTask {
         HandledAxioms handled_axioms;
         {
@@ -907,7 +901,6 @@ SASTask translate_to_sas(
             return unsolvable_sas_task("Goal violates a mutex", task);
         }
         if (goal_dict_list->size() != 1) {
-            // The Python translator fails an assertion.
             throw SystemExit("Negative goal not supported");
         }
         const FlatCondition& goal_pairs = goal_dict_list->front();
@@ -1001,7 +994,6 @@ void dump_statistics(const SASTask& sas_task)
     std::println("Translator operators: {}", sas_task.operators.size());
     std::println("Translator axioms: {}", sas_task.axioms.size());
     std::println("Translator task size: {}", sas_task.get_encoding_size());
-    // The Python translator reports the peak memory only on Linux.
     std::println(
         "Translator peak memory: {} KB",
         downward::utils::get_peak_memory_in_kib().count());

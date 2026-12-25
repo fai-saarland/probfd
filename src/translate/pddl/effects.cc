@@ -329,7 +329,6 @@ AnyEffectPtr ConditionalEffect::normalize() const
                 /*
                   As for a universal effect directly within the conditional
                   effect, the condition moves into the universal effect.
-                  (The Python translator fails here.)
                 */
                 new_effects.push_back(
                     std::make_shared<const UniversalEffect>(
@@ -356,8 +355,7 @@ AnyEffectPtr ConditionalEffect::normalize() const
 
     if (const auto* probabilistic = as<ProbabilisticEffect>(norm_effect)) {
         /*
-          The condition applies to each outcome. (The Python translator fails
-          here.)
+          The condition applies to each outcome.
         */
         std::vector<ProbabilisticOutcomeEffect> new_pairs;
         for (const ProbabilisticOutcomeEffect& pair :

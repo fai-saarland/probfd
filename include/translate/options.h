@@ -15,7 +15,7 @@ namespace translate {
 // How an operator changes the budget, see --budget-cost-type.
 enum class BudgetCostType { COST, ONE, PLUS_ONE, MIN_ONE };
 
-// The options of the translator, as in translate/options.py.
+// The options of the translator.
 struct Options {
     std::string domain;
     std::string task;
@@ -39,39 +39,34 @@ struct Options {
     std::optional<Rational> discount_factor;
 
     /*
-      Prints the dump of the parsed task and stops, to compare the parser
-      with the Python parser. Not part of translate/options.py.
+      Prints the dump of the parsed task and stops, to debug the parser.
     */
     bool dump_pddl_task = false;
 
     /*
-      Prints the dump of the normalized task and stops, to compare
-      normalizing with the Python translator. Not part of
-      translate/options.py.
+      Prints the dump of the normalized task and stops, to debug the
+      normalization.
     */
     bool dump_normalized_task = false;
 
     /*
       Prints the Datalog program of the reachability analysis and stops.
-      Not part of translate/options.py.
     */
     bool dump_datalog_program = false;
 
     /*
-      Prints the instantiated task and stops. Not part of
-      translate/options.py.
+      Prints the instantiated task and stops.
     */
     bool dump_instantiated_task = false;
 
     /*
       Prints the fact groups, the mutex groups and the translation key and
-      stops. Not part of translate/options.py.
+      stops.
     */
     bool dump_fact_groups = false;
 };
 
-// Adds the arguments of the translator, with the names and help texts of
-// translate/options.py.
+// Adds the arguments of the translator.
 void add_options(argparse::ArgumentParser& parser);
 
 /*

@@ -5,7 +5,7 @@
 
 namespace translate::pddl_parser {
 
-// An error in a PDDL file, like ParseError in parse_error.py.
+// An error in a PDDL file.
 class ParseError : public std::runtime_error {
 public:
     using std::runtime_error::runtime_error;
