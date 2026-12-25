@@ -19,7 +19,8 @@ enum class ExitCode {
     SYSTEM_EXIT = 1,
     OUT_OF_MEMORY = 20,
     OUT_OF_TIME = 21,
-    // translate.py exits with 22 if the budget is negative.
+    // translate.py exits with 22 if the budget is negative or a budget cost
+    // is not an integer.
     ERROR = 22,
     CRITICAL_ERROR = 30,
     INPUT_ERROR = 31

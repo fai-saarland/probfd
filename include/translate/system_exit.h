@@ -14,6 +14,15 @@ public:
     using std::runtime_error::runtime_error;
 };
 
+/*
+  Ends the translator with exit code 22 and the message, as
+  sys.exit(TRANSLATE_ERROR) does in the Python translator.
+*/
+class TranslateError : public std::runtime_error {
+public:
+    using std::runtime_error::runtime_error;
+};
+
 } // namespace translate
 
 #endif

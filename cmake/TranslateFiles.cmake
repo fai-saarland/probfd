@@ -5,8 +5,10 @@ create_library(
     HELP "Translator from PDDL to probabilistic SAS"
     SOURCES
         translate/axiom_rules
+        translate/budget_compilation
         translate/build_model
         translate/constraints
+        translate/discount_compilation
         translate/fact_groups
         translate/graph
         translate/greedy_join

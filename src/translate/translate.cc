@@ -1,5 +1,7 @@
 #include "translate/translate.h"
 
+#include "translate/budget_compilation.h"
+#include "translate/discount_compilation.h"
 #include "translate/fact_groups.h"
 #include "translate/instantiate.h"
 #include "translate/normalize.h"
@@ -17,6 +19,7 @@
 #include <argparse/argparse.hpp>
 
 #include <exception>
+#include <format>
 #include <fstream>
 #include <iostream>
 #include <optional>
@@ -33,12 +36,6 @@ ExitCode report_not_implemented()
 {
     std::println(std::cerr, "The C++ translator is not implemented yet.");
     return ExitCode::CRITICAL_ERROR;
-}
-
-// Whether the options need parts of the translator that are not ported yet.
-bool needs_unported_parts(const Options& options)
-{
-    return options.give_up_cost || options.budget || options.discount_factor;
 }
 
 /*
@@ -76,6 +73,53 @@ bool simplify_task(
             options.filter_unimportant_ops);
     }
     return true;
+}
+
+/*
+  Adds the give-up operator and compiles the budget and the discount factor
+  into the task, as pddl_to_sas in translate.py after the simplification.
+*/
+void compile_task(SASTask& sas_task, const Options& options)
+{
+    if (options.give_up_cost) {
+        std::vector<SASEffect> goal_effects;
+        for (const VarValPair& fact : sas_task.goal.pairs) {
+            goal_effects.push_back({fact, {}});
+        }
+        std::vector<SASOutcome> outcomes;
+        outcomes.emplace_back(Rational(1), std::move(goal_effects));
+        sas_task.operators.emplace_back(
+            "(finite-penalty-give-up)",
+            std::vector<VarValPair>{},
+            std::move(outcomes),
+            *options.give_up_cost);
+    }
+
+    if (options.budget) {
+        const Timing timing("Compiling budget", true);
+        if (*options.budget < 0) {
+            throw TranslateError(
+                std::format(
+                    "Budget must be non-negative! Got {}.",
+                    *options.budget));
+        }
+        augment_task_by_budget(
+            sas_task,
+            *options.budget,
+            options.budget_cost_type);
+    }
+
+    if (options.discount_factor) {
+        const Timing timing("Compiling discount factor", true);
+        if (!(Rational(0) < *options.discount_factor &&
+              *options.discount_factor < Rational(1))) {
+            throw SystemExit(
+                std::format(
+                    "The discount factor must be in the range (0, 1)! Got {}.",
+                    options.discount_factor->to_string()));
+        }
+        augment_task_by_discount_factor(sas_task, *options.discount_factor);
+    }
 }
 
 int run_translate(const argparse::ArgumentParser& parser)
@@ -156,9 +200,8 @@ ExitCode translate(const Options& options)
 
             sas_task =
                 translate_to_sas(task, instantiated_task, fact_groups, options);
-            if (simplify_task(sas_task, task, options) &&
-                needs_unported_parts(options)) {
-                return report_not_implemented();
+            if (simplify_task(sas_task, task, options)) {
+                compile_task(*sas_task, options);
             }
         }
 
@@ -176,6 +219,9 @@ ExitCode translate(const Options& options)
     } catch (const SystemExit& e) {
         std::println(std::cerr, "{}", e.what());
         return ExitCode::SYSTEM_EXIT;
+    } catch (const TranslateError& e) {
+        std::println(std::cerr, "{}", e.what());
+        return ExitCode::ERROR;
     }
     return ExitCode::SUCCESS;
 }

@@ -1,9 +1,11 @@
-import copy
+import sys
 
 import sas_tasks
 import options
-import re
-from fractions import Fraction
+
+## The exit code for a task that the budget compilation cannot handle, as
+## TRANSLATE_ERROR in translate.py.
+TRANSLATE_ERROR = 22
 
 
 def budget_cost_function(op):
@@ -17,14 +19,20 @@ def budget_cost_function(op):
         return max(1, op.cost)
     assert(False)
 
-def _shift_fact_pair(f):
-    return (f[0], f[1])
 
-def _shift_fact_pairs(prevail):
-    return [_shift_fact_pair((var + 1, val)) for (var, val) in prevail]
+def _shift_fact_pair(pair):
+    var, val = pair
+    return (var + 1, val)
 
-def _shift_pre_post(pre_post):
-    return [(var + 1, pre, post, _shift_fact_pairs(cond)) for (var, pre, post, cond) in pre_post]
+
+def _shift_fact_pairs(pairs):
+    return [_shift_fact_pair(pair) for pair in pairs]
+
+
+def _shift_cond_eff(cond_eff):
+    return [(_shift_fact_pair(fact), _shift_fact_pairs(cond))
+            for (fact, cond) in cond_eff]
+
 
 def _augment_variables(sas_task, budget):
     budget_var_id = 0
@@ -42,70 +50,49 @@ def _augment_variables(sas_task, budget):
     return budget_var_id
 
 
-def _augment_operator(op, b, cost, budget_var_id):
-    name = "(%s budget%d budget%d)" % (op.name[1:-1], b, b - cost)
-    prevail = _shift_fact_pairs(op.prevail)
-    beff = [ (budget_var_id, b, max(0, b - cost), []) ]
-    if cost > b:
-        return sas_tasks.SASOperator(op.identifier, name, prevail, beff, op.cost, op.probability)
-    else:
-        return sas_tasks.SASOperator(op.identifier, name, prevail, beff + _shift_pre_post(op.pre_post), op.cost, op.probability)
-
-
 def _shift_operator(op):
-    return sas_tasks.SASOperator(op.identifier, op.name, _shift_fact_pairs(op.prevail), _shift_pre_post(op.pre_post), op.cost, op.probability)
+    outcomes = [sas_tasks.SASOutcome(outcome.probability,
+                                     _shift_cond_eff(outcome.cond_eff))
+                for outcome in op.outcomes]
+    return sas_tasks.SASOperator(op.name, _shift_fact_pairs(op.precondition),
+                                 outcomes, op.cost)
 
 
-def _augment_deterministic_task(sas_task, budget, cost_function, budget_var_id):
-    new_operators = []
-    for op in sas_task.operators:
-        cost = cost_function(op)
-        if cost == 0:
-            new_operators.append(_shift_operator(op))
-        elif cost <= budget:
-            for b in range(cost, budget + 1):
-                new_op = _augment_operator(op, b, cost, budget_var_id)
-                new_operators.append(new_op)
-    sas_task.operators = new_operators
+def _augment_operator(op, b, cost, budget_var_id):
+    # The copy of the operator for budget b, which reduces the budget by cost.
+    name = "(%s budget%d budget%d)" % (op.name[1:-1], b, b - cost)
+    precondition = [(budget_var_id, b)] + _shift_fact_pairs(op.precondition)
+    budget_effect = ((budget_var_id, b - cost), [])
+    outcomes = [sas_tasks.SASOutcome(
+                    outcome.probability,
+                    [budget_effect] + _shift_cond_eff(outcome.cond_eff))
+                for outcome in op.outcomes]
+    return sas_tasks.SASOperator(name, precondition, outcomes, op.cost)
 
 
-def _augment_probabilistic_task(sas_task, budget, cost_function, budget_var_id):
-    new_operators = []
-    new_prob_operators = []
-    for pop in sas_task.probabilistic_operators:
-        min_cost = budget + 1
-        max_cost = 0
-        for out_id, _ in pop.outcomes:
-            op = sas_task.operators[out_id]
-            cost = cost_function(op)
-            min_cost = min(min_cost, cost)
-            max_cost = max(max_cost, cost)
-        if max_cost == 0:
-            outcomes = []
-            for out_id, p in pop.outcomes:
-                outcomes.append((len(new_operators), p))
-                new_operators.append(_shift_operator(sas_task.operators[out_id]))
-            pop.outcomes = tuple(outcomes)
-            new_prob_operators.append(pop)
-        elif min_cost <= budget:
-            for b in range(min_cost, budget + 1):
-                outcomes = []
-                for idx, p in pop.outcomes:
-                    op = sas_task.operators[idx]
-                    cost = cost_function(op)
-                    outcomes.append((len(new_operators), p))
-                    new_operators.append(_augment_operator(op, b, cost, budget_var_id))
-                new_prob_operators.append(sas_tasks.ProbabilisticSASOperator("(%s budget%d)" % (pop.name[1:-1], b), tuple(outcomes)))
-    sas_task.operators = new_operators
-    sas_task.probabilistic_operators = new_prob_operators
+def _get_integer_cost(op, cost_function):
+    cost = cost_function(op)
+    if cost.denominator != 1:
+        sys.stderr.write(
+            "The budget compilation needs integer costs! Got %s.\n" % cost)
+        sys.exit(TRANSLATE_ERROR)
+    return int(cost)
 
 
 def augment_task_by_budget(sas_task, budget, cost_function = budget_cost_function):
     budget_var_id = _augment_variables(sas_task, budget)
-    if sas_task.probabilistic_operators:
-        _augment_probabilistic_task(sas_task, budget, cost_function, budget_var_id)
-    else:
-        _augment_deterministic_task(sas_task, budget, cost_function, budget_var_id)
+
+    new_operators = []
+    for op in sas_task.operators:
+        cost = _get_integer_cost(op, cost_function)
+        if cost == 0:
+            new_operators.append(_shift_operator(op))
+        elif cost <= budget:
+            for b in range(cost, budget + 1):
+                new_operators.append(
+                    _augment_operator(op, b, cost, budget_var_id))
+    sas_task.operators = new_operators
+
     for axiom in sas_task.axioms:
         axiom.condition = _shift_fact_pairs(axiom.condition)
-        axiom.effect = _shift_fact_pairs(axiom.effect)
+        axiom.effect = _shift_fact_pair(axiom.effect)

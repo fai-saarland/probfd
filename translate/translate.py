@@ -625,11 +625,10 @@ def pddl_to_sas(task):
 
     if options.give_up_cost != None:
         op = sas_tasks.SASOperator(
-            "finite-penalty-give-up",
+            "(finite-penalty-give-up)",
             [],
             [sas_tasks.SASOutcome(
                 Fraction(1),
-                [],
                 [(fact, []) for fact in sas_task.goal.pairs])],
             options.give_up_cost)
         sas_task.operators.append(op)
@@ -643,8 +642,8 @@ def pddl_to_sas(task):
             budget_compilation.augment_task_by_budget(sas_task, options.budget)
 
     if options.discount_factor != None:
-        with ((timers.timing("Compiling discount factor", block=True))):
-            assert 0.0 < options.discount_factor < 1.0
+        with timers.timing("Compiling discount factor", block=True):
+            assert 0 < options.discount_factor < 1
 
             discount_compilation.augment_task_by_discount_factor(
                 sas_task, options.discount_factor)

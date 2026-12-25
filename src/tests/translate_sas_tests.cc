@@ -1,5 +1,7 @@
 #include <gtest/gtest.h>
 
+#include "translate/budget_compilation.h"
+#include "translate/discount_compilation.h"
 #include "translate/fact_groups.h"
 #include "translate/instantiate.h"
 #include "translate/normalize.h"
@@ -8,6 +10,7 @@
 #include "translate/sas_tasks.h"
 #include "translate/sccs.h"
 #include "translate/simplify.h"
+#include "translate/system_exit.h"
 #include "translate/translate_to_sas.h"
 #include "translate/variable_order.h"
 
@@ -46,6 +49,65 @@ struct SetCase {
     std::vector<Operation> operations;
     std::vector<int> elements;
 };
+
+/*
+  A task with a variable v0, a derived variable v1 and the operators
+  (a) with cost 2 and two outcomes, one with a conditional effect, and (b)
+  with cost 0.
+*/
+SASTask make_compilation_task(Rational cost_of_a = 2)
+{
+    std::vector<SASOperator> operators;
+    operators.emplace_back(
+        "(b)",
+        std::vector<VarValPair>{},
+        std::vector<SASOutcome>{SASOutcome(1, {{{0, 1}, {}}})},
+        0);
+    operators.emplace_back(
+        "(a)",
+        std::vector<VarValPair>{{0, 1}},
+        std::vector<SASOutcome>{
+            SASOutcome(Rational(1, 2), {{{0, 0}, {}}}),
+            SASOutcome(Rational(1, 2), {{{0, 0}, {{1, 0}}}})},
+        cost_of_a);
+    std::vector<SASAxiom> axioms;
+    axioms.emplace_back(std::vector<VarValPair>{{0, 0}}, VarValPair{1, 1});
+    return SASTask(
+        SASVariables{.ranges = {2, 2},
+                     .axiom_layers = {-1, 0},
+                     .value_names = {{"Atom p()", "NegatedAtom p()"},
+                                     {"Atom q()", "NegatedAtom q()"}}},
+        {SASMutexGroup({{0, 0}, {0, 1}})},
+        SASInit{.values = {1, 0}},
+        SASGoal({{0, 0}}),
+        std::nullopt,
+        std::move(operators),
+        std::move(axioms),
+        pddl::Metric::MINIMIZE,
+        false);
+}
+
+struct ExpectedOutcome {
+    Rational probability;
+    std::vector<SASEffect> cond_eff;
+};
+
+void expect_operator(
+    const SASOperator& op,
+    std::string_view name,
+    const std::vector<VarValPair>& precondition,
+    const std::vector<ExpectedOutcome>& outcomes,
+    Rational cost)
+{
+    EXPECT_EQ(op.name, name);
+    EXPECT_EQ(op.precondition, precondition) << name;
+    ASSERT_EQ(op.outcomes.size(), outcomes.size()) << name;
+    for (std::size_t i = 0; i < outcomes.size(); ++i) {
+        EXPECT_EQ(op.outcomes[i].probability, outcomes[i].probability) << name;
+        EXPECT_EQ(op.outcomes[i].cond_eff, outcomes[i].cond_eff) << name;
+    }
+    EXPECT_EQ(op.cost, cost) << name;
+}
 
 constexpr std::string_view DOMAIN = R"((define (domain sas)
  (:requirements :typing :adl :probabilistic-effects :derived-predicates :action-costs)
@@ -930,4 +992,168 @@ end_rule
 0
 )");
     EXPECT_EQ(mutex_out.str(), "");
+}
+
+TEST(TranslateSASTests, test_budget_compilation)
+{
+    SASTask sas_task = make_compilation_task();
+    augment_task_by_budget(sas_task, 3, BudgetCostType::COST);
+
+    EXPECT_EQ(sas_task.variables.ranges, (std::vector<int>{4, 2, 2}));
+    EXPECT_EQ(sas_task.variables.axiom_layers, (std::vector<int>{-1, -1, 0}));
+    EXPECT_EQ(
+        sas_task.variables.value_names[0],
+        (std::vector<std::string>{"Atom budget(0)",
+                                  "Atom budget(1)",
+                                  "Atom budget(2)",
+                                  "Atom budget(3)"}));
+    EXPECT_EQ(sas_task.init.values, (std::vector<int>{3, 1, 0}));
+    EXPECT_EQ(sas_task.goal.pairs, (std::vector<VarValPair>{{1, 0}}));
+    ASSERT_EQ(sas_task.mutexes.size(), 1);
+    EXPECT_EQ(
+        sas_task.mutexes[0].facts,
+        (std::vector<VarValPair>{{1, 0}, {1, 1}}));
+
+    ASSERT_EQ(sas_task.operators.size(), 3);
+    expect_operator(
+        sas_task.operators[0],
+        "(a budget2 budget0)",
+        {{0, 2}, {1, 1}},
+        {{Rational(1, 2), {{{0, 0}, {}}, {{1, 0}, {}}}},
+         {Rational(1, 2), {{{0, 0}, {}}, {{1, 0}, {{2, 0}}}}}},
+        2);
+    expect_operator(
+        sas_task.operators[1],
+        "(a budget3 budget1)",
+        {{0, 3}, {1, 1}},
+        {{Rational(1, 2), {{{0, 1}, {}}, {{1, 0}, {}}}},
+         {Rational(1, 2), {{{0, 1}, {}}, {{1, 0}, {{2, 0}}}}}},
+        2);
+    expect_operator(sas_task.operators[2], "(b)", {}, {{1, {{{1, 1}, {}}}}}, 0);
+
+    ASSERT_EQ(sas_task.axioms.size(), 1);
+    EXPECT_EQ(sas_task.axioms[0].condition, (std::vector<VarValPair>{{1, 0}}));
+    EXPECT_EQ(sas_task.axioms[0].effect, (VarValPair{2, 1}));
+}
+
+TEST(TranslateSASTests, test_budget_compilation_cost_types)
+{
+    // The cost of (a) exceeds the budget.
+    SASTask sas_task = make_compilation_task();
+    augment_task_by_budget(sas_task, 1, BudgetCostType::COST);
+    ASSERT_EQ(sas_task.operators.size(), 1);
+    EXPECT_EQ(sas_task.operators[0].name, "(b)");
+
+    sas_task = make_compilation_task();
+    augment_task_by_budget(sas_task, 1, BudgetCostType::ONE);
+    ASSERT_EQ(sas_task.operators.size(), 2);
+    EXPECT_EQ(sas_task.operators[0].name, "(a budget1 budget0)");
+    EXPECT_EQ(sas_task.operators[0].cost, 2);
+    expect_operator(
+        sas_task.operators[1],
+        "(b budget1 budget0)",
+        {{0, 1}},
+        {{1, {{{0, 0}, {}}, {{1, 1}, {}}}}},
+        0);
+
+    sas_task = make_compilation_task();
+    augment_task_by_budget(sas_task, 3, BudgetCostType::PLUS_ONE);
+    ASSERT_EQ(sas_task.operators.size(), 4);
+    EXPECT_EQ(sas_task.operators[0].name, "(a budget3 budget0)");
+    EXPECT_EQ(sas_task.operators[1].name, "(b budget1 budget0)");
+    EXPECT_EQ(sas_task.operators[3].name, "(b budget3 budget2)");
+
+    sas_task = make_compilation_task();
+    augment_task_by_budget(sas_task, 2, BudgetCostType::MIN_ONE);
+    ASSERT_EQ(sas_task.operators.size(), 3);
+    EXPECT_EQ(sas_task.operators[0].name, "(a budget2 budget0)");
+    EXPECT_EQ(sas_task.operators[1].name, "(b budget1 budget0)");
+    EXPECT_EQ(sas_task.operators[2].name, "(b budget2 budget1)");
+
+    sas_task = make_compilation_task(Rational(3, 2));
+    EXPECT_THROW(
+        augment_task_by_budget(sas_task, 3, BudgetCostType::COST),
+        TranslateError);
+}
+
+TEST(TranslateSASTests, test_discount_compilation)
+{
+    SASTask sas_task = make_compilation_task();
+    augment_task_by_discount_factor(sas_task, Rational(1, 4));
+
+    ASSERT_EQ(sas_task.operators.size(), 2);
+    expect_operator(
+        sas_task.operators[0],
+        "(a)",
+        {{0, 1}},
+        {{Rational(1, 8), {{{0, 0}, {}}}},
+         {Rational(1, 8), {{{0, 0}, {{1, 0}}}}},
+         {Rational(3, 4), {{{0, 0}, {}}}}},
+        2);
+    expect_operator(
+        sas_task.operators[1],
+        "(b)",
+        {},
+        {{Rational(1, 4), {{{0, 1}, {}}}}, {Rational(3, 4), {{{0, 0}, {}}}}},
+        0);
+}
+
+TEST(TranslateSASTests, test_filter_unimportant_operators)
+{
+    for (const bool filter_unimportant_ops : {true, false}) {
+        std::vector<SASOperator> operators;
+        operators.emplace_back(
+            "(a)",
+            std::vector<VarValPair>{{0, 1}},
+            std::vector<SASOutcome>{SASOutcome(1, {{{0, 0}, {}}})},
+            1);
+        operators.emplace_back(
+            "(b)",
+            std::vector<VarValPair>{},
+            std::vector<SASOutcome>{SASOutcome(Rational(1, 2), {{{1, 0}, {}}}),
+                                    SASOutcome(Rational(1, 2), {{{0, 0}, {}}})},
+            1);
+        operators.emplace_back(
+            "(c)",
+            std::vector<VarValPair>{{1, 1}},
+            std::vector<SASOutcome>{SASOutcome(1, {{{1, 0}, {}}})},
+            1);
+        SASTask sas_task(
+            SASVariables{.ranges = {2, 2},
+                         .axiom_layers = {-1, -1},
+                         .value_names = {{"Atom p()", "NegatedAtom p()"},
+                                         {"Atom q()", "NegatedAtom q()"}}},
+            {},
+            SASInit{.values = {1, 1}},
+            SASGoal({{0, 0}}),
+            std::nullopt,
+            std::move(operators),
+            {},
+            pddl::Metric::MINIMIZE,
+            false);
+
+        // Variable 1 is unimportant, so (c) has no effects left.
+        find_and_apply_variable_order(
+            sas_task,
+            false,
+            true,
+            filter_unimportant_ops);
+
+        ASSERT_EQ(sas_task.operators.size(), filter_unimportant_ops ? 2 : 3);
+        expect_operator(
+            sas_task.operators[0],
+            "(a)",
+            {{0, 1}},
+            {{1, {{{0, 0}, {}}}}},
+            1);
+        expect_operator(
+            sas_task.operators[1],
+            "(b)",
+            {},
+            {{Rational(1, 2), {}}, {Rational(1, 2), {{{0, 0}, {}}}}},
+            1);
+        if (!filter_unimportant_ops) {
+            expect_operator(sas_task.operators[2], "(c)", {}, {{1, {}}}, 1);
+        }
+    }
 }

@@ -348,6 +348,7 @@ private:
         std::vector<SASOperator>& operators,
         bool filter_unimportant_ops) const
     {
+        std::vector<SASOperator> new_operators;
         for (SASOperator& op : operators) {
             op.precondition = translate_pairs(op.precondition);
             for (SASOutcome& outcome : op.outcomes) {
@@ -359,20 +360,22 @@ private:
                             {*fact, translate_pairs(effect.condition)});
                     }
                 }
-                /*
-                  As in Python, an outcome whose effects are all removed
-                  keeps its old effects if unimportant operators are
-                  filtered.
-                */
-                if (!filter_unimportant_ops || !cond_eff.empty()) {
-                    outcome.cond_eff = std::move(cond_eff);
-                }
+                outcome.cond_eff = std::move(cond_eff);
+            }
+
+            // An operator is unimportant if all its effects are removed.
+            if (!filter_unimportant_ops ||
+                std::ranges::any_of(op.outcomes, [](const SASOutcome& outcome) {
+                    return !outcome.cond_eff.empty();
+                })) {
+                new_operators.push_back(std::move(op));
             }
         }
         std::println(
             "{} of {} operators necessary.",
-            operators.size(),
+            new_operators.size(),
             operators.size());
+        operators = std::move(new_operators);
     }
 
     void apply_to_axioms(std::vector<SASAxiom>& axioms) const
