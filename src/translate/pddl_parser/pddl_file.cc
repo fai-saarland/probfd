@@ -4,7 +4,7 @@
 #include "translate/pddl_parser/parse_error.h"
 #include "translate/pddl_parser/parsing_functions.h"
 
-#include "translate/python_repr.h"
+#include "translate/quote.h"
 #include "translate/system_exit.h"
 
 #include <cerrno>
@@ -35,7 +35,7 @@ void read_error(const std::string& filename, int error_number)
             filename,
             error_number,
             std::strerror(error_number),
-            python_repr(filename)));
+            quote(filename)));
 }
 
 std::string read_file(const std::string& filename)

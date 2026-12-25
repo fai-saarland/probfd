@@ -222,7 +222,7 @@ Got: holding
 	->Parsing condition
 	->Parsing literal
 Predicate 'clear' of arity 1 used with 2 arguments.
-Got: ['clear', '?x', '?x']
+Got: (clear ?x ?x)
 )");
 
     EXPECT_EQ(
@@ -280,7 +280,7 @@ Too many fields. Expecting (:action NAME [:parameters PARAMETERS]? [:preconditio
 	->Parsing effect
 Total probability is higher than one
 Syntax: (probabilistic [PROBABILITY EFFECT]+)
-Got: ['probabilistic', '2/3', ['clear', '?x'], '1/2', ['not', ['clear', '?x']]]
+Got: (probabilistic 2/3 (clear ?x) 1/2 (not (clear ?x)))
 )");
 
     EXPECT_EQ(
@@ -320,7 +320,7 @@ please check :constants and :objects definitions
 	->Parsing typed list
 	->Parsing 1. group of typed list
 Type missing after '-'.
-Got: ['b1', 'b2', '-']
+Got: (b1 b2 -)
 )");
 
     EXPECT_EQ(
@@ -340,7 +340,7 @@ The domain name specified by the task (e) does not match the name specified by t
 	->Parsing metric
 Invalid metric definition.
 Syntax: (:metric {minimize,maximize} {(total-cost),(reward)})
-Got: [':metric', 'minimize', 'total-cost']
+Got: (:metric minimize total-cost)
 )");
 
     EXPECT_EQ(
@@ -403,7 +403,7 @@ TEST(TranslateParserTests, test_lisp_errors)
 TEST(TranslateParserTests, test_lisp_tokens)
 {
     const LispList list = parse_nested_list("(A ?b;c\r(d?E)\r\n)");
-    EXPECT_EQ(to_python_str(LispItem{list}), "['a', '?b', ['d', '?e']]");
+    EXPECT_EQ(to_pddl_text(LispItem{list}), "(a ?b (d ?e))");
 }
 
 /*
@@ -428,7 +428,7 @@ Reason: Unknown requirement ':fluents'.
 	->Parsing typed list
 	->Parsing 1. group of typed list
 Either types are not supported.
-Got: ['either', 'block']
+Got: (either block)
 )");
 
     EXPECT_EQ(
@@ -467,7 +467,7 @@ Got: x
         R"(Parsing task
 	->Parsing 1. element in init block
 Argument of predicate 'clear' is expected to be a word.
-Got: ['b1']
+Got: (b1)
 )");
 
     EXPECT_EQ(

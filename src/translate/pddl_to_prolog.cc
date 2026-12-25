@@ -10,7 +10,7 @@
 #include "translate/pddl/tasks.h"
 
 #include "translate/join.h"
-#include "translate/python_repr.h"
+#include "translate/quote.h"
 #include "translate/system_exit.h"
 #include "translate/timers.h"
 
@@ -47,8 +47,8 @@ std::string DatalogPredicate::to_string() const
 {
     switch (kind) {
     case Kind::NAME: return name;
-    case Kind::ACTION: return std::format("<Action {}>", python_repr(name));
-    case Kind::AXIOM: return std::format("<Axiom {}>", python_repr(name));
+    case Kind::ACTION: return std::format("<Action {}>", quote(name));
+    case Kind::AXIOM: return std::format("<Axiom {}>", quote(name));
     }
     std::unreachable();
 }
@@ -423,8 +423,8 @@ void translate_facts(PrologProgram& prog, const pddl::Task& task)
             throw SystemExit(
                 std::format(
                     "error: object {} has undeclared type {}",
-                    python_repr(object.name),
-                    python_repr(object.type_name)));
+                    quote(object.name),
+                    quote(object.type_name)));
         }
         prog.add_fact(get_type_atom(object));
         for (const std::string& type_name : type->second->supertype_names) {

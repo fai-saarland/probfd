@@ -28,8 +28,8 @@ struct LispItem {
     const LispList& get_list() const;
 };
 
-// Formats the item as str() does in Python, e.g. word or ['a', ['b']].
-std::string to_python_str(const LispItem& item);
+// Formats the item in PDDL syntax, e.g. word or (a (b c)).
+std::string to_pddl_text(const LispItem& item);
 
 /*
   Parses the contents of a PDDL file into nested lists: comments are removed and

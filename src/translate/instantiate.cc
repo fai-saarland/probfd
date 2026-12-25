@@ -9,7 +9,7 @@
 #include "translate/pddl/tasks.h"
 
 #include "translate/join.h"
-#include "translate/python_repr.h"
+#include "translate/quote.h"
 #include "translate/system_exit.h"
 #include "translate/timers.h"
 
@@ -590,7 +590,7 @@ private:
                 throw SystemExit(
                     std::format(
                         "Could not find instantiation for PNE: {}",
-                        python_repr(text)));
+                        quote(text)));
             }
             return value->second;
         }

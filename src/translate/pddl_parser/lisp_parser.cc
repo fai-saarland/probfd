@@ -3,7 +3,6 @@
 #include "translate/pddl_parser/parse_error.h"
 
 #include "translate/join.h"
-#include "translate/python_repr.h"
 
 #include <cstddef>
 #include <format>
@@ -12,14 +11,6 @@
 namespace translate::pddl_parser {
 
 namespace {
-
-std::string to_python_repr(const LispItem& item)
-{
-    if (item.is_word()) {
-        return python_repr(item.get_word());
-    }
-    return std::format("[{}]", join(item.get_list(), ", ", to_python_repr));
-}
 
 // Splits the text into lines as Python's universal newlines mode does.
 std::vector<std::string> split_lines(std::string_view text)
@@ -183,9 +174,12 @@ const LispList& LispItem::get_list() const
     return std::get<LispList>(value);
 }
 
-std::string to_python_str(const LispItem& item)
+std::string to_pddl_text(const LispItem& item)
 {
-    return item.is_word() ? item.get_word() : to_python_repr(item);
+    if (item.is_word()) {
+        return item.get_word();
+    }
+    return std::format("({})", join(item.get_list(), " ", to_pddl_text));
 }
 
 LispList parse_nested_list(std::string_view contents)

@@ -6,7 +6,7 @@
 #include "translate/pddl/effects.h"
 #include "translate/pddl/pddl_types.h"
 
-#include "translate/python_repr.h"
+#include "translate/quote.h"
 #include "translate/system_exit.h"
 
 #include <algorithm>
@@ -132,7 +132,7 @@ public:
                 throw SystemExit(
                     std::format(
                         "error: variable {} is not declared",
-                        python_repr(parameter)));
+                        quote(parameter)));
             }
             typed_parameters.emplace_back(parameter, type->second);
         }
@@ -579,7 +579,7 @@ void verify_axiom_predicates(const Task& task)
             throw SystemExit(
                 std::format(
                     "error: derived predicate {} appears in :init fact '{}'",
-                    python_repr((*atom)->get_predicate()),
+                    quote((*atom)->get_predicate()),
                     (*atom)->to_string()));
         }
     }
@@ -593,8 +593,8 @@ void verify_axiom_predicates(const Task& task)
                         std::format(
                             "error: derived predicate {} appears in effect "
                             "of action {}",
-                            python_repr(predicate),
-                            python_repr(action.name)));
+                            quote(predicate),
+                            quote(action.name)));
                 }
             }
         }
@@ -619,8 +619,8 @@ ObjectsByType get_objects_by_type(
             throw SystemExit(
                 std::format(
                     "error: object {} has undeclared type {}",
-                    python_repr(object.name),
-                    python_repr(object.type_name)));
+                    quote(object.name),
+                    quote(object.type_name)));
         }
         result[object.type_name].push_back(object.name);
         for (const std::string& type : *object_supertypes->second) {

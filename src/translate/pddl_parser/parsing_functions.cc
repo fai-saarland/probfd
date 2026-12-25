@@ -13,7 +13,7 @@
 
 #include "translate/graph.h"
 #include "translate/join.h"
-#include "translate/python_repr.h"
+#include "translate/quote.h"
 #include "translate/rational.h"
 
 #include <algorithm>
@@ -136,7 +136,7 @@ std::optional<std::string> describe(const LispItem& item)
     if (item.is_list() && item.get_list().empty()) {
         return std::nullopt;
     }
-    return to_python_str(item);
+    return to_pddl_text(item);
 }
 
 std::optional<std::string> describe(Items items)
@@ -498,7 +498,7 @@ std::pair<std::string, int> get_predicate_id_and_arity(
                 std::cerr,
                 "Warning: name clash between type and predicate {}.\n"
                 "Interpreting as predicate in conditions.",
-                python_repr(text));
+                quote(text));
             context.seen_warning_type_predicate_name_clash = true;
         }
         return {text, predicate->second};
@@ -855,7 +855,7 @@ std::variant<Assign, Increase> parse_assignment(
     context.error(
         std::format(
             "Unsupported assignment operator '{}'. Use '=' or 'increase'.",
-            to_python_str(op)));
+            to_pddl_text(op)));
 }
 
 Rational parse_probability(const Context& context, const LispItem& item)
@@ -1613,7 +1613,7 @@ DomainData parse_domain_pddl(Context& context, const LispList& domain_pddl)
             std::format(
                 "Domain definition expected to start with '(define '. Got "
                 "'({}'",
-                to_python_str(define_tag)));
+                to_pddl_text(define_tag)));
     }
 
     {
@@ -1936,9 +1936,8 @@ void check_for_duplicates(
     std::string errors;
     for (const TypedObject& object : objects) {
         if (!seen.insert(object.name).second) {
-            errors += std::format(
-                "error: duplicate object {}\n",
-                python_repr(object.name));
+            errors +=
+                std::format("error: duplicate object {}\n", quote(object.name));
         }
     }
     if (!errors.empty()) {
