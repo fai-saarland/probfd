@@ -3,6 +3,7 @@
 #include "translate/budget_compilation.h"
 #include "translate/discount_compilation.h"
 #include "translate/fact_groups.h"
+#include "translate/goal_effects.h"
 #include "translate/instantiate.h"
 #include "translate/normalize.h"
 #include "translate/options.h"
@@ -590,7 +591,7 @@ TEST(TranslateSASTests, test_budget_compilation_cost_types)
 TEST(TranslateSASTests, test_discount_compilation)
 {
     SASTask sas_task = make_compilation_task();
-    augment_task_by_discount_factor(sas_task, Rational(1, 4));
+    augment_task_by_discount_factor(sas_task, Rational(1, 4), {{{0, 0}, {}}});
 
     ASSERT_EQ(sas_task.operators.size(), 2);
     expect_operator(
@@ -607,6 +608,43 @@ TEST(TranslateSASTests, test_discount_compilation)
         {},
         {{Rational(1, 4), {{{0, 1}, {}}}}, {Rational(3, 4), {{{0, 0}, {}}}}},
         0);
+}
+
+TEST(TranslateSASTests, test_goal_effects)
+{
+    SASTask sas_task = make_compilation_task();
+    EXPECT_EQ(
+        make_goal_effects(sas_task),
+        (std::vector<SASEffect>{{{0, 0}, {}}}));
+    EXPECT_EQ(sas_task.variables.ranges.size(), 2);
+    EXPECT_EQ(sas_task.axioms.size(), 1);
+    EXPECT_EQ(sas_task.goal.pairs, (std::vector<VarValPair>{{0, 0}}));
+
+    sas_task.goal = SASGoal({{0, 0}, {1, 1}});
+    EXPECT_EQ(
+        make_goal_effects(sas_task),
+        (std::vector<SASEffect>{{{2, 0}, {}}}));
+    EXPECT_EQ(sas_task.variables.ranges, (std::vector<int>{2, 2, 2, 2}));
+    EXPECT_EQ(
+        sas_task.variables.axiom_layers,
+        (std::vector<int>{-1, 0, -1, 1}));
+    EXPECT_EQ(
+        sas_task.variables.value_names[2],
+        (std::vector<std::string>{"Atom given-up()",
+                                  "NegatedAtom given-up()"}));
+    EXPECT_EQ(
+        sas_task.variables.value_names[3],
+        (std::vector<std::string>{"Atom goal-reached()",
+                                  "NegatedAtom goal-reached()"}));
+    EXPECT_EQ(sas_task.init.values, (std::vector<int>{1, 0, 1, 1}));
+    EXPECT_EQ(sas_task.goal.pairs, (std::vector<VarValPair>{{3, 0}}));
+    ASSERT_EQ(sas_task.axioms.size(), 3);
+    EXPECT_EQ(
+        sas_task.axioms[1].condition,
+        (std::vector<VarValPair>{{0, 0}, {1, 1}}));
+    EXPECT_EQ(sas_task.axioms[1].effect, (VarValPair{3, 0}));
+    EXPECT_EQ(sas_task.axioms[2].condition, (std::vector<VarValPair>{{2, 0}}));
+    EXPECT_EQ(sas_task.axioms[2].effect, (VarValPair{3, 0}));
 }
 
 TEST(TranslateSASTests, test_filter_unimportant_operators)

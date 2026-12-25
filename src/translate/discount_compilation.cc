@@ -10,13 +10,10 @@ namespace translate {
 
 void augment_task_by_discount_factor(
     SASTask& sas_task,
-    const Rational& discount)
+    const Rational& discount,
+    const std::vector<SASEffect>& goal_effects)
 {
     const Rational leftover = Rational(1) - discount;
-    std::vector<SASEffect> goal_effects;
-    for (const VarValPair& fact : sas_task.goal.pairs) {
-        goal_effects.push_back({fact, {}});
-    }
 
     for (SASOperator& op : sas_task.operators) {
         std::vector<SASOutcome> outcomes;

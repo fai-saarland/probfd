@@ -3,6 +3,7 @@
 #include "translate/budget_compilation.h"
 #include "translate/discount_compilation.h"
 #include "translate/fact_groups.h"
+#include "translate/goal_effects.h"
 #include "translate/instantiate.h"
 #include "translate/normalize.h"
 #include "translate/options.h"
@@ -104,13 +105,14 @@ bool simplify_task(
 */
 void compile_task(SASTask& sas_task, const Options& options)
 {
+    std::vector<SASEffect> goal_effects;
+    if (options.give_up_cost || options.discount_factor) {
+        goal_effects = make_goal_effects(sas_task);
+    }
+
     if (options.give_up_cost) {
-        std::vector<SASEffect> goal_effects;
-        for (const VarValPair& fact : sas_task.goal.pairs) {
-            goal_effects.push_back({fact, {}});
-        }
         std::vector<SASOutcome> outcomes;
-        outcomes.emplace_back(Rational(1), std::move(goal_effects));
+        outcomes.emplace_back(Rational(1), goal_effects);
         sas_task.operators.emplace_back(
             "(finite-penalty-give-up)",
             std::vector<VarValPair>{},
@@ -130,6 +132,11 @@ void compile_task(SASTask& sas_task, const Options& options)
             sas_task,
             *options.budget,
             options.budget_cost_type);
+
+        // The budget compilation puts the budget variable first.
+        for (SASEffect& effect : goal_effects) {
+            ++effect.fact.first;
+        }
     }
 
     if (options.discount_factor) {
@@ -141,7 +148,10 @@ void compile_task(SASTask& sas_task, const Options& options)
                     "The discount factor must be in the range (0, 1)! Got {}.",
                     options.discount_factor->to_string()));
         }
-        augment_task_by_discount_factor(sas_task, *options.discount_factor);
+        augment_task_by_discount_factor(
+            sas_task,
+            *options.discount_factor,
+            goal_effects);
     }
 }
 

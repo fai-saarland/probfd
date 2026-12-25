@@ -10,6 +10,7 @@ create_library(
         translate/constraints
         translate/discount_compilation
         translate/fact_groups
+        translate/goal_effects
         translate/graph
         translate/greedy_join
         translate/instantiate
