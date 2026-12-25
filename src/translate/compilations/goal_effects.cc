@@ -1,4 +1,4 @@
-#include "translate/goal_effects.h"
+#include "translate/compilations/goal_effects.h"
 
 #include "translate/sas_tasks.h"
 
@@ -8,7 +8,7 @@
 #include <utility>
 #include <vector>
 
-namespace translate {
+namespace translate::compilations {
 
 namespace {
 
@@ -67,4 +67,4 @@ std::vector<SASEffect> make_goal_effects(SASTask& sas_task)
     return {{{given_up, TRUE_VALUE}, {}}};
 }
 
-} // namespace translate
+} // namespace translate::compilations

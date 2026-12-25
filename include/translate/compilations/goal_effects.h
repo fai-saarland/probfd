@@ -1,12 +1,14 @@
-#ifndef TRANSLATE_GOAL_EFFECTS_H
-#define TRANSLATE_GOAL_EFFECTS_H
+#ifndef TRANSLATE_COMPILATIONS_GOAL_EFFECTS_H
+#define TRANSLATE_COMPILATIONS_GOAL_EFFECTS_H
 
 #include <vector>
 
 namespace translate {
-
 struct SASEffect;
 struct SASTask;
+} // namespace translate
+
+namespace translate::compilations {
 
 /*
   Returns effects that reach the goal of the task, for the give-up operator
@@ -19,6 +21,6 @@ struct SASTask;
 */
 std::vector<SASEffect> make_goal_effects(SASTask& sas_task);
 
-} // namespace translate
+} // namespace translate::compilations
 
 #endif

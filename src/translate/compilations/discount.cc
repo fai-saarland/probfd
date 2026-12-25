@@ -1,4 +1,4 @@
-#include "translate/discount_compilation.h"
+#include "translate/compilations/discount.h"
 
 #include "translate/rational.h"
 #include "translate/sas_tasks.h"
@@ -6,7 +6,7 @@
 #include <utility>
 #include <vector>
 
-namespace translate {
+namespace translate::compilations {
 
 void augment_task_by_discount_factor(
     SASTask& sas_task,
@@ -28,4 +28,4 @@ void augment_task_by_discount_factor(
     }
 }
 
-} // namespace translate
+} // namespace translate::compilations

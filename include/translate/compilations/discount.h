@@ -1,13 +1,15 @@
-#ifndef TRANSLATE_DISCOUNT_COMPILATION_H
-#define TRANSLATE_DISCOUNT_COMPILATION_H
+#ifndef TRANSLATE_COMPILATIONS_DISCOUNT_H
+#define TRANSLATE_COMPILATIONS_DISCOUNT_H
 
 #include <vector>
 
 namespace translate {
-
 class Rational;
 struct SASEffect;
 struct SASTask;
+} // namespace translate
+
+namespace translate::compilations {
 
 /*
   Multiplies the probability of each outcome with the discount factor and
@@ -19,6 +21,6 @@ void augment_task_by_discount_factor(
     const Rational& discount,
     const std::vector<SASEffect>& goal_effects);
 
-} // namespace translate
+} // namespace translate::compilations
 
 #endif

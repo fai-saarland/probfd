@@ -1,4 +1,4 @@
-#include "translate/budget_compilation.h"
+#include "translate/compilations/budget.h"
 
 #include "translate/rational.h"
 #include "translate/sas_tasks.h"
@@ -11,7 +11,7 @@
 #include <utility>
 #include <vector>
 
-namespace translate {
+namespace translate::compilations {
 
 namespace {
 
@@ -162,4 +162,4 @@ void augment_task_by_budget(
     }
 }
 
-} // namespace translate
+} // namespace translate::compilations

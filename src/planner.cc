@@ -1,7 +1,6 @@
 #include "list_features.h"
 #include "search.h"
-
-#include "translate/translate.h"
+#include "translate.h"
 
 #include "downward/utils/system.h"
 #include "probfd/utils/timed.h"

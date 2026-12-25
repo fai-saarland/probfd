@@ -1,9 +1,6 @@
-#include "translate/translate.h"
+#include "translate.h"
 
-#include "translate/budget_compilation.h"
-#include "translate/discount_compilation.h"
 #include "translate/fact_groups.h"
-#include "translate/goal_effects.h"
 #include "translate/instantiate.h"
 #include "translate/normalize.h"
 #include "translate/options.h"
@@ -13,6 +10,10 @@
 #include "translate/timers.h"
 #include "translate/translate_to_sas.h"
 #include "translate/variable_order.h"
+
+#include "translate/compilations/budget.h"
+#include "translate/compilations/discount.h"
+#include "translate/compilations/goal_effects.h"
 
 #include "translate/pddl_parser/parse_error.h"
 #include "translate/pddl_parser/pddl_file.h"
@@ -107,7 +108,7 @@ void compile_task(SASTask& sas_task, const Options& options)
 {
     std::vector<SASEffect> goal_effects;
     if (options.give_up_cost || options.discount_factor) {
-        goal_effects = make_goal_effects(sas_task);
+        goal_effects = compilations::make_goal_effects(sas_task);
     }
 
     if (options.give_up_cost) {
@@ -128,7 +129,7 @@ void compile_task(SASTask& sas_task, const Options& options)
                     "Budget must be non-negative! Got {}.",
                     *options.budget));
         }
-        augment_task_by_budget(
+        compilations::augment_task_by_budget(
             sas_task,
             *options.budget,
             options.budget_cost_type);
@@ -148,7 +149,7 @@ void compile_task(SASTask& sas_task, const Options& options)
                     "The discount factor must be in the range (0, 1)! Got {}.",
                     options.discount_factor->to_string()));
         }
-        augment_task_by_discount_factor(
+        compilations::augment_task_by_discount_factor(
             sas_task,
             *options.discount_factor,
             goal_effects);

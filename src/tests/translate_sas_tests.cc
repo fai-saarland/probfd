@@ -1,9 +1,6 @@
 #include <gtest/gtest.h>
 
-#include "translate/budget_compilation.h"
-#include "translate/discount_compilation.h"
 #include "translate/fact_groups.h"
-#include "translate/goal_effects.h"
 #include "translate/instantiate.h"
 #include "translate/normalize.h"
 #include "translate/options.h"
@@ -13,6 +10,10 @@
 #include "translate/system_exit.h"
 #include "translate/translate_to_sas.h"
 #include "translate/variable_order.h"
+
+#include "translate/compilations/budget.h"
+#include "translate/compilations/discount.h"
+#include "translate/compilations/goal_effects.h"
 
 #include "translate/pddl_parser/lisp_parser.h"
 #include "translate/pddl_parser/parsing_functions.h"
@@ -509,7 +510,7 @@ end_rule
 TEST(TranslateSASTests, test_budget_compilation)
 {
     SASTask sas_task = make_compilation_task();
-    augment_task_by_budget(sas_task, 3, BudgetCostType::COST);
+    compilations::augment_task_by_budget(sas_task, 3, BudgetCostType::COST);
 
     EXPECT_EQ(sas_task.variables.ranges, (std::vector<int>{4, 2, 2}));
     EXPECT_EQ(sas_task.variables.axiom_layers, (std::vector<int>{-1, -1, 0}));
@@ -552,12 +553,12 @@ TEST(TranslateSASTests, test_budget_compilation_cost_types)
 {
     // The cost of (a) exceeds the budget.
     SASTask sas_task = make_compilation_task();
-    augment_task_by_budget(sas_task, 1, BudgetCostType::COST);
+    compilations::augment_task_by_budget(sas_task, 1, BudgetCostType::COST);
     ASSERT_EQ(sas_task.operators.size(), 1);
     EXPECT_EQ(sas_task.operators[0].name, "(b)");
 
     sas_task = make_compilation_task();
-    augment_task_by_budget(sas_task, 1, BudgetCostType::ONE);
+    compilations::augment_task_by_budget(sas_task, 1, BudgetCostType::ONE);
     ASSERT_EQ(sas_task.operators.size(), 2);
     EXPECT_EQ(sas_task.operators[0].name, "(a budget1 budget0)");
     EXPECT_EQ(sas_task.operators[0].cost, 2);
@@ -569,14 +570,14 @@ TEST(TranslateSASTests, test_budget_compilation_cost_types)
         0);
 
     sas_task = make_compilation_task();
-    augment_task_by_budget(sas_task, 3, BudgetCostType::PLUS_ONE);
+    compilations::augment_task_by_budget(sas_task, 3, BudgetCostType::PLUS_ONE);
     ASSERT_EQ(sas_task.operators.size(), 4);
     EXPECT_EQ(sas_task.operators[0].name, "(a budget3 budget0)");
     EXPECT_EQ(sas_task.operators[1].name, "(b budget1 budget0)");
     EXPECT_EQ(sas_task.operators[3].name, "(b budget3 budget2)");
 
     sas_task = make_compilation_task();
-    augment_task_by_budget(sas_task, 2, BudgetCostType::MIN_ONE);
+    compilations::augment_task_by_budget(sas_task, 2, BudgetCostType::MIN_ONE);
     ASSERT_EQ(sas_task.operators.size(), 3);
     EXPECT_EQ(sas_task.operators[0].name, "(a budget2 budget0)");
     EXPECT_EQ(sas_task.operators[1].name, "(b budget1 budget0)");
@@ -584,14 +585,17 @@ TEST(TranslateSASTests, test_budget_compilation_cost_types)
 
     sas_task = make_compilation_task(Rational(3, 2));
     EXPECT_THROW(
-        augment_task_by_budget(sas_task, 3, BudgetCostType::COST),
+        compilations::augment_task_by_budget(sas_task, 3, BudgetCostType::COST),
         TranslateError);
 }
 
 TEST(TranslateSASTests, test_discount_compilation)
 {
     SASTask sas_task = make_compilation_task();
-    augment_task_by_discount_factor(sas_task, Rational(1, 4), {{{0, 0}, {}}});
+    compilations::augment_task_by_discount_factor(
+        sas_task,
+        Rational(1, 4),
+        {{{0, 0}, {}}});
 
     ASSERT_EQ(sas_task.operators.size(), 2);
     expect_operator(
@@ -614,7 +618,7 @@ TEST(TranslateSASTests, test_goal_effects)
 {
     SASTask sas_task = make_compilation_task();
     EXPECT_EQ(
-        make_goal_effects(sas_task),
+        compilations::make_goal_effects(sas_task),
         (std::vector<SASEffect>{{{0, 0}, {}}}));
     EXPECT_EQ(sas_task.variables.ranges.size(), 2);
     EXPECT_EQ(sas_task.axioms.size(), 1);
@@ -622,7 +626,7 @@ TEST(TranslateSASTests, test_goal_effects)
 
     sas_task.goal = SASGoal({{0, 0}, {1, 1}});
     EXPECT_EQ(
-        make_goal_effects(sas_task),
+        compilations::make_goal_effects(sas_task),
         (std::vector<SASEffect>{{{2, 0}, {}}}));
     EXPECT_EQ(sas_task.variables.ranges, (std::vector<int>{2, 2, 2, 2}));
     EXPECT_EQ(
