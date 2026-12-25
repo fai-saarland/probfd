@@ -2,7 +2,6 @@
 
 #include "translate/instantiate.h"
 #include "translate/invariant_finder.h"
-#include "translate/join.h"
 #include "translate/options.h"
 #include "translate/timers.h"
 
@@ -10,9 +9,14 @@
 #include <memory>
 #include <optional>
 #include <print>
+#include <ranges>
+#include <string>
+#include <string_view>
 #include <unordered_map>
 #include <unordered_set>
 #include <utility>
+
+using namespace std::string_view_literals;
 
 namespace translate {
 
@@ -292,9 +296,10 @@ void dump_groups(
         std::println(
             out,
             "[{}]",
-            join(group, ", ", [](const pddl::AtomPtr& atom) {
+            group | std::views::transform([](const pddl::AtomPtr& atom) {
                 return atom->to_string();
-            }));
+            }) | std::views::join_with(", "sv) |
+                std::ranges::to<std::string>());
     }
 }
 
@@ -308,7 +313,11 @@ void FactGroups::dump(std::ostream& out) const
     dump_groups(out, mutex_groups);
     std::println(out, "translation key:");
     for (const std::vector<std::string>& key : translation_key) {
-        std::println(out, "[{}]", join(key, ", "));
+        std::println(
+            out,
+            "[{}]",
+            key | std::views::join_with(", "sv) |
+                std::ranges::to<std::string>());
     }
 }
 

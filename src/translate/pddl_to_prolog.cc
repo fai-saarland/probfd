@@ -9,7 +9,6 @@
 #include "translate/pddl/pddl_types.h"
 #include "translate/pddl/tasks.h"
 
-#include "translate/join.h"
 #include "translate/quote.h"
 #include "translate/system_exit.h"
 #include "translate/timers.h"
@@ -21,10 +20,14 @@
 #include <ostream>
 #include <print>
 #include <ranges>
+#include <string>
+#include <string_view>
 #include <tuple>
 #include <unordered_map>
 #include <utility>
 #include <variant>
+
+using namespace std::string_view_literals;
 
 namespace translate {
 
@@ -68,7 +71,10 @@ operator<=>(const DatalogPredicate& left, const DatalogPredicate& right)
 
 std::string DatalogAtom::to_string() const
 {
-    return std::format("Atom {}({})", predicate.to_string(), join(args, ", "));
+    return std::format(
+        "Atom {}({})",
+        predicate.to_string(),
+        args | std::views::join_with(", "sv) | std::ranges::to<std::string>());
 }
 
 std::strong_ordering
@@ -145,7 +151,8 @@ std::string Rule::to_string() const
     return std::format(
         "{} :- {}.",
         effect.to_string(),
-        join(conditions, ", ", &DatalogAtom::to_string));
+        conditions | std::views::transform(&DatalogAtom::to_string) |
+            std::views::join_with(", "sv) | std::ranges::to<std::string>());
 }
 
 std::string PredicateNameGenerator::next()

@@ -1,11 +1,14 @@
 #include "translate/pddl/f_expression.h"
 
-#include "translate/join.h"
-
 #include <algorithm>
 #include <format>
+#include <ranges>
+#include <string>
+#include <string_view>
 #include <typeinfo>
 #include <utility>
+
+using namespace std::string_view_literals;
 
 namespace translate::pddl {
 
@@ -59,7 +62,10 @@ const std::vector<std::string>& PrimitiveNumericExpression::get_args() const
 
 std::string PrimitiveNumericExpression::to_string() const
 {
-    return std::format("PNE {}({})", symbol, join(args, ", "));
+    return std::format(
+        "PNE {}({})",
+        symbol,
+        args | std::views::join_with(", "sv) | std::ranges::to<std::string>());
 }
 
 bool PrimitiveNumericExpression::equal_members(const Expression& other) const
@@ -92,9 +98,10 @@ std::string ArithmeticExpression::to_string() const
     return std::format(
         "Arith {}({})",
         operation,
-        join(args, ", ", [](const ExpressionPtr& arg) {
+        args | std::views::transform([](const ExpressionPtr& arg) {
             return arg->to_string();
-        }));
+        }) | std::views::join_with(", "sv) |
+            std::ranges::to<std::string>());
 }
 
 bool ArithmeticExpression::equal_members(const Expression& other) const

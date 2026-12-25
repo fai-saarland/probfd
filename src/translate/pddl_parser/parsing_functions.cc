@@ -12,7 +12,6 @@
 #include "translate/pddl/predicates.h"
 
 #include "translate/graph.h"
-#include "translate/join.h"
 #include "translate/quote.h"
 #include "translate/rational.h"
 
@@ -28,6 +27,7 @@
 #include <memory>
 #include <optional>
 #include <print>
+#include <ranges>
 #include <set>
 #include <span>
 #include <stdexcept>
@@ -39,6 +39,8 @@
 #include <utility>
 #include <variant>
 #include <vector>
+
+using namespace std::string_view_literals;
 
 namespace translate::pddl_parser {
 
@@ -187,7 +189,8 @@ public:
 
     std::string to_string() const
     {
-        return join(traceback, "\n\t->");
+        return traceback | std::views::join_with("\n\t->"sv) |
+               std::ranges::to<std::string>();
     }
 
     [[noreturn]]

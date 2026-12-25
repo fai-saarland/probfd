@@ -1,13 +1,16 @@
 #include "translate/pddl/conditions.h"
 
-#include "translate/join.h"
-
 #include <algorithm>
 #include <cassert>
 #include <format>
 #include <functional>
+#include <ranges>
+#include <string>
+#include <string_view>
 #include <typeinfo>
 #include <utility>
+
+using namespace std::string_view_literals;
 
 namespace translate::pddl {
 
@@ -429,7 +432,8 @@ std::string QuantifiedCondition::get_dump_text() const
     return std::format(
         "{} {}",
         get_class_name(),
-        join(parameters, ", ", &TypedObject::to_string));
+        parameters | std::views::transform(&TypedObject::to_string) |
+            std::views::join_with(", "sv) | std::ranges::to<std::string>());
 }
 
 ConditionPtr
@@ -547,7 +551,7 @@ std::string Literal::to_string() const
         "{} {}({})",
         get_class_name(),
         predicate,
-        join(args, ", "));
+        args | std::views::join_with(", "sv) | std::ranges::to<std::string>());
 }
 
 ConditionPtr

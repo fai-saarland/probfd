@@ -1,6 +1,5 @@
 #include "translate/build_model.h"
 
-#include "translate/join.h"
 #include "translate/timers.h"
 
 #include <algorithm>
@@ -11,8 +10,12 @@
 #include <print>
 #include <ranges>
 #include <set>
+#include <string>
+#include <string_view>
 #include <unordered_map>
 #include <utility>
+
+using namespace std::string_view_literals;
 
 namespace translate {
 
@@ -169,9 +172,10 @@ std::string Model::atom_to_string(std::size_t atom) const
     return std::format(
         "Atom {}({})",
         get_predicate(get_atom_predicate(atom)).to_string(),
-        join(get_atom_args(atom), ", ", [&](int object) {
+        get_atom_args(atom) | std::views::transform([&](int object) {
             return get_object(object);
-        }));
+        }) | std::views::join_with(", "sv) |
+            std::ranges::to<std::string>());
 }
 
 namespace {

@@ -1,13 +1,15 @@
 #include "translate/pddl/tasks.h"
 
-#include "translate/join.h"
-
 #include <algorithm>
 #include <array>
 #include <format>
+#include <ranges>
 #include <stdexcept>
+#include <string>
 #include <string_view>
 #include <utility>
+
+using namespace std::string_view_literals;
 
 namespace translate::pddl {
 
@@ -46,7 +48,8 @@ Requirements::Requirements(std::vector<std::string> requirements)
 
 std::string Requirements::to_string() const
 {
-    return join(requirements, ", ");
+    return requirements | std::views::join_with(", "sv) |
+           std::ranges::to<std::string>();
 }
 
 std::string to_string(const InitElement& element)

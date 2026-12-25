@@ -1,13 +1,16 @@
 #include "translate/pddl/axioms.h"
 
-#include "translate/join.h"
-
 #include <algorithm>
 #include <cassert>
 #include <format>
 #include <print>
+#include <ranges>
 #include <span>
+#include <string>
+#include <string_view>
 #include <utility>
+
+using namespace std::string_view_literals;
 
 namespace translate::pddl {
 
@@ -35,7 +38,8 @@ void Axiom::dump(std::ostream& out) const
     out << std::format(
         "Axiom {}({})\n",
         name,
-        join(external_parameters, ", ", &TypedObject::to_string));
+        external_parameters | std::views::transform(&TypedObject::to_string) |
+            std::views::join_with(", "sv) | std::ranges::to<std::string>());
     condition->dump(out);
 }
 

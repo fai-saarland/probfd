@@ -1,12 +1,15 @@
 #include "translate/pddl/actions.h"
 
-#include "translate/join.h"
-
 #include <algorithm>
 #include <cassert>
 #include <format>
 #include <print>
+#include <ranges>
+#include <string>
+#include <string_view>
 #include <utility>
+
+using namespace std::string_view_literals;
 
 namespace translate::pddl {
 
@@ -35,7 +38,8 @@ void Action::dump(std::ostream& out) const
     out << std::format(
         "{}({})\n",
         name,
-        join(parameters, ", ", &TypedObject::to_string));
+        parameters | std::views::transform(&TypedObject::to_string) |
+            std::views::join_with(", "sv) | std::ranges::to<std::string>());
     out << "Precondition:\n";
     precondition->dump(out);
     out << "Outcomes:\n";
@@ -114,9 +118,10 @@ namespace {
 
 std::string format_condition(const std::vector<LiteralPtr>& condition)
 {
-    return join(condition, ", ", [](const LiteralPtr& literal) {
-        return literal->to_string();
-    });
+    return condition | std::views::transform([](const LiteralPtr& literal) {
+               return literal->to_string();
+           }) |
+           std::views::join_with(", "sv) | std::ranges::to<std::string>();
 }
 
 bool equal_effects(

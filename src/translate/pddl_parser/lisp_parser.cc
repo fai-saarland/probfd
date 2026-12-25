@@ -2,10 +2,10 @@
 
 #include "translate/pddl_parser/parse_error.h"
 
-#include "translate/join.h"
-
 #include <cstddef>
 #include <format>
+#include <ranges>
+#include <string>
 #include <utility>
 
 namespace translate::pddl_parser {
@@ -179,7 +179,10 @@ std::string to_pddl_text(const LispItem& item)
     if (item.is_word()) {
         return item.get_word();
     }
-    return std::format("({})", join(item.get_list(), " ", to_pddl_text));
+    return std::format(
+        "({})",
+        item.get_list() | std::views::transform(to_pddl_text) |
+            std::views::join_with(' ') | std::ranges::to<std::string>());
 }
 
 LispList parse_nested_list(std::string_view contents)

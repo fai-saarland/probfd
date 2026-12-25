@@ -10,7 +10,6 @@
 #include "translate/pddl/predicates.h"
 #include "translate/pddl/tasks.h"
 
-#include "translate/join.h"
 #include "translate/rational.h"
 #include "translate/system_exit.h"
 
@@ -18,12 +17,16 @@
 #include <memory>
 #include <optional>
 #include <ostream>
+#include <ranges>
 #include <set>
 #include <sstream>
 #include <stdexcept>
 #include <string>
+#include <string_view>
 #include <utility>
 #include <vector>
+
+using namespace std::string_view_literals;
 
 /*
   The expected texts are the reference output of the translator for the
@@ -174,10 +177,9 @@ void dump_effect(
         out << std::format(
             "{}forall {}\n",
             indent,
-            translate::join(
-                universal->get_parameters(),
-                ", ",
-                &TypedObject::to_string));
+            universal->get_parameters() |
+                std::views::transform(&TypedObject::to_string) |
+                std::views::join_with(", "sv) | std::ranges::to<std::string>());
         dump_effect(out, *universal->get_effect(), nested_indent);
     } else if (const auto* conditional =
                    dynamic_cast<const ConditionalEffect*>(&effect)) {

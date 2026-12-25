@@ -1,13 +1,16 @@
 #include "translate/pddl/effects.h"
 
-#include "translate/join.h"
 #include "translate/system_exit.h"
 
 #include <cassert>
 #include <cstddef>
 #include <format>
+#include <ranges>
 #include <string>
+#include <string_view>
 #include <utility>
+
+using namespace std::string_view_literals;
 
 namespace translate::pddl {
 
@@ -58,7 +61,8 @@ void Effect::dump(std::ostream& out, std::string_view indent) const
         out << std::format(
             "{}forall {}\n",
             current_indent,
-            join(parameters, ", ", &TypedObject::to_string));
+            parameters | std::views::transform(&TypedObject::to_string) |
+                std::views::join_with(", "sv) | std::ranges::to<std::string>());
         current_indent += "  ";
     }
     if (!as<Truth>(condition)) {

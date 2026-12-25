@@ -8,7 +8,6 @@
 #include "translate/pddl/f_expression.h"
 #include "translate/pddl/tasks.h"
 
-#include "translate/join.h"
 #include "translate/quote.h"
 #include "translate/system_exit.h"
 #include "translate/timers.h"
@@ -20,11 +19,16 @@
 #include <optional>
 #include <ostream>
 #include <print>
+#include <ranges>
 #include <span>
 #include <stdexcept>
+#include <string>
+#include <string_view>
 #include <unordered_map>
 #include <unordered_set>
 #include <variant>
+
+using namespace std::string_view_literals;
 
 namespace translate {
 
@@ -635,8 +639,11 @@ private:
             arg_list.push_back(
                 model.get_object(binding[static_cast<std::size_t>(slot)]));
         }
-        std::string name =
-            std::format("({} {})", action.name, join(arg_list, " "));
+        std::string name = std::format(
+            "({} {})",
+            action.name,
+            arg_list | std::views::join_with(' ') |
+                std::ranges::to<std::string>());
 
         std::vector<LiteralPtr> precondition;
         if (!instantiate_condition(schema.condition, binding, precondition)) {
@@ -690,7 +697,10 @@ private:
             arg_list.push_back(
                 model.get_object(binding[static_cast<std::size_t>(slot)]));
         }
-        std::string name = std::format("({})", join(arg_list, " "));
+        std::string name = std::format(
+            "({})",
+            arg_list | std::views::join_with(' ') |
+                std::ranges::to<std::string>());
 
         std::vector<LiteralPtr> condition;
         if (!instantiate_condition(schema.condition, binding, condition)) {
@@ -748,9 +758,12 @@ void InstantiatedTask::dump(std::ostream& out, const pddl::Task& task) const
             out,
             "{}: {}",
             task.actions[action].name,
-            join(parameters, "; ", [](const std::vector<std::string>& args) {
-                return join(args, " ");
-            }));
+            parameters |
+                std::views::transform([](const std::vector<std::string>& args) {
+                    return args | std::views::join_with(' ') |
+                           std::ranges::to<std::string>();
+                }) |
+                std::views::join_with("; "sv) | std::ranges::to<std::string>());
     }
 }
 
