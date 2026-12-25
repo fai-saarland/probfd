@@ -5,9 +5,11 @@
 #include "translate/normalize.h"
 #include "translate/options.h"
 #include "translate/pddl_to_prolog.h"
+#include "translate/simplify.h"
 #include "translate/system_exit.h"
 #include "translate/timers.h"
 #include "translate/translate_to_sas.h"
+#include "translate/variable_order.h"
 
 #include "translate/pddl_parser/parse_error.h"
 #include "translate/pddl_parser/pddl_file.h"
@@ -36,9 +38,44 @@ ExitCode report_not_implemented()
 // Whether the options need parts of the translator that are not ported yet.
 bool needs_unported_parts(const Options& options)
 {
-    return options.filter_unreachable_facts || options.reorder_variables ||
-           options.filter_unimportant_vars || options.give_up_cost ||
-           options.budget || options.discount_factor;
+    return options.give_up_cost || options.budget || options.discount_factor;
+}
+
+/*
+  Simplifies the task and orders its variables, as pddl_to_sas in
+  translate.py after the translation. Returns false if the task was
+  replaced by a trivial task, which skips the remaining steps.
+*/
+bool simplify_task(
+    std::optional<SASTask>& sas_task,
+    const pddl::Task& task,
+    const Options& options)
+{
+    if (options.filter_unreachable_facts) {
+        const Timing timing("Detecting unreachable propositions", true);
+        switch (filter_unreachable_propositions(
+            *sas_task,
+            options.filter_unimportant_ops)) {
+        case SimplificationResult::SIMPLIFIED: break;
+        case SimplificationResult::IMPOSSIBLE:
+            sas_task =
+                unsolvable_sas_task("Simplified to trivially false goal", task);
+            return false;
+        case SimplificationResult::TRIVIALLY_SOLVABLE:
+            sas_task = solvable_sas_task("Simplified to empty goal", task);
+            return false;
+        }
+    }
+
+    if (options.reorder_variables || options.filter_unimportant_vars) {
+        const Timing timing("Reordering and filtering variables", true);
+        find_and_apply_variable_order(
+            *sas_task,
+            options.reorder_variables,
+            options.filter_unimportant_vars,
+            options.filter_unimportant_ops);
+    }
+    return true;
 }
 
 int run_translate(const argparse::ArgumentParser& parser)
@@ -119,7 +156,8 @@ ExitCode translate(const Options& options)
 
             sas_task =
                 translate_to_sas(task, instantiated_task, fact_groups, options);
-            if (needs_unported_parts(options)) {
+            if (simplify_task(sas_task, task, options) &&
+                needs_unported_parts(options)) {
                 return report_not_implemented();
             }
         }

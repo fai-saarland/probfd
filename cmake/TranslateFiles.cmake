@@ -34,10 +34,12 @@ create_library(
         translate/rational
         translate/sas_tasks
         translate/sccs
+        translate/simplify
         translate/split_rules
         translate/timers
         translate/translate
         translate/translate_to_sas
+        translate/variable_order
     DEPENDS
         argparse
         utils

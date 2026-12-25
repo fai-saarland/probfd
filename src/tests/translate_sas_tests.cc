@@ -7,7 +7,9 @@
 #include "translate/python_int_set.h"
 #include "translate/sas_tasks.h"
 #include "translate/sccs.h"
+#include "translate/simplify.h"
 #include "translate/translate_to_sas.h"
+#include "translate/variable_order.h"
 
 #include "translate/pddl_parser/lisp_parser.h"
 #include "translate/pddl_parser/parsing_functions.h"
@@ -752,4 +754,180 @@ begin_rule
 end_rule
 8
 )");
+}
+
+TEST(TranslateSASTests, test_simplify_and_order_variables)
+{
+    pddl::Task task = pddl_parser::parse_task(
+        pddl_parser::parse_nested_list(DOMAIN),
+        pddl_parser::parse_nested_list(TASK));
+    normalize(task, false);
+    const InstantiatedTask instantiated_task = explore(task);
+    const Options options;
+    const FactGroups fact_groups =
+        compute_groups(task, instantiated_task, options);
+    SASTask sas_task =
+        translate_to_sas(task, instantiated_task, fact_groups, options);
+    ASSERT_EQ(
+        filter_unreachable_propositions(sas_task, false),
+        SimplificationResult::SIMPLIFIED);
+    find_and_apply_variable_order(sas_task, true, true, false);
+    std::ostringstream out;
+    std::ostringstream mutex_out;
+    sas_task.output(out, mutex_out);
+    EXPECT_EQ(out.str(), R"(begin_version
+1
+end_version
+begin_metric
+1
+0
+end_metric
+6
+begin_variable
+var0
+0
+2
+Atom ok(l3)
+NegatedAtom ok(l3)
+end_variable
+begin_variable
+var1
+-1
+2
+Atom visited(l1)
+NegatedAtom visited(l1)
+end_variable
+begin_variable
+var2
+-1
+2
+Atom visited(l3)
+NegatedAtom visited(l3)
+end_variable
+begin_variable
+var3
+0
+2
+Atom ok(l1)
+NegatedAtom ok(l1)
+end_variable
+begin_variable
+var4
+-1
+3
+Atom at(l1)
+Atom at(l2)
+Atom at(l3)
+end_variable
+begin_variable
+var5
+-1
+2
+Atom broken()
+NegatedAtom broken()
+end_variable
+begin_state
+0
+0
+1
+1
+0
+1
+end_state
+begin_goal
+3
+3 0
+4 2
+5 1
+end_goal
+5
+begin_operator
+move l1 l2
+2
+4 0
+5 1
+2
+3/4
+1
+0 4 1
+1/4
+2
+0 5 0
+0 1 1
+0
+end_operator
+begin_operator
+move l2 l3
+2
+4 1
+5 1
+2
+3/4
+2
+0 4 2
+0 2 0
+1/4
+1
+0 5 0
+0
+end_operator
+begin_operator
+move l3 l1
+2
+4 2
+5 1
+2
+3/4
+2
+0 4 0
+0 1 0
+1/4
+2
+0 5 0
+0 2 1
+0
+end_operator
+begin_operator
+repair l1
+3
+4 0
+5 0
+3 1
+1
+1
+1
+0 5 1
+2
+end_operator
+begin_operator
+repair l3
+3
+4 2
+5 0
+0 1
+1
+1
+1
+0 5 1
+2
+end_operator
+3
+begin_rule
+1
+1 0
+3 1 0
+end_rule
+begin_rule
+1
+1 1
+3 0 1
+end_rule
+begin_rule
+1
+2 1
+0 0 1
+end_rule
+0
+)");
+    EXPECT_EQ(mutex_out.str(), "");
 }
