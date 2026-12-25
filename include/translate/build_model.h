@@ -46,7 +46,7 @@ class Model {
         bool operator()(std::size_t left, std::span<const int> right) const;
     };
 
-    // The first atom of each predicate and arguments.
+    // The atoms, by predicate and arguments.
     std::unordered_set<std::size_t, AtomHash, AtomEqual> atom_set;
 
 public:
@@ -71,10 +71,10 @@ public:
     const std::string& get_object(int object) const;
 
     /*
-      Adds the atom, given as its predicate followed by its arguments. A
-      duplicate is only added if requested. Returns whether it was new.
+      Adds the atom, given as its predicate followed by its arguments, if it
+      is new. Returns whether it was new.
     */
-    bool add_atom(std::span<const int> atom, bool allow_duplicate = false);
+    bool add_atom(std::span<const int> atom);
 
     // The first atom with the predicate and arguments, if there is one.
     std::optional<std::size_t> find_atom(std::span<const int> atom) const;

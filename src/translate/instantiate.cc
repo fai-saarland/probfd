@@ -226,14 +226,7 @@ public:
 
         for (std::size_t index = 0; index != model.size(); ++index) {
             const int predicate = model.get_atom_predicate(index);
-            if (!is_fluent(predicate)) {
-                continue;
-            }
-            // Skip duplicates of initial facts.
-            key.assign(1, predicate);
-            const std::span<const int> args = model.get_atom_args(index);
-            key.insert(key.end(), args.begin(), args.end());
-            if (model.find_atom(key) == index) {
+            if (is_fluent(predicate)) {
                 result.fluent_facts.push_back(get_atom(index));
             }
         }

@@ -21,28 +21,12 @@
 #include <ostream>
 #include <print>
 #include <ranges>
+#include <tuple>
 #include <unordered_map>
 #include <utility>
 #include <variant>
 
 namespace translate {
-
-namespace {
-
-// The text by which predicates are ordered.
-std::string get_sort_text(const DatalogPredicate& predicate)
-{
-    switch (predicate.kind) {
-    case DatalogPredicate::Kind::NAME: return predicate.name;
-    case DatalogPredicate::Kind::ACTION:
-        return std::format("<Action {} at 0x", python_repr(predicate.name));
-    case DatalogPredicate::Kind::AXIOM:
-        return "<pddl.axioms.Axiom object at 0x";
-    }
-    std::unreachable();
-}
-
-} // namespace
 
 DatalogPredicate DatalogPredicate::named(std::string name)
 {
@@ -78,18 +62,8 @@ bool operator==(const DatalogPredicate& left, const DatalogPredicate& right)
 std::strong_ordering
 operator<=>(const DatalogPredicate& left, const DatalogPredicate& right)
 {
-    if (left.kind == DatalogPredicate::Kind::NAME &&
-        right.kind == DatalogPredicate::Kind::NAME) {
-        return left.name <=> right.name;
-    }
-    if (const auto order = get_sort_text(left) <=> get_sort_text(right);
-        order != 0) {
-        return order;
-    }
-    if (const auto order = left.kind <=> right.kind; order != 0) {
-        return order;
-    }
-    return left.index <=> right.index;
+    return std::tie(left.kind, left.name, left.index) <=>
+           std::tie(right.kind, right.name, right.index);
 }
 
 std::string DatalogAtom::to_string() const

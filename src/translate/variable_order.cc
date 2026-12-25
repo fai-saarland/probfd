@@ -21,36 +21,28 @@ namespace translate {
 
 namespace {
 
-// The weight that marks the arcs to goal variables in an SCC.
+/*
+  The weight that each arc to a goal variable in an SCC adds to the incoming
+  weight of the variable, so that goal variables come last.
+*/
 constexpr std::int64_t GOAL_WEIGHT = 100000;
 
-// The integer below or equal to the quotient, as // in Python.
-std::int64_t floor_divide(std::int64_t numerator, std::int64_t denominator)
-{
-    std::int64_t quotient = numerator / denominator;
-    if ((numerator % denominator != 0) &&
-        ((numerator < 0) != (denominator < 0))) {
-        --quotient;
-    }
-    return quotient;
-}
+// An arc of a subgraph of the causal graph with its weight.
+struct WeightedEdge {
+    int target;
+    Rational cost;
 
-// The remainder of the weight modulo the number, as % in Python.
-Rational python_modulo(const Rational& weight, std::int64_t modulus)
-{
-    const Rational quotient = weight / Rational(modulus);
-    return weight - Rational(modulus) * Rational(floor_divide(
-                                            quotient.get_numerator(),
-                                            quotient.get_denominator()));
-}
+    // Whether the target is a goal variable.
+    bool to_goal;
+};
 
-// The arcs of a subgraph of the causal graph with their weights.
-using WeightedEdges = std::vector<std::pair<int, Rational>>;
+using WeightedEdges = std::vector<WeightedEdge>;
 
 /*
   Orders the nodes of an SCC of the causal graph by greedily picking a node
   with the smallest weight of incoming arcs and removing its arcs. The input
-  order breaks ties.
+  order breaks ties. An arc to a goal variable adds GOAL_WEIGHT, which stays
+  when the arc is removed.
 */
 std::vector<int> max_dag(
     const std::unordered_map<int, WeightedEdges>& weighted_graph,
@@ -58,8 +50,11 @@ std::vector<int> max_dag(
 {
     std::unordered_map<int, Rational> incoming_weights;
     for (const int node : input_order) {
-        for (const auto& [target, weight] : weighted_graph.at(node)) {
-            incoming_weights[target] += weight;
+        for (const auto& [target, cost, to_goal] : weighted_graph.at(node)) {
+            incoming_weights[target] += cost;
+            if (to_goal) {
+                incoming_weights[target] += GOAL_WEIGHT;
+            }
         }
     }
 
@@ -87,24 +82,19 @@ std::vector<int> max_dag(
         if (entries.empty()) {
             weight_to_nodes.erase(min_entry);
         }
-        /*
-          The last entry of a weight is taken even if it is stale.
-        */
-        if (!min_elem || done.contains(*min_elem)) {
+        if (!min_elem || done.contains(*min_elem) ||
+            min_key > incoming_weights[*min_elem]) {
             continue;
         }
         done.insert(*min_elem);
         result.push_back(*min_elem);
-        for (const auto& [target, edge_weight] : weighted_graph.at(*min_elem)) {
-            if (done.contains(target)) {
-                continue;
-            }
-            const Rational weight = python_modulo(edge_weight, GOAL_WEIGHT);
-            if (weight == Rational(0)) {
+        for (const auto& [target, cost, to_goal] :
+             weighted_graph.at(*min_elem)) {
+            if (done.contains(target) || cost == Rational(0)) {
                 continue;
             }
             Rational& in_weight = incoming_weights[target];
-            in_weight -= weight;
+            in_weight -= cost;
             weight_to_nodes[in_weight].push_back(target);
         }
     }
@@ -195,13 +185,8 @@ public:
                     if (!std::ranges::contains(scc, target)) {
                         continue;
                     }
-                    // An arc to a goal variable is added twice.
-                    if (is_goal_variable(target)) {
-                        subgraph_edges.emplace_back(
-                            target,
-                            Rational(GOAL_WEIGHT) + cost);
-                    }
-                    subgraph_edges.emplace_back(target, cost);
+                    subgraph_edges.push_back(
+                        {target, cost, is_goal_variable(target)});
                 }
             }
             std::ranges::copy(
@@ -239,7 +224,8 @@ public:
 
 /*
   Applies the order of the variables to the task and removes the variables
-  that it does not contain. The conditions are not sorted again.
+  that it does not contain. The renamed conditions and effects are sorted
+  again.
 */
 class VariableOrder {
     const std::vector<int>& ordering;
@@ -256,6 +242,7 @@ class VariableOrder {
         return VarValPair(var, fact.second);
     }
 
+    // The renamed pairs, sorted.
     std::vector<VarValPair>
     translate_pairs(const std::vector<VarValPair>& pairs) const
     {
@@ -265,6 +252,7 @@ class VariableOrder {
                 result.push_back(*new_pair);
             }
         }
+        std::ranges::sort(result);
         return result;
     }
 
@@ -316,7 +304,6 @@ private:
     void apply_to_goal(SASGoal& goal) const
     {
         goal.pairs = translate_pairs(goal.pairs);
-        std::ranges::sort(goal.pairs);
     }
 
     void apply_to_mutexes(std::vector<SASMutexGroup>& mutexes) const
@@ -356,7 +343,7 @@ private:
                             {*fact, translate_pairs(effect.condition)});
                     }
                 }
-                outcome.cond_eff = std::move(cond_eff);
+                outcome = SASOutcome(outcome.probability, std::move(cond_eff));
             }
 
             // An operator is unimportant if all its effects are removed.

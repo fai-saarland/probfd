@@ -2,10 +2,10 @@
 #define TRANSLATE_INVARIANTS_H
 
 #include "translate/constraints.h"
-#include "translate/python_random.h"
 
 #include <cstddef>
 #include <functional>
+#include <random>
 #include <span>
 #include <vector>
 
@@ -50,6 +50,13 @@ struct InvariantAction {
 };
 
 /*
+  A uniformly random number below stop, which must be positive. It depends
+  only on the numbers of the generator, which the standard fixes, so it is
+  the same on all platforms.
+*/
+std::size_t random_below(std::mt19937& random, std::size_t stop);
+
+/*
   The actions whose effects can threaten invariants.
 */
 struct BalanceChecker {
@@ -64,7 +71,7 @@ struct BalanceChecker {
     // The actions that add atoms of each predicate, by number.
     std::vector<std::vector<std::size_t>> predicates_to_add_actions;
 
-    PythonRandom random{314159};
+    std::mt19937 random{314159};
 
     // Marks of the actions while an invariant is checked.
     std::vector<bool> marked;

@@ -2,9 +2,9 @@
 
 #include "translate/fact_groups.h"
 #include "translate/instantiate.h"
+#include "translate/invariants.h"
 #include "translate/normalize.h"
 #include "translate/options.h"
-#include "translate/python_random.h"
 
 #include "translate/pddl_parser/lisp_parser.h"
 #include "translate/pddl_parser/parsing_functions.h"
@@ -12,23 +12,22 @@
 #include "translate/pddl/tasks.h"
 
 #include <cstddef>
-#include <cstdint>
+#include <random>
 #include <sstream>
 #include <string>
 #include <string_view>
 #include <vector>
 
 /*
-  The expected random numbers are the output of Python's random module, and
-  the other expected values are the reference output of the translator for
-  the same files.
+  The expected values are the reference output of the translator for the
+  same files.
 */
 
 using namespace translate;
 
 namespace {
 
-constexpr std::string_view DOMAIN = R"((define (domain fg)
+constexpr std::string_view DOMAIN_TEXT = R"((define (domain fg)
  (:requirements :typing :adl :probabilistic-effects)
  (:types loc obj)
  (:predicates (at ?o - obj ?l - loc) (road ?a ?b - loc) (holding ?o - obj)
@@ -57,7 +56,7 @@ constexpr std::string_view TASK = R"((define (problem t) (:domain fg)
 std::string compute_fact_groups(bool use_partial_encoding)
 {
     pddl::Task task = pddl_parser::parse_task(
-        pddl_parser::parse_nested_list(DOMAIN),
+        pddl_parser::parse_nested_list(DOMAIN_TEXT),
         pddl_parser::parse_nested_list(TASK));
     normalize(task, false);
     const InstantiatedTask instantiated_task = explore(task);
@@ -70,27 +69,21 @@ std::string compute_fact_groups(bool use_partial_encoding)
 
 } // namespace
 
-TEST(TranslateFactGroupsTests, test_python_random)
+TEST(TranslateFactGroupsTests, test_random_below)
 {
-    PythonRandom random(314159);
-    std::vector<std::uint32_t> numbers;
-    for (int i = 0; i != 3; ++i) {
-        numbers.push_back(random.next());
-    }
-    EXPECT_EQ(
-        numbers,
-        (std::vector<std::uint32_t>{826'196'214,
-                                    1'180'060'831,
-                                    1'231'978'967}));
-
-    PythonRandom other(314159);
-    std::vector<std::size_t> values;
-    for (const std::size_t stop : {1, 2, 3, 7, 10, 100, 1000, 65537, 5, 5}) {
-        values.push_back(other.randrange(stop));
-    }
-    EXPECT_EQ(
-        values,
-        (std::vector<std::size_t>{0, 1, 1, 0, 1, 73, 313, 40546, 4, 1}));
+    const auto draw = [] {
+        std::mt19937 random(314159);
+        std::vector<std::size_t> values;
+        for (const std::size_t stop : {1, 2, 3, 7, 10, 100, 1000, 65537}) {
+            for (int i = 0; i != 20; ++i) {
+                const std::size_t value = random_below(random, stop);
+                EXPECT_LT(value, stop);
+                values.push_back(value);
+            }
+        }
+        return values;
+    };
+    EXPECT_EQ(draw(), draw());
 }
 
 TEST(TranslateFactGroupsTests, test_partial_encoding)

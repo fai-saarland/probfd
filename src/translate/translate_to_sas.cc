@@ -4,7 +4,6 @@
 #include "translate/fact_groups.h"
 #include "translate/instantiate.h"
 #include "translate/options.h"
-#include "translate/python_int_set.h"
 #include "translate/system_exit.h"
 #include "translate/timers.h"
 
@@ -112,10 +111,10 @@ lookup(const Dictionary& dictionary, const std::shared_ptr<const T>& atom)
     return pairs == dictionary.end() ? NO_PAIRS : pairs->second;
 }
 
-// The values that a condition allows for a variable.
+// The values that a condition allows for a variable, sorted.
 struct VarValues {
     int var;
-    PythonIntSet vals;
+    std::vector<int> vals;
 };
 
 /*
@@ -123,7 +122,7 @@ struct VarValues {
   nothing if they are inconsistent. A negative literal becomes a condition on
   the variable of its atom with fewest values that does not already have one.
   The conditions are then multiplied out, the variables with fewest values first
-  and the values in the order of their sets.
+  and their values in increasing order.
 */
 std::optional<std::vector<FlatCondition>> translate_strips_conditions_aux(
     std::span<const LiteralPtr> conditions,
@@ -149,16 +148,14 @@ std::optional<std::vector<FlatCondition>> translate_strips_conditions_aux(
           earlier.
         */
         for (const auto& [var, val] : lookup(dictionary, fact)) {
-            PythonIntSet single;
-            single.add(val);
             if (VarValues* entry = find(var)) {
-                if (!entry->vals.contains(val)) {
+                if (!std::ranges::binary_search(entry->vals, val)) {
                     // Conflicting conditions: the operator is invalid.
                     return std::nullopt;
                 }
-                entry->vals = std::move(single);
+                entry->vals = {val};
             } else {
-                condition.push_back({var, std::move(single)});
+                condition.push_back({var, {val}});
             }
         }
     }
@@ -179,14 +176,18 @@ std::optional<std::vector<FlatCondition>> translate_strips_conditions_aux(
         bool done = false;
         std::vector<VarValues> new_condition;
         for (const auto& [var, val] : lookup(dictionary, fact->positive())) {
-            PythonIntSet poss_vals =
-                PythonIntSet::range(ranges[static_cast<std::size_t>(var)]);
-            poss_vals.remove(val);
+            std::vector<int> poss_vals;
+            for (int value = 0; value != ranges[static_cast<std::size_t>(var)];
+                 ++value) {
+                if (value != val) {
+                    poss_vals.push_back(value);
+                }
+            }
             if (VarValues* entry = find(var)) {
                 // Constrain the existing condition on the variable.
                 done = true;
-                entry->vals.intersection_update(poss_vals);
-                if (entry->vals.size() == 0) {
+                std::erase(entry->vals, val);
+                if (entry->vals.empty()) {
                     // Conflicting conditions: the operator is invalid.
                     return std::nullopt;
                 }
@@ -207,13 +208,12 @@ std::optional<std::vector<FlatCondition>> translate_strips_conditions_aux(
     for (VarValues& entry : condition) {
         if (entry.vals.size() == 1) {
             for (FlatCondition& cond : flat_conds) {
-                set_value(cond, entry.var, entry.vals.pop());
+                set_value(cond, entry.var, entry.vals.front());
             }
         } else {
             std::vector<FlatCondition> new_conds;
-            const std::vector<int> vals = entry.vals.elements();
             for (const FlatCondition& cond : flat_conds) {
-                for (const int val : vals) {
+                for (const int val : entry.vals) {
                     FlatCondition& new_cond = new_conds.emplace_back(cond);
                     set_value(new_cond, entry.var, val);
                 }
@@ -225,8 +225,8 @@ std::optional<std::vector<FlatCondition>> translate_strips_conditions_aux(
 }
 
 /*
-  Conditions of effects. A condition of a delete effect is shared by the
-  variables of the deleted atom.
+  Conditions of effects. A condition of an add effect is shared by the
+  variables of the added atom.
 */
 using EffectConditions = std::vector<std::shared_ptr<FlatCondition>>;
 
@@ -405,7 +405,9 @@ private:
         const pddl::PropositionalAction& op,
         const FlatCondition& condition)
     {
-        std::vector<SASOutcome> outcomes;
+        // The conditions of the effects of each variable of each outcome.
+        std::vector<std::vector<std::pair<int, EffectsOnVariable>>>
+            outcome_effects;
         for (const auto& strips_outcome : op.strips_outcomes) {
             // The conditions of the effects of each variable, by value.
             std::vector<std::pair<int, EffectsOnVariable>> effects_by_variable;
@@ -436,12 +438,14 @@ private:
                 if (!eff_condition_list) {
                     continue;
                 }
-                const EffectConditions shared =
-                    share(std::move(*eff_condition_list));
+                // Each variable gets its own copy, which receives its guard.
                 for (const auto& [var, val] : dictionary.at(fact)) {
                     EffectConditions& conds =
                         get_conditions(del_effects_by_variable, var, val);
-                    conds.insert(conds.end(), shared.begin(), shared.end());
+                    for (const FlatCondition& condition : *eff_condition_list) {
+                        conds.push_back(
+                            std::make_shared<FlatCondition>(condition));
+                    }
                 }
             }
 
@@ -504,12 +508,65 @@ private:
                 }
             }
 
-            outcomes.push_back(build_sas_outcome(
-                strips_outcome.probability,
-                condition,
-                effects_by_variable));
+            outcome_effects.push_back(std::move(effects_by_variable));
         }
-        return SASOperator(op.name, condition, std::move(outcomes), op.weight);
+
+        FlatCondition precondition = condition;
+        if (options.add_implied_preconditions) {
+            add_implied_preconditions(precondition, outcome_effects);
+        }
+
+        std::vector<SASOutcome> outcomes;
+        for (std::size_t i = 0; i != op.strips_outcomes.size(); ++i) {
+            outcomes.push_back(build_sas_outcome(
+                op.strips_outcomes[i].probability,
+                precondition,
+                outcome_effects[i]));
+        }
+        return SASOperator(
+            op.name,
+            std::move(precondition),
+            std::move(outcomes),
+            op.weight);
+    }
+
+    /*
+      Adds the precondition that a binary variable has the other value to
+      each effect on the variable whose precondition is not given but
+      implied by the mutexes of the precondition.
+    */
+    void add_implied_preconditions(
+        FlatCondition& precondition,
+        const std::vector<std::vector<std::pair<int, EffectsOnVariable>>>&
+            outcome_effects)
+    {
+        std::set<VarValPair> implied_precondition;
+        for (const VarValPair& fact : precondition) {
+            const auto implied = implied_facts.find(fact);
+            if (implied != implied_facts.end()) {
+                implied_precondition.insert(
+                    implied->second.begin(),
+                    implied->second.end());
+            }
+        }
+
+        const FlatCondition original = precondition;
+        for (const auto& effects_by_variable : outcome_effects) {
+            for (const auto& [var, effects_on_var] : effects_by_variable) {
+                if (ranges[static_cast<std::size_t>(var)] != 2 ||
+                    get_value(original, var)) {
+                    continue;
+                }
+                for (const auto& [post, eff_conditions] : effects_on_var) {
+                    const VarValPair implied(var, 1 - post);
+                    if (implied_precondition.contains(implied) &&
+                        !get_value(precondition, var)) {
+                        set_value(precondition, var, implied.second);
+                        ++added_implied_precondition_counter;
+                    }
+                }
+            }
+        }
     }
 
     // The SAS outcome of an outcome of the action.
@@ -519,18 +576,6 @@ private:
         const std::vector<std::pair<int, EffectsOnVariable>>&
             effects_by_variable)
     {
-        std::set<VarValPair> implied_precondition;
-        if (options.add_implied_preconditions) {
-            for (const VarValPair& fact : condition) {
-                const auto implied = implied_facts.find(fact);
-                if (implied != implied_facts.end()) {
-                    implied_precondition.insert(
-                        implied->second.begin(),
-                        implied->second.end());
-                }
-            }
-        }
-
         std::vector<SASEffect> eff;
         for (const auto& [var, effects_on_var] : effects_by_variable) {
             const int* orig_pre = get_value(condition, var);
@@ -552,14 +597,6 @@ private:
                             eff_condition_lists,
                             effects_on_var)) {
                         ++simplified_effect_condition_counter;
-                    }
-                    /*
-                      The implied precondition is only counted, not
-                      added.
-                    */
-                    if (options.add_implied_preconditions && pre == -1 &&
-                        implied_precondition.contains({var, 1 - post})) {
-                        ++added_implied_precondition_counter;
                     }
                 }
                 for (const std::vector<VarValPair>& eff_condition :

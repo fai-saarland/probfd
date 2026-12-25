@@ -172,11 +172,8 @@ std::vector<PropositionalAxiom> simplify(std::vector<PropositionalAxiom> axioms)
             // An empty condition dominates everything.
             return {axiom};
         }
-        /*
-          The axioms whose conditions have all literals of this one. The
-          intersection changes the set of the first literal.
-        */
-        std::set<std::size_t>& dominated_axioms =
+        // The axioms whose conditions have all literals of this one.
+        std::set<std::size_t> dominated_axioms =
             axioms_by_literal.at(axiom.condition.front());
         for (std::size_t j = 1; j != axiom.condition.size(); ++j) {
             const std::set<std::size_t>& other =

@@ -1,13 +1,32 @@
 #include "translate/invariants.h"
 
 #include <algorithm>
+#include <bit>
 #include <cassert>
+#include <cstdint>
 #include <initializer_list>
 #include <optional>
 #include <unordered_map>
 #include <utility>
 
 namespace translate {
+
+std::size_t random_below(std::mt19937& random, std::size_t stop)
+{
+    assert(0 < stop && stop <= std::size_t{1} << 32);
+    if (stop == 1) {
+        return 0;
+    }
+    // Draw as many bits as stop - 1 has until the number is below stop.
+    const int bits = std::bit_width(stop - 1);
+    for (;;) {
+        const std::size_t value =
+            static_cast<std::uint32_t>(random()) >> (32 - bits);
+        if (value < stop) {
+            return value;
+        }
+    }
+}
 
 namespace {
 
@@ -319,7 +338,7 @@ bool Invariant::check_balance(
           better expected performance.
         */
         const std::size_t pos =
-            balance_checker.random.randrange(actions.size());
+            random_below(balance_checker.random, actions.size());
         std::swap(actions[pos], actions.back());
         const std::size_t action = actions.back();
         actions.pop_back();

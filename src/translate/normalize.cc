@@ -143,12 +143,10 @@ public:
         if (axiom != new_axioms_by_condition.end()) {
             axiom_name = axiom->second;
         } else {
-            // The axiom is stored under the new condition, not under the one
-            // it was looked up with.
             ConditionPtr new_condition = recurse(axiom_condition, type_map);
             axiom_name = task.add_axiom(typed_parameters, new_condition).name;
-            new_axioms_by_condition.insert_or_assign(
-                AxiomKey{std::move(new_condition), std::move(typed_parameters)},
+            new_axioms_by_condition.emplace(
+                AxiomKey{axiom_condition, std::move(typed_parameters)},
                 axiom_name);
         }
         return std::make_shared<const pddl::NegatedAtom>(

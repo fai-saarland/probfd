@@ -46,10 +46,8 @@ struct DatalogPredicate {
     operator==(const DatalogPredicate& left, const DatalogPredicate& right);
 
     /*
-      Orders predicates by a text: names by themselves, actions by
-      "<Action 'NAME' at 0x...>" and axioms by
-      "<pddl.axioms.Axiom object at 0x...>". Actions and axioms with equal
-      texts are ordered by their index.
+      Orders predicates by kind (names, then actions, then axioms), then by
+      name and then by index.
     */
     friend std::strong_ordering
     operator<=>(const DatalogPredicate& left, const DatalogPredicate& right);

@@ -74,8 +74,7 @@ TEST(TranslateInstantiateTests, test_datalog_program)
 {
     std::ostringstream out;
     translate_to_prolog(normalized_task(DOMAIN, TASK)).dump(out);
-    EXPECT_EQ(out.str(), R"(Atom <Action 'b'>().
-Atom =(b1, b1).
+    EXPECT_EQ(out.str(), R"(Atom =(b1, b1).
 Atom =(b2, b2).
 Atom =(c, c).
 Atom @object(b1).
@@ -89,18 +88,19 @@ Atom type@block(c).
 Atom type@object(b1).
 Atom type@object(b2).
 Atom type@object(c).
+Atom <Action 'b'>().
 join Atom p$2(?x) :- Atom q(?x, ?x@0), Atom =(?x, ?x@0).
 join Atom p$3(?x) :- Atom type@block(?x), Atom p(?x).
 join Atom p$0(?x) :- Atom p$3(?x), Atom p$2(?x).
 project Atom p$1(?y) :- Atom type@block(?y).
 product Atom <Action 'a'>(?x, ?y) :- Atom p$0(?x), Atom p$1(?y).
 project Atom q(?y, ?x) :- Atom <Action 'a'>(?x, ?y).
-project Atom p$5(?y) :- Atom <Action 'a'>(?x, ?y).
-project Atom p$6(?z) :- Atom p(?z).
-product Atom q(?z, ?y) :- Atom p$5(?y), Atom p$6(?z).
-project Atom p$7() :- Atom <Action 'a'>(?x, ?y).
-join Atom p$8(?v, ?v@0) :- Atom @object(?v), Atom =(?v, ?v@0).
-product Atom q(?v, ?v@0) :- Atom p$7(), Atom p$8(?v, ?v@0).
+project Atom p$5(?z) :- Atom p(?z).
+project Atom p$6(?y) :- Atom <Action 'a'>(?x, ?y).
+product Atom q(?z, ?y) :- Atom p$5(?z), Atom p$6(?y).
+join Atom p$7(?v, ?v@0) :- Atom @object(?v), Atom =(?v, ?v@0).
+project Atom p$8() :- Atom <Action 'a'>(?x, ?y).
+product Atom q(?v, ?v@0) :- Atom p$7(?v, ?v@0), Atom p$8().
 project Atom r() :- Atom <Action 'b'>().
 project Atom s() :- Atom <Action 'b'>().
 join Atom <Axiom 'd'>(?x) :- Atom p(?x), Atom type@block(?x).

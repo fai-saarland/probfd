@@ -127,18 +127,15 @@ const std::string& Model::get_object(int object) const
     return objects[static_cast<std::size_t>(object)];
 }
 
-bool Model::add_atom(std::span<const int> atom, bool allow_duplicate)
+bool Model::add_atom(std::span<const int> atom)
 {
-    const bool is_new = !atom_set.contains(atom);
-    if (!is_new && !allow_duplicate) {
+    if (atom_set.contains(atom)) {
         return false;
     }
     atom_data.insert(atom_data.end(), atom.begin(), atom.end());
     atom_offsets.push_back(atom_data.size());
-    if (is_new) {
-        atom_set.insert(atom_offsets.size() - 2);
-    }
-    return is_new;
+    atom_set.insert(atom_offsets.size() - 2);
+    return true;
 }
 
 std::optional<std::size_t> Model::find_atom(std::span<const int> atom) const
@@ -720,8 +717,7 @@ void compute_model(const PrologProgram& prog, Model& model)
             for (const std::string& arg : fact->args) {
                 atom.push_back(model.add_object(arg));
             }
-            // The queue keeps duplicate facts.
-            model.add_atom(atom, true);
+            model.add_atom(atom);
         }
     }
 
