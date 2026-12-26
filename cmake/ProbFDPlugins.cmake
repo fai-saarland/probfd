@@ -490,6 +490,19 @@ create_library(
 )
 
 create_library(
+    NAME pdb_max_heuristic_plugin
+    HELP "Enables the PDB max heuristic plugin"
+    SOURCES
+        probfd_cli/heuristics/pdb_max_heuristic
+    DEPENDS
+        pdb_max_heuristic
+        parser
+        plugins
+    TARGET
+        probfd
+)
+
+create_library(
     NAME pattern_collection_sorter_factory_plugin
     HELP "Enables sorting algorithm factory plugins"
     SOURCES

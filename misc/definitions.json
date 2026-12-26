@@ -14,5 +14,6 @@
     "search_ucp": "tailao(report_epsilon=report_threshold, heuristic=ucp_heuristic(patterns=pgen))",
     "search_cucp": "tailao(report_epsilon=report_threshold, heuristic=cucp_heuristic(patterns=pgen))",
     "search_gzocp": "tailao(report_epsilon=report_threshold, heuristic=gzocp_heuristic(patterns=pgen))",
-    "search_can": "tailao(report_epsilon=report_threshold, heuristic=ppdbs(patterns=pgen))"
+    "search_can": "tailao(report_epsilon=report_threshold, heuristic=ppdbs(patterns=pgen))",
+    "search_max": "tailao(report_epsilon=report_threshold, heuristic=pdb_max(patterns=pgen))"
 }
