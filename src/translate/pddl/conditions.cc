@@ -187,6 +187,8 @@ bool Condition::has_universal_part() const
 
 bool operator==(const Condition& left, const Condition& right)
 {
+    // Shared parts are often the same object.
+    if (&left == &right) return true;
     return left.hash == right.hash && typeid(left) == typeid(right) &&
            left.equal_members(right);
 }
