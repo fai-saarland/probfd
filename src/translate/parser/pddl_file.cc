@@ -7,59 +7,71 @@
 #include "translate/common/errors.h"
 
 #include <cerrno>
-#include <cstdio>
-#include <cstring>
+#include <cstdint>
+#include <filesystem>
 #include <format>
-#include <memory>
+#include <fstream>
+#include <ios>
+#include <sstream>
+#include <string>
 #include <string_view>
+#include <system_error>
+#include <utility>
 
 namespace translate::parser {
 
 namespace {
 
-struct FileCloser {
-    void operator()(std::FILE* file) const
-    {
-        std::fclose(file);
-    }
-};
-
+/*
+  Throws the error for a file that cannot be read. The reason is the text of
+  errno, which the file streams of the standard libraries set if the file
+  cannot be opened or read.
+*/
 [[noreturn]]
-void read_error(const std::string& filename, int error_number)
+void read_error(const std::filesystem::path& filename)
 {
+    const int error_number = errno;
     throw common::InputError(
         std::format(
             "Error: Could not read file: {}\nReason: {}.",
-            filename,
-            std::strerror(error_number)));
+            filename.string(),
+            error_number == 0
+                ? std::string("Unknown error")
+                : std::error_code(error_number, std::generic_category())
+                      .message()));
 }
 
-std::string read_file(const std::string& filename)
+std::string read_file(const std::filesystem::path& filename)
 {
     errno = 0;
-    const std::unique_ptr<std::FILE, FileCloser> file(
-        std::fopen(filename.c_str(), "rb"));
+    std::ifstream file(filename, std::ios::binary);
     if (!file) {
-        read_error(filename, errno);
+        read_error(filename);
     }
 
-    std::string contents;
-    char buffer[1 << 16];
-    for (;;) {
-        const std::size_t num_read =
-            std::fread(buffer, 1, sizeof(buffer), file.get());
-        contents.append(buffer, num_read);
-        if (num_read < sizeof(buffer)) {
-            break;
+    // A regular file has a size, so that its contents are read at once.
+    std::error_code size_error;
+    const std::uintmax_t size =
+        std::filesystem::file_size(filename, size_error);
+    if (!size_error) {
+        std::string contents(static_cast<std::size_t>(size), '\0');
+        if (!file.read(contents.data(), static_cast<std::streamsize>(size))) {
+            read_error(filename);
         }
+        return contents;
     }
-    if (std::ferror(file.get())) {
-        read_error(filename, errno);
+
+    // Other files, such as pipes, are read until their end.
+    std::ostringstream contents;
+    contents << file.rdbuf();
+    if (file.bad()) {
+        read_error(filename);
     }
-    return contents;
+    return std::move(contents).str();
 }
 
-LispList parse_pddl_file(std::string_view type, const std::string& filename)
+LispList
+parse_pddl_file(std::string_view type, const std::filesystem::path& filename)
 {
     const std::string contents = read_file(filename);
     try {
@@ -69,15 +81,16 @@ LispList parse_pddl_file(std::string_view type, const std::string& filename)
             std::format(
                 "Error: Could not parse {} file: {}\nReason: {}.",
                 type,
-                filename,
+                filename.string(),
                 e.what()));
     }
 }
 
 } // namespace
 
-pddl::Task
-open(const std::string& domain_filename, const std::string& task_filename)
+pddl::Task open(
+    const std::filesystem::path& domain_filename,
+    const std::filesystem::path& task_filename)
 {
     const LispList domain_pddl = parse_pddl_file("domain", domain_filename);
     const LispList task_pddl = parse_pddl_file("task", task_filename);
