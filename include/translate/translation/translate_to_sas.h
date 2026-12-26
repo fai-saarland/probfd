@@ -1,5 +1,5 @@
-#ifndef TRANSLATE_TRANSLATE_TO_SAS_H
-#define TRANSLATE_TRANSLATE_TO_SAS_H
+#ifndef TRANSLATE_TRANSLATION_TRANSLATE_TO_SAS_H
+#define TRANSLATE_TRANSLATION_TRANSLATE_TO_SAS_H
 
 #include "translate/sas_tasks.h"
 
@@ -12,9 +12,11 @@ struct InstantiatedTask;
 }
 
 namespace translate {
-
 struct FactGroups;
 struct Options;
+} // namespace translate
+
+namespace translate::translation {
 
 /*
   Translates the instantiated task into a SAS task with the variables of
@@ -52,6 +54,6 @@ SASTask unsolvable_sas_task(std::string_view message, const pddl::Task& task);
 // Prints the sizes of the task and the peak memory.
 void dump_statistics(const SASTask& sas_task);
 
-} // namespace translate
+} // namespace translate::translation
 
 #endif

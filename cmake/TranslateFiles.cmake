@@ -4,7 +4,6 @@ create_library(
     NAME translate
     HELP "Translator from PDDL to probabilistic SAS"
     SOURCES
-        translate/axiom_rules
         translate/common/graph
         translate/common/quote
         translate/common/rational
@@ -39,7 +38,8 @@ create_library(
         translate/pddl/tasks
         translate/sas_tasks
         translate/simplify
-        translate/translate_to_sas
+        translate/translation/axiom_rules
+        translate/translation/translate_to_sas
         translate/variable_order
     DEPENDS
         argparse

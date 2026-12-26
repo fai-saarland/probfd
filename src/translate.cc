@@ -8,7 +8,7 @@
 #include "translate/normalize.h"
 #include "translate/options.h"
 #include "translate/simplify.h"
-#include "translate/translate_to_sas.h"
+#include "translate/translation/translate_to_sas.h"
 #include "translate/variable_order.h"
 
 #include "translate/compilations/budget.h"
@@ -80,11 +80,14 @@ bool simplify_task(
             options.filter_unimportant_ops)) {
         case SimplificationResult::SIMPLIFIED: break;
         case SimplificationResult::IMPOSSIBLE:
-            sas_task =
-                unsolvable_sas_task("Simplified to trivially false goal", task);
+            sas_task = translation::unsolvable_sas_task(
+                "Simplified to trivially false goal",
+                task);
             return false;
         case SimplificationResult::TRIVIALLY_SOLVABLE:
-            sas_task = solvable_sas_task("Simplified to empty goal", task);
+            sas_task = translation::solvable_sas_task(
+                "Simplified to empty goal",
+                task);
             return false;
         }
     }
@@ -231,7 +234,8 @@ ExitCode translate(const Options& options)
                 std::println("No relaxed solution");
                 return ExitCode::SUCCESS;
             }
-            sas_task = unsolvable_sas_task("No relaxed solution", task);
+            sas_task =
+                translation::unsolvable_sas_task("No relaxed solution", task);
         } else {
             FactGroups fact_groups;
             {
@@ -243,7 +247,7 @@ ExitCode translate(const Options& options)
                 return ExitCode::SUCCESS;
             }
 
-            sas_task = translate_to_sas(
+            sas_task = translation::translate_to_sas(
                 task,
                 std::move(instantiated_task),
                 std::move(fact_groups),
@@ -253,7 +257,7 @@ ExitCode translate(const Options& options)
             }
         }
 
-        dump_statistics(*sas_task);
+        translation::dump_statistics(*sas_task);
         {
             const common::Timing timing("Writing output");
             std::ofstream sas_output_file(options.sas_file);

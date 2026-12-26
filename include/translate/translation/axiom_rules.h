@@ -1,5 +1,5 @@
-#ifndef TRANSLATE_AXIOM_RULES_H
-#define TRANSLATE_AXIOM_RULES_H
+#ifndef TRANSLATE_TRANSLATION_AXIOM_RULES_H
+#define TRANSLATE_TRANSLATION_AXIOM_RULES_H
 
 #include "translate/pddl/actions.h"
 #include "translate/pddl/axioms.h"
@@ -8,7 +8,7 @@
 #include <utility>
 #include <vector>
 
-namespace translate {
+namespace translate::translation {
 
 // The result of handle_axioms.
 struct HandledAxioms {
@@ -32,6 +32,6 @@ HandledAxioms handle_axioms(
     const std::vector<pddl::PropositionalAxiom>& axioms,
     const std::vector<pddl::LiteralPtr>& goals);
 
-} // namespace translate
+} // namespace translate::translation
 
 #endif

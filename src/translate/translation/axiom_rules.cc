@@ -1,4 +1,4 @@
-#include "translate/axiom_rules.h"
+#include "translate/translation/axiom_rules.h"
 
 #include "translate/common/sccs.h"
 #include "translate/common/system_exit.h"
@@ -12,7 +12,7 @@
 #include <unordered_map>
 #include <unordered_set>
 
-namespace translate {
+namespace translate::translation {
 
 namespace {
 
@@ -398,4 +398,4 @@ HandledAxioms handle_axioms(
     return result;
 }
 
-} // namespace translate
+} // namespace translate::translation

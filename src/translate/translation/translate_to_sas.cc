@@ -1,11 +1,11 @@
-#include "translate/translate_to_sas.h"
+#include "translate/translation/translate_to_sas.h"
 
-#include "translate/axiom_rules.h"
 #include "translate/common/system_exit.h"
 #include "translate/common/timers.h"
 #include "translate/fact_groups.h"
 #include "translate/instantiation/instantiate.h"
 #include "translate/options.h"
+#include "translate/translation/axiom_rules.h"
 
 #include "downward/utils/system.h"
 
@@ -26,7 +26,7 @@
 #include <unordered_map>
 #include <utility>
 
-namespace translate {
+namespace translate::translation {
 
 namespace {
 
@@ -1101,4 +1101,4 @@ void dump_statistics(const SASTask& sas_task)
         downward::utils::get_peak_memory_in_kib().count());
 }
 
-} // namespace translate
+} // namespace translate::translation

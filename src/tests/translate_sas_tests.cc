@@ -8,7 +8,7 @@
 #include "translate/options.h"
 #include "translate/sas_tasks.h"
 #include "translate/simplify.h"
-#include "translate/translate_to_sas.h"
+#include "translate/translation/translate_to_sas.h"
 #include "translate/variable_order.h"
 
 #include "translate/compilations/budget.h"
@@ -149,8 +149,11 @@ TEST(TranslateSASTests, test_translate_to_sas)
     const Options options;
     const FactGroups fact_groups =
         compute_groups(task, instantiated_task, options);
-    const SASTask sas_task =
-        translate_to_sas(task, instantiated_task, fact_groups, options);
+    const SASTask sas_task = translation::translate_to_sas(
+        task,
+        instantiated_task,
+        fact_groups,
+        options);
     std::ostringstream out;
     std::ostringstream mutex_out;
     sas_task.output(out, mutex_out);
@@ -351,8 +354,11 @@ TEST(TranslateSASTests, test_simplify_and_order_variables)
     const Options options;
     const FactGroups fact_groups =
         compute_groups(task, instantiated_task, options);
-    SASTask sas_task =
-        translate_to_sas(task, instantiated_task, fact_groups, options);
+    SASTask sas_task = translation::translate_to_sas(
+        task,
+        instantiated_task,
+        fact_groups,
+        options);
     ASSERT_EQ(
         filter_unreachable_propositions(sas_task, false),
         SimplificationResult::SIMPLIFIED);
