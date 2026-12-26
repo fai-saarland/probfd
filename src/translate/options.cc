@@ -11,9 +11,6 @@ void add_options(argparse::ArgumentParser& parser)
 {
     parser.add_argument("domain").help("path to domain pddl file");
     parser.add_argument("task").help("path to task pddl file");
-    parser.add_argument("--relaxed")
-        .help("output relaxed task (no delete effects)")
-        .flag();
     parser.add_argument("--full-encoding")
         .help(
             "By default we represent facts that occur in multiple mutex "
@@ -123,7 +120,6 @@ Options read_options(const argparse::ArgumentParser& parser)
     return Options{
         .domain = parser.get<std::string>("domain"),
         .task = parser.get<std::string>("task"),
-        .generate_relaxed_task = parser.get<bool>("--relaxed"),
         .use_partial_encoding = !parser.get<bool>("--full-encoding"),
         .invariant_generation_max_candidates =
             parser.get<int>("--invariant-generation-max-candidates"),

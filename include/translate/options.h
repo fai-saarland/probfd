@@ -19,7 +19,6 @@ enum class BudgetCostType { COST, ONE, PLUS_ONE, MIN_ONE };
 struct Options {
     std::string domain;
     std::string task;
-    bool generate_relaxed_task = false;
     bool use_partial_encoding = true;
     int invariant_generation_max_candidates = 100000;
     std::string sas_file = "output.psas";

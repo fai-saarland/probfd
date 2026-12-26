@@ -58,12 +58,6 @@ extern "C" void handle_sigxcpu(int)
 }
 #endif
 
-ExitCode report_not_implemented()
-{
-    std::println(std::cerr, "The C++ translator is not implemented yet.");
-    return ExitCode::CRITICAL_ERROR;
-}
-
 /*
   Simplifies the task and orders its variables. Returns false if the task was
   replaced by a trivial task, which skips the remaining steps.
@@ -202,12 +196,6 @@ ExitCode translate(const Options& options)
         {
             const common::Timing timing("Normalizing task");
             normalize(task, options.enumerate_forall);
-        }
-        if (options.generate_relaxed_task) {
-            /*
-              Relaxed tasks are not supported for probabilistic actions.
-            */
-            return report_not_implemented();
         }
         if (options.dump_normalized_task) {
             task.dump(std::cout);
