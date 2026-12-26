@@ -11,7 +11,6 @@
 #include <map>
 #include <optional>
 #include <print>
-#include <set>
 #include <unordered_map>
 #include <unordered_set>
 #include <utility>
@@ -109,8 +108,8 @@ class CausalGraph {
     // The weights of the arcs from each variable, by target.
     std::vector<std::map<int, Rational>> weighted_graph;
 
-    // The predecessors of each variable.
-    std::vector<std::set<int>> predecessor_graph;
+    // The predecessors of each variable, in ascending order.
+    std::vector<std::vector<int>> predecessor_graph;
 
     std::vector<VarValPair> goal;
 
@@ -118,7 +117,6 @@ class CausalGraph {
     {
         if (source != target) {
             weighted_graph[static_cast<std::size_t>(source)][target] += weight;
-            predecessor_graph[static_cast<std::size_t>(target)].insert(source);
         }
     }
 
@@ -154,6 +152,16 @@ public:
         for (const SASAxiom& axiom : sas_task.axioms) {
             for (const auto& [source, value] : axiom.condition) {
                 add_arc(source, axiom.effect.first, Rational(1));
+            }
+        }
+
+        // The predecessors are built from the arcs, because this is faster
+        // than inserting them into sets in add_arc.
+        for (std::size_t source = 0; source != weighted_graph.size();
+             ++source) {
+            for (const auto& [target, weight] : weighted_graph[source]) {
+                predecessor_graph[static_cast<std::size_t>(target)].push_back(
+                    static_cast<int>(source));
             }
         }
     }
