@@ -4,7 +4,6 @@
 #include "translate/parser/parse_error.h"
 #include "translate/parser/parsing_functions.h"
 
-#include "translate/common/quote.h"
 #include "translate/common/system_exit.h"
 
 #include <cerrno>
@@ -28,14 +27,11 @@ struct FileCloser {
 [[noreturn]]
 void read_error(const std::string& filename, int error_number)
 {
-    // The reason has the form of the text of an OSError in Python.
     throw common::SystemExit(
         std::format(
-            "Error: Could not read file: {}\nReason: [Errno {}] {}: {}.",
+            "Error: Could not read file: {}\nReason: {}.",
             filename,
-            error_number,
-            std::strerror(error_number),
-            common::quote(filename)));
+            std::strerror(error_number)));
 }
 
 std::string read_file(const std::string& filename)
