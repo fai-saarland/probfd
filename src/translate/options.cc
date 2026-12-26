@@ -111,9 +111,9 @@ void add_options(argparse::ArgumentParser& parser)
 Options read_options(const argparse::ArgumentParser& parser)
 {
     const auto read_rational =
-        [&](const std::string& name) -> std::optional<Rational> {
+        [&](const std::string& name) -> std::optional<common::Rational> {
         if (const auto text = parser.present<std::string>(name)) {
-            return Rational::parse(*text);
+            return common::Rational::parse(*text);
         }
         return std::nullopt;
     };

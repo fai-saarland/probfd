@@ -1,11 +1,11 @@
 #include "translate/translate_to_sas.h"
 
 #include "translate/axiom_rules.h"
+#include "translate/common/system_exit.h"
+#include "translate/common/timers.h"
 #include "translate/fact_groups.h"
 #include "translate/instantiate.h"
 #include "translate/options.h"
-#include "translate/system_exit.h"
-#include "translate/timers.h"
 
 #include "downward/utils/system.h"
 
@@ -603,7 +603,7 @@ private:
 
     // The SAS outcome of an outcome of the action.
     SASOutcome build_sas_outcome(
-        const Rational& probability,
+        const common::Rational& probability,
         const FlatCondition& condition,
         const std::vector<std::pair<int, EffectsOnVariable>>&
             effects_by_variable)
@@ -866,7 +866,7 @@ SASTask translate_to_sas_impl(
     std::vector<int> ranges;
     Dictionary strips_to_sas;
     {
-        const Timing timing("Building STRIPS to SAS dictionary");
+        const common::Timing timing("Building STRIPS to SAS dictionary");
         std::tie(ranges, strips_to_sas) = strips_to_sas_dictionary(
             fact_groups.groups,
             options.use_partial_encoding);
@@ -875,14 +875,15 @@ SASTask translate_to_sas_impl(
     std::vector<int> mutex_ranges;
     Dictionary mutex_dict;
     {
-        const Timing timing("Building dictionary for full mutex groups");
+        const common::Timing timing(
+            "Building dictionary for full mutex groups");
         std::tie(mutex_ranges, mutex_dict) =
             strips_to_sas_dictionary(fact_groups.mutex_groups, false);
     }
 
     ImpliedFacts implied_facts;
     if (options.add_implied_preconditions) {
-        const Timing timing("Building implied facts dictionary...");
+        const common::Timing timing("Building implied facts dictionary...");
         implied_facts = build_implied_facts(
             strips_to_sas,
             fact_groups.groups,
@@ -891,7 +892,7 @@ SASTask translate_to_sas_impl(
 
     std::vector<std::vector<FactPair>> mutex_key;
     {
-        const Timing timing("Building mutex information", true);
+        const common::Timing timing("Building mutex information", true);
         if (options.use_partial_encoding) {
             mutex_key =
                 build_mutex_key(strips_to_sas, fact_groups.mutex_groups);
@@ -918,7 +919,7 @@ SASTask translate_to_sas_impl(
     const auto translate_task = [&]() -> SASTask {
         HandledAxioms handled_axioms;
         {
-            const Timing timing("Processing axioms", true);
+            const common::Timing timing("Processing axioms", true);
             handled_axioms = handle_axioms(
                 instantiated_task.actions,
                 instantiated_task.axioms,
@@ -982,7 +983,7 @@ SASTask translate_to_sas_impl(
             return unsolvable_sas_task("Goal violates a mutex", task);
         }
         if (goal_dict_list->size() != 1) {
-            throw SystemExit("Negative goal not supported");
+            throw common::SystemExit("Negative goal not supported");
         }
         const FlatCondition& goal_pairs = goal_dict_list->front();
         if (goal_pairs.empty()) {
@@ -1027,7 +1028,7 @@ SASTask translate_to_sas_impl(
 
     std::optional<SASTask> sas_task;
     {
-        const Timing timing("Translating task", true);
+        const common::Timing timing("Translating task", true);
         sas_task = translate_task();
     }
     std::println(

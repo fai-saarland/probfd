@@ -141,8 +141,9 @@ bool equal_effects(
 PropositionalAction::PropositionalAction(
     std::string name,
     std::vector<LiteralPtr> precondition,
-    std::vector<std::pair<Rational, std::vector<PropositionalEffect>>> outcomes,
-    Rational weight)
+    std::vector<std::pair<common::Rational, std::vector<PropositionalEffect>>>
+        outcomes,
+    common::Rational weight)
     : name(std::move(name))
     , precondition(std::move(precondition))
     , weight(weight)

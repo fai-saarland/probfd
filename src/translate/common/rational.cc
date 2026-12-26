@@ -1,4 +1,4 @@
-#include "translate/rational.h"
+#include "translate/common/rational.h"
 
 #include <cctype>
 #include <cstdint>
@@ -10,7 +10,7 @@
 #include <string>
 #include <string_view>
 
-namespace translate {
+namespace translate::common {
 
 namespace {
 
@@ -338,4 +338,4 @@ std::strong_ordering operator<=>(const Rational& left, const Rational& right)
         right.denominator);
 }
 
-} // namespace translate
+} // namespace translate::common

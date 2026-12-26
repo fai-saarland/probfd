@@ -1,9 +1,9 @@
 #include "translate/fact_groups.h"
 
+#include "translate/common/timers.h"
 #include "translate/instantiate.h"
 #include "translate/invariant_finder.h"
 #include "translate/options.h"
-#include "translate/timers.h"
 
 #include <algorithm>
 #include <memory>
@@ -353,7 +353,7 @@ FactGroups compute_groups(
     Facts facts(instantiated_task.fluent_facts);
     std::vector<Group> groups;
     {
-        const Timing timing("Instantiating groups");
+        const common::Timing timing("Instantiating groups");
         for (const std::vector<pddl::AtomPtr>& group : invariant_groups) {
             groups.push_back(expand_group(group, task, facts));
         }
@@ -364,7 +364,7 @@ FactGroups compute_groups(
 
     FactGroups result;
     {
-        const Timing timing("Collecting mutex groups");
+        const common::Timing timing("Collecting mutex groups");
         std::vector<Group> mutex_groups = groups;
         for (const std::size_t fact : get_uncovered_facts(groups, facts)) {
             mutex_groups.push_back({fact});
@@ -372,13 +372,13 @@ FactGroups compute_groups(
         result.mutex_groups = facts.get_atoms(mutex_groups);
     }
     {
-        const Timing timing("Choosing groups", true);
+        const common::Timing timing("Choosing groups", true);
         groups = choose_groups(groups, facts, options.use_partial_encoding);
     }
     sort_groups(groups, facts);
     result.groups = facts.get_atoms(groups);
     {
-        const Timing timing("Building translation key");
+        const common::Timing timing("Building translation key");
         result.translation_key = build_translation_key(result.groups);
     }
     return result;

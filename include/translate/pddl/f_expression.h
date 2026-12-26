@@ -1,7 +1,7 @@
 #ifndef TRANSLATE_PDDL_F_EXPRESSION_H
 #define TRANSLATE_PDDL_F_EXPRESSION_H
 
-#include "translate/rational.h"
+#include "translate/common/rational.h"
 
 #include <memory>
 #include <ostream>
@@ -37,12 +37,12 @@ protected:
 };
 
 class NumericConstant : public Expression {
-    Rational value;
+    common::Rational value;
 
 public:
-    explicit NumericConstant(Rational value);
+    explicit NumericConstant(common::Rational value);
 
-    const Rational& get_value() const;
+    const common::Rational& get_value() const;
 
     std::string to_string() const override;
 

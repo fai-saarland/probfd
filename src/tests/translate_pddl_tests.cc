@@ -10,8 +10,8 @@
 #include "translate/pddl/predicates.h"
 #include "translate/pddl/tasks.h"
 
-#include "translate/rational.h"
-#include "translate/system_exit.h"
+#include "translate/common/rational.h"
+#include "translate/common/system_exit.h"
 
 #include <format>
 #include <memory>
@@ -35,8 +35,8 @@ using namespace std::string_view_literals;
 
 using namespace translate::pddl;
 
-using translate::Rational;
-using translate::SystemExit;
+using translate::common::Rational;
+using translate::common::SystemExit;
 
 namespace {
 

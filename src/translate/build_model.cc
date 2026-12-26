@@ -1,6 +1,6 @@
 #include "translate/build_model.h"
 
-#include "translate/timers.h"
+#include "translate/common/timers.h"
 
 #include <algorithm>
 #include <array>
@@ -717,7 +717,7 @@ void compute_model(const PrologProgram& prog, Model& model)
     std::vector<std::unique_ptr<BuildRule>> rules;
     std::optional<Unifier> unifier;
     {
-        const Timing timing("Preparing model");
+        const common::Timing timing("Preparing model");
         rules = convert_rules(prog, model);
         unifier.emplace(rules);
 
@@ -746,7 +746,7 @@ void compute_model(const PrologProgram& prog, Model& model)
     std::size_t relevant_atoms = 0;
     std::size_t auxiliary_atoms = 0;
     {
-        const Timing timing("Computing model");
+        const common::Timing timing("Computing model");
         std::vector<Match> matches;
         std::vector<int> args;
         while (!queue.empty()) {

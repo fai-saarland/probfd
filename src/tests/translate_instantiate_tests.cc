@@ -9,7 +9,7 @@
 
 #include "translate/pddl/tasks.h"
 
-#include "translate/system_exit.h"
+#include "translate/common/system_exit.h"
 
 #include <format>
 #include <sstream>
@@ -63,7 +63,7 @@ std::string explore_task(std::string_view domain, std::string_view task)
         std::ostringstream out;
         explore(normalized).dump(out, normalized);
         return out.str();
-    } catch (const SystemExit& e) {
+    } catch (const common::SystemExit& e) {
         return std::format("SystemExit: {}\n", e.what());
     }
 }

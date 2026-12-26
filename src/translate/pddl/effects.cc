@@ -1,6 +1,6 @@
 #include "translate/pddl/effects.h"
 
-#include "translate/system_exit.h"
+#include "translate/common/system_exit.h"
 
 #include <cassert>
 #include <cstddef>
@@ -136,7 +136,7 @@ AnyEffectPtr ConjunctiveEffect::normalize() const
     std::vector<ProbabilisticOutcomeEffect> multiplied_out_pairs;
 
     for (;;) {
-        Rational product_probability(1);
+        common::Rational product_probability(1);
         std::vector<AnyEffectPtr> outcome_effects;
         outcome_effects.reserve(probabilistic_effects.size());
 
@@ -266,7 +266,7 @@ AnyEffectPtr UniversalEffect::normalize() const
       combinatorical explosion.
     */
     if (as<ProbabilisticEffect>(norm_effect)) {
-        throw SystemExit(
+        throw common::SystemExit(
             "Probabilistic effects within universal effects are not "
             "supported.");
     }
@@ -276,7 +276,7 @@ AnyEffectPtr UniversalEffect::normalize() const
         new_effects.reserve(conjunction->get_effects().size());
         for (const AnyEffectPtr& nested : conjunction->get_effects()) {
             if (as<CostEffect>(nested)) {
-                throw SystemExit(
+                throw common::SystemExit(
                     "Costs within universal effects are not supported.");
             }
             assert(
@@ -296,7 +296,8 @@ AnyEffectPtr UniversalEffect::normalize() const
 ExtractedCost UniversalEffect::extract_cost() const
 {
     if (effect->extract_cost().cost_effect) {
-        throw SystemExit("Costs within universal effects are not supported.");
+        throw common::SystemExit(
+            "Costs within universal effects are not supported.");
     }
     return {.cost_effect = nullptr, .remaining_effect = shared_from_this()};
 }
@@ -334,7 +335,7 @@ AnyEffectPtr ConditionalEffect::normalize() const
         new_effects.reserve(conjunction->get_effects().size());
         for (const AnyEffectPtr& nested : conjunction->get_effects()) {
             if (as<CostEffect>(nested)) {
-                throw SystemExit(
+                throw common::SystemExit(
                     "Costs within conditional effects are not supported.");
             }
             if (const auto* universal = as<UniversalEffect>(nested)) {
@@ -385,7 +386,8 @@ AnyEffectPtr ConditionalEffect::normalize() const
     }
 
     if (as<CostEffect>(norm_effect)) {
-        throw SystemExit("Costs within conditional effects are not supported.");
+        throw common::SystemExit(
+            "Costs within conditional effects are not supported.");
     }
 
     return std::make_shared<const ConditionalEffect>(

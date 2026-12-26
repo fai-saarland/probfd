@@ -6,8 +6,8 @@
 #include "translate/pddl/effects.h"
 #include "translate/pddl/pddl_types.h"
 
-#include "translate/quote.h"
-#include "translate/system_exit.h"
+#include "translate/common/quote.h"
+#include "translate/common/system_exit.h"
 
 #include <algorithm>
 #include <cassert>
@@ -131,10 +131,10 @@ public:
         for (const std::string& parameter : parameters) {
             const auto type = type_map.find(parameter);
             if (type == type_map.end()) {
-                throw SystemExit(
+                throw common::SystemExit(
                     std::format(
                         "error: variable {} is not declared",
-                        quote(parameter)));
+                        common::quote(parameter)));
             }
             typed_parameters.emplace_back(parameter, type->second);
         }
@@ -582,10 +582,10 @@ void verify_axiom_predicates(const Task& task)
         // The initial state can also contain assignments.
         const auto* atom = std::get_if<pddl::AtomPtr>(&fact);
         if (atom && axiom_names.contains((*atom)->get_predicate())) {
-            throw SystemExit(
+            throw common::SystemExit(
                 std::format(
                     "error: derived predicate {} appears in :init fact '{}'",
-                    quote((*atom)->get_predicate()),
+                    common::quote((*atom)->get_predicate()),
                     (*atom)->to_string()));
         }
     }
@@ -595,12 +595,12 @@ void verify_axiom_predicates(const Task& task)
             for (const Effect& effect : outcome.effects) {
                 const std::string& predicate = effect.literal->get_predicate();
                 if (axiom_names.contains(predicate)) {
-                    throw SystemExit(
+                    throw common::SystemExit(
                         std::format(
                             "error: derived predicate {} appears in effect "
                             "of action {}",
-                            quote(predicate),
-                            quote(action.name)));
+                            common::quote(predicate),
+                            common::quote(action.name)));
                 }
             }
         }
@@ -622,11 +622,11 @@ ObjectsByType get_objects_by_type(
     for (const TypedObject& object : typed_objects) {
         const auto object_supertypes = supertypes.find(object.type_name);
         if (object_supertypes == supertypes.end()) {
-            throw SystemExit(
+            throw common::SystemExit(
                 std::format(
                     "error: object {} has undeclared type {}",
-                    quote(object.name),
-                    quote(object.type_name)));
+                    common::quote(object.name),
+                    common::quote(object.type_name)));
         }
         result[object.type_name].push_back(object.name);
         for (const std::string& type : *object_supertypes->second) {

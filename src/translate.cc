@@ -1,13 +1,13 @@
 #include "translate.h"
 
+#include "translate/common/system_exit.h"
+#include "translate/common/timers.h"
 #include "translate/fact_groups.h"
 #include "translate/instantiate.h"
 #include "translate/normalize.h"
 #include "translate/options.h"
 #include "translate/pddl_to_prolog.h"
 #include "translate/simplify.h"
-#include "translate/system_exit.h"
-#include "translate/timers.h"
 #include "translate/translate_to_sas.h"
 #include "translate/variable_order.h"
 
@@ -74,7 +74,7 @@ bool simplify_task(
     const Options& options)
 {
     if (options.filter_unreachable_facts) {
-        const Timing timing("Detecting unreachable propositions", true);
+        const common::Timing timing("Detecting unreachable propositions", true);
         switch (filter_unreachable_propositions(
             *sas_task,
             options.filter_unimportant_ops)) {
@@ -90,7 +90,7 @@ bool simplify_task(
     }
 
     if (options.reorder_variables || options.filter_unimportant_vars) {
-        const Timing timing("Reordering and filtering variables", true);
+        const common::Timing timing("Reordering and filtering variables", true);
         find_and_apply_variable_order(
             *sas_task,
             options.reorder_variables,
@@ -113,7 +113,7 @@ void compile_task(SASTask& sas_task, const Options& options)
 
     if (options.give_up_cost) {
         std::vector<SASOutcome> outcomes;
-        outcomes.emplace_back(Rational(1), goal_effects);
+        outcomes.emplace_back(common::Rational(1), goal_effects);
         sas_task.operators.emplace_back(
             "(finite-penalty-give-up)",
             std::vector<FactPair>{},
@@ -122,9 +122,9 @@ void compile_task(SASTask& sas_task, const Options& options)
     }
 
     if (options.budget) {
-        const Timing timing("Compiling budget", true);
+        const common::Timing timing("Compiling budget", true);
         if (*options.budget < 0) {
-            throw TranslateError(
+            throw common::TranslateError(
                 std::format(
                     "Budget must be non-negative! Got {}.",
                     *options.budget));
@@ -141,10 +141,10 @@ void compile_task(SASTask& sas_task, const Options& options)
     }
 
     if (options.discount_factor) {
-        const Timing timing("Compiling discount factor", true);
-        if (!(Rational(0) < *options.discount_factor &&
-              *options.discount_factor < Rational(1))) {
-            throw SystemExit(
+        const common::Timing timing("Compiling discount factor", true);
+        if (!(common::Rational(0) < *options.discount_factor &&
+              *options.discount_factor < common::Rational(1))) {
+            throw common::SystemExit(
                 std::format(
                     "The discount factor must be in the range (0, 1)! Got {}.",
                     options.discount_factor->to_string()));
@@ -185,10 +185,10 @@ int run_translate(const argparse::ArgumentParser& parser)
 
 ExitCode translate(const Options& options)
 {
-    const Timer timer;
+    const common::Timer timer;
     try {
         pddl::Task task = [&] {
-            const Timing timing("Parsing", true);
+            const common::Timing timing("Parsing", true);
             return pddl_parser::open(options.domain, options.task);
         }();
         if (options.dump_pddl_task) {
@@ -197,7 +197,7 @@ ExitCode translate(const Options& options)
         }
 
         {
-            const Timing timing("Normalizing task");
+            const common::Timing timing("Normalizing task");
             normalize(task, options.enumerate_forall);
         }
         if (options.generate_relaxed_task) {
@@ -213,7 +213,7 @@ ExitCode translate(const Options& options)
 
         InstantiatedTask instantiated_task;
         {
-            const Timing timing("Instantiating", true);
+            const common::Timing timing("Instantiating", true);
             if (options.dump_datalog_program) {
                 translate_to_prolog(task).dump(std::cout);
                 return ExitCode::SUCCESS;
@@ -235,7 +235,7 @@ ExitCode translate(const Options& options)
         } else {
             FactGroups fact_groups;
             {
-                const Timing timing("Computing fact groups", true);
+                const common::Timing timing("Computing fact groups", true);
                 fact_groups = compute_groups(task, instantiated_task, options);
             }
             if (options.dump_fact_groups) {
@@ -255,7 +255,7 @@ ExitCode translate(const Options& options)
 
         dump_statistics(*sas_task);
         {
-            const Timing timing("Writing output");
+            const common::Timing timing("Writing output");
             std::ofstream sas_output_file(options.sas_file);
             std::ofstream mutex_output_file(options.mutex_file);
             sas_task->output(sas_output_file, mutex_output_file);
@@ -264,10 +264,10 @@ ExitCode translate(const Options& options)
     } catch (const pddl_parser::ParseError& e) {
         std::println(std::cerr, "{}", e.what());
         return ExitCode::SYSTEM_EXIT;
-    } catch (const SystemExit& e) {
+    } catch (const common::SystemExit& e) {
         std::println(std::cerr, "{}", e.what());
         return ExitCode::SYSTEM_EXIT;
-    } catch (const TranslateError& e) {
+    } catch (const common::TranslateError& e) {
         std::println(std::cerr, "{}", e.what());
         return ExitCode::ERROR;
     }

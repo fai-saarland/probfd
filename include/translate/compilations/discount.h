@@ -4,10 +4,13 @@
 #include <vector>
 
 namespace translate {
-class Rational;
 struct SASEffect;
 struct SASTask;
 } // namespace translate
+
+namespace translate::common {
+class Rational;
+} // namespace translate::common
 
 namespace translate::compilations {
 
@@ -18,7 +21,7 @@ namespace translate::compilations {
 */
 void augment_task_by_discount_factor(
     SASTask& sas_task,
-    const Rational& discount,
+    const common::Rational& discount,
     const std::vector<SASEffect>& goal_effects);
 
 } // namespace translate::compilations

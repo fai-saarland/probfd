@@ -8,9 +8,9 @@
 #include "translate/pddl/f_expression.h"
 #include "translate/pddl/tasks.h"
 
-#include "translate/quote.h"
-#include "translate/system_exit.h"
-#include "translate/timers.h"
+#include "translate/common/quote.h"
+#include "translate/common/system_exit.h"
+#include "translate/common/timers.h"
 
 #include <algorithm>
 #include <cassert>
@@ -98,7 +98,7 @@ class Instantiator {
     std::unordered_map<std::string, std::vector<int>> objects_by_type;
 
     // The values of the functions in the initial state, by their text.
-    std::unordered_map<std::string, Rational> init_assignments;
+    std::unordered_map<std::string, common::Rational> init_assignments;
 
     // The atom and negated atom of each atom of the model, once created.
     std::vector<pddl::AtomPtr> atoms;
@@ -577,7 +577,7 @@ private:
         }
     }
 
-    Rational evaluate(
+    common::Rational evaluate(
         const pddl::Expression& expression,
         const CompiledSchema& schema,
         const Binding& binding) const
@@ -600,10 +600,10 @@ private:
                     .to_string();
             const auto value = init_assignments.find(text);
             if (value == init_assignments.end()) {
-                throw SystemExit(
+                throw common::SystemExit(
                     std::format(
                         "Could not find instantiation for PNE: {}",
-                        quote(text)));
+                        common::quote(text)));
             }
             return value->second;
         }
@@ -611,9 +611,10 @@ private:
                 dynamic_cast<const pddl::ArithmeticExpression*>(&expression)) {
             const std::string& operation = arithmetic->get_operation();
             assert(operation == "+" || operation == "-" || operation == "*");
-            Rational value(operation == "*" ? 1 : 0);
+            common::Rational value(operation == "*" ? 1 : 0);
             for (const pddl::ExpressionPtr& arg : arithmetic->get_args()) {
-                const Rational arg_value = evaluate(*arg, schema, binding);
+                const common::Rational arg_value =
+                    evaluate(*arg, schema, binding);
                 if (operation == "+") {
                     value += arg_value;
                 } else if (operation == "-") {
@@ -631,7 +632,8 @@ private:
         const auto& unary =
             dynamic_cast<const pddl::UnaryArithmeticExpression&>(expression);
         assert(unary.get_operation() == "+" || unary.get_operation() == "-");
-        const Rational value = evaluate(*unary.get_arg(), schema, binding);
+        const common::Rational value =
+            evaluate(*unary.get_arg(), schema, binding);
         return unary.get_operation() == "-" ? -value : value;
     }
 
@@ -661,7 +663,8 @@ private:
             return std::nullopt;
         }
 
-        std::vector<std::pair<Rational, std::vector<PropositionalEffect>>>
+        std::vector<
+            std::pair<common::Rational, std::vector<PropositionalEffect>>>
             inst_outcomes;
         for (std::size_t i = 0; i != action.outcomes.size(); ++i) {
             std::vector<PropositionalEffect> inst_effects;
@@ -673,10 +676,10 @@ private:
                 std::move(inst_effects));
         }
 
-        Rational weight(1);
+        common::Rational weight(1);
         if (task.metric != pddl::Metric::NONE) {
             if (!action.weight) {
-                weight = Rational(0);
+                weight = common::Rational(0);
             } else {
                 const auto* fluent =
                     dynamic_cast<const pddl::PrimitiveNumericExpression*>(
@@ -791,7 +794,7 @@ InstantiatedTask explore(const pddl::Task& task)
     const PrologProgram prog = translate_to_prolog(task);
     Model model;
     compute_model(prog, model);
-    const Timing timing("Completing instantiation");
+    const common::Timing timing("Completing instantiation");
     return instantiate(task, model);
 }
 

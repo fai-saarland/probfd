@@ -1,10 +1,10 @@
-#ifndef TRANSLATE_TIMERS_H
-#define TRANSLATE_TIMERS_H
+#ifndef TRANSLATE_COMMON_TIMERS_H
+#define TRANSLATE_COMMON_TIMERS_H
 
 #include <chrono>
 #include <string>
 
-namespace translate {
+namespace translate::common {
 
 // Measures the CPU time of the process and the wall-clock time.
 class Timer {
@@ -43,6 +43,6 @@ public:
     ~Timing();
 };
 
-} // namespace translate
+} // namespace translate::common
 
 #endif

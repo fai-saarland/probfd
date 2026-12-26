@@ -9,9 +9,9 @@
 #include "translate/pddl/pddl_types.h"
 #include "translate/pddl/tasks.h"
 
-#include "translate/quote.h"
-#include "translate/system_exit.h"
-#include "translate/timers.h"
+#include "translate/common/quote.h"
+#include "translate/common/system_exit.h"
+#include "translate/common/timers.h"
 
 #include <algorithm>
 #include <cassert>
@@ -50,8 +50,8 @@ std::string DatalogPredicate::to_string() const
 {
     switch (kind) {
     case Kind::NAME: return name;
-    case Kind::ACTION: return std::format("<Action {}>", quote(name));
-    case Kind::AXIOM: return std::format("<Axiom {}>", quote(name));
+    case Kind::ACTION: return std::format("<Action {}>", common::quote(name));
+    case Kind::AXIOM: return std::format("<Axiom {}>", common::quote(name));
     }
     std::unreachable();
 }
@@ -438,11 +438,11 @@ void translate_facts(PrologProgram& prog, const pddl::Task& task)
     for (const pddl::TypedObject& object : task.objects) {
         const auto type = type_dict.find(object.type_name);
         if (type == type_dict.end()) {
-            throw SystemExit(
+            throw common::SystemExit(
                 std::format(
                     "error: object {} has undeclared type {}",
-                    quote(object.name),
-                    quote(object.type_name)));
+                    common::quote(object.name),
+                    common::quote(object.type_name)));
         }
         prog.add_fact(get_type_atom(object));
         for (const std::string& type_name : type->second->supertype_names) {
@@ -466,7 +466,7 @@ PrologProgram translate_to_prolog(const pddl::Task& task)
     // Note: The function requires that the task has been normalized.
     PrologProgram prog;
     {
-        const Timing timing("Generating Datalog program");
+        const common::Timing timing("Generating Datalog program");
         translate_facts(prog, task);
         prog.rules = build_exploration_rules(task);
     }
@@ -475,7 +475,7 @@ PrologProgram translate_to_prolog(const pddl::Task& task)
           Using block because normalization can output some messages in rare
           cases.
         */
-        const Timing timing("Normalizing Datalog program", true);
+        const common::Timing timing("Normalizing Datalog program", true);
         prog.normalize();
         prog.split_rules();
     }

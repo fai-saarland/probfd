@@ -6,7 +6,7 @@
 #include "translate/pddl/f_expression.h"
 #include "translate/pddl/pddl_types.h"
 
-#include "translate/rational.h"
+#include "translate/common/rational.h"
 
 #include <optional>
 #include <ostream>
@@ -95,7 +95,7 @@ struct DeterminizedAction {
 struct PropositionalAction {
     // The add and delete effects of an outcome.
     struct StripsOutcome {
-        Rational probability;
+        common::Rational probability;
         std::vector<PropositionalEffect> add_effects;
 
         // The delete effects, whose literals are the deleted atoms.
@@ -105,7 +105,7 @@ struct PropositionalAction {
     std::string name;
     std::vector<LiteralPtr> precondition;
     std::vector<StripsOutcome> strips_outcomes;
-    Rational weight;
+    common::Rational weight;
 
     /*
       Splits the effects of each outcome into add and delete effects. A
@@ -115,9 +115,10 @@ struct PropositionalAction {
     PropositionalAction(
         std::string name,
         std::vector<LiteralPtr> precondition,
-        std::vector<std::pair<Rational, std::vector<PropositionalEffect>>>
+        std::vector<
+            std::pair<common::Rational, std::vector<PropositionalEffect>>>
             outcomes,
-        Rational weight);
+        common::Rational weight);
 
     void dump(std::ostream& out) const;
 };

@@ -6,7 +6,7 @@
 
 #include "translate/pddl/tasks.h"
 
-#include "translate/system_exit.h"
+#include "translate/common/system_exit.h"
 
 #include <cassert>
 #include <format>
@@ -80,7 +80,7 @@ parse(std::string_view domain = DOMAIN, std::string_view task = TASK)
         return out.str();
     } catch (const ParseError& e) {
         return std::format("{}\n", e.what());
-    } catch (const translate::SystemExit& e) {
+    } catch (const translate::common::SystemExit& e) {
         return std::format("SystemExit: {}\n", e.what());
     }
 }

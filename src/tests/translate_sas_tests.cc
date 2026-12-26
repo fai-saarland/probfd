@@ -1,13 +1,13 @@
 #include <gtest/gtest.h>
 
+#include "translate/common/sccs.h"
+#include "translate/common/system_exit.h"
 #include "translate/fact_groups.h"
 #include "translate/instantiate.h"
 #include "translate/normalize.h"
 #include "translate/options.h"
 #include "translate/sas_tasks.h"
-#include "translate/sccs.h"
 #include "translate/simplify.h"
-#include "translate/system_exit.h"
 #include "translate/translate_to_sas.h"
 #include "translate/variable_order.h"
 
@@ -39,7 +39,7 @@ namespace {
   (a) with cost 2 and two outcomes, one with a conditional effect, and (b)
   with cost 0.
 */
-SASTask make_compilation_task(Rational cost_of_a = 2)
+SASTask make_compilation_task(common::Rational cost_of_a = 2)
 {
     std::vector<SASOperator> operators;
     operators.emplace_back(
@@ -53,10 +53,10 @@ SASTask make_compilation_task(Rational cost_of_a = 2)
         std::vector<FactPair>{{.var = 0, .value = 1}},
         std::vector<SASOutcome>{
             SASOutcome(
-                Rational(1, 2),
+                common::Rational(1, 2),
                 {{.fact = {.var = 0, .value = 0}, .condition = {}}}),
             SASOutcome(
-                Rational(1, 2),
+                common::Rational(1, 2),
                 {{.fact = {.var = 0, .value = 0},
                   .condition = {{.var = 1, .value = 0}}}})},
         cost_of_a);
@@ -80,7 +80,7 @@ SASTask make_compilation_task(Rational cost_of_a = 2)
 }
 
 struct ExpectedOutcome {
-    Rational probability;
+    common::Rational probability;
     std::vector<SASEffect> cond_eff;
 };
 
@@ -89,7 +89,7 @@ void expect_operator(
     std::string_view name,
     const std::vector<FactPair>& precondition,
     const std::vector<ExpectedOutcome>& outcomes,
-    Rational cost)
+    common::Rational cost)
 {
     EXPECT_EQ(op.name, name);
     EXPECT_EQ(op.precondition, precondition) << name;
@@ -131,11 +131,11 @@ TEST(TranslateSASTests, test_sccs)
     const std::vector<std::vector<int>> graph =
         {{1}, {2, 3}, {1}, {4}, {3, 5}, {}};
     const std::vector<std::vector<int>> expected = {{0}, {1, 2}, {3, 4}, {5}};
-    ASSERT_EQ(get_sccs_adjacency_list(graph), expected);
+    ASSERT_EQ(common::get_sccs_adjacency_list(graph), expected);
 
     const std::vector<std::vector<int>> cycle = {{1}, {2}, {0, 3}, {}};
     const std::vector<std::vector<int>> expected_cycle = {{0, 1, 2}, {3}};
-    ASSERT_EQ(get_sccs_adjacency_list(cycle), expected_cycle);
+    ASSERT_EQ(common::get_sccs_adjacency_list(cycle), expected_cycle);
 }
 
 TEST(TranslateSASTests, test_translate_to_sas)
@@ -543,10 +543,10 @@ TEST(TranslateSASTests, test_budget_compilation)
         sas_task.operators[0],
         "(a budget2 budget0)",
         {{.var = 0, .value = 2}, {.var = 1, .value = 1}},
-        {{.probability = Rational(1, 2),
+        {{.probability = common::Rational(1, 2),
           .cond_eff = {{.fact = {.var = 0, .value = 0}, .condition = {}},
                        {.fact = {.var = 1, .value = 0}, .condition = {}}}},
-         {.probability = Rational(1, 2),
+         {.probability = common::Rational(1, 2),
           .cond_eff = {{.fact = {.var = 0, .value = 0}, .condition = {}},
                        {.fact = {.var = 1, .value = 0},
                         .condition = {{.var = 2, .value = 0}}}}}},
@@ -555,10 +555,10 @@ TEST(TranslateSASTests, test_budget_compilation)
         sas_task.operators[1],
         "(a budget3 budget1)",
         {{.var = 0, .value = 3}, {.var = 1, .value = 1}},
-        {{.probability = Rational(1, 2),
+        {{.probability = common::Rational(1, 2),
           .cond_eff = {{.fact = {.var = 0, .value = 1}, .condition = {}},
                        {.fact = {.var = 1, .value = 0}, .condition = {}}}},
-         {.probability = Rational(1, 2),
+         {.probability = common::Rational(1, 2),
           .cond_eff = {{.fact = {.var = 0, .value = 1}, .condition = {}},
                        {.fact = {.var = 1, .value = 0},
                         .condition = {{.var = 2, .value = 0}}}}}},
@@ -614,10 +614,10 @@ TEST(TranslateSASTests, test_budget_compilation_cost_types)
     EXPECT_EQ(sas_task.operators[1].name, "(b budget1 budget0)");
     EXPECT_EQ(sas_task.operators[2].name, "(b budget2 budget1)");
 
-    sas_task = make_compilation_task(Rational(3, 2));
+    sas_task = make_compilation_task(common::Rational(3, 2));
     EXPECT_THROW(
         compilations::augment_task_by_budget(sas_task, 3, BudgetCostType::COST),
-        TranslateError);
+        common::TranslateError);
 }
 
 TEST(TranslateSASTests, test_discount_compilation)
@@ -625,7 +625,7 @@ TEST(TranslateSASTests, test_discount_compilation)
     SASTask sas_task = make_compilation_task();
     compilations::augment_task_by_discount_factor(
         sas_task,
-        Rational(1, 4),
+        common::Rational(1, 4),
         {{.fact = {.var = 0, .value = 0}, .condition = {}}});
 
     ASSERT_EQ(sas_task.operators.size(), 2);
@@ -633,21 +633,21 @@ TEST(TranslateSASTests, test_discount_compilation)
         sas_task.operators[0],
         "(a)",
         {{.var = 0, .value = 1}},
-        {{.probability = Rational(1, 8),
+        {{.probability = common::Rational(1, 8),
           .cond_eff = {{.fact = {.var = 0, .value = 0}, .condition = {}}}},
-         {.probability = Rational(1, 8),
+         {.probability = common::Rational(1, 8),
           .cond_eff = {{.fact = {.var = 0, .value = 0},
                         .condition = {{.var = 1, .value = 0}}}}},
-         {.probability = Rational(3, 4),
+         {.probability = common::Rational(3, 4),
           .cond_eff = {{.fact = {.var = 0, .value = 0}, .condition = {}}}}},
         2);
     expect_operator(
         sas_task.operators[1],
         "(b)",
         {},
-        {{.probability = Rational(1, 4),
+        {{.probability = common::Rational(1, 4),
           .cond_eff = {{.fact = {.var = 0, .value = 1}, .condition = {}}}},
-         {.probability = Rational(3, 4),
+         {.probability = common::Rational(3, 4),
           .cond_eff = {{.fact = {.var = 0, .value = 0}, .condition = {}}}}},
         0);
 }
@@ -714,10 +714,10 @@ TEST(TranslateSASTests, test_filter_unimportant_operators)
             std::vector<FactPair>{},
             std::vector<SASOutcome>{
                 SASOutcome(
-                    Rational(1, 2),
+                    common::Rational(1, 2),
                     {{.fact = {.var = 1, .value = 0}, .condition = {}}}),
                 SASOutcome(
-                    Rational(1, 2),
+                    common::Rational(1, 2),
                     {{.fact = {.var = 0, .value = 0}, .condition = {}}})},
             1);
         operators.emplace_back(
@@ -760,8 +760,8 @@ TEST(TranslateSASTests, test_filter_unimportant_operators)
             sas_task.operators[1],
             "(b)",
             {},
-            {{.probability = Rational(1, 2), .cond_eff = {}},
-             {.probability = Rational(1, 2),
+            {{.probability = common::Rational(1, 2), .cond_eff = {}},
+             {.probability = common::Rational(1, 2),
               .cond_eff = {{.fact = {.var = 0, .value = 0}, .condition = {}}}}},
             1);
         if (!filter_unimportant_ops) {

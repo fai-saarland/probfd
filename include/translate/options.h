@@ -1,7 +1,7 @@
 #ifndef TRANSLATE_OPTIONS_H
 #define TRANSLATE_OPTIONS_H
 
-#include "translate/rational.h"
+#include "translate/common/rational.h"
 
 #include <optional>
 #include <string>
@@ -35,8 +35,8 @@ struct Options {
     bool force_probabilistic = false;
     std::optional<int> budget;
     BudgetCostType budget_cost_type = BudgetCostType::COST;
-    std::optional<Rational> give_up_cost;
-    std::optional<Rational> discount_factor;
+    std::optional<common::Rational> give_up_cost;
+    std::optional<common::Rational> discount_factor;
 
     /*
       Prints the dump of the parsed task and stops, to debug the parser.

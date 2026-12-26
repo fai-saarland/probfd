@@ -1,14 +1,14 @@
 #include <gtest/gtest.h>
 
-#include "translate/rational.h"
+#include "translate/common/rational.h"
 
 #include <cstdint>
 #include <limits>
 #include <stdexcept>
 #include <string>
 
-using translate::Rational;
-using translate::RationalOverflow;
+using translate::common::Rational;
+using translate::common::RationalOverflow;
 
 namespace {
 

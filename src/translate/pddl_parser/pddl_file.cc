@@ -4,8 +4,8 @@
 #include "translate/pddl_parser/parse_error.h"
 #include "translate/pddl_parser/parsing_functions.h"
 
-#include "translate/quote.h"
-#include "translate/system_exit.h"
+#include "translate/common/quote.h"
+#include "translate/common/system_exit.h"
 
 #include <cerrno>
 #include <cstdio>
@@ -29,13 +29,13 @@ struct FileCloser {
 void read_error(const std::string& filename, int error_number)
 {
     // The reason has the form of the text of an OSError in Python.
-    throw SystemExit(
+    throw common::SystemExit(
         std::format(
             "Error: Could not read file: {}\nReason: [Errno {}] {}: {}.",
             filename,
             error_number,
             std::strerror(error_number),
-            quote(filename)));
+            common::quote(filename)));
 }
 
 std::string read_file(const std::string& filename)
@@ -69,7 +69,7 @@ LispList parse_pddl_file(std::string_view type, const std::string& filename)
     try {
         return parse_nested_list(contents);
     } catch (const ParseError& e) {
-        throw SystemExit(
+        throw common::SystemExit(
             std::format(
                 "Error: Could not parse {} file: {}\nReason: {}.",
                 type,

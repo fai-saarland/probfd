@@ -1,8 +1,8 @@
 #include "translate/invariant_finder.h"
 
+#include "translate/common/timers.h"
 #include "translate/invariants.h"
 #include "translate/options.h"
-#include "translate/timers.h"
 
 #include <algorithm>
 #include <cassert>
@@ -306,7 +306,7 @@ std::vector<Invariant> find_invariants(
         };
 
     std::vector<Invariant> result;
-    const Timer timer;
+    const common::Timer timer;
     while (!candidates.empty()) {
         const Invariant candidate = std::move(candidates.front());
         candidates.pop_front();
@@ -460,7 +460,7 @@ std::vector<std::vector<pddl::AtomPtr>> get_groups(
 
     std::vector<Invariant> invariants;
     {
-        const Timing timing("Finding invariants", true);
+        const common::Timing timing("Finding invariants", true);
         invariants = find_invariants(
             task,
             actions,
@@ -468,7 +468,7 @@ std::vector<std::vector<pddl::AtomPtr>> get_groups(
             options,
             names);
     }
-    const Timing timing("Checking invariant weight");
+    const common::Timing timing("Checking invariant weight");
     return useful_groups(invariants, task, names);
 }
 

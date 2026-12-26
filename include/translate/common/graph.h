@@ -1,11 +1,11 @@
-#ifndef TRANSLATE_GRAPH_H
-#define TRANSLATE_GRAPH_H
+#ifndef TRANSLATE_COMMON_GRAPH_H
+#define TRANSLATE_COMMON_GRAPH_H
 
 #include <string>
 #include <utility>
 #include <vector>
 
-namespace translate {
+namespace translate::common {
 
 /*
   The transitive closure of the relation given by the pairs, sorted.
@@ -13,6 +13,6 @@ namespace translate {
 std::vector<std::pair<std::string, std::string>> transitive_closure(
     const std::vector<std::pair<std::string, std::string>>& pairs);
 
-} // namespace translate
+} // namespace translate::common
 
 #endif

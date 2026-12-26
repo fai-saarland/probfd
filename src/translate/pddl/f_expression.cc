@@ -22,12 +22,12 @@ bool operator==(const Expression& left, const Expression& right)
     return typeid(left) == typeid(right) && left.equal_members(right);
 }
 
-NumericConstant::NumericConstant(Rational value)
+NumericConstant::NumericConstant(common::Rational value)
     : value(value)
 {
 }
 
-const Rational& NumericConstant::get_value() const
+const common::Rational& NumericConstant::get_value() const
 {
     return value;
 }

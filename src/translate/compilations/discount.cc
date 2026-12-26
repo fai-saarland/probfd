@@ -1,6 +1,6 @@
 #include "translate/compilations/discount.h"
 
-#include "translate/rational.h"
+#include "translate/common/rational.h"
 #include "translate/sas_tasks.h"
 
 #include <utility>
@@ -10,10 +10,10 @@ namespace translate::compilations {
 
 void augment_task_by_discount_factor(
     SASTask& sas_task,
-    const Rational& discount,
+    const common::Rational& discount,
     const std::vector<SASEffect>& goal_effects)
 {
-    const Rational leftover = Rational(1) - discount;
+    const common::Rational leftover = common::Rational(1) - discount;
 
     for (SASOperator& op : sas_task.operators) {
         std::vector<SASOutcome> outcomes;

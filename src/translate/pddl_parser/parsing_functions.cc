@@ -11,9 +11,9 @@
 #include "translate/pddl/pddl_types.h"
 #include "translate/pddl/predicates.h"
 
-#include "translate/graph.h"
-#include "translate/quote.h"
-#include "translate/rational.h"
+#include "translate/common/graph.h"
+#include "translate/common/quote.h"
+#include "translate/common/rational.h"
 
 #include <algorithm>
 #include <array>
@@ -415,7 +415,8 @@ void set_supertypes(std::vector<Type>& types)
             child_types.emplace_back(type.name, *type.basetype_name);
         }
     }
-    for (auto& [desc_name, anc_name] : transitive_closure(child_types)) {
+    for (auto& [desc_name, anc_name] :
+         common::transitive_closure(child_types)) {
         types[type_name_to_index.at(desc_name)].supertype_names.push_back(
             std::move(anc_name));
     }
@@ -503,7 +504,7 @@ std::pair<std::string, int> get_predicate_id_and_arity(
                 std::cerr,
                 "Warning: name clash between type and predicate {}.\n"
                 "Interpreting as predicate in conditions.",
-                quote(text));
+                common::quote(text));
             context.seen_warning_type_predicate_name_clash = true;
         }
         return {text, predicate->second};
@@ -753,7 +754,7 @@ ExpressionPtr parse_number(
 {
     try {
         return std::make_shared<const pddl::NumericConstant>(
-            Rational::parse(text));
+            common::Rational::parse(text));
     } catch (const std::exception& e) {
         if (throw_value_error) {
             throw ValueError(e.what());
@@ -864,21 +865,22 @@ std::variant<Assign, Increase> parse_assignment(
             to_pddl_text(op)));
 }
 
-Rational parse_probability(const Context& context, const LispItem& item)
+common::Rational parse_probability(const Context& context, const LispItem& item)
 {
     if (!item.is_word()) {
         context.expected_word_error("Probability", describe(item));
     }
-    Rational probability;
+    common::Rational probability;
     try {
-        probability = Rational::parse(item.get_word());
+        probability = common::Rational::parse(item.get_word());
     } catch (const std::exception& e) {
         context.error(
             std::format("Invalid probability.\nReason: {}", e.what()),
             item.get_word());
     }
 
-    if (probability < Rational(0) || probability > Rational(1)) {
+    if (probability < common::Rational(0) ||
+        probability > common::Rational(1)) {
         context.error(
             "Expected probability between zero and one",
             probability.to_string());
@@ -1043,10 +1045,11 @@ AnyEffectPtr parse_effect(
                 SYNTAX_EFFECT_PROBABILISTIC);
         }
 
-        Rational remaining_probability(1);
+        common::Rational remaining_probability(1);
         std::vector<pddl::ProbabilisticOutcomeEffect> outcomes;
         for (std::size_t i = 1; i < alist.size(); i += 2) {
-            const Rational probability = parse_probability(context, alist[i]);
+            const common::Rational probability =
+                parse_probability(context, alist[i]);
             AnyEffectPtr effect = parse_effect(
                 context,
                 alist[i + 1],
@@ -1054,21 +1057,21 @@ AnyEffectPtr parse_effect(
                 predicate_arities,
                 has_reward_fluent);
 
-            if (probability > Rational(0)) {
+            if (probability > common::Rational(0)) {
                 remaining_probability -= probability;
                 outcomes.push_back(
                     {.probability = probability, .effect = std::move(effect)});
             }
         }
 
-        if (remaining_probability < Rational(0)) {
+        if (remaining_probability < common::Rational(0)) {
             context.error(
                 "Total probability is higher than one",
                 describe(item),
                 SYNTAX_EFFECT_PROBABILISTIC);
         }
 
-        if (remaining_probability > Rational(0)) {
+        if (remaining_probability > common::Rational(0)) {
             outcomes.push_back(
                 {.probability = remaining_probability,
                  .effect = std::make_shared<const pddl::ConjunctiveEffect>(
@@ -1153,7 +1156,8 @@ void add_probabilistic_outcomes(
         std::vector<Effect> effects;
         add_effects(tmp_effect, effects);
         result.push_back(
-            {.probability = Rational(1), .effects = std::move(effects)});
+            {.probability = common::Rational(1),
+             .effects = std::move(effects)});
     }
 }
 
@@ -1738,7 +1742,7 @@ struct TaskData {
     std::vector<TypedObject> objects;
     std::vector<InitElement> init;
     ConditionPtr goal;
-    std::optional<Rational> goal_reward;
+    std::optional<common::Rational> goal_reward;
     pddl::Metric metric = pddl::Metric::NONE;
     std::string metric_fluent;
 };
@@ -1946,8 +1950,9 @@ void check_for_duplicates(
     std::string errors;
     for (const TypedObject& object : objects) {
         if (!seen.insert(object.name).second) {
-            errors +=
-                std::format("error: duplicate object {}\n", quote(object.name));
+            errors += std::format(
+                "error: duplicate object {}\n",
+                common::quote(object.name));
         }
     }
     if (!errors.empty()) {

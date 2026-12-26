@@ -9,7 +9,7 @@
 #include "translate/pddl/pddl_types.h"
 #include "translate/pddl/predicates.h"
 
-#include "translate/rational.h"
+#include "translate/common/rational.h"
 
 #include <optional>
 #include <ostream>
@@ -51,7 +51,7 @@ struct Task {
     std::vector<Function> functions;
     std::vector<InitElement> init;
     ConditionPtr goal;
-    std::optional<Rational> goal_reward;
+    std::optional<common::Rational> goal_reward;
     std::vector<Action> actions;
     std::vector<Axiom> axioms;
     Metric metric = Metric::NONE;

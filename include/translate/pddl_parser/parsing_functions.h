@@ -9,7 +9,7 @@ namespace translate::pddl_parser {
 
 /*
   Builds the task from the parsed domain and task files. Throws ParseError
-  with a message that shows where the error is, and SystemExit for some
+  with a message that shows where the error is, and common::SystemExit for some
   errors.
 */
 pddl::Task parse_task(const LispList& domain_pddl, const LispList& task_pddl);

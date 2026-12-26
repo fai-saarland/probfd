@@ -1,9 +1,9 @@
-#ifndef TRANSLATE_SYSTEM_EXIT_H
-#define TRANSLATE_SYSTEM_EXIT_H
+#ifndef TRANSLATE_COMMON_SYSTEM_EXIT_H
+#define TRANSLATE_COMMON_SYSTEM_EXIT_H
 
 #include <stdexcept>
 
-namespace translate {
+namespace translate::common {
 
 /*
   Ends the translator with exit code 1 and the message, for invalid or
@@ -23,6 +23,6 @@ public:
     using std::runtime_error::runtime_error;
 };
 
-} // namespace translate
+} // namespace translate::common
 
 #endif

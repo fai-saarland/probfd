@@ -1,5 +1,5 @@
-#ifndef TRANSLATE_RATIONAL_H
-#define TRANSLATE_RATIONAL_H
+#ifndef TRANSLATE_COMMON_RATIONAL_H
+#define TRANSLATE_COMMON_RATIONAL_H
 
 #include <compare>
 #include <cstdint>
@@ -7,7 +7,7 @@
 #include <string>
 #include <string_view>
 
-namespace translate {
+namespace translate::common {
 
 // Thrown if the result of an operation on rationals does not fit into 64 bits.
 class RationalOverflow : public std::overflow_error {
@@ -75,6 +75,6 @@ public:
     operator<=>(const Rational& left, const Rational& right);
 };
 
-} // namespace translate
+} // namespace translate::common
 
 #endif

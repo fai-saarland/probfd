@@ -1,9 +1,9 @@
-#include "translate/sccs.h"
+#include "translate/common/sccs.h"
 
 #include <algorithm>
 #include <cstddef>
 
-namespace translate {
+namespace translate::common {
 
 std::vector<std::vector<int>>
 get_sccs_adjacency_list(const std::vector<std::vector<int>>& adjacency_list)
@@ -82,4 +82,4 @@ get_sccs_adjacency_list(const std::vector<std::vector<int>>& adjacency_list)
     return sccs;
 }
 
-} // namespace translate
+} // namespace translate::common

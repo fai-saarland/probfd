@@ -1,4 +1,4 @@
-#include "translate/timers.h"
+#include "translate/common/timers.h"
 
 #include <cstdio>
 #include <exception>
@@ -16,7 +16,7 @@
 #include <unistd.h>
 #endif
 
-namespace translate {
+namespace translate::common {
 
 namespace {
 
@@ -100,4 +100,4 @@ Timing::~Timing()
     std::fflush(stdout);
 }
 
-} // namespace translate
+} // namespace translate::common

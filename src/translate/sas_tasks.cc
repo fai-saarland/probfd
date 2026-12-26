@@ -84,7 +84,9 @@ int SASGoal::get_encoding_size() const
     return static_cast<int>(pairs.size());
 }
 
-SASOutcome::SASOutcome(Rational probability, std::vector<SASEffect> cond_eff)
+SASOutcome::SASOutcome(
+    common::Rational probability,
+    std::vector<SASEffect> cond_eff)
     : probability(probability)
     , cond_eff(std::move(cond_eff))
 {
@@ -127,7 +129,7 @@ SASOperator::SASOperator(
     std::string name,
     std::vector<FactPair> precondition,
     std::vector<SASOutcome> outcomes,
-    Rational cost)
+    common::Rational cost)
     : name(std::move(name))
     , precondition(std::move(precondition))
     , outcomes(std::move(outcomes))
@@ -190,7 +192,7 @@ SASTask::SASTask(
     std::vector<SASMutexGroup> mutexes,
     SASInit init,
     SASGoal goal,
-    std::optional<Rational> goal_reward,
+    std::optional<common::Rational> goal_reward,
     std::vector<SASOperator> operators,
     std::vector<SASAxiom> axioms,
     pddl::Metric metric,
@@ -236,7 +238,7 @@ void SASTask::output(std::ostream& sas_stream, std::ostream& mutex_stream) const
     out.println("begin_metric");
     out.println("{}", std::to_underlying(metric));
     out.println("{}", rewards ? 1 : 0);
-    if (goal_reward && *goal_reward != Rational(0)) {
+    if (goal_reward && *goal_reward != common::Rational(0)) {
         out.println("{}", goal_reward->to_string());
     } else if (rewards) {
         out.println("0");

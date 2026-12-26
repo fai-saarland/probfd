@@ -1,8 +1,8 @@
 #include "translate/axiom_rules.h"
 
-#include "translate/sccs.h"
-#include "translate/system_exit.h"
-#include "translate/timers.h"
+#include "translate/common/sccs.h"
+#include "translate/common/system_exit.h"
+#include "translate/common/timers.h"
 
 #include <algorithm>
 #include <cassert>
@@ -293,7 +293,7 @@ std::vector<std::pair<pddl::AtomPtr, int>> compute_axiom_layers(
 
     // The SCCs of the dependencies, in topological order.
     const std::vector<std::vector<int>> atom_sccs =
-        get_sccs_adjacency_list(depends_on);
+        common::get_sccs_adjacency_list(depends_on);
     std::vector<std::size_t> atom_to_scc_id(derived_atoms.size());
     for (std::size_t scc_id = 0; scc_id != atom_sccs.size(); ++scc_id) {
         for (const int atom : atom_sccs[scc_id]) {
@@ -314,7 +314,7 @@ std::vector<std::pair<pddl::AtomPtr, int>> compute_axiom_layers(
             atom_to_scc_id[static_cast<std::size_t>(v)];
         if (scc_u_id == scc_v_id) {
             if (weight == 1) {
-                throw SystemExit(
+                throw common::SystemExit(
                     "Cyclic dependencies in axioms; cannot stratify.");
             }
         } else {
@@ -362,7 +362,7 @@ HandledAxioms handle_axioms(
         get_axiom_init(axioms_by_atom, axiom_literals);
 
     {
-        const Timing timing("Simplifying axioms");
+        const common::Timing timing("Simplifying axioms");
         LiteralSet necessary_atoms;
         for (const LiteralPtr& literal : axiom_literals) {
             necessary_atoms.insert(literal->positive());

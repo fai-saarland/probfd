@@ -137,8 +137,8 @@ private:
 };
 
 /*
-  The Datalog program of the normalized task. Throws SystemExit if an object
-  has an undeclared type.
+  The Datalog program of the normalized task. Throws common::SystemExit if an
+  object has an undeclared type.
 */
 PrologProgram translate_to_prolog(const pddl::Task& task);
 

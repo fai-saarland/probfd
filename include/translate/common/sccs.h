@@ -1,9 +1,9 @@
-#ifndef TRANSLATE_SCCS_H
-#define TRANSLATE_SCCS_H
+#ifndef TRANSLATE_COMMON_SCCS_H
+#define TRANSLATE_COMMON_SCCS_H
 
 #include <vector>
 
-namespace translate {
+namespace translate::common {
 
 /*
   The strongly connected components of the graph whose nodes 0, ..., N-1
@@ -13,6 +13,6 @@ namespace translate {
 std::vector<std::vector<int>>
 get_sccs_adjacency_list(const std::vector<std::vector<int>>& adjacency_list);
 
-} // namespace translate
+} // namespace translate::common
 
 #endif

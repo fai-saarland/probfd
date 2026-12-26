@@ -1,8 +1,8 @@
-#include "translate/graph.h"
+#include "translate/common/graph.h"
 
 #include <set>
 
-namespace translate {
+namespace translate::common {
 
 std::vector<std::pair<std::string, std::string>> transitive_closure(
     const std::vector<std::pair<std::string, std::string>>& pairs)
@@ -31,4 +31,4 @@ std::vector<std::pair<std::string, std::string>> transitive_closure(
     return {result.begin(), result.end()};
 }
 
-} // namespace translate
+} // namespace translate::common

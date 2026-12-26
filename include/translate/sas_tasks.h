@@ -3,8 +3,8 @@
 
 #include "translate/pddl/tasks.h"
 
+#include "translate/common/rational.h"
 #include "translate/output_writer.h"
-#include "translate/rational.h"
 
 #include <compare>
 #include <optional>
@@ -89,11 +89,11 @@ struct SASEffect {
 
 // An outcome of an operator, with its probability.
 struct SASOutcome {
-    Rational probability;
+    common::Rational probability;
     std::vector<SASEffect> cond_eff;
 
     // Sorts the effects and removes duplicates.
-    SASOutcome(Rational probability, std::vector<SASEffect> cond_eff);
+    SASOutcome(common::Rational probability, std::vector<SASEffect> cond_eff);
 
     void output(OutputWriter& out) const;
 
@@ -108,14 +108,14 @@ struct SASOperator {
     std::string name;
     std::vector<FactPair> precondition;
     std::vector<SASOutcome> outcomes;
-    Rational cost;
+    common::Rational cost;
 
     // Sorts the precondition.
     SASOperator(
         std::string name,
         std::vector<FactPair> precondition,
         std::vector<SASOutcome> outcomes,
-        Rational cost);
+        common::Rational cost);
 
     void output(OutputWriter& out) const;
 
@@ -141,7 +141,7 @@ struct SASTask {
     std::vector<SASMutexGroup> mutexes;
     SASInit init;
     SASGoal goal;
-    std::optional<Rational> goal_reward;
+    std::optional<common::Rational> goal_reward;
     std::vector<SASOperator> operators;
     std::vector<SASAxiom> axioms;
     pddl::Metric metric;
@@ -156,7 +156,7 @@ struct SASTask {
         std::vector<SASMutexGroup> mutexes,
         SASInit init,
         SASGoal goal,
-        std::optional<Rational> goal_reward,
+        std::optional<common::Rational> goal_reward,
         std::vector<SASOperator> operators,
         std::vector<SASAxiom> axioms,
         pddl::Metric metric,

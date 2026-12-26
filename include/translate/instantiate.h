@@ -51,9 +51,9 @@ struct InstantiatedTask {
 };
 
 /*
-  Grounds the actions and axioms of the atoms of the model. Throws SystemExit
-  if the cost of an action uses a function without a value in the initial
-  state.
+  Grounds the actions and axioms of the atoms of the model. Throws
+  common::SystemExit if the cost of an action uses a function without a value in
+  the initial state.
 */
 InstantiatedTask instantiate(const pddl::Task& task, const Model& model);
 

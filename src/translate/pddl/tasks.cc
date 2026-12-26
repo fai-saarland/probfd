@@ -104,7 +104,7 @@ void Task::dump(std::ostream& out) const
     }
     out << "Goal:\n";
     goal->dump(out);
-    if (goal_reward && *goal_reward != Rational(0)) {
+    if (goal_reward && *goal_reward != common::Rational(0)) {
         out << "Goal Reward:\n";
         out << std::format("{}\n", goal_reward->to_string());
     }

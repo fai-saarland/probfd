@@ -6,12 +6,16 @@ create_library(
     SOURCES
         translate/axiom_rules
         translate/build_model
+        translate/common/graph
+        translate/common/quote
+        translate/common/rational
+        translate/common/sccs
+        translate/common/timers
         translate/compilations/budget
         translate/compilations/discount
         translate/compilations/goal_effects
         translate/constraints
         translate/fact_groups
-        translate/graph
         translate/greedy_join
         translate/instantiate
         translate/invariant_finder
@@ -32,13 +36,9 @@ create_library(
         translate/pddl_parser/parsing_functions
         translate/pddl_parser/pddl_file
         translate/pddl_to_prolog
-        translate/quote
-        translate/rational
         translate/sas_tasks
-        translate/sccs
         translate/simplify
         translate/split_rules
-        translate/timers
         translate/translate_to_sas
         translate/variable_order
     DEPENDS

@@ -1,8 +1,8 @@
 #include "translate/compilations/budget.h"
 
-#include "translate/rational.h"
+#include "translate/common/rational.h"
+#include "translate/common/system_exit.h"
 #include "translate/sas_tasks.h"
-#include "translate/system_exit.h"
 
 #include <algorithm>
 #include <cstdint>
@@ -19,13 +19,14 @@ namespace {
 constexpr int BUDGET_VAR = 0;
 
 // The amount by which the operator reduces the budget.
-Rational get_budget_cost(const SASOperator& op, BudgetCostType cost_type)
+common::Rational
+get_budget_cost(const SASOperator& op, BudgetCostType cost_type)
 {
     switch (cost_type) {
     case BudgetCostType::COST: return op.cost;
     case BudgetCostType::ONE: return 1;
     case BudgetCostType::PLUS_ONE: return op.cost + 1;
-    case BudgetCostType::MIN_ONE: return std::max(Rational(1), op.cost);
+    case BudgetCostType::MIN_ONE: return std::max(common::Rational(1), op.cost);
     }
     std::unreachable();
 }
@@ -33,9 +34,9 @@ Rational get_budget_cost(const SASOperator& op, BudgetCostType cost_type)
 // The budget cost as an integer. Throws TranslateError if it is none.
 std::int64_t get_integer_cost(const SASOperator& op, BudgetCostType cost_type)
 {
-    const Rational cost = get_budget_cost(op, cost_type);
+    const common::Rational cost = get_budget_cost(op, cost_type);
     if (cost.get_denominator() != 1) {
-        throw TranslateError(
+        throw common::TranslateError(
             std::format(
                 "The budget compilation needs integer costs! Got {}.",
                 cost.to_string()));

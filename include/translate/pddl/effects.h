@@ -5,7 +5,7 @@
 #include "translate/pddl/f_expression.h"
 #include "translate/pddl/pddl_types.h"
 
-#include "translate/rational.h"
+#include "translate/common/rational.h"
 
 #include <memory>
 #include <ostream>
@@ -42,7 +42,7 @@ struct Effect {
 
 // One outcome of an action: its probability and its effects.
 struct Outcome {
-    Rational probability;
+    common::Rational probability;
     std::vector<Effect> effects;
 };
 
@@ -73,14 +73,14 @@ public:
       Brings the effect into the form
       [ProbabilisticEffect] [ConjunctiveEffect] [UniversalEffect]
       [ConditionalEffect] SimpleEffect, where the cost effects can appear in
-      place of the simple effects. Throws SystemExit for nestings that are
-      not supported.
+      place of the simple effects. Throws common::SystemExit for nestings that
+      are not supported.
     */
     virtual AnyEffectPtr normalize() const = 0;
 
     /*
-      Separates the cost effect from a normalized effect. Throws SystemExit
-      for costs within universal effects.
+      Separates the cost effect from a normalized effect. Throws
+      common::SystemExit for costs within universal effects.
     */
     virtual ExtractedCost extract_cost() const = 0;
 };
@@ -138,7 +138,7 @@ public:
 
 // An effect with its probability, as part of a probabilistic effect.
 struct ProbabilisticOutcomeEffect {
-    Rational probability;
+    common::Rational probability;
     AnyEffectPtr effect;
 };
 

@@ -1,8 +1,8 @@
 #include "translate/variable_order.h"
 
-#include "translate/rational.h"
+#include "translate/common/rational.h"
+#include "translate/common/sccs.h"
 #include "translate/sas_tasks.h"
-#include "translate/sccs.h"
 
 #include <algorithm>
 #include <cstdint>
@@ -30,7 +30,7 @@ constexpr std::int64_t GOAL_WEIGHT = 100000;
 // An arc of a subgraph of the causal graph with its weight.
 struct WeightedEdge {
     int target;
-    Rational cost;
+    common::Rational cost;
 
     // Whether the target is a goal variable.
     bool to_goal;
@@ -48,7 +48,7 @@ std::vector<int> max_dag(
     const std::unordered_map<int, WeightedEdges>& weighted_graph,
     const std::vector<int>& input_order)
 {
-    std::unordered_map<int, Rational> incoming_weights;
+    std::unordered_map<int, common::Rational> incoming_weights;
     for (const int node : input_order) {
         for (const auto& [target, cost, to_goal] : weighted_graph.at(node)) {
             incoming_weights[target] += cost;
@@ -62,7 +62,7 @@ std::vector<int> max_dag(
       The nodes by their incoming weights, with lazy deletion: a node can
       have stale entries with higher weights.
     */
-    std::map<Rational, std::deque<int>> weight_to_nodes;
+    std::map<common::Rational, std::deque<int>> weight_to_nodes;
     for (const int node : input_order) {
         weight_to_nodes[incoming_weights[node]].push_back(node);
     }
@@ -71,7 +71,7 @@ std::vector<int> max_dag(
     std::vector<int> result;
     while (!weight_to_nodes.empty()) {
         const auto min_entry = weight_to_nodes.begin();
-        const Rational min_key = min_entry->first;
+        const common::Rational min_key = min_entry->first;
         std::deque<int>& entries = min_entry->second;
         std::optional<int> min_elem;
         while (!entries.empty() && (!min_elem || done.contains(*min_elem) ||
@@ -90,10 +90,10 @@ std::vector<int> max_dag(
         result.push_back(*min_elem);
         for (const auto& [target, cost, to_goal] :
              weighted_graph.at(*min_elem)) {
-            if (done.contains(target) || cost == Rational(0)) {
+            if (done.contains(target) || cost == common::Rational(0)) {
                 continue;
             }
-            Rational& in_weight = incoming_weights[target];
+            common::Rational& in_weight = incoming_weights[target];
             in_weight -= cost;
             weight_to_nodes[in_weight].push_back(target);
         }
@@ -107,14 +107,14 @@ std::vector<int> max_dag(
 */
 class CausalGraph {
     // The weights of the arcs from each variable, by target.
-    std::vector<std::map<int, Rational>> weighted_graph;
+    std::vector<std::map<int, common::Rational>> weighted_graph;
 
     // The predecessors of each variable, in ascending order.
     std::vector<std::vector<int>> predecessor_graph;
 
     std::vector<FactPair> goal;
 
-    void add_arc(int source, int target, const Rational& weight)
+    void add_arc(int source, int target, const common::Rational& weight)
     {
         if (source != target) {
             weighted_graph[static_cast<std::size_t>(source)][target] += weight;
@@ -152,7 +152,7 @@ public:
         }
         for (const SASAxiom& axiom : sas_task.axioms) {
             for (const int source : axiom.condition | views::vars) {
-                add_arc(source, axiom.effect.var, Rational(1));
+                add_arc(source, axiom.effect.var, common::Rational(1));
             }
         }
 
@@ -173,7 +173,7 @@ public:
     {
         std::vector<std::vector<int>> unweighted_graph;
         unweighted_graph.reserve(weighted_graph.size());
-        for (const std::map<int, Rational>& targets : weighted_graph) {
+        for (const std::map<int, common::Rational>& targets : weighted_graph) {
             std::vector<int>& successors = unweighted_graph.emplace_back();
             successors.reserve(targets.size());
             for (const auto& target : targets | std::views::keys) {
@@ -183,7 +183,7 @@ public:
 
         std::vector<int> ordering;
         for (const std::vector<int>& scc :
-             get_sccs_adjacency_list(unweighted_graph)) {
+             common::get_sccs_adjacency_list(unweighted_graph)) {
             if (scc.size() == 1) {
                 ordering.push_back(scc.front());
                 continue;

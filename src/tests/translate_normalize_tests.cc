@@ -7,7 +7,7 @@
 
 #include "translate/pddl/tasks.h"
 
-#include "translate/system_exit.h"
+#include "translate/common/system_exit.h"
 
 #include <cassert>
 #include <format>
@@ -62,7 +62,7 @@ std::string normalize_task(
         std::ostringstream out;
         parsed_task.dump(out);
         return out.str();
-    } catch (const SystemExit& e) {
+    } catch (const common::SystemExit& e) {
         return std::format("SystemExit: {}\n", e.what());
     }
 }
