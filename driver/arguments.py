@@ -45,19 +45,19 @@ ulimit) are respected."""
 
 EXAMPLES = [
     ("Translate and find a policy with iLAO* + hroc:",
-     ["misc/tests/benchmarks/gripper/prob01.pddl",
+     ["domain.pddl", "problem.pddl",
       "--search", '"solvers::ilao(heuristic=occupation_measures::hroc())"']),
     ("Translate and run no search:",
      ["--translate",
-      "misc/tests/benchmarks/gripper/prob01.pddl"]),
+      "domain.pddl", "problem.pddl"]),
     ("Run the search component in debug mode (with assertions enabled):",
-     ["--debug", "output.sas", "--search", '"solvers::ilao()"']),
+     ["--debug", "output.psas", "--search", '"solvers::ilao()"']),
     ("Pass options to translator and search components:",
-     ["misc/tests/benchmarks/gripper/prob01.pddl",
+     ["domain.pddl", "problem.pddl",
       "--translate-options", "--full-encoding",
       "--search-options", "--search", '"solvers::ilao()"']),
     ("Predefine a heuristic:",
-     ["misc/tests/benchmarks/gripper/prob01.pddl",
+     ["domain.pddl", "problem.pddl",
       "--search", '"let h := occupation_measures::hroc() in solvers::ilao(heuristic=h)"']),
 ]
 
