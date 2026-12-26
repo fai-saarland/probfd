@@ -1,7 +1,7 @@
 #include <gtest/gtest.h>
 
 #include "translate/fact_groups.h"
-#include "translate/instantiate.h"
+#include "translate/instantiation/instantiate.h"
 #include "translate/invariants.h"
 #include "translate/normalize.h"
 #include "translate/options.h"
@@ -59,7 +59,8 @@ std::string compute_fact_groups(bool use_partial_encoding)
         parser::parse_nested_list(DOMAIN_TEXT),
         parser::parse_nested_list(TASK));
     normalize(task, false);
-    const InstantiatedTask instantiated_task = explore(task);
+    const instantiation::InstantiatedTask instantiated_task =
+        instantiation::explore(task);
     Options options;
     options.use_partial_encoding = use_partial_encoding;
     std::ostringstream out;

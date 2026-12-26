@@ -3,7 +3,7 @@
 #include "translate/common/sccs.h"
 #include "translate/common/system_exit.h"
 #include "translate/fact_groups.h"
-#include "translate/instantiate.h"
+#include "translate/instantiation/instantiate.h"
 #include "translate/normalize.h"
 #include "translate/options.h"
 #include "translate/sas_tasks.h"
@@ -144,7 +144,8 @@ TEST(TranslateSASTests, test_translate_to_sas)
         parser::parse_nested_list(DOMAIN),
         parser::parse_nested_list(TASK));
     normalize(task, false);
-    const InstantiatedTask instantiated_task = explore(task);
+    const instantiation::InstantiatedTask instantiated_task =
+        instantiation::explore(task);
     const Options options;
     const FactGroups fact_groups =
         compute_groups(task, instantiated_task, options);
@@ -345,7 +346,8 @@ TEST(TranslateSASTests, test_simplify_and_order_variables)
         parser::parse_nested_list(DOMAIN),
         parser::parse_nested_list(TASK));
     normalize(task, false);
-    const InstantiatedTask instantiated_task = explore(task);
+    const instantiation::InstantiatedTask instantiated_task =
+        instantiation::explore(task);
     const Options options;
     const FactGroups fact_groups =
         compute_groups(task, instantiated_task, options);

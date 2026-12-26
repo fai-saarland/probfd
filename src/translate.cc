@@ -3,10 +3,10 @@
 #include "translate/common/system_exit.h"
 #include "translate/common/timers.h"
 #include "translate/fact_groups.h"
-#include "translate/instantiate.h"
+#include "translate/instantiation/instantiate.h"
+#include "translate/instantiation/pddl_to_prolog.h"
 #include "translate/normalize.h"
 #include "translate/options.h"
-#include "translate/pddl_to_prolog.h"
 #include "translate/simplify.h"
 #include "translate/translate_to_sas.h"
 #include "translate/variable_order.h"
@@ -211,14 +211,14 @@ ExitCode translate(const Options& options)
             return ExitCode::SUCCESS;
         }
 
-        InstantiatedTask instantiated_task;
+        instantiation::InstantiatedTask instantiated_task;
         {
             const common::Timing timing("Instantiating", true);
             if (options.dump_datalog_program) {
-                translate_to_prolog(task).dump(std::cout);
+                instantiation::translate_to_prolog(task).dump(std::cout);
                 return ExitCode::SUCCESS;
             }
-            instantiated_task = explore(task);
+            instantiated_task = instantiation::explore(task);
         }
         if (options.dump_instantiated_task) {
             instantiated_task.dump(std::cout, task);

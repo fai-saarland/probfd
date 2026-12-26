@@ -1,7 +1,7 @@
-#ifndef TRANSLATE_BUILD_MODEL_H
-#define TRANSLATE_BUILD_MODEL_H
+#ifndef TRANSLATE_INSTANTIATION_BUILD_MODEL_H
+#define TRANSLATE_INSTANTIATION_BUILD_MODEL_H
 
-#include "translate/pddl_to_prolog.h"
+#include "translate/instantiation/pddl_to_prolog.h"
 
 #include <cstddef>
 #include <functional>
@@ -12,7 +12,7 @@
 #include <unordered_set>
 #include <vector>
 
-namespace translate {
+namespace translate::instantiation {
 
 /*
   The atoms of the model of a Datalog program, in the order in which
@@ -95,6 +95,6 @@ public:
 */
 void compute_model(const PrologProgram& prog, Model& model);
 
-} // namespace translate
+} // namespace translate::instantiation
 
 #endif

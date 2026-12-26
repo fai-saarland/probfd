@@ -1,6 +1,6 @@
-#include "translate/pddl_to_prolog.h"
+#include "translate/instantiation/pddl_to_prolog.h"
 
-#include "translate/split_rules.h"
+#include "translate/instantiation/split_rules.h"
 
 #include "translate/pddl/actions.h"
 #include "translate/pddl/axioms.h"
@@ -29,7 +29,7 @@
 
 using namespace std::string_view_literals;
 
-namespace translate {
+namespace translate::instantiation {
 
 DatalogPredicate DatalogPredicate::named(std::string name)
 {
@@ -482,4 +482,4 @@ PrologProgram translate_to_prolog(const pddl::Task& task)
     return prog;
 }
 
-} // namespace translate
+} // namespace translate::instantiation

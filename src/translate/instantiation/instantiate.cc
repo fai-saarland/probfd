@@ -1,8 +1,8 @@
-#include "translate/instantiate.h"
+#include "translate/instantiation/instantiate.h"
 
-#include "translate/build_model.h"
+#include "translate/instantiation/build_model.h"
+#include "translate/instantiation/pddl_to_prolog.h"
 #include "translate/normalize.h"
-#include "translate/pddl_to_prolog.h"
 
 #include "translate/pddl/effects.h"
 #include "translate/pddl/f_expression.h"
@@ -30,7 +30,7 @@
 
 using namespace std::string_view_literals;
 
-namespace translate {
+namespace translate::instantiation {
 
 using pddl::LiteralPtr;
 using pddl::PropositionalEffect;
@@ -798,4 +798,4 @@ InstantiatedTask explore(const pddl::Task& task)
     return instantiate(task, model);
 }
 
-} // namespace translate
+} // namespace translate::instantiation

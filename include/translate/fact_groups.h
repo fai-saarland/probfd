@@ -8,9 +8,12 @@
 #include <string>
 #include <vector>
 
+namespace translate::instantiation {
+struct InstantiatedTask;
+}
+
 namespace translate {
 
-struct InstantiatedTask;
 struct Options;
 
 // The result of compute_groups.
@@ -37,7 +40,7 @@ struct FactGroups {
 */
 FactGroups compute_groups(
     const pddl::Task& task,
-    const InstantiatedTask& instantiated_task,
+    const instantiation::InstantiatedTask& instantiated_task,
     const Options& options);
 
 } // namespace translate

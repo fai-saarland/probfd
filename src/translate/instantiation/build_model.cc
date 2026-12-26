@@ -1,4 +1,4 @@
-#include "translate/build_model.h"
+#include "translate/instantiation/build_model.h"
 
 #include "translate/common/timers.h"
 
@@ -17,7 +17,7 @@
 
 using namespace std::string_view_literals;
 
-namespace translate {
+namespace translate::instantiation {
 
 namespace {
 
@@ -776,4 +776,4 @@ void compute_model(const PrologProgram& prog, Model& model)
     std::println("{} total queue pushes", queue.num_pushes);
 }
 
-} // namespace translate
+} // namespace translate::instantiation

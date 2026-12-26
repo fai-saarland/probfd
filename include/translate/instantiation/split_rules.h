@@ -1,11 +1,11 @@
-#ifndef TRANSLATE_SPLIT_RULES_H
-#define TRANSLATE_SPLIT_RULES_H
+#ifndef TRANSLATE_INSTANTIATION_SPLIT_RULES_H
+#define TRANSLATE_INSTANTIATION_SPLIT_RULES_H
 
-#include "translate/pddl_to_prolog.h"
+#include "translate/instantiation/pddl_to_prolog.h"
 
 #include <vector>
 
-namespace translate {
+namespace translate::instantiation {
 
 /*
   Splits a rule whose conditions fall into different connected components,
@@ -15,13 +15,6 @@ namespace translate {
 */
 std::vector<Rule> split_rule(Rule rule, PredicateNameGenerator& name_generator);
 
-/*
-  Splits a rule into a chain of rules with at most two conditions. The rule must
-  have at least two conditions.
-*/
-std::vector<Rule>
-greedy_join(Rule rule, PredicateNameGenerator& name_generator);
-
-} // namespace translate
+} // namespace translate::instantiation
 
 #endif

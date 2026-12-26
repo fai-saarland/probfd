@@ -1,5 +1,5 @@
-#ifndef TRANSLATE_PDDL_TO_PROLOG_H
-#define TRANSLATE_PDDL_TO_PROLOG_H
+#ifndef TRANSLATE_INSTANTIATION_PDDL_TO_PROLOG_H
+#define TRANSLATE_INSTANTIATION_PDDL_TO_PROLOG_H
 
 #include <compare>
 #include <cstddef>
@@ -9,11 +9,11 @@
 #include <string>
 #include <vector>
 
-namespace translate {
-
-namespace pddl {
+namespace translate::pddl {
 struct Task;
 }
+
+namespace translate::instantiation {
 
 /*
   The predicate of an atom of the Datalog program: a name, or an action or
@@ -142,6 +142,6 @@ private:
 */
 PrologProgram translate_to_prolog(const pddl::Task& task);
 
-} // namespace translate
+} // namespace translate::instantiation
 
 #endif

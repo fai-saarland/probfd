@@ -4,7 +4,7 @@
 #include "translate/common/system_exit.h"
 #include "translate/common/timers.h"
 #include "translate/fact_groups.h"
-#include "translate/instantiate.h"
+#include "translate/instantiation/instantiate.h"
 #include "translate/options.h"
 
 #include "downward/utils/system.h"
@@ -1044,7 +1044,7 @@ SASTask translate_to_sas_impl(
 
 SASTask translate_to_sas(
     const pddl::Task& task,
-    const InstantiatedTask& instantiated_task,
+    const instantiation::InstantiatedTask& instantiated_task,
     const FactGroups& fact_groups,
     const Options& options)
 {
@@ -1053,7 +1053,7 @@ SASTask translate_to_sas(
 
 SASTask translate_to_sas(
     const pddl::Task& task,
-    InstantiatedTask&& instantiated_task,
+    instantiation::InstantiatedTask&& instantiated_task,
     FactGroups&& fact_groups,
     const Options& options)
 {

@@ -1,4 +1,6 @@
-#include "translate/split_rules.h"
+#include "translate/instantiation/split_rules.h"
+
+#include "translate/instantiation/greedy_join.h"
 
 #include <algorithm>
 #include <cstddef>
@@ -9,7 +11,7 @@
 #include <string>
 #include <utility>
 
-namespace translate {
+namespace translate::instantiation {
 
 namespace {
 
@@ -160,4 +162,4 @@ std::vector<Rule> split_rule(Rule rule, PredicateNameGenerator& name_generator)
     return result;
 }
 
-} // namespace translate
+} // namespace translate::instantiation

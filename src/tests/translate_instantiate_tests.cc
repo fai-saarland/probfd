@@ -1,8 +1,8 @@
 #include <gtest/gtest.h>
 
-#include "translate/instantiate.h"
+#include "translate/instantiation/instantiate.h"
+#include "translate/instantiation/pddl_to_prolog.h"
 #include "translate/normalize.h"
-#include "translate/pddl_to_prolog.h"
 
 #include "translate/parser/lisp_parser.h"
 #include "translate/parser/parsing_functions.h"
@@ -61,7 +61,7 @@ std::string explore_task(std::string_view domain, std::string_view task)
     try {
         const pddl::Task normalized = normalized_task(domain, task);
         std::ostringstream out;
-        explore(normalized).dump(out, normalized);
+        instantiation::explore(normalized).dump(out, normalized);
         return out.str();
     } catch (const common::SystemExit& e) {
         return std::format("SystemExit: {}\n", e.what());
@@ -73,7 +73,7 @@ std::string explore_task(std::string_view domain, std::string_view task)
 TEST(TranslateInstantiateTests, test_datalog_program)
 {
     std::ostringstream out;
-    translate_to_prolog(normalized_task(DOMAIN, TASK)).dump(out);
+    instantiation::translate_to_prolog(normalized_task(DOMAIN, TASK)).dump(out);
     EXPECT_EQ(out.str(), R"(Atom =(b1, b1).
 Atom =(b2, b2).
 Atom =(c, c).

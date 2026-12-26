@@ -1,5 +1,5 @@
-#ifndef TRANSLATE_INSTANTIATE_H
-#define TRANSLATE_INSTANTIATE_H
+#ifndef TRANSLATE_INSTANTIATION_INSTANTIATE_H
+#define TRANSLATE_INSTANTIATION_INSTANTIATE_H
 
 #include "translate/pddl/actions.h"
 #include "translate/pddl/axioms.h"
@@ -11,11 +11,11 @@
 #include <utility>
 #include <vector>
 
-namespace translate {
-
-namespace pddl {
+namespace translate::pddl {
 struct Task;
 }
+
+namespace translate::instantiation {
 
 class Model;
 
@@ -62,6 +62,6 @@ InstantiatedTask instantiate(const pddl::Task& task, const Model& model);
 */
 InstantiatedTask explore(const pddl::Task& task);
 
-} // namespace translate
+} // namespace translate::instantiation
 
 #endif

@@ -1,4 +1,4 @@
-#include "translate/split_rules.h"
+#include "translate/instantiation/greedy_join.h"
 
 #include <algorithm>
 #include <cassert>
@@ -17,7 +17,7 @@
   it.
 */
 
-namespace translate {
+namespace translate::instantiation {
 
 namespace {
 
@@ -249,4 +249,4 @@ std::vector<Rule> greedy_join(Rule rule, PredicateNameGenerator& name_generator)
     return result.get_result();
 }
 
-} // namespace translate
+} // namespace translate::instantiation

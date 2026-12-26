@@ -5,7 +5,6 @@ create_library(
     HELP "Translator from PDDL to probabilistic SAS"
     SOURCES
         translate/axiom_rules
-        translate/build_model
         translate/common/graph
         translate/common/quote
         translate/common/rational
@@ -16,8 +15,11 @@ create_library(
         translate/compilations/goal_effects
         translate/constraints
         translate/fact_groups
-        translate/greedy_join
-        translate/instantiate
+        translate/instantiation/build_model
+        translate/instantiation/greedy_join
+        translate/instantiation/instantiate
+        translate/instantiation/pddl_to_prolog
+        translate/instantiation/split_rules
         translate/invariant_finder
         translate/invariants
         translate/normalize
@@ -35,10 +37,8 @@ create_library(
         translate/pddl/pddl_types
         translate/pddl/predicates
         translate/pddl/tasks
-        translate/pddl_to_prolog
         translate/sas_tasks
         translate/simplify
-        translate/split_rules
         translate/translate_to_sas
         translate/variable_order
     DEPENDS

@@ -1,7 +1,7 @@
 #include "translate/fact_groups.h"
 
 #include "translate/common/timers.h"
-#include "translate/instantiate.h"
+#include "translate/instantiation/instantiate.h"
 #include "translate/invariant_finder.h"
 #include "translate/options.h"
 
@@ -327,7 +327,7 @@ void FactGroups::dump(std::ostream& out) const
 
 FactGroups compute_groups(
     const pddl::Task& task,
-    const InstantiatedTask& instantiated_task,
+    const instantiation::InstantiatedTask& instantiated_task,
     const Options& options)
 {
     static const ActionParameters NO_PARAMETERS;
