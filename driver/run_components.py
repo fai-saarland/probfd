@@ -34,8 +34,8 @@ def get_executable_from_path(path, rel_path):
 
         if not os.path.exists(abs_path):
             returncodes.exit_with_driver_input_error(
-                f"Could not find planner executable at absolute or relative "
-                f"path {path}.")
+                f"Could not find the planner executable, which contains the "
+                f"translator, at absolute or relative path {path}.")
 
     return abs_path
 
@@ -49,16 +49,16 @@ def get_executable(preset, build_configuration, rel_path):
         returncodes.exit_with_driver_input_error(
             f"Could not find build directory {build_dir}. "
             f"Please run 'cmake --preset {preset}' and afterwards "
-            f"'cmake --build --preset {preset}-{build_configuration}'"
-            f"to build.")
+            f"'cmake --build --preset {preset}-{build_configuration}' "
+            f"to build the planner, which contains the translator.")
 
     binary_dir = os.path.join(
         util.REPO_ROOT_DIR, "bin", preset, build_configuration, rel_path)
     if not os.path.exists(binary_dir):
         returncodes.exit_with_driver_input_error(
-            f"Could not find planner executable for configuration preset "
-            f"'{preset}' and build configuration {build_configuration}. "
-            f"Please run "
+            f"Could not find the planner executable, which contains the "
+            f"translator, for configuration preset '{preset}' and build "
+            f"configuration {build_configuration}. Please run "
             f"'cmake --build --preset {preset}-{build_configuration}'.")
 
     return binary_dir
