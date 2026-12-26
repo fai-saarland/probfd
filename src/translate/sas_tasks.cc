@@ -1,6 +1,7 @@
 #include "translate/sas_tasks.h"
 
 #include <algorithm>
+#include <compare>
 #include <print>
 
 namespace translate {
@@ -211,8 +212,8 @@ SASTask::SASTask(
     std::ranges::stable_sort(
         this->operators,
         [](const SASOperator& left, const SASOperator& right) {
-            if (left.name != right.name) {
-                return left.name < right.name;
+            if (const auto order = left.name <=> right.name; order != 0) {
+                return order < 0;
             }
             if (left.outcomes.empty() || right.outcomes.empty()) {
                 return left.outcomes.size() < right.outcomes.size();
