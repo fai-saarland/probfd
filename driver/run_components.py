@@ -87,22 +87,8 @@ def run_translate(args):
         time_limit=time_limit,
         memory_limit=memory_limit)
 
-    # We collect stderr of the translator and print it here, unless
-    # the translator ran out of memory and all output in stderr is
-    # related to MemoryError.
-    do_print_on_stderr = True
-    if returncode == returncodes.TRANSLATE_OUT_OF_MEMORY:
-        output_related_to_memory_error = True
-        if not stderr:
-            output_related_to_memory_error = False
-        for line in stderr.splitlines():
-            if "MemoryError" not in line:
-                output_related_to_memory_error = False
-                break
-        if output_related_to_memory_error:
-            do_print_on_stderr = False
-
-    if do_print_on_stderr and stderr:
+    # We collect stderr of the translator and print it here.
+    if stderr:
         returncodes.print_stderr(stderr)
 
     if returncode == 0:
