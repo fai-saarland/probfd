@@ -33,7 +33,7 @@ int SASVariables::get_encoding_size() const
     return size;
 }
 
-SASMutexGroup::SASMutexGroup(std::vector<VarValPair> facts)
+SASMutexGroup::SASMutexGroup(std::vector<FactPair> facts)
     : facts(std::move(facts))
 {
     std::ranges::sort(this->facts);
@@ -63,7 +63,7 @@ void SASInit::output(OutputWriter& out) const
     out.println("end_state");
 }
 
-SASGoal::SASGoal(std::vector<VarValPair> pairs)
+SASGoal::SASGoal(std::vector<FactPair> pairs)
     : pairs(std::move(pairs))
 {
     std::ranges::sort(this->pairs);
@@ -102,7 +102,7 @@ void SASOutcome::output(OutputWriter& out) const
         for (const auto& [cvar, cval] : effect.condition) {
             out.print("{} {} ", cvar, cval);
         }
-        out.println("{} {}", effect.fact.first, effect.fact.second);
+        out.println("{} {}", effect.fact.var, effect.fact.value);
     }
 }
 
@@ -125,7 +125,7 @@ bool operator<(const SASOutcome& left, const SASOutcome& right)
 
 SASOperator::SASOperator(
     std::string name,
-    std::vector<VarValPair> precondition,
+    std::vector<FactPair> precondition,
     std::vector<SASOutcome> outcomes,
     Rational cost)
     : name(std::move(name))
@@ -162,7 +162,7 @@ int SASOperator::get_encoding_size() const
     return size;
 }
 
-SASAxiom::SASAxiom(std::vector<VarValPair> condition, VarValPair effect)
+SASAxiom::SASAxiom(std::vector<FactPair> condition, FactPair effect)
     : condition(std::move(condition))
     , effect(effect)
 {
@@ -176,7 +176,7 @@ void SASAxiom::output(OutputWriter& out) const
     for (const auto& [var, val] : condition) {
         out.println("{} {}", var, val);
     }
-    out.println("{} {} {}", effect.first, 1 - effect.second, effect.second);
+    out.println("{} {} {}", effect.var, 1 - effect.value, effect.value);
     out.println("end_rule");
 }
 

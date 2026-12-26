@@ -11,6 +11,7 @@
 #include <map>
 #include <optional>
 #include <print>
+#include <ranges>
 #include <unordered_map>
 #include <unordered_set>
 #include <utility>
@@ -111,7 +112,7 @@ class CausalGraph {
     // The predecessors of each variable, in ascending order.
     std::vector<std::vector<int>> predecessor_graph;
 
-    std::vector<VarValPair> goal;
+    std::vector<FactPair> goal;
 
     void add_arc(int source, int target, const Rational& weight)
     {
@@ -122,7 +123,7 @@ class CausalGraph {
 
     bool is_goal_variable(int var) const
     {
-        return std::ranges::contains(goal, var, &VarValPair::first);
+        return std::ranges::contains(goal | views::vars, var);
     }
 
 public:
@@ -138,20 +139,20 @@ public:
         */
         for (const SASOperator& op : sas_task.operators) {
             for (const SASOutcome& outcome : op.outcomes) {
-                for (const SASEffect& effect : outcome.cond_eff) {
-                    const int target = effect.fact.first;
-                    for (const auto& [source, value] : op.precondition) {
+                for (const auto& [fact, condition] : outcome.cond_eff) {
+                    const int target = fact.var;
+                    for (const int source : op.precondition | views::vars) {
                         add_arc(source, target, outcome.probability);
                     }
-                    for (const auto& [source, value] : effect.condition) {
+                    for (const int source : condition | views::vars) {
                         add_arc(source, target, outcome.probability);
                     }
                 }
             }
         }
         for (const SASAxiom& axiom : sas_task.axioms) {
-            for (const auto& [source, value] : axiom.condition) {
-                add_arc(source, axiom.effect.first, Rational(1));
+            for (const int source : axiom.condition | views::vars) {
+                add_arc(source, axiom.effect.var, Rational(1));
             }
         }
 
@@ -159,7 +160,8 @@ public:
         // than inserting them into sets in add_arc.
         for (std::size_t source = 0; source != weighted_graph.size();
              ++source) {
-            for (const auto& [target, weight] : weighted_graph[source]) {
+            for (const auto& target :
+                 weighted_graph[source] | std::views::keys) {
                 predecessor_graph[static_cast<std::size_t>(target)].push_back(
                     static_cast<int>(source));
             }
@@ -174,7 +176,7 @@ public:
         for (const std::map<int, Rational>& targets : weighted_graph) {
             std::vector<int>& successors = unweighted_graph.emplace_back();
             successors.reserve(targets.size());
-            for (const auto& [target, weight] : targets) {
+            for (const auto& target : targets | std::views::keys) {
                 successors.push_back(target);
             }
         }
@@ -196,7 +198,9 @@ public:
                         continue;
                     }
                     subgraph_edges.push_back(
-                        {target, cost, is_goal_variable(target)});
+                        {.target = target,
+                         .cost = cost,
+                         .to_goal = is_goal_variable(target)});
                 }
             }
             std::ranges::copy(
@@ -211,7 +215,7 @@ public:
     {
         std::vector<bool> necessary(weighted_graph.size(), false);
         std::vector<int> stack;
-        for (const auto& [var, value] : goal) {
+        for (const int var : goal | views::vars) {
             if (!necessary[static_cast<std::size_t>(var)]) {
                 necessary[static_cast<std::size_t>(var)] = true;
                 stack.push_back(var);
@@ -243,22 +247,22 @@ class VariableOrder {
     // The new number of each variable, or -1.
     std::vector<int> new_var;
 
-    std::optional<VarValPair> translate(const VarValPair& fact) const
+    std::optional<FactPair> translate(const FactPair& fact) const
     {
-        const int var = new_var[static_cast<std::size_t>(fact.first)];
+        const int var = new_var[static_cast<std::size_t>(fact.var)];
         if (var == -1) {
             return std::nullopt;
         }
-        return VarValPair(var, fact.second);
+        return FactPair{.var = var, .value = fact.value};
     }
 
     // The renamed pairs, sorted.
-    std::vector<VarValPair>
-    translate_pairs(const std::vector<VarValPair>& pairs) const
+    std::vector<FactPair>
+    translate_pairs(const std::vector<FactPair>& pairs) const
     {
-        std::vector<VarValPair> result;
-        for (const VarValPair& pair : pairs) {
-            if (const std::optional<VarValPair> new_pair = translate(pair)) {
+        std::vector<FactPair> result;
+        for (const FactPair& pair : pairs) {
+            if (const std::optional<FactPair> new_pair = translate(pair)) {
                 result.push_back(*new_pair);
             }
         }
@@ -321,10 +325,10 @@ private:
     {
         std::vector<SASMutexGroup> new_mutexes;
         for (SASMutexGroup& group : mutexes) {
-            std::vector<VarValPair> facts = translate_pairs(group.facts);
+            std::vector<FactPair> facts = translate_pairs(group.facts);
             const bool several_variables =
-                std::ranges::any_of(facts, [&](const VarValPair& fact) {
-                    return fact.first != facts.front().first;
+                std::ranges::any_of(facts | views::vars, [&](int var) {
+                    return var != facts.front().var;
                 });
             if (several_variables) {
                 group.facts = std::move(facts);
@@ -347,11 +351,11 @@ private:
             op.precondition = translate_pairs(op.precondition);
             for (SASOutcome& outcome : op.outcomes) {
                 std::vector<SASEffect> cond_eff;
-                for (const SASEffect& effect : outcome.cond_eff) {
-                    if (const std::optional<VarValPair> fact =
-                            translate(effect.fact)) {
+                for (const auto& [fact, condition] : outcome.cond_eff) {
+                    if (const auto tfact = translate(fact)) {
                         cond_eff.push_back(
-                            {*fact, translate_pairs(effect.condition)});
+                            {.fact = *tfact,
+                             .condition = translate_pairs(condition)});
                     }
                 }
                 outcome = SASOutcome(outcome.probability, std::move(cond_eff));
@@ -376,7 +380,7 @@ private:
     {
         std::vector<SASAxiom> new_axioms;
         for (SASAxiom& axiom : axioms) {
-            if (const std::optional<VarValPair> effect =
+            if (const std::optional<FactPair> effect =
                     translate(axiom.effect)) {
                 axiom.condition = translate_pairs(axiom.condition);
                 axiom.effect = *effect;

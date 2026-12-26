@@ -43,16 +43,16 @@ std::int64_t get_integer_cost(const SASOperator& op, BudgetCostType cost_type)
     return cost.get_numerator();
 }
 
-VarValPair shift_fact_pair(const VarValPair& pair)
+FactPair shift_fact_pair(const FactPair& pair)
 {
-    return {pair.first + 1, pair.second};
+    return {.var = pair.var + 1, .value = pair.value};
 }
 
-std::vector<VarValPair> shift_fact_pairs(const std::vector<VarValPair>& pairs)
+std::vector<FactPair> shift_fact_pairs(const std::vector<FactPair>& pairs)
 {
-    std::vector<VarValPair> result;
+    std::vector<FactPair> result;
     result.reserve(pairs.size());
-    for (const VarValPair& pair : pairs) {
+    for (const FactPair& pair : pairs) {
         result.push_back(shift_fact_pair(pair));
     }
     return result;
@@ -118,14 +118,16 @@ augment_operator(const SASOperator& op, std::int64_t budget, std::int64_t cost)
         budget,
         remaining);
 
-    std::vector<VarValPair> precondition = shift_fact_pairs(op.precondition);
+    std::vector<FactPair> precondition = shift_fact_pairs(op.precondition);
     precondition.emplace_back(BUDGET_VAR, static_cast<int>(budget));
 
     std::vector<SASOutcome> outcomes;
     outcomes.reserve(op.outcomes.size());
     for (const SASOutcome& outcome : op.outcomes) {
         std::vector<SASEffect> cond_eff = shift_cond_eff(outcome.cond_eff);
-        cond_eff.push_back({{BUDGET_VAR, static_cast<int>(remaining)}, {}});
+        cond_eff.push_back(
+            {.fact = {.var = BUDGET_VAR, .value = static_cast<int>(remaining)},
+             .condition = {}});
         outcomes.emplace_back(outcome.probability, std::move(cond_eff));
     }
     return SASOperator(

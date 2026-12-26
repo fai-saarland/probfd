@@ -44,26 +44,34 @@ SASTask make_compilation_task(Rational cost_of_a = 2)
     std::vector<SASOperator> operators;
     operators.emplace_back(
         "(b)",
-        std::vector<VarValPair>{},
-        std::vector<SASOutcome>{SASOutcome(1, {{{0, 1}, {}}})},
+        std::vector<FactPair>{},
+        std::vector<SASOutcome>{
+            SASOutcome(1, {{.fact = {.var = 0, .value = 1}, .condition = {}}})},
         0);
     operators.emplace_back(
         "(a)",
-        std::vector<VarValPair>{{0, 1}},
+        std::vector<FactPair>{{.var = 0, .value = 1}},
         std::vector<SASOutcome>{
-            SASOutcome(Rational(1, 2), {{{0, 0}, {}}}),
-            SASOutcome(Rational(1, 2), {{{0, 0}, {{1, 0}}}})},
+            SASOutcome(
+                Rational(1, 2),
+                {{.fact = {.var = 0, .value = 0}, .condition = {}}}),
+            SASOutcome(
+                Rational(1, 2),
+                {{.fact = {.var = 0, .value = 0},
+                  .condition = {{.var = 1, .value = 0}}}})},
         cost_of_a);
     std::vector<SASAxiom> axioms;
-    axioms.emplace_back(std::vector<VarValPair>{{0, 0}}, VarValPair{1, 1});
+    axioms.emplace_back(
+        std::vector<FactPair>{{.var = 0, .value = 0}},
+        FactPair{.var = 1, .value = 1});
     return SASTask(
         SASVariables{.ranges = {2, 2},
                      .axiom_layers = {-1, 0},
                      .value_names = {{"Atom p()", "NegatedAtom p()"},
                                      {"Atom q()", "NegatedAtom q()"}}},
-        {SASMutexGroup({{0, 0}, {0, 1}})},
+        {SASMutexGroup({{.var = 0, .value = 0}, {.var = 0, .value = 1}})},
         SASInit{.values = {1, 0}},
-        SASGoal({{0, 0}}),
+        SASGoal({{.var = 0, .value = 0}}),
         std::nullopt,
         std::move(operators),
         std::move(axioms),
@@ -79,7 +87,7 @@ struct ExpectedOutcome {
 void expect_operator(
     const SASOperator& op,
     std::string_view name,
-    const std::vector<VarValPair>& precondition,
+    const std::vector<FactPair>& precondition,
     const std::vector<ExpectedOutcome>& outcomes,
     Rational cost)
 {
@@ -521,32 +529,53 @@ TEST(TranslateSASTests, test_budget_compilation)
                                   "Atom budget(2)",
                                   "Atom budget(3)"}));
     EXPECT_EQ(sas_task.init.values, (std::vector<int>{3, 1, 0}));
-    EXPECT_EQ(sas_task.goal.pairs, (std::vector<VarValPair>{{1, 0}}));
+    EXPECT_EQ(
+        sas_task.goal.pairs,
+        (std::vector<FactPair>{{.var = 1, .value = 0}}));
     ASSERT_EQ(sas_task.mutexes.size(), 1);
     EXPECT_EQ(
         sas_task.mutexes[0].facts,
-        (std::vector<VarValPair>{{1, 0}, {1, 1}}));
+        (std::vector<FactPair>{{.var = 1, .value = 0},
+                               {.var = 1, .value = 1}}));
 
     ASSERT_EQ(sas_task.operators.size(), 3);
     expect_operator(
         sas_task.operators[0],
         "(a budget2 budget0)",
-        {{0, 2}, {1, 1}},
-        {{Rational(1, 2), {{{0, 0}, {}}, {{1, 0}, {}}}},
-         {Rational(1, 2), {{{0, 0}, {}}, {{1, 0}, {{2, 0}}}}}},
+        {{.var = 0, .value = 2}, {.var = 1, .value = 1}},
+        {{.probability = Rational(1, 2),
+          .cond_eff = {{.fact = {.var = 0, .value = 0}, .condition = {}},
+                       {.fact = {.var = 1, .value = 0}, .condition = {}}}},
+         {.probability = Rational(1, 2),
+          .cond_eff = {{.fact = {.var = 0, .value = 0}, .condition = {}},
+                       {.fact = {.var = 1, .value = 0},
+                        .condition = {{.var = 2, .value = 0}}}}}},
         2);
     expect_operator(
         sas_task.operators[1],
         "(a budget3 budget1)",
-        {{0, 3}, {1, 1}},
-        {{Rational(1, 2), {{{0, 1}, {}}, {{1, 0}, {}}}},
-         {Rational(1, 2), {{{0, 1}, {}}, {{1, 0}, {{2, 0}}}}}},
+        {{.var = 0, .value = 3}, {.var = 1, .value = 1}},
+        {{.probability = Rational(1, 2),
+          .cond_eff = {{.fact = {.var = 0, .value = 1}, .condition = {}},
+                       {.fact = {.var = 1, .value = 0}, .condition = {}}}},
+         {.probability = Rational(1, 2),
+          .cond_eff = {{.fact = {.var = 0, .value = 1}, .condition = {}},
+                       {.fact = {.var = 1, .value = 0},
+                        .condition = {{.var = 2, .value = 0}}}}}},
         2);
-    expect_operator(sas_task.operators[2], "(b)", {}, {{1, {{{1, 1}, {}}}}}, 0);
+    expect_operator(
+        sas_task.operators[2],
+        "(b)",
+        {},
+        {{.probability = 1,
+          .cond_eff = {{.fact = {.var = 1, .value = 1}, .condition = {}}}}},
+        0);
 
     ASSERT_EQ(sas_task.axioms.size(), 1);
-    EXPECT_EQ(sas_task.axioms[0].condition, (std::vector<VarValPair>{{1, 0}}));
-    EXPECT_EQ(sas_task.axioms[0].effect, (VarValPair{2, 1}));
+    EXPECT_EQ(
+        sas_task.axioms[0].condition,
+        (std::vector<FactPair>{{.var = 1, .value = 0}}));
+    EXPECT_EQ(sas_task.axioms[0].effect, (FactPair{.var = 2, .value = 1}));
 }
 
 TEST(TranslateSASTests, test_budget_compilation_cost_types)
@@ -565,8 +594,10 @@ TEST(TranslateSASTests, test_budget_compilation_cost_types)
     expect_operator(
         sas_task.operators[1],
         "(b budget1 budget0)",
-        {{0, 1}},
-        {{1, {{{0, 0}, {}}, {{1, 1}, {}}}}},
+        {{.var = 0, .value = 1}},
+        {{.probability = 1,
+          .cond_eff = {{.fact = {.var = 0, .value = 0}, .condition = {}},
+                       {.fact = {.var = 1, .value = 1}, .condition = {}}}}},
         0);
 
     sas_task = make_compilation_task();
@@ -595,22 +626,29 @@ TEST(TranslateSASTests, test_discount_compilation)
     compilations::augment_task_by_discount_factor(
         sas_task,
         Rational(1, 4),
-        {{{0, 0}, {}}});
+        {{.fact = {.var = 0, .value = 0}, .condition = {}}});
 
     ASSERT_EQ(sas_task.operators.size(), 2);
     expect_operator(
         sas_task.operators[0],
         "(a)",
-        {{0, 1}},
-        {{Rational(1, 8), {{{0, 0}, {}}}},
-         {Rational(1, 8), {{{0, 0}, {{1, 0}}}}},
-         {Rational(3, 4), {{{0, 0}, {}}}}},
+        {{.var = 0, .value = 1}},
+        {{.probability = Rational(1, 8),
+          .cond_eff = {{.fact = {.var = 0, .value = 0}, .condition = {}}}},
+         {.probability = Rational(1, 8),
+          .cond_eff = {{.fact = {.var = 0, .value = 0},
+                        .condition = {{.var = 1, .value = 0}}}}},
+         {.probability = Rational(3, 4),
+          .cond_eff = {{.fact = {.var = 0, .value = 0}, .condition = {}}}}},
         2);
     expect_operator(
         sas_task.operators[1],
         "(b)",
         {},
-        {{Rational(1, 4), {{{0, 1}, {}}}}, {Rational(3, 4), {{{0, 0}, {}}}}},
+        {{.probability = Rational(1, 4),
+          .cond_eff = {{.fact = {.var = 0, .value = 1}, .condition = {}}}},
+         {.probability = Rational(3, 4),
+          .cond_eff = {{.fact = {.var = 0, .value = 0}, .condition = {}}}}},
         0);
 }
 
@@ -619,15 +657,19 @@ TEST(TranslateSASTests, test_goal_effects)
     SASTask sas_task = make_compilation_task();
     EXPECT_EQ(
         compilations::make_goal_effects(sas_task),
-        (std::vector<SASEffect>{{{0, 0}, {}}}));
+        (std::vector<SASEffect>{
+            {.fact = {.var = 0, .value = 0}, .condition = {}}}));
     EXPECT_EQ(sas_task.variables.ranges.size(), 2);
     EXPECT_EQ(sas_task.axioms.size(), 1);
-    EXPECT_EQ(sas_task.goal.pairs, (std::vector<VarValPair>{{0, 0}}));
+    EXPECT_EQ(
+        sas_task.goal.pairs,
+        (std::vector<FactPair>{{.var = 0, .value = 0}}));
 
-    sas_task.goal = SASGoal({{0, 0}, {1, 1}});
+    sas_task.goal = SASGoal({{.var = 0, .value = 0}, {.var = 1, .value = 1}});
     EXPECT_EQ(
         compilations::make_goal_effects(sas_task),
-        (std::vector<SASEffect>{{{2, 0}, {}}}));
+        (std::vector<SASEffect>{
+            {.fact = {.var = 2, .value = 0}, .condition = {}}}));
     EXPECT_EQ(sas_task.variables.ranges, (std::vector<int>{2, 2, 2, 2}));
     EXPECT_EQ(
         sas_task.variables.axiom_layers,
@@ -641,14 +683,19 @@ TEST(TranslateSASTests, test_goal_effects)
         (std::vector<std::string>{"Atom goal-reached()",
                                   "NegatedAtom goal-reached()"}));
     EXPECT_EQ(sas_task.init.values, (std::vector<int>{1, 0, 1, 1}));
-    EXPECT_EQ(sas_task.goal.pairs, (std::vector<VarValPair>{{3, 0}}));
+    EXPECT_EQ(
+        sas_task.goal.pairs,
+        (std::vector<FactPair>{{.var = 3, .value = 0}}));
     ASSERT_EQ(sas_task.axioms.size(), 3);
     EXPECT_EQ(
         sas_task.axioms[1].condition,
-        (std::vector<VarValPair>{{0, 0}, {1, 1}}));
-    EXPECT_EQ(sas_task.axioms[1].effect, (VarValPair{3, 0}));
-    EXPECT_EQ(sas_task.axioms[2].condition, (std::vector<VarValPair>{{2, 0}}));
-    EXPECT_EQ(sas_task.axioms[2].effect, (VarValPair{3, 0}));
+        (std::vector<FactPair>{{.var = 0, .value = 0},
+                               {.var = 1, .value = 1}}));
+    EXPECT_EQ(sas_task.axioms[1].effect, (FactPair{.var = 3, .value = 0}));
+    EXPECT_EQ(
+        sas_task.axioms[2].condition,
+        (std::vector<FactPair>{{.var = 2, .value = 0}}));
+    EXPECT_EQ(sas_task.axioms[2].effect, (FactPair{.var = 3, .value = 0}));
 }
 
 TEST(TranslateSASTests, test_filter_unimportant_operators)
@@ -657,19 +704,28 @@ TEST(TranslateSASTests, test_filter_unimportant_operators)
         std::vector<SASOperator> operators;
         operators.emplace_back(
             "(a)",
-            std::vector<VarValPair>{{0, 1}},
-            std::vector<SASOutcome>{SASOutcome(1, {{{0, 0}, {}}})},
+            std::vector<FactPair>{{.var = 0, .value = 1}},
+            std::vector<SASOutcome>{SASOutcome(
+                1,
+                {{.fact = {.var = 0, .value = 0}, .condition = {}}})},
             1);
         operators.emplace_back(
             "(b)",
-            std::vector<VarValPair>{},
-            std::vector<SASOutcome>{SASOutcome(Rational(1, 2), {{{1, 0}, {}}}),
-                                    SASOutcome(Rational(1, 2), {{{0, 0}, {}}})},
+            std::vector<FactPair>{},
+            std::vector<SASOutcome>{
+                SASOutcome(
+                    Rational(1, 2),
+                    {{.fact = {.var = 1, .value = 0}, .condition = {}}}),
+                SASOutcome(
+                    Rational(1, 2),
+                    {{.fact = {.var = 0, .value = 0}, .condition = {}}})},
             1);
         operators.emplace_back(
             "(c)",
-            std::vector<VarValPair>{{1, 1}},
-            std::vector<SASOutcome>{SASOutcome(1, {{{1, 0}, {}}})},
+            std::vector<FactPair>{{.var = 1, .value = 1}},
+            std::vector<SASOutcome>{SASOutcome(
+                1,
+                {{.fact = {.var = 1, .value = 0}, .condition = {}}})},
             1);
         SASTask sas_task(
             SASVariables{.ranges = {2, 2},
@@ -678,7 +734,7 @@ TEST(TranslateSASTests, test_filter_unimportant_operators)
                                          {"Atom q()", "NegatedAtom q()"}}},
             {},
             SASInit{.values = {1, 1}},
-            SASGoal({{0, 0}}),
+            SASGoal({{.var = 0, .value = 0}}),
             std::nullopt,
             std::move(operators),
             {},
@@ -696,17 +752,25 @@ TEST(TranslateSASTests, test_filter_unimportant_operators)
         expect_operator(
             sas_task.operators[0],
             "(a)",
-            {{0, 1}},
-            {{1, {{{0, 0}, {}}}}},
+            {{.var = 0, .value = 1}},
+            {{.probability = 1,
+              .cond_eff = {{.fact = {.var = 0, .value = 0}, .condition = {}}}}},
             1);
         expect_operator(
             sas_task.operators[1],
             "(b)",
             {},
-            {{Rational(1, 2), {}}, {Rational(1, 2), {{{0, 0}, {}}}}},
+            {{.probability = Rational(1, 2), .cond_eff = {}},
+             {.probability = Rational(1, 2),
+              .cond_eff = {{.fact = {.var = 0, .value = 0}, .condition = {}}}}},
             1);
         if (!filter_unimportant_ops) {
-            expect_operator(sas_task.operators[2], "(c)", {}, {{1, {}}}, 1);
+            expect_operator(
+                sas_task.operators[2],
+                "(c)",
+                {},
+                {{.probability = 1, .cond_eff = {}}},
+                1);
         }
     }
 }

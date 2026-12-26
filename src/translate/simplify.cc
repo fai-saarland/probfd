@@ -48,8 +48,8 @@ class DomainTransitionGraphs {
     */
     static std::optional<int> get_effective_pre(
         int var,
-        const std::vector<VarValPair>& precondition,
-        const std::vector<VarValPair>& effect_condition)
+        const std::vector<FactPair>& precondition,
+        const std::vector<FactPair>& effect_condition)
     {
         int result = -1;
         for (const auto& [pre_var, pre_val] : precondition) {
@@ -93,7 +93,7 @@ public:
             }
         }
         for (const SASAxiom& axiom : task.axioms) {
-            add_arc(axiom.effect.first, -1, axiom.effect.second);
+            add_arc(axiom.effect.var, -1, axiom.effect.value);
         }
     }
 
@@ -196,27 +196,27 @@ public:
     }
 
 private:
-    VarValPair translate_pair(const VarValPair& fact) const
+    FactPair translate_pair(const FactPair& fact) const
     {
-        const auto var = static_cast<std::size_t>(fact.first);
-        return {new_var_nos[var],
-                new_values[var][static_cast<std::size_t>(fact.second)]};
+        const auto var = static_cast<std::size_t>(fact.var);
+        return {.var = new_var_nos[var],
+                .value = new_values[var][static_cast<std::size_t>(fact.value)]};
     }
 
     /*
       Renames the facts and drops those that are always true. Returns false
       and leaves the facts unchanged if one of them is always false.
     */
-    bool convert_pairs(std::vector<VarValPair>& pairs) const
+    bool convert_pairs(std::vector<FactPair>& pairs) const
     {
-        std::vector<VarValPair> new_pairs;
-        for (const VarValPair& pair : pairs) {
-            const VarValPair new_pair = translate_pair(pair);
-            if (new_pair.second == ALWAYS_FALSE) {
+        std::vector<FactPair> new_pairs;
+        for (const FactPair& pair : pairs) {
+            const FactPair new_pair = translate_pair(pair);
+            if (new_pair.value == ALWAYS_FALSE) {
                 return false;
             }
-            if (new_pair.second != ALWAYS_TRUE) {
-                assert(new_pair.first != REMOVED);
+            if (new_pair.value != ALWAYS_TRUE) {
+                assert(new_pair.var != REMOVED);
                 new_pairs.push_back(new_pair);
             }
         }
@@ -258,10 +258,10 @@ private:
     {
         std::vector<SASMutexGroup> new_mutexes;
         for (SASMutexGroup& mutex : mutexes) {
-            std::vector<VarValPair> new_facts;
-            for (const VarValPair& fact : mutex.facts) {
-                const VarValPair new_fact = translate_pair(fact);
-                if (new_fact.second >= 0) {
+            std::vector<FactPair> new_facts;
+            for (const FactPair& fact : mutex.facts) {
+                const FactPair new_fact = translate_pair(fact);
+                if (new_fact.value >= 0) {
                     new_facts.push_back(new_fact);
                 }
             }
@@ -275,7 +275,7 @@ private:
 
     void apply_to_init(SASInit& init) const
     {
-        std::vector<VarValPair> init_pairs;
+        std::vector<FactPair> init_pairs;
         init_pairs.reserve(init.values.size());
         for (std::size_t var = 0; var != init.values.size(); ++var) {
             init_pairs.emplace_back(static_cast<int>(var), init.values[var]);
@@ -332,7 +332,7 @@ private:
     std::optional<SASOperator>
     translate_operator(const SASOperator& op, bool filter_unimportant_ops) const
     {
-        std::vector<VarValPair> precondition = op.precondition;
+        std::vector<FactPair> precondition = op.precondition;
         if (!convert_pairs(precondition)) {
             return std::nullopt;
         }
@@ -369,10 +369,10 @@ private:
         if (!convert_pairs(axiom.condition)) {
             return false;
         }
-        const VarValPair new_effect = translate_pair(axiom.effect);
+        const FactPair new_effect = translate_pair(axiom.effect);
         // If the effect is always false, the condition is impossible.
-        assert(new_effect.second != ALWAYS_FALSE);
-        if (new_effect.second == ALWAYS_TRUE) {
+        assert(new_effect.value != ALWAYS_FALSE);
+        if (new_effect.value == ALWAYS_TRUE) {
             return false;
         }
         axiom.effect = new_effect;
@@ -385,7 +385,7 @@ private:
     */
     std::optional<SASEffect> translate_cond_eff(
         const SASEffect& effect,
-        const std::vector<VarValPair>& precondition) const
+        const std::vector<FactPair>& precondition) const
     {
         const auto get_precondition = [&](int var) -> std::optional<int> {
             for (const auto& [pre_var, pre_val] : precondition) {
@@ -401,7 +401,7 @@ private:
             return std::nullopt;
         }
 
-        std::vector<VarValPair> new_cond = effect.condition;
+        std::vector<FactPair> new_cond = effect.condition;
         if (!convert_pairs(new_cond)) {
             // The effect condition can never be satisfied.
             return std::nullopt;
@@ -418,7 +418,8 @@ private:
         // The effect can trigger as far as the analysis can tell, so its
         // value is reachable.
         assert(new_post != ALWAYS_FALSE);
-        return SASEffect{{new_var, new_post}, std::move(new_cond)};
+        return SASEffect{.fact = {.var = new_var, .value = new_post},
+                         .condition = std::move(new_cond)};
     }
 };
 

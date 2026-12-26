@@ -116,7 +116,7 @@ void compile_task(SASTask& sas_task, const Options& options)
         outcomes.emplace_back(Rational(1), goal_effects);
         sas_task.operators.emplace_back(
             "(finite-penalty-give-up)",
-            std::vector<VarValPair>{},
+            std::vector<FactPair>{},
             std::move(outcomes),
             *options.give_up_cost);
     }
@@ -136,7 +136,7 @@ void compile_task(SASTask& sas_task, const Options& options)
 
         // The budget compilation puts the budget variable first.
         for (SASEffect& effect : goal_effects) {
-            ++effect.fact.first;
+            ++effect.fact.var;
         }
     }
 

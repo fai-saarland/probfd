@@ -38,15 +38,15 @@ std::vector<SASEffect> make_goal_effects(SASTask& sas_task)
 {
     const std::vector<int>& layers = sas_task.variables.axiom_layers;
     const bool has_derived_goal =
-        std::ranges::any_of(sas_task.goal.pairs, [&](const VarValPair& fact) {
-            return layers[fact.first] != -1;
+        std::ranges::any_of(sas_task.goal.pairs | views::vars, [&](int var) {
+            return layers[var] != -1;
         });
 
     if (!has_derived_goal) {
         std::vector<SASEffect> goal_effects;
         goal_effects.reserve(sas_task.goal.pairs.size());
-        for (const VarValPair& fact : sas_task.goal.pairs) {
-            goal_effects.push_back({fact, {}});
+        for (const FactPair& fact : sas_task.goal.pairs) {
+            goal_effects.push_back({.fact = fact, .condition = {}});
         }
         return goal_effects;
     }
@@ -57,15 +57,15 @@ std::vector<SASEffect> make_goal_effects(SASTask& sas_task)
     const int goal_reached =
         add_binary_variable(sas_task, "goal-reached", goal_layer);
 
+    const FactPair given_up_fact{.var = given_up, .value = TRUE_VALUE};
+    const FactPair goal_reached_fact{.var = goal_reached, .value = TRUE_VALUE};
+    sas_task.axioms.emplace_back(sas_task.goal.pairs, goal_reached_fact);
     sas_task.axioms.emplace_back(
-        sas_task.goal.pairs,
-        VarValPair{goal_reached, TRUE_VALUE});
-    sas_task.axioms.emplace_back(
-        std::vector<VarValPair>{{given_up, TRUE_VALUE}},
-        VarValPair{goal_reached, TRUE_VALUE});
-    sas_task.goal = SASGoal({{goal_reached, TRUE_VALUE}});
+        std::vector<FactPair>{given_up_fact},
+        goal_reached_fact);
+    sas_task.goal = SASGoal({goal_reached_fact});
 
-    return {{{given_up, TRUE_VALUE}, {}}};
+    return {{.fact = given_up_fact, .condition = {}}};
 }
 
 } // namespace translate::compilations

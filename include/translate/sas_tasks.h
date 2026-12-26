@@ -9,6 +9,7 @@
 #include <compare>
 #include <optional>
 #include <ostream>
+#include <ranges>
 #include <string>
 #include <utility>
 #include <vector>
@@ -16,7 +17,22 @@
 namespace translate {
 
 // A variable and a value.
-using VarValPair = std::pair<int, int>;
+struct FactPair {
+    int var;
+    int value;
+
+    friend auto operator<=>(const FactPair&, const FactPair&) = default;
+};
+
+namespace views {
+
+// The variables of a range of facts.
+inline constexpr auto vars = std::views::transform(&FactPair::var);
+
+// The values of a range of facts.
+inline constexpr auto values = std::views::transform(&FactPair::value);
+
+} // namespace views
 
 // The variables of a SAS task.
 struct SASVariables {
@@ -34,10 +50,10 @@ struct SASVariables {
 
 // A mutex group of a SAS task.
 struct SASMutexGroup {
-    std::vector<VarValPair> facts;
+    std::vector<FactPair> facts;
 
     // Sorts the facts.
-    explicit SASMutexGroup(std::vector<VarValPair> facts);
+    explicit SASMutexGroup(std::vector<FactPair> facts);
 
     void output(OutputWriter& out) const;
 
@@ -53,10 +69,10 @@ struct SASInit {
 
 // The goal of a SAS task.
 struct SASGoal {
-    std::vector<VarValPair> pairs;
+    std::vector<FactPair> pairs;
 
     // Sorts the pairs.
-    explicit SASGoal(std::vector<VarValPair> pairs);
+    explicit SASGoal(std::vector<FactPair> pairs);
 
     void output(OutputWriter& out) const;
 
@@ -65,8 +81,8 @@ struct SASGoal {
 
 // An effect and its condition.
 struct SASEffect {
-    VarValPair fact;
-    std::vector<VarValPair> condition;
+    FactPair fact;
+    std::vector<FactPair> condition;
 
     friend auto operator<=>(const SASEffect&, const SASEffect&) = default;
 };
@@ -90,14 +106,14 @@ struct SASOutcome {
 // A probabilistic operator.
 struct SASOperator {
     std::string name;
-    std::vector<VarValPair> precondition;
+    std::vector<FactPair> precondition;
     std::vector<SASOutcome> outcomes;
     Rational cost;
 
     // Sorts the precondition.
     SASOperator(
         std::string name,
-        std::vector<VarValPair> precondition,
+        std::vector<FactPair> precondition,
         std::vector<SASOutcome> outcomes,
         Rational cost);
 
@@ -108,11 +124,11 @@ struct SASOperator {
 
 // An axiom, which derives its effect if its condition holds.
 struct SASAxiom {
-    std::vector<VarValPair> condition;
-    VarValPair effect;
+    std::vector<FactPair> condition;
+    FactPair effect;
 
     // Sorts the condition.
-    SASAxiom(std::vector<VarValPair> condition, VarValPair effect);
+    SASAxiom(std::vector<FactPair> condition, FactPair effect);
 
     void output(OutputWriter& out) const;
 

@@ -47,33 +47,30 @@ struct LiteralEqual {
 };
 
 // The variables and values of the atoms.
-using Dictionary = std::unordered_map<
-    LiteralPtr,
-    std::vector<VarValPair>,
-    LiteralHash,
-    LiteralEqual>;
+using Dictionary = std::
+    unordered_map<LiteralPtr, std::vector<FactPair>, LiteralHash, LiteralEqual>;
 
 /*
   A condition: a value of each of its variables, sorted by variable.
 */
-using FlatCondition = std::vector<VarValPair>;
+using FlatCondition = std::vector<FactPair>;
 
 const int* get_value(const FlatCondition& condition, int var)
 {
     const auto entry =
-        std::ranges::lower_bound(condition, var, {}, &VarValPair::first);
-    return entry != condition.end() && entry->first == var ? &entry->second
-                                                           : nullptr;
+        std::ranges::lower_bound(condition, var, {}, &FactPair::var);
+    return entry != condition.end() && entry->var == var ? &entry->value
+                                                         : nullptr;
 }
 
 void set_value(FlatCondition& condition, int var, int val)
 {
     const auto entry =
-        std::ranges::lower_bound(condition, var, {}, &VarValPair::first);
-    if (entry != condition.end() && entry->first == var) {
-        entry->second = val;
+        std::ranges::lower_bound(condition, var, {}, &FactPair::var);
+    if (entry != condition.end() && entry->var == var) {
+        entry->value = val;
     } else {
-        condition.emplace(entry, var, val);
+        condition.insert(entry, {.var = var, .value = val});
     }
 }
 
@@ -105,10 +102,10 @@ std::pair<std::vector<int>, Dictionary> strips_to_sas_dictionary(
 // The pairs of the atom, or none. (A template, so that callers do not
 // convert an atom pointer to a temporary literal pointer.)
 template <typename T>
-const std::vector<VarValPair>&
+const std::vector<FactPair>&
 lookup(const Dictionary& dictionary, const std::shared_ptr<const T>& atom)
 {
-    static const std::vector<VarValPair> NO_PAIRS;
+    static const std::vector<FactPair> NO_PAIRS;
     const auto pairs = dictionary.find(atom);
     return pairs == dictionary.end() ? NO_PAIRS : pairs->second;
 }
@@ -157,7 +154,7 @@ std::optional<std::vector<FlatCondition>> translate_strips_conditions_aux(
                 }
                 entry->vals = {val};
             } else {
-                condition.push_back({var, {val}});
+                condition.push_back({.var = var, .vals = {val}});
             }
         }
     }
@@ -195,7 +192,8 @@ std::optional<std::vector<FlatCondition>> translate_strips_conditions_aux(
                     return std::nullopt;
                 }
             } else {
-                new_condition.push_back({var, std::move(poss_vals)});
+                new_condition.push_back(
+                    {.var = var, .vals = std::move(poss_vals)});
             }
         }
         if (!done && !new_condition.empty()) {
@@ -272,7 +270,7 @@ EffectConditions& get_conditions(
     return val_entry->second;
 }
 
-using ImpliedFacts = std::map<VarValPair, std::vector<VarValPair>>;
+using ImpliedFacts = std::map<FactPair, std::vector<FactPair>>;
 
 // Translates conditions, operators and axioms.
 class Translator {
@@ -352,14 +350,14 @@ public:
             return;
         }
         const bool negated = axiom.effect->is_negated();
-        const std::vector<VarValPair>& pairs =
+        const std::vector<FactPair>& pairs =
             dictionary.at(negated ? axiom.effect->positive() : axiom.effect);
         if (pairs.size() != 1) {
             throw std::logic_error("A derived atom has several variables.");
         }
-        VarValPair effect = pairs.front();
+        FactPair effect = pairs.front();
         if (negated) {
-            effect.second = ranges[static_cast<std::size_t>(effect.first)] - 1;
+            effect.value = ranges[static_cast<std::size_t>(effect.var)] - 1;
         }
         for (const FlatCondition& condition : *conditions) {
             result.emplace_back(condition, effect);
@@ -518,16 +516,13 @@ private:
                             FlatCondition new_cond = cond;
                             const bool consistent = std::ranges::all_of(
                                 no_add_cond,
-                                [&](const VarValPair& pair) {
+                                [&](const FactPair& pair) {
                                     const int* value =
-                                        get_value(new_cond, pair.first);
-                                    if (value && *value != pair.second) {
+                                        get_value(new_cond, pair.var);
+                                    if (value && *value != pair.value) {
                                         return false;
                                     }
-                                    set_value(
-                                        new_cond,
-                                        pair.first,
-                                        pair.second);
+                                    set_value(new_cond, pair.var, pair.value);
                                     return true;
                                 });
                             if (consistent) {
@@ -577,8 +572,8 @@ private:
         const std::vector<std::vector<std::pair<int, EffectsOnVariable>>>&
             outcome_effects)
     {
-        std::set<VarValPair> implied_precondition;
-        for (const VarValPair& fact : precondition) {
+        std::set<FactPair> implied_precondition;
+        for (const FactPair& fact : precondition) {
             const auto implied = implied_facts.find(fact);
             if (implied != implied_facts.end()) {
                 implied_precondition.insert(
@@ -595,10 +590,10 @@ private:
                     continue;
                 }
                 for (const auto& [post, eff_conditions] : effects_on_var) {
-                    const VarValPair implied(var, 1 - post);
+                    const FactPair implied{.var = var, .value = 1 - post};
                     if (implied_precondition.contains(implied) &&
                         !get_value(precondition, var)) {
-                        set_value(precondition, var, implied.second);
+                        set_value(precondition, var, implied.value);
                         ++added_implied_precondition_counter;
                     }
                 }
@@ -622,7 +617,7 @@ private:
                 if (pre == post) {
                     continue;
                 }
-                std::vector<std::vector<VarValPair>> eff_condition_lists;
+                std::vector<std::vector<FactPair>> eff_condition_lists;
                 eff_condition_lists.reserve(eff_conditions.size());
                 for (const auto& eff_condition : eff_conditions) {
                     eff_condition_lists.push_back(*eff_condition);
@@ -637,14 +632,14 @@ private:
                         ++simplified_effect_condition_counter;
                     }
                 }
-                for (const std::vector<VarValPair>& eff_condition :
+                for (const std::vector<FactPair>& eff_condition :
                      eff_condition_lists) {
                     /*
                       A precondition need not be an effect condition, and an
                       effect whose condition contradicts the precondition is
                       dropped.
                     */
-                    std::vector<VarValPair> filtered_eff_condition;
+                    std::vector<FactPair> filtered_eff_condition;
                     bool contradicts_precondition = false;
                     for (const auto& [variable, value] : eff_condition) {
                         if (const int* pre_value =
@@ -661,7 +656,8 @@ private:
                     }
                     if (!contradicts_precondition) {
                         eff.push_back(
-                            {{var, post}, std::move(filtered_eff_condition)});
+                            {.fact = {.var = var, .value = post},
+                             .condition = std::move(filtered_eff_condition)});
                     }
                 }
             }
@@ -678,7 +674,7 @@ private:
     static bool prune_stupid_effect_conditions(
         int var,
         int val,
-        std::vector<std::vector<VarValPair>>& conditions,
+        std::vector<std::vector<FactPair>>& conditions,
         const EffectsOnVariable& effects_on_var)
     {
         if (conditions.size() == 1 && conditions.front().empty()) {
@@ -686,7 +682,7 @@ private:
         }
         assert(val == 0 || val == 1);
         const int dual_val = 1 - val;
-        const VarValPair dual_fact(var, dual_val);
+        const FactPair dual_fact{.var = var, .value = dual_val};
         if (std::ranges::contains(
                 effects_on_var,
                 dual_val,
@@ -694,7 +690,7 @@ private:
             return false;
         }
         bool simplified = false;
-        for (std::vector<VarValPair>& condition : conditions) {
+        for (std::vector<FactPair>& condition : conditions) {
             if (std::erase(condition, dual_fact) != 0) {
                 simplified = true;
             }
@@ -715,10 +711,12 @@ SASTask trivial_task(bool solvable, const pddl::Task& task)
       of the variable, which is trivial.
     */
     return SASTask(
-        SASVariables{{2}, {-1}, {{"Atom dummy(val1)", "Atom dummy(val2)"}}},
+        SASVariables{.ranges = {2},
+                     .axiom_layers = {-1},
+                     .value_names = {{"Atom dummy(val1)", "Atom dummy(val2)"}}},
         {},
-        SASInit{{0}},
-        SASGoal({{0, solvable ? 0 : 1}}),
+        SASInit{.values = {0}},
+        SASGoal({{.var = 0, .value = solvable ? 0 : 1}}),
         std::nullopt,
         {},
         {},
@@ -727,16 +725,16 @@ SASTask trivial_task(bool solvable, const pddl::Task& task)
 }
 
 // The variable values of the atoms of each mutex group.
-std::vector<std::vector<VarValPair>> build_mutex_key(
+std::vector<std::vector<FactPair>> build_mutex_key(
     const Dictionary& strips_to_sas,
     const std::vector<std::vector<pddl::AtomPtr>>& groups)
 {
-    std::vector<std::vector<VarValPair>> group_keys;
+    std::vector<std::vector<FactPair>> group_keys;
     group_keys.reserve(groups.size());
     for (const std::vector<pddl::AtomPtr>& group : groups) {
-        std::vector<VarValPair>& group_key = group_keys.emplace_back();
+        std::vector<FactPair>& group_key = group_keys.emplace_back();
         for (const pddl::AtomPtr& fact : group) {
-            const std::vector<VarValPair>& represented_by =
+            const std::vector<FactPair>& represented_by =
                 lookup(strips_to_sas, fact);
             if (!represented_by.empty()) {
                 assert(represented_by.size() == 1);
@@ -767,7 +765,8 @@ ImpliedFacts build_implied_facts(
             const pddl::AtomPtr& lonely_prop = groups[var_no].front();
             assert(
                 (strips_to_sas.at(lonely_prop) ==
-                 std::vector<VarValPair>{{static_cast<int>(var_no), 0}}));
+                 std::vector<FactPair>{
+                     {.var = static_cast<int>(var_no), .value = 0}}));
             lonely_propositions[lonely_prop] = static_cast<int>(var_no);
         }
     }
@@ -779,12 +778,12 @@ ImpliedFacts build_implied_facts(
             if (prop_var == lonely_propositions.end()) {
                 continue;
             }
-            const VarValPair prop_is_false(prop_var->second, 1);
+            const FactPair prop_is_false{.var = prop_var->second, .value = 1};
             for (const pddl::AtomPtr& other_prop : mutex_group) {
                 if (other_prop == prop) {
                     continue;
                 }
-                for (const VarValPair& other_fact :
+                for (const FactPair& other_fact :
                      strips_to_sas.at(other_prop)) {
                     implied_facts[other_fact].push_back(prop_is_false);
                 }
@@ -890,7 +889,7 @@ SASTask translate_to_sas_impl(
             fact_groups.mutex_groups);
     }
 
-    std::vector<std::vector<VarValPair>> mutex_key;
+    std::vector<std::vector<FactPair>> mutex_key;
     {
         const Timing timing("Building mutex information", true);
         if (options.use_partial_encoding) {
@@ -1002,14 +1001,14 @@ SASTask translate_to_sas_impl(
         std::vector<int> axiom_layers(ranges.size(), -1);
         for (const auto& [atom, layer] : handled_axioms.axiom_layers) {
             assert(layer >= 0);
-            const std::vector<VarValPair>& pairs = strips_to_sas.at(atom);
+            const std::vector<FactPair>& pairs = strips_to_sas.at(atom);
             assert(pairs.size() == 1);
-            axiom_layers[static_cast<std::size_t>(pairs.front().first)] = layer;
+            axiom_layers[static_cast<std::size_t>(pairs.front().var)] = layer;
         }
 
         std::vector<SASMutexGroup> mutexes;
         mutexes.reserve(mutex_key.size());
-        for (std::vector<VarValPair>& group : mutex_key) {
+        for (std::vector<FactPair>& group : mutex_key) {
             mutexes.emplace_back(std::move(group));
         }
         return SASTask(
