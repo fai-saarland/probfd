@@ -1,8 +1,8 @@
-#include "translate/pddl_parser/pddl_file.h"
+#include "translate/parser/pddl_file.h"
 
-#include "translate/pddl_parser/lisp_parser.h"
-#include "translate/pddl_parser/parse_error.h"
-#include "translate/pddl_parser/parsing_functions.h"
+#include "translate/parser/lisp_parser.h"
+#include "translate/parser/parse_error.h"
+#include "translate/parser/parsing_functions.h"
 
 #include "translate/common/quote.h"
 #include "translate/common/system_exit.h"
@@ -14,7 +14,7 @@
 #include <memory>
 #include <string_view>
 
-namespace translate::pddl_parser {
+namespace translate::parser {
 
 namespace {
 
@@ -88,4 +88,4 @@ open(const std::string& domain_filename, const std::string& task_filename)
     return parse_task(domain_pddl, task_pddl);
 }
 
-} // namespace translate::pddl_parser
+} // namespace translate::parser

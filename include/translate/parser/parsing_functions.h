@@ -1,11 +1,11 @@
-#ifndef TRANSLATE_PDDL_PARSER_PARSING_FUNCTIONS_H
-#define TRANSLATE_PDDL_PARSER_PARSING_FUNCTIONS_H
+#ifndef TRANSLATE_PARSER_PARSING_FUNCTIONS_H
+#define TRANSLATE_PARSER_PARSING_FUNCTIONS_H
 
-#include "translate/pddl_parser/lisp_parser.h"
+#include "translate/parser/lisp_parser.h"
 
 #include "translate/pddl/tasks.h"
 
-namespace translate::pddl_parser {
+namespace translate::parser {
 
 /*
   Builds the task from the parsed domain and task files. Throws ParseError
@@ -14,6 +14,6 @@ namespace translate::pddl_parser {
 */
 pddl::Task parse_task(const LispList& domain_pddl, const LispList& task_pddl);
 
-} // namespace translate::pddl_parser
+} // namespace translate::parser
 
 #endif

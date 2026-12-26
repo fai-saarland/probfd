@@ -1,11 +1,11 @@
-#ifndef TRANSLATE_PDDL_PARSER_PDDL_FILE_H
-#define TRANSLATE_PDDL_PARSER_PDDL_FILE_H
+#ifndef TRANSLATE_PARSER_PDDL_FILE_H
+#define TRANSLATE_PARSER_PDDL_FILE_H
 
 #include "translate/pddl/tasks.h"
 
 #include <string>
 
-namespace translate::pddl_parser {
+namespace translate::parser {
 
 /*
   Reads and parses the domain and task files. Throws common::SystemExit if a
@@ -14,6 +14,6 @@ namespace translate::pddl_parser {
 pddl::Task
 open(const std::string& domain_filename, const std::string& task_filename);
 
-} // namespace translate::pddl_parser
+} // namespace translate::parser
 
 #endif

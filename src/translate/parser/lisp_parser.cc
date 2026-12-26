@@ -1,6 +1,6 @@
-#include "translate/pddl_parser/lisp_parser.h"
+#include "translate/parser/lisp_parser.h"
 
-#include "translate/pddl_parser/parse_error.h"
+#include "translate/parser/parse_error.h"
 
 #include <cstddef>
 #include <format>
@@ -8,7 +8,7 @@
 #include <string>
 #include <utility>
 
-namespace translate::pddl_parser {
+namespace translate::parser {
 
 namespace {
 
@@ -202,4 +202,4 @@ LispList parse_nested_list(std::string_view contents)
     return result;
 }
 
-} // namespace translate::pddl_parser
+} // namespace translate::parser

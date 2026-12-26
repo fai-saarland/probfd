@@ -6,8 +6,8 @@
 #include "translate/normalize.h"
 #include "translate/options.h"
 
-#include "translate/pddl_parser/lisp_parser.h"
-#include "translate/pddl_parser/parsing_functions.h"
+#include "translate/parser/lisp_parser.h"
+#include "translate/parser/parsing_functions.h"
 
 #include "translate/pddl/tasks.h"
 
@@ -55,9 +55,9 @@ constexpr std::string_view TASK = R"((define (problem t) (:domain fg)
 
 std::string compute_fact_groups(bool use_partial_encoding)
 {
-    pddl::Task task = pddl_parser::parse_task(
-        pddl_parser::parse_nested_list(DOMAIN_TEXT),
-        pddl_parser::parse_nested_list(TASK));
+    pddl::Task task = parser::parse_task(
+        parser::parse_nested_list(DOMAIN_TEXT),
+        parser::parse_nested_list(TASK));
     normalize(task, false);
     const InstantiatedTask instantiated_task = explore(task);
     Options options;

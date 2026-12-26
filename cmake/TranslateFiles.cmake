@@ -23,6 +23,9 @@ create_library(
         translate/normalize
         translate/options
         translate/output_writer
+        translate/parser/lisp_parser
+        translate/parser/parsing_functions
+        translate/parser/pddl_file
         translate/pddl/actions
         translate/pddl/axioms
         translate/pddl/conditions
@@ -32,9 +35,6 @@ create_library(
         translate/pddl/pddl_types
         translate/pddl/predicates
         translate/pddl/tasks
-        translate/pddl_parser/lisp_parser
-        translate/pddl_parser/parsing_functions
-        translate/pddl_parser/pddl_file
         translate/pddl_to_prolog
         translate/sas_tasks
         translate/simplify

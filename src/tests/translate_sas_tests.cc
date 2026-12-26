@@ -15,8 +15,8 @@
 #include "translate/compilations/discount.h"
 #include "translate/compilations/goal_effects.h"
 
-#include "translate/pddl_parser/lisp_parser.h"
-#include "translate/pddl_parser/parsing_functions.h"
+#include "translate/parser/lisp_parser.h"
+#include "translate/parser/parsing_functions.h"
 
 #include "translate/pddl/tasks.h"
 
@@ -140,9 +140,9 @@ TEST(TranslateSASTests, test_sccs)
 
 TEST(TranslateSASTests, test_translate_to_sas)
 {
-    pddl::Task task = pddl_parser::parse_task(
-        pddl_parser::parse_nested_list(DOMAIN),
-        pddl_parser::parse_nested_list(TASK));
+    pddl::Task task = parser::parse_task(
+        parser::parse_nested_list(DOMAIN),
+        parser::parse_nested_list(TASK));
     normalize(task, false);
     const InstantiatedTask instantiated_task = explore(task);
     const Options options;
@@ -341,9 +341,9 @@ end_rule
 
 TEST(TranslateSASTests, test_simplify_and_order_variables)
 {
-    pddl::Task task = pddl_parser::parse_task(
-        pddl_parser::parse_nested_list(DOMAIN),
-        pddl_parser::parse_nested_list(TASK));
+    pddl::Task task = parser::parse_task(
+        parser::parse_nested_list(DOMAIN),
+        parser::parse_nested_list(TASK));
     normalize(task, false);
     const InstantiatedTask instantiated_task = explore(task);
     const Options options;

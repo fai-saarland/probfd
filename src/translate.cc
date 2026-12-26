@@ -15,8 +15,8 @@
 #include "translate/compilations/discount.h"
 #include "translate/compilations/goal_effects.h"
 
-#include "translate/pddl_parser/parse_error.h"
-#include "translate/pddl_parser/pddl_file.h"
+#include "translate/parser/parse_error.h"
+#include "translate/parser/pddl_file.h"
 
 #include <argparse/argparse.hpp>
 
@@ -189,7 +189,7 @@ ExitCode translate(const Options& options)
     try {
         pddl::Task task = [&] {
             const common::Timing timing("Parsing", true);
-            return pddl_parser::open(options.domain, options.task);
+            return parser::open(options.domain, options.task);
         }();
         if (options.dump_pddl_task) {
             task.dump(std::cout);
@@ -261,7 +261,7 @@ ExitCode translate(const Options& options)
             sas_task->output(sas_output_file, mutex_output_file);
         }
         std::println("Done! {}", timer.to_string());
-    } catch (const pddl_parser::ParseError& e) {
+    } catch (const parser::ParseError& e) {
         std::println(std::cerr, "{}", e.what());
         return ExitCode::SYSTEM_EXIT;
     } catch (const common::SystemExit& e) {

@@ -1,6 +1,6 @@
-#include "translate/pddl_parser/parsing_functions.h"
+#include "translate/parser/parsing_functions.h"
 
-#include "translate/pddl_parser/parse_error.h"
+#include "translate/parser/parse_error.h"
 
 #include "translate/pddl/actions.h"
 #include "translate/pddl/axioms.h"
@@ -42,7 +42,7 @@
 
 using namespace std::string_view_literals;
 
-namespace translate::pddl_parser {
+namespace translate::parser {
 
 using pddl::Action;
 using pddl::AnyEffectPtr;
@@ -2023,4 +2023,4 @@ Task parse_task(const LispList& domain_pddl, const LispList& task_pddl)
                 .metric_fluent = std::move(task.metric_fluent)};
 }
 
-} // namespace translate::pddl_parser
+} // namespace translate::parser

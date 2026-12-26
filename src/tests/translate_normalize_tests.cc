@@ -2,8 +2,8 @@
 
 #include "translate/normalize.h"
 
-#include "translate/pddl_parser/lisp_parser.h"
-#include "translate/pddl_parser/parsing_functions.h"
+#include "translate/parser/lisp_parser.h"
+#include "translate/parser/parsing_functions.h"
 
 #include "translate/pddl/tasks.h"
 
@@ -55,9 +55,9 @@ std::string normalize_task(
     bool enumerate_forall = false)
 {
     try {
-        pddl::Task parsed_task = pddl_parser::parse_task(
-            pddl_parser::parse_nested_list(domain),
-            pddl_parser::parse_nested_list(task));
+        pddl::Task parsed_task = parser::parse_task(
+            parser::parse_nested_list(domain),
+            parser::parse_nested_list(task));
         normalize(parsed_task, enumerate_forall);
         std::ostringstream out;
         parsed_task.dump(out);

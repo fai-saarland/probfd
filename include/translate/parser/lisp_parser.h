@@ -1,12 +1,12 @@
-#ifndef TRANSLATE_PDDL_PARSER_LISP_PARSER_H
-#define TRANSLATE_PDDL_PARSER_LISP_PARSER_H
+#ifndef TRANSLATE_PARSER_LISP_PARSER_H
+#define TRANSLATE_PARSER_LISP_PARSER_H
 
 #include <string>
 #include <string_view>
 #include <variant>
 #include <vector>
 
-namespace translate::pddl_parser {
+namespace translate::parser {
 
 struct LispItem;
 
@@ -38,6 +38,6 @@ std::string to_pddl_text(const LispItem& item);
 */
 LispList parse_nested_list(std::string_view contents);
 
-} // namespace translate::pddl_parser
+} // namespace translate::parser
 
 #endif

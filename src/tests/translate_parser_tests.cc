@@ -1,8 +1,8 @@
 #include <gtest/gtest.h>
 
-#include "translate/pddl_parser/lisp_parser.h"
-#include "translate/pddl_parser/parse_error.h"
-#include "translate/pddl_parser/parsing_functions.h"
+#include "translate/parser/lisp_parser.h"
+#include "translate/parser/parse_error.h"
+#include "translate/parser/parsing_functions.h"
 
 #include "translate/pddl/tasks.h"
 
@@ -19,7 +19,7 @@
   files, except where the tests say otherwise.
 */
 
-using namespace translate::pddl_parser;
+using namespace translate::parser;
 
 namespace {
 
