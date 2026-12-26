@@ -379,6 +379,7 @@ private:
     get_key(std::span<const int> atom_args, std::size_t cond_index) const
     {
         std::vector<int> key;
+        key.reserve(common_var_positions[cond_index].size());
         for (const std::size_t position : common_var_positions[cond_index]) {
             key.push_back(atom_args[position]);
         }
@@ -429,6 +430,7 @@ public:
         // The other conditions, whose atoms are combined as by
         // itertools.product, the last one varying fastest.
         std::vector<std::size_t> factors;
+        factors.reserve(conditions.size() - 1);
         for (std::size_t pos = 0; pos != conditions.size(); ++pos) {
             if (pos != cond_index) {
                 factors.push_back(pos);
@@ -633,9 +635,11 @@ std::vector<std::unique_ptr<BuildRule>>
 convert_rules(const PrologProgram& prog, Model& model)
 {
     std::vector<std::unique_ptr<BuildRule>> result;
+    result.reserve(prog.rules.size());
     for (const Rule& rule : prog.rules) {
         std::unordered_map<std::string, int> rename_map;
         std::vector<int> effect_args;
+        effect_args.reserve(rule.effect.args.size());
         for (std::size_t i = 0; i != rule.effect.args.size(); ++i) {
             const std::string& arg = rule.effect.args[i];
             if (is_variable(arg)) {
@@ -647,8 +651,10 @@ convert_rules(const PrologProgram& prog, Model& model)
         }
 
         std::vector<Condition> conditions;
+        conditions.reserve(rule.conditions.size());
         for (const DatalogAtom& cond : rule.conditions) {
             Condition condition{model.add_predicate(cond.predicate), {}};
+            condition.args.reserve(cond.args.size());
             for (const std::string& arg : cond.args) {
                 if (const auto var = rename_map.find(arg);
                     var != rename_map.end()) {
@@ -708,6 +714,7 @@ void compute_model(const PrologProgram& prog, Model& model)
         unifier.emplace(rules);
 
         std::vector<const DatalogAtom*> fact_atoms;
+        fact_atoms.reserve(prog.facts.size());
         for (const DatalogAtom& fact : prog.facts) {
             fact_atoms.push_back(&fact);
         }

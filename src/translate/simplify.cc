@@ -228,6 +228,7 @@ private:
     {
         std::vector<int> new_axiom_layers(new_sizes.size());
         std::vector<std::vector<std::string>> new_value_names;
+        new_value_names.reserve(new_sizes.size());
         for (const int size : new_sizes) {
             new_value_names.emplace_back(static_cast<std::size_t>(size));
         }
@@ -275,6 +276,7 @@ private:
     void apply_to_init(SASInit& init) const
     {
         std::vector<VarValPair> init_pairs;
+        init_pairs.reserve(init.values.size());
         for (std::size_t var = 0; var != init.values.size(); ++var) {
             init_pairs.emplace_back(static_cast<int>(var), init.values[var]);
         }
@@ -336,6 +338,7 @@ private:
         }
 
         std::vector<SASOutcome> new_outcomes;
+        new_outcomes.reserve(op.outcomes.size());
         for (const SASOutcome& outcome : op.outcomes) {
             std::vector<SASEffect> new_cond_eff;
             for (const SASEffect& effect : outcome.cond_eff) {

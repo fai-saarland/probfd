@@ -223,6 +223,7 @@ negate(const std::vector<PropositionalAxiom>& axioms)
             }
         } else {
             std::vector<PropositionalAxiom> new_result;
+            new_result.reserve(condition.size() * result.size());
             for (const LiteralPtr& literal : condition) {
                 const LiteralPtr negated = literal->negate_literal();
                 for (const PropositionalAxiom& result_axiom : result) {
@@ -336,6 +337,7 @@ std::vector<std::pair<pddl::AtomPtr, int>> compute_axiom_layers(
     }
 
     std::vector<std::pair<pddl::AtomPtr, int>> layers;
+    layers.reserve(derived_atoms.size());
     for (std::size_t scc_id = 0; scc_id != atom_sccs.size(); ++scc_id) {
         for (const int atom : atom_sccs[scc_id]) {
             layers.emplace_back(

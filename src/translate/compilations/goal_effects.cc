@@ -44,6 +44,7 @@ std::vector<SASEffect> make_goal_effects(SASTask& sas_task)
 
     if (!has_derived_goal) {
         std::vector<SASEffect> goal_effects;
+        goal_effects.reserve(sas_task.goal.pairs.size());
         for (const VarValPair& fact : sas_task.goal.pairs) {
             goal_effects.push_back({fact, {}});
         }

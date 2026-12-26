@@ -40,6 +40,7 @@ zip_args(std::span<const Term> left, std::span<const Term> right)
 {
     std::vector<TermPair> result;
     const std::size_t size = std::min(left.size(), right.size());
+    result.reserve(size);
     for (std::size_t i = 0; i != size; ++i) {
         result.emplace_back(left[i], right[i]);
     }
@@ -113,6 +114,7 @@ std::vector<std::vector<std::pair<int, int>>> instantiate_factored_mapping(
 {
     // The bijections of each pair, in the order of itertools.permutations.
     std::vector<std::vector<std::vector<std::pair<int, int>>>> part_mappings;
+    part_mappings.reserve(pairs.size());
     for (const auto& [preimg, img] : pairs) {
         std::vector<std::vector<std::pair<int, int>>>& mappings =
             part_mappings.emplace_back();
@@ -123,6 +125,7 @@ std::vector<std::vector<std::pair<int, int>>> instantiate_factored_mapping(
         do {
             std::vector<std::pair<int, int>>& mapping = mappings.emplace_back();
             const std::size_t size = std::min(preimg.size(), img.size());
+            mapping.reserve(size);
             for (std::size_t i = 0; i != size; ++i) {
                 mapping.emplace_back(preimg[i], img[indices[i]]);
             }
@@ -255,8 +258,10 @@ std::vector<InvariantPart> InvariantPart::possible_matches(
     const InvariantLiteral& other_literal) const
 {
     assert(predicate == own_literal.predicate);
+    const auto mappings = possible_mappings(own_literal, other_literal);
     std::vector<InvariantPart> result;
-    for (const auto& mapping : possible_mappings(own_literal, other_literal)) {
+    result.reserve(mappings.size());
+    for (const auto& mapping : mappings) {
         InvariantPart& part = result.emplace_back(
             other_literal.predicate,
             std::vector<int>(other_literal.args.size(), COUNTED),

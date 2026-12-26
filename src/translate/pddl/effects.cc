@@ -138,6 +138,7 @@ AnyEffectPtr ConjunctiveEffect::normalize() const
     for (;;) {
         Rational product_probability(1);
         std::vector<AnyEffectPtr> outcome_effects;
+        outcome_effects.reserve(probabilistic_effects.size());
 
         for (std::size_t i = 0; i != probabilistic_effects.size(); ++i) {
             const auto& pairs =
@@ -212,6 +213,7 @@ ExtractedCost ConjunctiveEffect::extract_cost() const
     const ExpressionPtr& first_fluent =
         cost_effects.front()->get_effect().get_fluent();
     std::vector<ExpressionPtr> sum_expressions;
+    sum_expressions.reserve(cost_effects.size());
     for (const auto& cost_effect : cost_effects) {
         assert(*cost_effect->get_effect().get_fluent() == *first_fluent);
         sum_expressions.push_back(cost_effect->get_effect().get_expression());
@@ -267,6 +269,7 @@ AnyEffectPtr UniversalEffect::normalize() const
 
     if (const auto* conjunction = as<ConjunctiveEffect>(norm_effect)) {
         std::vector<AnyEffectPtr> new_effects;
+        new_effects.reserve(conjunction->get_effects().size());
         for (const AnyEffectPtr& nested : conjunction->get_effects()) {
             if (as<CostEffect>(nested)) {
                 throw SystemExit(
@@ -324,6 +327,7 @@ AnyEffectPtr ConditionalEffect::normalize() const
 
     if (const auto* conjunction = as<ConjunctiveEffect>(norm_effect)) {
         std::vector<AnyEffectPtr> new_effects;
+        new_effects.reserve(conjunction->get_effects().size());
         for (const AnyEffectPtr& nested : conjunction->get_effects()) {
             if (as<CostEffect>(nested)) {
                 throw SystemExit(
@@ -362,6 +366,7 @@ AnyEffectPtr ConditionalEffect::normalize() const
           The condition applies to each outcome.
         */
         std::vector<ProbabilisticOutcomeEffect> new_pairs;
+        new_pairs.reserve(probabilistic->get_effect_probability_pairs().size());
         for (const ProbabilisticOutcomeEffect& pair :
              probabilistic->get_effect_probability_pairs()) {
             const auto conditional = std::make_shared<const ConditionalEffect>(
@@ -424,6 +429,7 @@ AnyEffectPtr ProbabilisticEffect::normalize() const
 ExtractedCost ProbabilisticEffect::extract_cost() const
 {
     std::vector<ProbabilisticOutcomeEffect> remaining_pairs;
+    remaining_pairs.reserve(effect_probability_pairs.size());
     ExpressionPtr fluent;
     std::vector<ExpressionPtr> weighted_cost_exprs;
 

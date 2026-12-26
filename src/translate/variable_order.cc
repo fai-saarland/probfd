@@ -162,8 +162,10 @@ public:
     std::vector<int> get_ordering() const
     {
         std::vector<std::vector<int>> unweighted_graph;
+        unweighted_graph.reserve(weighted_graph.size());
         for (const std::map<int, Rational>& targets : weighted_graph) {
             std::vector<int>& successors = unweighted_graph.emplace_back();
+            successors.reserve(targets.size());
             for (const auto& [target, weight] : targets) {
                 successors.push_back(target);
             }
@@ -295,6 +297,7 @@ private:
     void apply_to_init(SASInit& init) const
     {
         std::vector<int> values;
+        values.reserve(ordering.size());
         for (const int var : ordering) {
             values.push_back(init.values[static_cast<std::size_t>(var)]);
         }

@@ -189,6 +189,7 @@ void PrologProgram::split_rules()
 void PrologProgram::dump(std::ostream& out) const
 {
     std::vector<const DatalogAtom*> sorted_facts;
+    sorted_facts.reserve(facts.size());
     for (const DatalogAtom& fact : facts) {
         sorted_facts.push_back(&fact);
     }
@@ -297,6 +298,7 @@ std::vector<std::string>
 get_parameter_names(std::span<const pddl::TypedObject> parameters)
 {
     std::vector<std::string> names;
+    names.reserve(parameters.size());
     for (const pddl::TypedObject& parameter : parameters) {
         names.push_back(parameter.name);
     }

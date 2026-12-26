@@ -79,6 +79,7 @@ public:
     void add_entry(const DatalogAtom& joinee)
     {
         std::vector<JoinCost> new_row;
+        new_row.reserve(joinees.size());
         for (const DatalogAtom& other : joinees) {
             new_row.push_back(compute_join_cost(joinee, other));
         }

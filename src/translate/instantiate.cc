@@ -190,9 +190,11 @@ public:
                         predicate.index,
                         std::vector<std::vector<std::string>>{});
                 }
+                const std::span<const int> parameter_args =
+                    args.first(std::min(args.size(), action.parameters.size()));
                 std::vector<std::string> inst_parameters;
-                for (const int arg : args.first(
-                         std::min(args.size(), action.parameters.size()))) {
+                inst_parameters.reserve(parameter_args.size());
+                for (const int arg : parameter_args) {
                     inst_parameters.push_back(model.get_object(arg));
                 }
                 result.reachable_action_parameters[position->second]
@@ -440,8 +442,10 @@ private:
     {
         pddl::AtomPtr& atom = atoms[index];
         if (!atom) {
+            const std::span<const int> atom_args = model.get_atom_args(index);
             std::vector<std::string> args;
-            for (const int arg : model.get_atom_args(index)) {
+            args.reserve(atom_args.size());
+            for (const int arg : atom_args) {
                 args.push_back(model.get_object(arg));
             }
             atom = std::make_shared<const pddl::Atom>(
@@ -538,6 +542,7 @@ private:
         // The bound objects, restored afterwards, so that the binding of
         // each effect stays local to it.
         std::vector<int> saved;
+        saved.reserve(effect.parameter_slots.size());
         for (const int slot : effect.parameter_slots) {
             saved.push_back(binding[static_cast<std::size_t>(slot)]);
         }
@@ -583,6 +588,7 @@ private:
                     &expression)) {
             assert(pne->get_symbol() != "total-cost");
             std::vector<std::string> args;
+            args.reserve(pne->get_args().size());
             for (const std::string& arg : pne->get_args()) {
                 args.push_back(get_object_name(arg, schema, binding));
             }
@@ -631,11 +637,13 @@ private:
         const CompiledSchema& schema,
         Binding& binding)
     {
+        const std::span<const int> external_slots =
+            std::span(schema.parameter_slots)
+                .first(
+                    static_cast<std::size_t>(action.num_external_parameters));
         std::vector<std::string> arg_list;
-        for (const int slot : std::span(schema.parameter_slots)
-                                  .first(
-                                      static_cast<std::size_t>(
-                                          action.num_external_parameters))) {
+        arg_list.reserve(external_slots.size());
+        for (const int slot : external_slots) {
             arg_list.push_back(
                 model.get_object(binding[static_cast<std::size_t>(slot)]));
         }
@@ -708,6 +716,7 @@ private:
         }
 
         std::vector<std::string> effect_args;
+        effect_args.reserve(num_external);
         for (const pddl::TypedObject& parameter :
              std::span(axiom.parameters).first(num_external)) {
             effect_args.push_back(
@@ -730,6 +739,7 @@ void InstantiatedTask::dump(std::ostream& out, const pddl::Task& task) const
         "goal relaxed reachable: {}",
         relaxed_reachable ? "True" : "False");
     std::vector<const pddl::Atom*> sorted_atoms;
+    sorted_atoms.reserve(fluent_facts.size());
     for (const pddl::AtomPtr& atom : fluent_facts) {
         sorted_atoms.push_back(atom.get());
     }

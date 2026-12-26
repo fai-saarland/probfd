@@ -75,6 +75,7 @@ void augment_variables(SASTask& sas_task, int budget)
     variables.ranges.insert(variables.ranges.begin(), budget + 1);
     variables.axiom_layers.insert(variables.axiom_layers.begin(), -1);
     std::vector<std::string> value_names;
+    value_names.reserve(static_cast<std::size_t>(budget) + 1);
     for (int value = 0; value <= budget; ++value) {
         value_names.push_back(std::format("Atom budget({})", value));
     }

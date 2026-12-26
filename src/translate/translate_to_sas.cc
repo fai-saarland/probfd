@@ -84,6 +84,7 @@ std::pair<std::vector<int>, Dictionary> strips_to_sas_dictionary(
 {
     Dictionary dictionary;
     std::vector<int> ranges;
+    ranges.reserve(groups.size());
     for (std::size_t var_no = 0; var_no != groups.size(); ++var_no) {
         const std::vector<pddl::AtomPtr>& group = groups[var_no];
         for (std::size_t val_no = 0; val_no != group.size(); ++val_no) {
@@ -177,9 +178,10 @@ std::optional<std::vector<FlatCondition>> translate_strips_conditions_aux(
         bool done = false;
         std::vector<VarValues> new_condition;
         for (const auto& [var, val] : lookup(dictionary, fact->positive())) {
+            const int range = ranges[static_cast<std::size_t>(var)];
             std::vector<int> poss_vals;
-            for (int value = 0; value != ranges[static_cast<std::size_t>(var)];
-                 ++value) {
+            poss_vals.reserve(static_cast<std::size_t>(range) - 1);
+            for (int value = 0; value != range; ++value) {
                 if (value != val) {
                     poss_vals.push_back(value);
                 }
@@ -213,6 +215,7 @@ std::optional<std::vector<FlatCondition>> translate_strips_conditions_aux(
             }
         } else {
             std::vector<FlatCondition> new_conds;
+            new_conds.reserve(flat_conds.size() * entry.vals.size());
             for (const FlatCondition& cond : flat_conds) {
                 for (const int val : entry.vals) {
                     FlatCondition& new_cond = new_conds.emplace_back(cond);
@@ -405,6 +408,7 @@ private:
         std::vector<std::size_t> choices(condition.size(), 0);
         for (;;) {
             std::vector<LiteralPtr> cond;
+            cond.reserve(choices.size());
             for (std::size_t i = 0; i != choices.size(); ++i) {
                 cond.push_back((*condition[i])[choices[i]]->negate_literal());
             }
@@ -549,6 +553,7 @@ private:
         }
 
         std::vector<SASOutcome> outcomes;
+        outcomes.reserve(op.strips_outcomes.size());
         for (std::size_t i = 0; i != op.strips_outcomes.size(); ++i) {
             outcomes.push_back(build_sas_outcome(
                 op.strips_outcomes[i].probability,
@@ -618,6 +623,7 @@ private:
                     continue;
                 }
                 std::vector<std::vector<VarValPair>> eff_condition_lists;
+                eff_condition_lists.reserve(eff_conditions.size());
                 for (const auto& eff_condition : eff_conditions) {
                     eff_condition_lists.push_back(*eff_condition);
                 }
@@ -726,6 +732,7 @@ std::vector<std::vector<VarValPair>> build_mutex_key(
     const std::vector<std::vector<pddl::AtomPtr>>& groups)
 {
     std::vector<std::vector<VarValPair>> group_keys;
+    group_keys.reserve(groups.size());
     for (const std::vector<pddl::AtomPtr>& group : groups) {
         std::vector<VarValPair>& group_key = group_keys.emplace_back();
         for (const pddl::AtomPtr& fact : group) {
@@ -832,6 +839,7 @@ std::vector<LiteralPtr> get_goal_list(const pddl::Task& task)
         parts.push_back(task.goal);
     }
     std::vector<LiteralPtr> result;
+    result.reserve(parts.size());
     for (const pddl::ConditionPtr& part : parts) {
         auto literal = std::dynamic_pointer_cast<const pddl::Literal>(part);
         if (!literal) {
@@ -950,6 +958,7 @@ SASTask translate_to_sas_impl(
           of those' unless an initial atom has another one.
         */
         std::vector<int> init_values;
+        init_values.reserve(ranges.size());
         for (const int range : ranges) {
             init_values.push_back(range - 1);
         }
@@ -999,6 +1008,7 @@ SASTask translate_to_sas_impl(
         }
 
         std::vector<SASMutexGroup> mutexes;
+        mutexes.reserve(mutex_key.size());
         for (std::vector<VarValPair>& group : mutex_key) {
             mutexes.emplace_back(std::move(group));
         }

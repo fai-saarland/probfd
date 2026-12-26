@@ -243,6 +243,7 @@ std::vector<Invariant> get_initial_invariants(
         const int id = names.get_predicate(predicate.name);
         const int arity = predicate.get_arity();
         std::vector<int> all_args;
+        all_args.reserve(static_cast<std::size_t>(arity));
         for (int i = 0; i != arity; ++i) {
             all_args.push_back(i);
         }
@@ -396,9 +397,12 @@ std::vector<std::vector<pddl::AtomPtr>> useful_groups(
             continue;
         }
         const auto& [index, parameters] = group_key;
+        const auto& parts = invariants[index].get_parts();
         std::vector<pddl::AtomPtr>& group = result.emplace_back();
-        for (const InvariantPart& part : invariants[index].get_parts()) {
+        group.reserve(parts.size());
+        for (const InvariantPart& part : parts) {
             std::vector<std::string> args;
+            args.reserve(part.args.size());
             for (const int arg : part.args) {
                 args.push_back(
                     arg == COUNTED ? "?X"
@@ -423,6 +427,7 @@ std::vector<std::vector<pddl::AtomPtr>> get_groups(
 {
     assert(actions.size() == reachable_action_params.size());
     std::vector<std::string> predicates;
+    predicates.reserve(task.predicates.size());
     for (const pddl::Predicate& predicate : task.predicates) {
         predicates.push_back(predicate.name);
     }

@@ -62,6 +62,7 @@ void Action::dump(std::ostream& out) const
 std::vector<DeterminizedAction> Action::determinize() const
 {
     std::vector<DeterminizedAction> result;
+    result.reserve(outcomes.size());
     for (std::size_t i = 0; i != outcomes.size(); ++i) {
         result.emplace_back(
             std::format("{}_outcome_{}", name, i),

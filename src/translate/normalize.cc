@@ -116,6 +116,7 @@ public:
     {
         if (!as<pddl::UniversalCondition>(condition)) {
             std::vector<ConditionPtr> new_parts;
+            new_parts.reserve(condition->get_parts().size());
             for (const ConditionPtr& part : condition->get_parts()) {
                 new_parts.push_back(recurse(part, type_map));
             }
@@ -126,6 +127,7 @@ public:
         const std::set<std::string> parameters =
             axiom_condition->free_variables();
         std::vector<TypedObject> typed_parameters;
+        typed_parameters.reserve(parameters.size());
         for (const std::string& parameter : parameters) {
             const auto type = type_map.find(parameter);
             if (type == type_map.end()) {
@@ -171,6 +173,7 @@ ConditionPtr enumerate_universal_quantifiers(
     const auto* universal = as<pddl::UniversalCondition>(condition);
     if (!universal) {
         std::vector<ConditionPtr> new_parts;
+        new_parts.reserve(condition->get_parts().size());
         for (const ConditionPtr& part : condition->get_parts()) {
             new_parts.push_back(enumerate_universal_quantifiers(part, objects));
         }
@@ -180,6 +183,7 @@ ConditionPtr enumerate_universal_quantifiers(
     const std::vector<TypedObject>& args = universal->get_parameters();
     static const std::vector<std::string> NO_OBJECTS;
     std::vector<const std::vector<std::string>*> domains;
+    domains.reserve(args.size());
     for (const TypedObject& arg : args) {
         const auto domain = objects.find(arg.type_name);
         domains.push_back(
@@ -330,6 +334,7 @@ ConditionPtr build_dnf(const ConditionPtr& condition)
     // Rule (2): Distributivity disjunction/existential quantification.
     if (const auto* existential = as<pddl::ExistentialCondition>(condition)) {
         std::vector<ConditionPtr> result_parts;
+        result_parts.reserve(disjunctive_parts.front()->get_parts().size());
         for (const ConditionPtr& part :
              disjunctive_parts.front()->get_parts()) {
             result_parts.push_back(

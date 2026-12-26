@@ -99,8 +99,10 @@ public:
     get_atoms(const std::vector<Group>& groups) const
     {
         std::vector<std::vector<pddl::AtomPtr>> result;
+        result.reserve(groups.size());
         for (const Group& group : groups) {
             std::vector<pddl::AtomPtr>& atom_group = result.emplace_back();
+            atom_group.reserve(group.size());
             for (const std::size_t fact : group) {
                 atom_group.push_back(atoms[fact]);
             }
@@ -274,8 +276,10 @@ std::vector<std::vector<std::string>>
 build_translation_key(const std::vector<std::vector<pddl::AtomPtr>>& groups)
 {
     std::vector<std::vector<std::string>> group_keys;
+    group_keys.reserve(groups.size());
     for (const std::vector<pddl::AtomPtr>& group : groups) {
         std::vector<std::string>& group_key = group_keys.emplace_back();
+        group_key.reserve(group.size() + 1);
         for (const pddl::AtomPtr& fact : group) {
             group_key.push_back(fact->to_string());
         }

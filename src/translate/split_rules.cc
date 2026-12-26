@@ -23,6 +23,7 @@ get_connected_conditions(const std::vector<DatalogAtom>& conditions)
 {
     std::vector<const DatalogAtom*> nodes;
     std::vector<std::size_t> node_of_condition;
+    node_of_condition.reserve(conditions.size());
     for (const DatalogAtom& condition : conditions) {
         const auto node = std::ranges::find_if(nodes, [&](const auto* other) {
             return *other == condition;
@@ -64,6 +65,7 @@ get_connected_conditions(const std::vector<DatalogAtom>& conditions)
         components_by_root[find(node)].push_back(*nodes[node]);
     }
     std::vector<std::vector<DatalogAtom>> components;
+    components.reserve(components_by_root.size());
     for (auto& [root, component] : components_by_root) {
         std::ranges::sort(component);
         components.push_back(std::move(component));
@@ -125,6 +127,7 @@ std::vector<Rule> split_rule(Rule rule, PredicateNameGenerator& name_generator)
     }
 
     std::vector<Rule> projected_rules;
+    projected_rules.reserve(components.size());
     for (std::vector<DatalogAtom>& conditions : components) {
         projected_rules.push_back(
             project_rule(rule, std::move(conditions), name_generator));
@@ -132,6 +135,7 @@ std::vector<Rule> split_rule(Rule rule, PredicateNameGenerator& name_generator)
 
     std::vector<Rule> result;
     std::vector<DatalogAtom> conditions;
+    conditions.reserve(projected_rules.size());
     for (Rule& projected_rule : projected_rules) {
         conditions.push_back(projected_rule.effect);
         std::vector<Rule> split =

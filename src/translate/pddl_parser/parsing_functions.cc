@@ -425,6 +425,7 @@ Requirements parse_requirements(Context& context, Items alist)
 {
     const auto layer = context.layer("Parsing requirements");
     std::vector<std::string> requirements;
+    requirements.reserve(alist.size());
     for (const LispItem& item : alist) {
         if (!item.is_word()) {
             context.expected_word_error("Requirement label", describe(item));
@@ -468,6 +469,7 @@ std::vector<Predicate> parse_predicates(Context& context, Items alist)
 {
     const auto layer = context.layer("Parsing predicates");
     std::vector<Predicate> the_predicates;
+    the_predicates.reserve(alist.size());
     for (std::size_t no = 0; no != alist.size(); ++no) {
         const auto entry_layer =
             context.layer(std::format("Parsing {}. predicate", no));
@@ -799,6 +801,7 @@ ExpressionPtr parse_expression(
         }
         const std::string& symbol = alist.front().get_word();
         std::vector<std::string> args;
+        args.reserve(alist.size() - 1);
         for (const LispItem& arg : Items(alist).subspan(1)) {
             if (!arg.is_word()) {
                 context.expected_word_error(
@@ -944,6 +947,7 @@ AnyEffectPtr parse_effect(
 
     if (tag.is_word("and")) {
         std::vector<AnyEffectPtr> effects;
+        effects.reserve(alist.size() - 1);
         for (const LispItem& eff : Items(alist).subspan(1)) {
             if (!eff.is_list()) {
                 context.error(
