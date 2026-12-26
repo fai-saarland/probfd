@@ -391,10 +391,10 @@ Reason: conflicting assignment for PNE w(b1).
 TEST(TranslateParserTests, test_lisp_errors)
 {
     EXPECT_EQ(parse(DOMAIN.substr(0, DOMAIN.size() - 1)), "Missing ')'\n");
-    EXPECT_EQ(parse(std::format("{} x", DOMAIN)), "Unexpected token: x.\n");
+    EXPECT_EQ(parse(std::format("{} x", DOMAIN)), "Unexpected token: x\n");
     EXPECT_EQ(
         parse(std::format("define {}", DOMAIN)),
-        "Expected '(', got define.\n");
+        "Expected '(', got define\n");
     EXPECT_EQ(
         parse("(define ; comment \xe9\n (x\xe9))"),
         "Non-ASCII character outside comment:  (x\xc3\xa9)\n");
