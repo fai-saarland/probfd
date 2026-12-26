@@ -150,8 +150,8 @@ AnyEffectPtr ConjunctiveEffect::normalize() const
         }
 
         multiplied_out_pairs.push_back(
-            {product_probability,
-             make_conjunction(std::move(outcome_effects))});
+            {.probability = product_probability,
+             .effect = make_conjunction(std::move(outcome_effects))});
 
         bool advanced = false;
         for (std::size_t i = 0; i != probabilistic_effects.size(); ++i) {
@@ -180,7 +180,8 @@ AnyEffectPtr ConjunctiveEffect::normalize() const
             normal_effects.begin(),
             normal_effects.end());
         new_pairs.push_back(
-            {pair.probability, make_conjunction(std::move(outcome_effects))});
+            {.probability = pair.probability,
+             .effect = make_conjunction(std::move(outcome_effects))});
     }
 
     return std::make_shared<const ProbabilisticEffect>(std::move(new_pairs));
@@ -202,11 +203,13 @@ ExtractedCost ConjunctiveEffect::extract_cost() const
     AnyEffectPtr conjunction = make_conjunction(std::move(new_effects));
 
     if (cost_effects.empty()) {
-        return {nullptr, std::move(conjunction)};
+        return {.cost_effect = nullptr,
+                .remaining_effect = std::move(conjunction)};
     }
 
     if (cost_effects.size() == 1) {
-        return {std::move(cost_effects.front()), std::move(conjunction)};
+        return {.cost_effect = std::move(cost_effects.front()),
+                .remaining_effect = std::move(conjunction)};
     }
 
     // If multiple cost effects appear, their costs are additive.
@@ -219,8 +222,9 @@ ExtractedCost ConjunctiveEffect::extract_cost() const
         sum_expressions.push_back(cost_effect->get_effect().get_expression());
     }
 
-    return {make_cost_effect(first_fluent, std::move(sum_expressions)),
-            std::move(conjunction)};
+    return {.cost_effect =
+                make_cost_effect(first_fluent, std::move(sum_expressions)),
+            .remaining_effect = std::move(conjunction)};
 }
 
 UniversalEffect::UniversalEffect(
@@ -294,7 +298,7 @@ ExtractedCost UniversalEffect::extract_cost() const
     if (effect->extract_cost().cost_effect) {
         throw SystemExit("Costs within universal effects are not supported.");
     }
-    return {nullptr, shared_from_this()};
+    return {.cost_effect = nullptr, .remaining_effect = shared_from_this()};
 }
 
 ConditionalEffect::ConditionalEffect(
@@ -372,7 +376,9 @@ AnyEffectPtr ConditionalEffect::normalize() const
             const auto conditional = std::make_shared<const ConditionalEffect>(
                 condition,
                 pair.effect);
-            new_pairs.push_back({pair.probability, conditional->normalize()});
+            new_pairs.push_back(
+                {.probability = pair.probability,
+                 .effect = conditional->normalize()});
         }
         return std::make_shared<const ProbabilisticEffect>(
             std::move(new_pairs));
@@ -389,7 +395,7 @@ AnyEffectPtr ConditionalEffect::normalize() const
 
 ExtractedCost ConditionalEffect::extract_cost() const
 {
-    return {nullptr, shared_from_this()};
+    return {.cost_effect = nullptr, .remaining_effect = shared_from_this()};
 }
 
 ProbabilisticEffect::ProbabilisticEffect(
@@ -400,7 +406,8 @@ ProbabilisticEffect::ProbabilisticEffect(
             for (const ProbabilisticOutcomeEffect& nested :
                  probabilistic->effect_probability_pairs) {
                 this->effect_probability_pairs.push_back(
-                    {pair.probability * nested.probability, nested.effect});
+                    {.probability = pair.probability * nested.probability,
+                     .effect = nested.effect});
             }
         } else {
             this->effect_probability_pairs.push_back(std::move(pair));
@@ -420,7 +427,8 @@ AnyEffectPtr ProbabilisticEffect::normalize() const
     normalized_pairs.reserve(effect_probability_pairs.size());
     for (const ProbabilisticOutcomeEffect& pair : effect_probability_pairs) {
         normalized_pairs.push_back(
-            {pair.probability, pair.effect->normalize()});
+            {.probability = pair.probability,
+             .effect = pair.effect->normalize()});
     }
     return std::make_shared<const ProbabilisticEffect>(
         std::move(normalized_pairs));
@@ -449,7 +457,8 @@ ExtractedCost ProbabilisticEffect::extract_cost() const
             fluent = increase.get_fluent();
         }
 
-        remaining_pairs.push_back({pair.probability, std::move(remaining)});
+        remaining_pairs.push_back(
+            {.probability = pair.probability, .effect = std::move(remaining)});
     }
 
     std::shared_ptr<const CostEffect> cost_effect;
@@ -457,8 +466,8 @@ ExtractedCost ProbabilisticEffect::extract_cost() const
         cost_effect = make_cost_effect(fluent, std::move(weighted_cost_exprs));
     }
 
-    return {std::move(cost_effect),
-            std::make_shared<const ProbabilisticEffect>(
+    return {.cost_effect = std::move(cost_effect),
+            .remaining_effect = std::make_shared<const ProbabilisticEffect>(
                 std::move(remaining_pairs))};
 }
 
@@ -479,7 +488,7 @@ AnyEffectPtr SimpleEffect::normalize() const
 
 ExtractedCost SimpleEffect::extract_cost() const
 {
-    return {nullptr, shared_from_this()};
+    return {.cost_effect = nullptr, .remaining_effect = shared_from_this()};
 }
 
 CostEffect::CostEffect(Increase effect)
@@ -499,8 +508,9 @@ AnyEffectPtr CostEffect::normalize() const
 
 ExtractedCost CostEffect::extract_cost() const
 {
-    return {std::static_pointer_cast<const CostEffect>(shared_from_this()),
-            make_conjunction({})};
+    return {.cost_effect =
+                std::static_pointer_cast<const CostEffect>(shared_from_this()),
+            .remaining_effect = make_conjunction({})};
 }
 
 } // namespace translate::pddl

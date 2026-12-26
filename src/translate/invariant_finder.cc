@@ -74,9 +74,10 @@ public:
 
     InvariantLiteral compile_literal(const pddl::Literal& literal)
     {
-        InvariantLiteral result{get_predicate(literal.get_predicate()),
-                                literal.is_negated(),
-                                {}};
+        InvariantLiteral result{.predicate =
+                                    get_predicate(literal.get_predicate()),
+                                .negated = literal.is_negated(),
+                                .args = {}};
         for (const std::string& arg : literal.get_args()) {
             result.args.push_back(get_term(arg));
         }
@@ -247,7 +248,10 @@ std::vector<Invariant> get_initial_invariants(
         for (int i = 0; i != arity; ++i) {
             all_args.push_back(i);
         }
-        result.emplace_back(std::vector{InvariantPart{id, all_args, -1}});
+        result.emplace_back(
+            std::vector{InvariantPart{.predicate = id,
+                                      .args = all_args,
+                                      .omitted_pos = -1}});
         for (int omitted = 0; omitted != arity; ++omitted) {
             std::vector<int> inv_args(
                 all_args.begin(),
@@ -258,7 +262,9 @@ std::vector<Invariant> get_initial_invariants(
                 all_args.begin() + omitted,
                 all_args.end() - 1);
             result.emplace_back(
-                std::vector{InvariantPart{id, std::move(inv_args), omitted}});
+                std::vector{InvariantPart{.predicate = id,
+                                          .args = std::move(inv_args),
+                                          .omitted_pos = omitted}});
         }
     }
     return result;

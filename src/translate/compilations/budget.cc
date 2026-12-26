@@ -64,7 +64,8 @@ std::vector<SASEffect> shift_cond_eff(const std::vector<SASEffect>& cond_eff)
     result.reserve(cond_eff.size());
     for (const SASEffect& effect : cond_eff) {
         result.push_back(
-            {shift_fact_pair(effect.fact), shift_fact_pairs(effect.condition)});
+            {.fact = shift_fact_pair(effect.fact),
+             .condition = shift_fact_pairs(effect.condition)});
     }
     return result;
 }

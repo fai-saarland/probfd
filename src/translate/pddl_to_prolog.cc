@@ -33,17 +33,17 @@ namespace translate {
 
 DatalogPredicate DatalogPredicate::named(std::string name)
 {
-    return {Kind::NAME, std::move(name)};
+    return {.kind = Kind::NAME, .name = std::move(name)};
 }
 
 DatalogPredicate DatalogPredicate::action(std::string name, std::size_t index)
 {
-    return {Kind::ACTION, std::move(name), index};
+    return {.kind = Kind::ACTION, .name = std::move(name), .index = index};
 }
 
 DatalogPredicate DatalogPredicate::axiom(std::string name, std::size_t index)
 {
-    return {Kind::AXIOM, std::move(name), index};
+    return {.kind = Kind::AXIOM, .name = std::move(name), .index = index};
 }
 
 std::string DatalogPredicate::to_string() const
@@ -119,7 +119,8 @@ DatalogAtom rename_atom_variables(
             std::string new_var_name =
                 std::format("{}@{}", arg, new_conditions.size());
             new_conditions.push_back(
-                {DatalogPredicate::named("="), {arg, new_var_name}});
+                {.predicate = DatalogPredicate::named("="),
+                 .args = {arg, new_var_name}});
             arg = std::move(new_var_name);
         } else {
             used_variables.insert(arg);
@@ -230,14 +231,17 @@ void PrologProgram::remove_free_effect_variables()
             if (!cond_vars.contains(var)) {
                 must_add_predicate = true;
                 rule.conditions.push_back(
-                    {DatalogPredicate::named("@object"), {var}});
+                    {.predicate = DatalogPredicate::named("@object"),
+                     .args = {var}});
             }
         }
     }
     if (must_add_predicate) {
         std::println("Unbound effect variables: Adding @object predicate.");
         for (const std::string& object : objects) {
-            facts.push_back({DatalogPredicate::named("@object"), {object}});
+            facts.push_back(
+                {.predicate = DatalogPredicate::named("@object"),
+                 .args = {object}});
         }
     }
 }
@@ -289,9 +293,9 @@ namespace {
 
 DatalogAtom get_type_atom(const pddl::TypedObject& object)
 {
-    return {DatalogPredicate::named(
+    return {.predicate = DatalogPredicate::named(
                 pddl::get_type_predicate_name(object.type_name)),
-            {object.name}};
+            .args = {object.name}};
 }
 
 std::vector<std::string>
@@ -354,14 +358,15 @@ std::vector<DatalogAtom> condition_to_rule_body(
               Use an atom in the body that is always false because it is not
               initially true and doesn't occur in the head of any rule.
             */
-            return {{DatalogPredicate::named("@always-false"), {}}};
+            return {{.predicate = DatalogPredicate::named("@always-false"),
+                     .args = {}}};
         }
         const auto* literal = dynamic_cast<const pddl::Literal*>(part.get());
         assert(literal && "Condition not normalized");
         if (!literal->is_negated()) {
             result.push_back(
-                {DatalogPredicate::named(literal->get_predicate()),
-                 literal->get_args()});
+                {.predicate = DatalogPredicate::named(literal->get_predicate()),
+                 .args = literal->get_args()});
         }
     }
     return result;
@@ -374,11 +379,12 @@ std::vector<Rule> build_exploration_rules(const pddl::Task& task)
     for (std::size_t i = 0; i != task.actions.size(); ++i) {
         const pddl::Action& action = task.actions[i];
         const DatalogAtom action_atom{
-            DatalogPredicate::action(action.name, i),
-            get_predicate_args(action.parameters, action.precondition)};
+            .predicate = DatalogPredicate::action(action.name, i),
+            .args = get_predicate_args(action.parameters, action.precondition)};
         result.push_back(
-            {condition_to_rule_body(action.parameters, action.precondition),
-             action_atom});
+            {.conditions =
+                 condition_to_rule_body(action.parameters, action.precondition),
+             .effect = action_atom});
         for (const pddl::Outcome& outcome : action.outcomes) {
             for (const pddl::Effect& effect : outcome.effects) {
                 if (effect.literal->is_negated()) {
@@ -392,31 +398,34 @@ std::vector<Rule> build_exploration_rules(const pddl::Task& task)
                     std::make_move_iterator(condition_body.begin()),
                     std::make_move_iterator(condition_body.end()));
                 result.push_back(
-                    {std::move(body),
-                     {DatalogPredicate::named(effect.literal->get_predicate()),
-                      effect.literal->get_args()}});
+                    {.conditions = std::move(body),
+                     .effect = {.predicate = DatalogPredicate::named(
+                                    effect.literal->get_predicate()),
+                                .args = effect.literal->get_args()}});
             }
         }
     }
     for (std::size_t i = 0; i != task.axioms.size(); ++i) {
         const pddl::Axiom& axiom = task.axioms[i];
         DatalogAtom app_rule_head{
-            DatalogPredicate::axiom(axiom.name, i),
-            get_predicate_args(axiom.parameters, axiom.condition)};
+            .predicate = DatalogPredicate::axiom(axiom.name, i),
+            .args = get_predicate_args(axiom.parameters, axiom.condition)};
         result.push_back(
-            {condition_to_rule_body(axiom.parameters, axiom.condition),
-             app_rule_head});
+            {.conditions =
+                 condition_to_rule_body(axiom.parameters, axiom.condition),
+             .effect = app_rule_head});
         const auto num_external =
             static_cast<std::size_t>(axiom.num_external_parameters);
         result.push_back(
-            {{std::move(app_rule_head)},
-             {DatalogPredicate::named(axiom.name),
-              get_parameter_names(
-                  std::span(axiom.parameters).first(num_external))}});
+            {.conditions = {std::move(app_rule_head)},
+             .effect = {.predicate = DatalogPredicate::named(axiom.name),
+                        .args = get_parameter_names(
+                            std::span(axiom.parameters).first(num_external))}});
     }
     result.push_back(
-        {condition_to_rule_body({}, task.goal),
-         {DatalogPredicate::named("@goal-reachable"), {}}});
+        {.conditions = condition_to_rule_body({}, task.goal),
+         .effect = {.predicate = DatalogPredicate::named("@goal-reachable"),
+                    .args = {}}});
     return result;
 }
 
@@ -444,8 +453,8 @@ void translate_facts(PrologProgram& prog, const pddl::Task& task)
     for (const pddl::InitElement& fact : task.init) {
         if (const auto* atom = std::get_if<pddl::AtomPtr>(&fact)) {
             prog.add_fact(
-                {DatalogPredicate::named((*atom)->get_predicate()),
-                 (*atom)->get_args()});
+                {.predicate = DatalogPredicate::named((*atom)->get_predicate()),
+                 .args = (*atom)->get_args()});
         }
     }
 }

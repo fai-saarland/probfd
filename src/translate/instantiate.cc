@@ -261,19 +261,21 @@ private:
         const std::unordered_map<std::string, int>& slots) const
     {
         CompiledLiteral result{
-            model
-                .find_predicate(
-                    DatalogPredicate::named(literal.get_predicate()))
-                .value_or(-1),
-            literal.is_negated(),
-            {}};
+            .predicate =
+                model
+                    .find_predicate(
+                        DatalogPredicate::named(literal.get_predicate()))
+                    .value_or(-1),
+            .negated = literal.is_negated(),
+            .args = {}};
         for (const std::string& arg : literal.get_args()) {
             if (const auto slot = slots.find(arg); slot != slots.end()) {
-                result.args.push_back({slot->second, -1});
+                result.args.push_back({.slot = slot->second, .object = -1});
             } else {
                 // As var_mapping.get(arg, arg), the text is the object.
                 result.args.push_back(
-                    {-1, model.find_object(arg).value_or(-1)});
+                    {.slot = -1,
+                     .object = model.find_object(arg).value_or(-1)});
             }
         }
         return result;
@@ -356,11 +358,12 @@ private:
                 schema->outcomes.emplace_back();
             for (const pddl::Effect& effect : outcome.effects) {
                 CompiledEffect compiled{
-                    &effect,
-                    {},
-                    {},
-                    compile_condition(*effect.condition, schema->slots),
-                    compile_literal(*effect.literal, schema->slots)};
+                    .effect = &effect,
+                    .parameter_slots = {},
+                    .object_lists = {},
+                    .condition =
+                        compile_condition(*effect.condition, schema->slots),
+                    .literal = compile_literal(*effect.literal, schema->slots)};
                 for (const pddl::TypedObject& parameter : effect.parameters) {
                     compiled.parameter_slots.push_back(
                         schema->slots.at(parameter.name));
@@ -722,11 +725,12 @@ private:
             effect_args.push_back(
                 get_object_name(parameter.name, schema, binding));
         }
-        return pddl::PropositionalAxiom{std::move(name),
-                                        std::move(condition),
-                                        std::make_shared<const pddl::Atom>(
-                                            axiom.name,
-                                            std::move(effect_args))};
+        return pddl::PropositionalAxiom{.name = std::move(name),
+                                        .condition = std::move(condition),
+                                        .effect =
+                                            std::make_shared<const pddl::Atom>(
+                                                axiom.name,
+                                                std::move(effect_args))};
     }
 };
 

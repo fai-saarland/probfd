@@ -1016,7 +1016,7 @@ SASTask translate_to_sas_impl(
                          std::move(axiom_layers),
                          std::move(fact_groups.translation_key)},
             std::move(mutexes),
-            SASInit{std::move(init_values)},
+            SASInit{.values = std::move(init_values)},
             SASGoal(goal_pairs),
             task.goal_reward,
             std::move(operators),

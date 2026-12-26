@@ -140,15 +140,16 @@ public:
         }
 
         std::string axiom_name;
-        const auto axiom =
-            new_axioms_by_condition.find({axiom_condition, typed_parameters});
+        const auto axiom = new_axioms_by_condition.find(
+            {.condition = axiom_condition, .parameters = typed_parameters});
         if (axiom != new_axioms_by_condition.end()) {
             axiom_name = axiom->second;
         } else {
             ConditionPtr new_condition = recurse(axiom_condition, type_map);
             axiom_name = task.add_axiom(typed_parameters, new_condition).name;
             new_axioms_by_condition.emplace(
-                AxiomKey{axiom_condition, std::move(typed_parameters)},
+                AxiomKey{.condition = axiom_condition,
+                         .parameters = std::move(typed_parameters)},
                 axiom_name);
         }
         return std::make_shared<const pddl::NegatedAtom>(

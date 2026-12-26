@@ -171,10 +171,15 @@ public:
         std::vector<DatalogAtom> conditions,
         const std::set<std::string>& effect_vars)
     {
-        DatalogAtom effect{
-            DatalogPredicate::named(name_generator.next()),
-            std::vector<std::string>(effect_vars.begin(), effect_vars.end())};
-        result.push_back({std::move(conditions), effect, type});
+        DatalogAtom effect{.predicate =
+                               DatalogPredicate::named(name_generator.next()),
+                           .args = std::vector<std::string>(
+                               effect_vars.begin(),
+                               effect_vars.end())};
+        result.push_back(
+            {.conditions = std::move(conditions),
+             .effect = effect,
+             .type = type});
         return effect;
     }
 };

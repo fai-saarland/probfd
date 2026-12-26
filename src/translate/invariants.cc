@@ -161,7 +161,7 @@ std::vector<std::vector<std::pair<int, int>>> instantiate_factored_mapping(
 
 InvariantLiteral InvariantLiteral::negate() const
 {
-    return {predicate, !negated, args};
+    return {.predicate = predicate, .negated = !negated, .args = args};
 }
 
 std::span<const std::size_t> BalanceChecker::get_threats(int predicate) const

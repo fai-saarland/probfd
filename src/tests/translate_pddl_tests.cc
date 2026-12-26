@@ -283,15 +283,16 @@ Task create_task()
         std::vector{object("?x", "block"), object("?y")},
         2,
         precondition,
-        std::vector{Outcome{Rational(1, 3), effects_1},
-                    Outcome{Rational(2, 3), effects_2}},
+        std::vector{
+            Outcome{.probability = Rational(1, 3), .effects = effects_1},
+            Outcome{.probability = Rational(2, 3), .effects = effects_2}},
         weight);
     actions.emplace_back(
         "noop",
         std::vector<TypedObject>{},
         0,
         conjunction({}),
-        std::vector{Outcome{Rational(1), {}}},
+        std::vector{Outcome{.probability = Rational(1), .effects = {}}},
         std::nullopt);
 
     std::vector<Axiom> axioms;
@@ -554,11 +555,12 @@ TEST(TranslatePddlTests, test_normalize_multiplies_out)
     const AnyEffectPtr effect = all_of(
         {simple(atom("p")),
          probabilistic(
-             {{Rational(1, 2), simple(atom("q"))},
-              {Rational(1, 2), all_of({simple(atom("r")), cost(2)})}}),
+             {{.probability = Rational(1, 2), .effect = simple(atom("q"))},
+              {.probability = Rational(1, 2),
+               .effect = all_of({simple(atom("r")), cost(2)})}}),
          probabilistic(
-             {{Rational(1, 4), simple(atom("s"))},
-              {Rational(3, 4), all_of({})}}),
+             {{.probability = Rational(1, 4), .effect = simple(atom("s"))},
+              {.probability = Rational(3, 4), .effect = all_of({})}}),
          for_each(
              {object("?x")},
              when(atom("c", {"?x"}), simple(negated("d", {"?x"})))),

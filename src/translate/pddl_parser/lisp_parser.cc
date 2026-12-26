@@ -140,9 +140,9 @@ LispList parse_list_aux(TokenStream& tokens)
             return result;
         }
         if (token == "(") {
-            result.push_back({parse_list_aux(tokens)});
+            result.push_back({.value = parse_list_aux(tokens)});
         } else {
-            result.push_back({std::move(token)});
+            result.push_back({.value = std::move(token)});
         }
     }
 }

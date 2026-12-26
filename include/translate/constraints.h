@@ -22,17 +22,17 @@ struct Term {
 
     static Term parameter(int number)
     {
-        return {Kind::PARAMETER, number};
+        return {.kind = Kind::PARAMETER, .id = number};
     }
 
     static Term variable(int id)
     {
-        return {Kind::VARIABLE, id};
+        return {.kind = Kind::VARIABLE, .id = id};
     }
 
     static Term object(int id)
     {
-        return {Kind::OBJECT, id};
+        return {.kind = Kind::OBJECT, .id = id};
     }
 
     bool is_object() const

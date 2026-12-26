@@ -143,7 +143,7 @@ std::optional<std::string> describe(const LispItem& item)
 
 std::optional<std::string> describe(Items items)
 {
-    return describe(LispItem{LispList(items.begin(), items.end())});
+    return describe(LispItem{.value = LispList(items.begin(), items.end())});
 }
 
 // Thrown for invalid numbers.
@@ -895,7 +895,7 @@ AnyEffectPtr parse_cost_effect(
     const std::string& tag = alist.front().get_word();
     const std::string_view syntax =
         tag == "increase" ? SYNTAX_EFFECT_INCREASE : SYNTAX_EFFECT_DECREASE;
-    const LispItem item{alist};
+    const LispItem item{.value = alist};
 
     if (alist.size() != 3) {
         context.error(
@@ -1056,7 +1056,8 @@ AnyEffectPtr parse_effect(
 
             if (probability > Rational(0)) {
                 remaining_probability -= probability;
-                outcomes.push_back({probability, std::move(effect)});
+                outcomes.push_back(
+                    {.probability = probability, .effect = std::move(effect)});
             }
         }
 
@@ -1069,8 +1070,8 @@ AnyEffectPtr parse_effect(
 
         if (remaining_probability > Rational(0)) {
             outcomes.push_back(
-                {remaining_probability,
-                 std::make_shared<const pddl::ConjunctiveEffect>(
+                {.probability = remaining_probability,
+                 .effect = std::make_shared<const pddl::ConjunctiveEffect>(
                      std::vector<AnyEffectPtr>{})});
         }
 
@@ -1145,12 +1146,14 @@ void add_probabilistic_outcomes(
              probabilistic->get_effect_probability_pairs()) {
             std::vector<Effect> effects;
             add_effects(effect, effects);
-            result.push_back({probability, std::move(effects)});
+            result.push_back(
+                {.probability = probability, .effects = std::move(effects)});
         }
     } else {
         std::vector<Effect> effects;
         add_effects(tmp_effect, effects);
-        result.push_back({Rational(1), std::move(effects)});
+        result.push_back(
+            {.probability = Rational(1), .effects = std::move(effects)});
     }
 }
 

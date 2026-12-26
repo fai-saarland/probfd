@@ -87,11 +87,12 @@ Rule project_rule(
             effect_variables.insert(arg);
         }
     }
-    return {std::move(conditions),
-            {DatalogPredicate::named(std::move(predicate)),
-             std::vector<std::string>(
-                 effect_variables.begin(),
-                 effect_variables.end())}};
+    return {
+        .conditions = std::move(conditions),
+        .effect = {.predicate = DatalogPredicate::named(std::move(predicate)),
+                   .args = std::vector<std::string>(
+                       effect_variables.begin(),
+                       effect_variables.end())}};
 }
 
 std::vector<Rule>
@@ -152,7 +153,10 @@ std::vector<Rule> split_rule(Rule rule, PredicateNameGenerator& name_generator)
         std::make_move_iterator(trivial_conditions.end()));
     const RuleType type =
         conditions.size() >= 2 ? RuleType::PRODUCT : RuleType::PROJECT;
-    result.push_back({std::move(conditions), std::move(rule.effect), type});
+    result.push_back(
+        {.conditions = std::move(conditions),
+         .effect = std::move(rule.effect),
+         .type = type});
     return result;
 }
 

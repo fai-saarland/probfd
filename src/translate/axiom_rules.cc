@@ -204,9 +204,9 @@ negate(const std::vector<PropositionalAxiom>& axioms)
 {
     assert(!axioms.empty());
     std::vector<PropositionalAxiom> result{
-        PropositionalAxiom{axioms.front().name,
-                           {},
-                           axioms.front().effect->negate_literal()}};
+        PropositionalAxiom{.name = axioms.front().name,
+                           .condition = {},
+                           .effect = axioms.front().effect->negate_literal()}};
     for (const PropositionalAxiom& axiom : axioms) {
         const std::vector<LiteralPtr>& condition = axiom.condition;
         if (condition.empty()) {

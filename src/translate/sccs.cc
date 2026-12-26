@@ -35,7 +35,8 @@ get_sccs_adjacency_list(const std::vector<std::vector<int>>& adjacency_list)
         };
         std::vector<Frame> iter_stack;
         begin(static_cast<int>(start));
-        iter_stack.push_back({static_cast<int>(start), 0});
+        iter_stack.push_back(
+            {.vertex = static_cast<int>(start), .succ_index = 0});
         while (!iter_stack.empty()) {
             Frame& frame = iter_stack.back();
             const auto v = static_cast<std::size_t>(frame.vertex);
@@ -68,7 +69,7 @@ get_sccs_adjacency_list(const std::vector<std::vector<int>>& adjacency_list)
             const auto successor = static_cast<std::size_t>(w);
             if (indices[successor] == 0) {
                 begin(w);
-                iter_stack.push_back({w, 0});
+                iter_stack.push_back({.vertex = w, .succ_index = 0});
             } else {
                 if (stack_indices[successor] != -1) {
                     lowlinks[v] = std::min(lowlinks[v], indices[successor]);

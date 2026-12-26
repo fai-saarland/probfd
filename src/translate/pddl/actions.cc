@@ -148,7 +148,9 @@ PropositionalAction::PropositionalAction(
     , weight(weight)
 {
     for (auto& [probability, effects] : outcomes) {
-        StripsOutcome strips_outcome{probability, {}, {}};
+        StripsOutcome strips_outcome{.probability = probability,
+                                     .add_effects = {},
+                                     .del_effects = {}};
         for (const PropositionalEffect& effect : effects) {
             if (!effect.second->is_negated()) {
                 strips_outcome.add_effects.push_back(effect);

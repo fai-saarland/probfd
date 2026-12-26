@@ -76,7 +76,7 @@ bool Model::AtomEqual::operator()(std::size_t left, std::span<const int> right)
 }
 
 Model::Model()
-    : atom_set(0, AtomHash{this}, AtomEqual{this})
+    : atom_set(0, AtomHash{.model = this}, AtomEqual{.model = this})
 {
 }
 
@@ -625,7 +625,10 @@ private:
                 constant_arguments.emplace_back(i, condition.args[i].value);
             }
         }
-        root = insert(std::move(root), constant_arguments, {&rule, cond_index});
+        root = insert(
+            std::move(root),
+            constant_arguments,
+            {.rule = &rule, .cond_index = cond_index});
     }
 };
 
@@ -653,18 +656,23 @@ convert_rules(const PrologProgram& prog, Model& model)
         std::vector<Condition> conditions;
         conditions.reserve(rule.conditions.size());
         for (const DatalogAtom& cond : rule.conditions) {
-            Condition condition{model.add_predicate(cond.predicate), {}};
+            Condition condition{.predicate =
+                                    model.add_predicate(cond.predicate),
+                                .args = {}};
             condition.args.reserve(cond.args.size());
             for (const std::string& arg : cond.args) {
                 if (const auto var = rename_map.find(arg);
                     var != rename_map.end()) {
                     condition.args.push_back(
-                        {ConditionArg::Kind::VARIABLE, var->second});
+                        {.kind = ConditionArg::Kind::VARIABLE,
+                         .value = var->second});
                 } else if (is_variable(arg)) {
-                    condition.args.push_back({ConditionArg::Kind::FREE});
+                    condition.args.push_back(
+                        {.kind = ConditionArg::Kind::FREE});
                 } else {
                     condition.args.push_back(
-                        {ConditionArg::Kind::CONSTANT, model.add_object(arg)});
+                        {.kind = ConditionArg::Kind::CONSTANT,
+                         .value = model.add_object(arg)});
                 }
             }
             conditions.push_back(std::move(condition));
