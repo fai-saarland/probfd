@@ -3,7 +3,7 @@
 
 #include "translate/pddl/tasks.h"
 
-#include <string>
+#include <filesystem>
 
 namespace translate::parser {
 
@@ -11,8 +11,9 @@ namespace translate::parser {
   Reads and parses the domain and task files. Throws common::InputError if a
   file cannot be read or has a syntax error, and ParseError for other errors.
 */
-pddl::Task
-open(const std::string& domain_filename, const std::string& task_filename);
+pddl::Task open(
+    const std::filesystem::path& domain_filename,
+    const std::filesystem::path& task_filename);
 
 } // namespace translate::parser
 

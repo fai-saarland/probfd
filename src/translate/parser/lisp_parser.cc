@@ -189,15 +189,15 @@ LispList parse_nested_list(std::string_view contents)
 {
     TokenStream tokens(tokenize(contents));
     if (!tokens.has_next()) {
-        throw ParseError("Expected '(', got end of file.");
+        throw ParseError("Expected '(', got end of file");
     }
     const std::string first_token = tokens.next();
     if (first_token != "(") {
-        throw ParseError(std::format("Expected '(', got {}.", first_token));
+        throw ParseError(std::format("Expected '(', got {}", first_token));
     }
     LispList result = parse_list_aux(tokens);
     if (tokens.has_next()) {
-        throw ParseError(std::format("Unexpected token: {}.", tokens.next()));
+        throw ParseError(std::format("Unexpected token: {}", tokens.next()));
     }
     return result;
 }
