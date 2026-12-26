@@ -2,22 +2,23 @@
 
 #include <algorithm>
 #include <compare>
-#include <print>
+#include <string_view>
+#include <utility>
 
 namespace translate {
 
-void SASVariables::output(std::ostream& out) const
+void SASVariables::output(OutputWriter& out) const
 {
-    std::println(out, "{}", ranges.size());
+    out.println("{}", ranges.size());
     for (std::size_t var = 0; var != ranges.size(); ++var) {
-        std::println(out, "begin_variable");
-        std::println(out, "var{}", var);
-        std::println(out, "{}", axiom_layers[var]);
-        std::println(out, "{}", ranges[var]);
+        out.println("begin_variable");
+        out.println("var{}", var);
+        out.println("{}", axiom_layers[var]);
+        out.println("{}", ranges[var]);
         for (const std::string& value : value_names[var]) {
-            std::println(out, "{}", value);
+            out.println("{}", value);
         }
-        std::println(out, "end_variable");
+        out.println("end_variable");
     }
 }
 
@@ -38,14 +39,14 @@ SASMutexGroup::SASMutexGroup(std::vector<VarValPair> facts)
     std::ranges::sort(this->facts);
 }
 
-void SASMutexGroup::output(std::ostream& out) const
+void SASMutexGroup::output(OutputWriter& out) const
 {
-    std::println(out, "begin_mutex_group");
-    std::println(out, "{}", facts.size());
+    out.println("begin_mutex_group");
+    out.println("{}", facts.size());
     for (const auto& [var, val] : facts) {
-        std::println(out, "{} {}", var, val);
+        out.println("{} {}", var, val);
     }
-    std::println(out, "end_mutex_group");
+    out.println("end_mutex_group");
 }
 
 int SASMutexGroup::get_encoding_size() const
@@ -53,13 +54,13 @@ int SASMutexGroup::get_encoding_size() const
     return static_cast<int>(facts.size());
 }
 
-void SASInit::output(std::ostream& out) const
+void SASInit::output(OutputWriter& out) const
 {
-    std::println(out, "begin_state");
+    out.println("begin_state");
     for (const int val : values) {
-        std::println(out, "{}", val);
+        out.println("{}", val);
     }
-    std::println(out, "end_state");
+    out.println("end_state");
 }
 
 SASGoal::SASGoal(std::vector<VarValPair> pairs)
@@ -68,14 +69,14 @@ SASGoal::SASGoal(std::vector<VarValPair> pairs)
     std::ranges::sort(this->pairs);
 }
 
-void SASGoal::output(std::ostream& out) const
+void SASGoal::output(OutputWriter& out) const
 {
-    std::println(out, "begin_goal");
-    std::println(out, "{}", pairs.size());
+    out.println("begin_goal");
+    out.println("{}", pairs.size());
     for (const auto& [var, val] : pairs) {
-        std::println(out, "{} {}", var, val);
+        out.println("{} {}", var, val);
     }
-    std::println(out, "end_goal");
+    out.println("end_goal");
 }
 
 int SASGoal::get_encoding_size() const
@@ -92,16 +93,16 @@ SASOutcome::SASOutcome(Rational probability, std::vector<SASEffect> cond_eff)
     this->cond_eff.erase(first, last);
 }
 
-void SASOutcome::output(std::ostream& out) const
+void SASOutcome::output(OutputWriter& out) const
 {
-    std::println(out, "{}", probability.to_string());
-    std::println(out, "{}", cond_eff.size());
+    out.println("{}", probability.to_string());
+    out.println("{}", cond_eff.size());
     for (const SASEffect& effect : cond_eff) {
-        std::print(out, "{} ", effect.condition.size());
+        out.print("{} ", effect.condition.size());
         for (const auto& [cvar, cval] : effect.condition) {
-            std::print(out, "{} {} ", cvar, cval);
+            out.print("{} {} ", cvar, cval);
         }
-        std::println(out, "{} {}", effect.fact.first, effect.fact.second);
+        out.println("{} {}", effect.fact.first, effect.fact.second);
     }
 }
 
@@ -135,21 +136,21 @@ SASOperator::SASOperator(
     std::ranges::sort(this->precondition);
 }
 
-void SASOperator::output(std::ostream& out) const
+void SASOperator::output(OutputWriter& out) const
 {
-    std::println(out, "begin_operator");
+    out.println("begin_operator");
     // The name without its parentheses.
-    std::println(out, "{}", name.substr(1, name.size() - 2));
-    std::println(out, "{}", precondition.size());
+    out.println("{}", std::string_view(name).substr(1, name.size() - 2));
+    out.println("{}", precondition.size());
     for (const auto& [var, val] : precondition) {
-        std::println(out, "{} {}", var, val);
+        out.println("{} {}", var, val);
     }
-    std::println(out, "{}", outcomes.size());
+    out.println("{}", outcomes.size());
     for (const SASOutcome& outcome : outcomes) {
         outcome.output(out);
     }
-    std::println(out, "{}", cost.to_string());
-    std::println(out, "end_operator");
+    out.println("{}", cost.to_string());
+    out.println("end_operator");
 }
 
 int SASOperator::get_encoding_size() const
@@ -168,20 +169,15 @@ SASAxiom::SASAxiom(std::vector<VarValPair> condition, VarValPair effect)
     std::ranges::sort(this->condition);
 }
 
-void SASAxiom::output(std::ostream& out) const
+void SASAxiom::output(OutputWriter& out) const
 {
-    std::println(out, "begin_rule");
-    std::println(out, "{}", condition.size());
+    out.println("begin_rule");
+    out.println("{}", condition.size());
     for (const auto& [var, val] : condition) {
-        std::println(out, "{} {}", var, val);
+        out.println("{} {}", var, val);
     }
-    std::println(
-        out,
-        "{} {} {}",
-        effect.first,
-        1 - effect.second,
-        effect.second);
-    std::println(out, "end_rule");
+    out.println("{} {} {}", effect.first, 1 - effect.second, effect.second);
+    out.println("end_rule");
 }
 
 int SASAxiom::get_encoding_size() const
@@ -230,32 +226,34 @@ SASTask::SASTask(
         });
 }
 
-void SASTask::output(std::ostream& out, std::ostream& mutex_out) const
+void SASTask::output(std::ostream& sas_stream, std::ostream& mutex_stream) const
 {
-    std::println(out, "begin_version");
-    std::println(out, "1");
-    std::println(out, "end_version");
-    std::println(out, "begin_metric");
-    std::println(out, "{}", std::to_underlying(metric));
-    std::println(out, "{}", rewards ? 1 : 0);
+    OutputWriter out(sas_stream);
+    OutputWriter mutex_out(mutex_stream);
+    out.println("begin_version");
+    out.println("1");
+    out.println("end_version");
+    out.println("begin_metric");
+    out.println("{}", std::to_underlying(metric));
+    out.println("{}", rewards ? 1 : 0);
     if (goal_reward && *goal_reward != Rational(0)) {
-        std::println(out, "{}", goal_reward->to_string());
+        out.println("{}", goal_reward->to_string());
     } else if (rewards) {
-        std::println(out, "0");
+        out.println("0");
     }
-    std::println(out, "end_metric");
+    out.println("end_metric");
     variables.output(out);
     init.output(out);
     goal.output(out);
-    std::println(out, "{}", operators.size());
+    out.println("{}", operators.size());
     for (const SASOperator& op : operators) {
         op.output(out);
     }
-    std::println(out, "{}", axioms.size());
+    out.println("{}", axioms.size());
     for (const SASAxiom& axiom : axioms) {
         axiom.output(out);
     }
-    std::println(out, "{}", mutexes.size());
+    out.println("{}", mutexes.size());
     for (const SASMutexGroup& mutex : mutexes) {
         mutex.output(mutex_out);
     }

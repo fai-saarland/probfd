@@ -18,6 +18,7 @@ create_library(
         translate/invariants
         translate/normalize
         translate/options
+        translate/output_writer
         translate/pddl/actions
         translate/pddl/axioms
         translate/pddl/conditions
