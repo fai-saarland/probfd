@@ -267,6 +267,13 @@ Rational Rational::operator-() const
 
 Rational operator+(const Rational& left, const Rational& right)
 {
+    // Equal denominators, which include integers, need no common denominator.
+    if (left.denominator == right.denominator) {
+        const std::int64_t sum = checked_add(left.numerator, right.numerator);
+        if (left.denominator == 1) return Rational(sum);
+        return Rational(sum, left.denominator);
+    }
+
     // a/b + c/d = (a * (d/g) + c * (b/g)) / (b/g * d) with g = gcd(b, d).
     const std::int64_t g = gcd(left.denominator, right.denominator);
     return Rational(

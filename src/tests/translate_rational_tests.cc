@@ -81,6 +81,19 @@ TEST(TranslateRationalTests, test_arithmetic)
     EXPECT_EQ(sum, Rational(1));
 }
 
+TEST(TranslateRationalTests, test_addition_with_equal_denominators)
+{
+    EXPECT_EQ((Rational(2) + Rational(3)).to_string(), "5");
+    EXPECT_EQ((Rational(-2) + Rational(2)).to_string(), "0");
+    EXPECT_EQ((Rational(1, 4) + Rational(1, 4)).to_string(), "1/2");
+    EXPECT_EQ((Rational(1, 3) + Rational(2, 3)).to_string(), "1");
+    EXPECT_EQ((Rational(-1, 3) + Rational(1, 3)).to_string(), "0");
+    EXPECT_EQ((Rational(-1, 6) + Rational(-1, 6)).to_string(), "-1/3");
+    EXPECT_EQ((Rational(MIN) + Rational(MAX)).to_string(), "-1");
+    EXPECT_THROW(Rational(MIN) + Rational(-1), RationalOverflow);
+    EXPECT_THROW(Rational(MAX, 3) + Rational(1, 3), RationalOverflow);
+}
+
 TEST(TranslateRationalTests, test_cancellation_avoids_overflow)
 {
     // The products of the numerators and denominators do not fit, but the
