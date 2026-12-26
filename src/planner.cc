@@ -1,5 +1,6 @@
 #include "list_features.h"
 #include "search.h"
+#include "translate.h"
 
 #include "downward/utils/system.h"
 #include "probfd/utils/timed.h"
@@ -17,6 +18,7 @@ static void setup_argparser(argparse::ArgumentParser& arg_parser)
 {
     add_search_subcommand(arg_parser);
     add_list_features_subcommand(arg_parser);
+    translate::add_translate_subcommand(arg_parser);
 }
 
 int main(int argc, const char** argv)

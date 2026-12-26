@@ -59,6 +59,83 @@ create_library(
 )
 
 create_library(
+    NAME translate_rational_tests
+    HELP "Enables the tests of the rationals of the translator"
+    SOURCES
+        tests/translate_rational_tests
+    DEPENDS
+        GTest::gtest
+        translate
+    TARGET probfd_tests
+)
+
+create_library(
+    NAME translate_pddl_tests
+    HELP "Enables the tests of the PDDL model of the translator"
+    SOURCES
+        tests/translate_pddl_tests
+    DEPENDS
+        GTest::gtest
+        translate
+    TARGET probfd_tests
+)
+
+create_library(
+    NAME translate_parser_tests
+    HELP "Enables the tests of the PDDL parser of the translator"
+    SOURCES
+        tests/translate_parser_tests
+    DEPENDS
+        GTest::gtest
+        translate
+    TARGET probfd_tests
+)
+
+create_library(
+    NAME translate_normalize_tests
+    HELP "Enables the tests of the normalization of the translator"
+    SOURCES
+        tests/translate_normalize_tests
+    DEPENDS
+        GTest::gtest
+        translate
+    TARGET probfd_tests
+)
+
+create_library(
+    NAME translate_instantiate_tests
+    HELP "Enables the tests of the grounding of the translator"
+    SOURCES
+        tests/translate_instantiate_tests
+    DEPENDS
+        GTest::gtest
+        translate
+    TARGET probfd_tests
+)
+
+create_library(
+    NAME translate_fact_groups_tests
+    HELP "Enables the tests of the fact groups of the translator"
+    SOURCES
+        tests/translate_fact_groups_tests
+    DEPENDS
+        GTest::gtest
+        translate
+    TARGET probfd_tests
+)
+
+create_library(
+    NAME translate_sas_tests
+    HELP "Enables the tests of the translation to SAS of the translator"
+    SOURCES
+        tests/translate_sas_tests
+    DEPENDS
+        GTest::gtest
+        translate
+    TARGET probfd_tests
+)
+
+create_library(
     NAME function_call_tests
     HELP "Enables function call tests"
     SOURCES

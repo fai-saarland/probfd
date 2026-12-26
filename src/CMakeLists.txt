@@ -46,7 +46,7 @@ FetchContent_Declare(
 
 FetchContent_MakeAvailable(argparse)
 
-add_executable(probfd planner.cc search.cc list_features.cc register_definitions.cc)
+add_executable(probfd planner.cc search.cc list_features.cc translate.cc register_definitions.cc)
 target_link_libraries(probfd PUBLIC argparse)
 
 # On Windows we have to copy all DLLs next to the generated binary.
@@ -61,6 +61,10 @@ include(ProbFDFiles)
 include(LanguageFiles)
 include(DownwardPlugins)
 include(ProbFDPlugins)
+
+# The translator is always part of the planner, as the subcommand 'translate'.
+include(TranslateFiles)
+target_link_libraries(probfd PUBLIC translate)
 
 # Add tests as a subproject.
 add_subdirectory(tests)
