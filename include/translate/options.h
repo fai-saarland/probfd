@@ -69,8 +69,8 @@ struct Options {
 void add_options(argparse::ArgumentParser& parser);
 
 /*
-  Reads the options from the parsed arguments. Throws std::invalid_argument if
-  a rational argument is invalid.
+  Reads the options from the parsed arguments. Throws common::UsageError if a
+  rational argument is invalid.
 */
 Options read_options(const argparse::ArgumentParser& parser);
 

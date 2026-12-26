@@ -8,8 +8,8 @@
 #include "translate/pddl/f_expression.h"
 #include "translate/pddl/tasks.h"
 
+#include "translate/common/errors.h"
 #include "translate/common/quote.h"
-#include "translate/common/system_exit.h"
 #include "translate/common/timers.h"
 
 #include <algorithm>
@@ -600,7 +600,7 @@ private:
                     .to_string();
             const auto value = init_assignments.find(text);
             if (value == init_assignments.end()) {
-                throw common::SystemExit(
+                throw common::InputError(
                     std::format(
                         "Could not find instantiation for PNE: {}",
                         common::quote(text)));

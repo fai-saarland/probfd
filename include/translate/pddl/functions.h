@@ -14,7 +14,7 @@ struct Function {
     std::vector<TypedObject> arguments;
     std::string type_name;
 
-    // Throws SystemExit if the type is not 'number'.
+    // Throws UnsupportedError if the type is not 'number'.
     Function(
         std::string name,
         std::vector<TypedObject> arguments,

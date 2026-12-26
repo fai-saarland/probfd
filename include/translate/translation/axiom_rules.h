@@ -24,7 +24,7 @@ struct HandledAxioms {
 /*
   Keeps the axioms that the operators and the goal need, simplifies them,
   adds axioms for the negations that are needed and computes the layers.
-  Throws common::SystemExit if the axioms
+  Throws common::InputError if the axioms
   cannot be stratified.
 */
 HandledAxioms handle_axioms(

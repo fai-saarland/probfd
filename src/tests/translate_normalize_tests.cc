@@ -7,7 +7,7 @@
 
 #include "translate/pddl/tasks.h"
 
-#include "translate/common/system_exit.h"
+#include "translate/common/errors.h"
 
 #include <cassert>
 #include <format>
@@ -62,8 +62,8 @@ std::string normalize_task(
         std::ostringstream out;
         parsed_task.dump(out);
         return out.str();
-    } catch (const common::SystemExit& e) {
-        return std::format("SystemExit: {}\n", e.what());
+    } catch (const common::InputError& e) {
+        return std::format("InputError: {}\n", e.what());
     }
 }
 
@@ -299,11 +299,11 @@ TEST(TranslateNormalizeTests, test_derived_predicate_errors)
 {
     EXPECT_EQ(
         normalize_task(DOMAIN, replace(TASK, "(p b1)", "(p b1) (d b2)")),
-        "SystemExit: error: derived predicate 'd' appears in :init fact "
+        "InputError: error: derived predicate 'd' appears in :init fact "
         "'Atom d(b2)'\n");
     EXPECT_EQ(
         normalize_task(replace(DOMAIN, ":effect (r))", ":effect (d c))"), TASK),
-        "SystemExit: error: derived predicate 'd' appears in effect of "
+        "InputError: error: derived predicate 'd' appears in effect of "
         "action 'b'\n");
 }
 
@@ -372,11 +372,11 @@ TEST(TranslateNormalizeTests, test_undeclared_errors)
                 "(forall (?z - block) (p ?z)) :effect (r)",
                 "(forall (?z - block) (q ?z ?u)) :effect (r)"),
             TASK),
-        "SystemExit: error: variable '?u' is not declared\n");
+        "InputError: error: variable '?u' is not declared\n");
     EXPECT_EQ(
         normalize_task(
             DOMAIN,
             replace(TASK, "b1 b2 - block", "b1 b2 - box"),
             true),
-        "SystemExit: error: object 'b1' has undeclared type 'box'\n");
+        "InputError: error: object 'b1' has undeclared type 'box'\n");
 }

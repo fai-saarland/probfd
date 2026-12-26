@@ -9,8 +9,8 @@
 #include "translate/pddl/pddl_types.h"
 #include "translate/pddl/tasks.h"
 
+#include "translate/common/errors.h"
 #include "translate/common/quote.h"
-#include "translate/common/system_exit.h"
 #include "translate/common/timers.h"
 
 #include <algorithm>
@@ -438,7 +438,7 @@ void translate_facts(PrologProgram& prog, const pddl::Task& task)
     for (const pddl::TypedObject& object : task.objects) {
         const auto type = type_dict.find(object.type_name);
         if (type == type_dict.end()) {
-            throw common::SystemExit(
+            throw common::InputError(
                 std::format(
                     "error: object {} has undeclared type {}",
                     common::quote(object.name),

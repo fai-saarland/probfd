@@ -1,7 +1,10 @@
 #include "translate/options.h"
 
+#include "translate/common/errors.h"
+
 #include <argparse/argparse.hpp>
 
+#include <exception>
 #include <optional>
 #include <string>
 
@@ -110,7 +113,11 @@ Options read_options(const argparse::ArgumentParser& parser)
     const auto read_rational =
         [&](const std::string& name) -> std::optional<common::Rational> {
         if (const auto text = parser.present<std::string>(name)) {
-            return common::Rational::parse(*text);
+            try {
+                return common::Rational::parse(*text);
+            } catch (const std::exception& e) {
+                throw common::UsageError(e.what());
+            }
         }
         return std::nullopt;
     };

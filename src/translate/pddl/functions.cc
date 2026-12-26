@@ -1,6 +1,6 @@
 #include "translate/pddl/functions.h"
 
-#include "translate/common/system_exit.h"
+#include "translate/common/errors.h"
 
 #include <format>
 #include <ranges>
@@ -21,7 +21,7 @@ Function::Function(
     , type_name(std::move(type_name))
 {
     if (this->type_name != "number") {
-        throw common::SystemExit(
+        throw common::UnsupportedError(
             std::format(
                 "Error: object fluents not supported\n"
                 "(function {} has type {})",

@@ -1,7 +1,7 @@
 #include <gtest/gtest.h>
 
+#include "translate/common/errors.h"
 #include "translate/common/sccs.h"
-#include "translate/common/system_exit.h"
 #include "translate/fact_groups.h"
 #include "translate/instantiation/instantiate.h"
 #include "translate/normalize.h"
@@ -625,7 +625,7 @@ TEST(TranslateSASTests, test_budget_compilation_cost_types)
     sas_task = make_compilation_task(common::Rational(3, 2));
     EXPECT_THROW(
         compilations::augment_task_by_budget(sas_task, 3, BudgetCostType::COST),
-        common::TranslateError);
+        common::IncompatibleOptionsError);
 }
 
 TEST(TranslateSASTests, test_discount_compilation)

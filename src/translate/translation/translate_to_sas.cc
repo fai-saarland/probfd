@@ -1,6 +1,6 @@
 #include "translate/translation/translate_to_sas.h"
 
-#include "translate/common/system_exit.h"
+#include "translate/common/errors.h"
 #include "translate/common/timers.h"
 #include "translate/fact_groups.h"
 #include "translate/instantiation/instantiate.h"
@@ -983,7 +983,7 @@ SASTask translate_to_sas_impl(
             return unsolvable_sas_task("Goal violates a mutex", task);
         }
         if (goal_dict_list->size() != 1) {
-            throw common::SystemExit("Negative goal not supported");
+            throw common::UnsupportedError("Negative goal not supported");
         }
         const FlatCondition& goal_pairs = goal_dict_list->front();
         if (goal_pairs.empty()) {

@@ -73,14 +73,14 @@ public:
       Brings the effect into the form
       [ProbabilisticEffect] [ConjunctiveEffect] [UniversalEffect]
       [ConditionalEffect] SimpleEffect, where the cost effects can appear in
-      place of the simple effects. Throws common::SystemExit for nestings that
-      are not supported.
+      place of the simple effects. Throws common::UnsupportedError for nestings
+      that are not supported.
     */
     virtual AnyEffectPtr normalize() const = 0;
 
     /*
       Separates the cost effect from a normalized effect. Throws
-      common::SystemExit for costs within universal effects.
+      common::UnsupportedError for costs within universal effects.
     */
     virtual ExtractedCost extract_cost() const = 0;
 };

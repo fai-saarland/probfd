@@ -14,7 +14,7 @@ using ObjectsByType = std::unordered_map<std::string, std::vector<std::string>>;
 
 /*
   The objects of each type, in the order of the objects. Throws
-  common::SystemExit if an object has an undeclared type.
+  common::InputError if an object has an undeclared type.
 */
 ObjectsByType get_objects_by_type(
     const std::vector<pddl::TypedObject>& typed_objects,
@@ -26,7 +26,7 @@ ObjectsByType get_objects_by_type(
   goal if enumerate_forall is set, and by new axioms otherwise), replaces a
   complicated goal by an axiom, splits disjunctions into copies of their
   owners and turns existential quantifiers into parameters. Throws
-  common::SystemExit if a derived predicate occurs in the initial state or in an
+  common::InputError if a derived predicate occurs in the initial state or in an
   effect.
 
   An effect whose condition is a disjunction is replaced by one copy for each

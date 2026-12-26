@@ -1,7 +1,7 @@
 #include "translate/translation/axiom_rules.h"
 
+#include "translate/common/errors.h"
 #include "translate/common/sccs.h"
-#include "translate/common/system_exit.h"
 #include "translate/common/timers.h"
 
 #include <algorithm>
@@ -314,7 +314,7 @@ std::vector<std::pair<pddl::AtomPtr, int>> compute_axiom_layers(
             atom_to_scc_id[static_cast<std::size_t>(v)];
         if (scc_u_id == scc_v_id) {
             if (weight == 1) {
-                throw common::SystemExit(
+                throw common::InputError(
                     "Cyclic dependencies in axioms; cannot stratify.");
             }
         } else {

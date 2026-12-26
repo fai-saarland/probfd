@@ -1,7 +1,7 @@
 #include "translate/compilations/budget.h"
 
+#include "translate/common/errors.h"
 #include "translate/common/rational.h"
-#include "translate/common/system_exit.h"
 #include "translate/sas_tasks.h"
 
 #include <algorithm>
@@ -31,12 +31,12 @@ get_budget_cost(const SASOperator& op, BudgetCostType cost_type)
     std::unreachable();
 }
 
-// The budget cost as an integer. Throws TranslateError if it is none.
+// The budget cost as an integer. Throws IncompatibleOptionsError if it is none.
 std::int64_t get_integer_cost(const SASOperator& op, BudgetCostType cost_type)
 {
     const common::Rational cost = get_budget_cost(op, cost_type);
     if (cost.get_denominator() != 1) {
-        throw common::TranslateError(
+        throw common::IncompatibleOptionsError(
             std::format(
                 "The budget compilation needs integer costs! Got {}.",
                 cost.to_string()));

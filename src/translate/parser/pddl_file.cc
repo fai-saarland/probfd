@@ -4,7 +4,7 @@
 #include "translate/parser/parse_error.h"
 #include "translate/parser/parsing_functions.h"
 
-#include "translate/common/system_exit.h"
+#include "translate/common/errors.h"
 
 #include <cerrno>
 #include <cstdio>
@@ -27,7 +27,7 @@ struct FileCloser {
 [[noreturn]]
 void read_error(const std::string& filename, int error_number)
 {
-    throw common::SystemExit(
+    throw common::InputError(
         std::format(
             "Error: Could not read file: {}\nReason: {}.",
             filename,
@@ -65,7 +65,7 @@ LispList parse_pddl_file(std::string_view type, const std::string& filename)
     try {
         return parse_nested_list(contents);
     } catch (const ParseError& e) {
-        throw common::SystemExit(
+        throw common::InputError(
             std::format(
                 "Error: Could not parse {} file: {}\nReason: {}.",
                 type,

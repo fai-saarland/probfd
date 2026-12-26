@@ -6,8 +6,8 @@
 #include "translate/pddl/effects.h"
 #include "translate/pddl/pddl_types.h"
 
+#include "translate/common/errors.h"
 #include "translate/common/quote.h"
-#include "translate/common/system_exit.h"
 
 #include <algorithm>
 #include <cassert>
@@ -131,7 +131,7 @@ public:
         for (const std::string& parameter : parameters) {
             const auto type = type_map.find(parameter);
             if (type == type_map.end()) {
-                throw common::SystemExit(
+                throw common::InputError(
                     std::format(
                         "error: variable {} is not declared",
                         common::quote(parameter)));
@@ -582,7 +582,7 @@ void verify_axiom_predicates(const Task& task)
         // The initial state can also contain assignments.
         const auto* atom = std::get_if<pddl::AtomPtr>(&fact);
         if (atom && axiom_names.contains((*atom)->get_predicate())) {
-            throw common::SystemExit(
+            throw common::InputError(
                 std::format(
                     "error: derived predicate {} appears in :init fact '{}'",
                     common::quote((*atom)->get_predicate()),
@@ -595,7 +595,7 @@ void verify_axiom_predicates(const Task& task)
             for (const Effect& effect : outcome.effects) {
                 const std::string& predicate = effect.literal->get_predicate();
                 if (axiom_names.contains(predicate)) {
-                    throw common::SystemExit(
+                    throw common::InputError(
                         std::format(
                             "error: derived predicate {} appears in effect "
                             "of action {}",
@@ -622,7 +622,7 @@ ObjectsByType get_objects_by_type(
     for (const TypedObject& object : typed_objects) {
         const auto object_supertypes = supertypes.find(object.type_name);
         if (object_supertypes == supertypes.end()) {
-            throw common::SystemExit(
+            throw common::InputError(
                 std::format(
                     "error: object {} has undeclared type {}",
                     common::quote(object.name),

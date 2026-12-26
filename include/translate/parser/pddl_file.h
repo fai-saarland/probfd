@@ -8,7 +8,7 @@
 namespace translate::parser {
 
 /*
-  Reads and parses the domain and task files. Throws common::SystemExit if a
+  Reads and parses the domain and task files. Throws common::InputError if a
   file cannot be read or has a syntax error, and ParseError for other errors.
 */
 pddl::Task

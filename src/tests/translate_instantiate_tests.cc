@@ -9,7 +9,7 @@
 
 #include "translate/pddl/tasks.h"
 
-#include "translate/common/system_exit.h"
+#include "translate/common/errors.h"
 
 #include <format>
 #include <sstream>
@@ -63,8 +63,8 @@ std::string explore_task(std::string_view domain, std::string_view task)
         std::ostringstream out;
         instantiation::explore(normalized).dump(out, normalized);
         return out.str();
-    } catch (const common::SystemExit& e) {
-        return std::format("SystemExit: {}\n", e.what());
+    } catch (const common::InputError& e) {
+        return std::format("InputError: {}\n", e.what());
     }
 }
 
@@ -216,5 +216,5 @@ TEST(TranslateInstantiateTests, test_missing_function_value)
     task.replace(task.find(" (= (w b1) 2)"), 13, "");
     EXPECT_EQ(
         explore_task(DOMAIN, task),
-        "SystemExit: Could not find instantiation for PNE: 'PNE w(b1)'\n");
+        "InputError: Could not find instantiation for PNE: 'PNE w(b1)'\n");
 }

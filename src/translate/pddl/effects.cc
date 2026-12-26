@@ -1,6 +1,6 @@
 #include "translate/pddl/effects.h"
 
-#include "translate/common/system_exit.h"
+#include "translate/common/errors.h"
 
 #include <cassert>
 #include <cstddef>
@@ -266,7 +266,7 @@ AnyEffectPtr UniversalEffect::normalize() const
       combinatorical explosion.
     */
     if (as<ProbabilisticEffect>(norm_effect)) {
-        throw common::SystemExit(
+        throw common::UnsupportedError(
             "Probabilistic effects within universal effects are not "
             "supported.");
     }
@@ -276,7 +276,7 @@ AnyEffectPtr UniversalEffect::normalize() const
         new_effects.reserve(conjunction->get_effects().size());
         for (const AnyEffectPtr& nested : conjunction->get_effects()) {
             if (as<CostEffect>(nested)) {
-                throw common::SystemExit(
+                throw common::UnsupportedError(
                     "Costs within universal effects are not supported.");
             }
             assert(
@@ -296,7 +296,7 @@ AnyEffectPtr UniversalEffect::normalize() const
 ExtractedCost UniversalEffect::extract_cost() const
 {
     if (effect->extract_cost().cost_effect) {
-        throw common::SystemExit(
+        throw common::UnsupportedError(
             "Costs within universal effects are not supported.");
     }
     return {.cost_effect = nullptr, .remaining_effect = shared_from_this()};
@@ -335,7 +335,7 @@ AnyEffectPtr ConditionalEffect::normalize() const
         new_effects.reserve(conjunction->get_effects().size());
         for (const AnyEffectPtr& nested : conjunction->get_effects()) {
             if (as<CostEffect>(nested)) {
-                throw common::SystemExit(
+                throw common::UnsupportedError(
                     "Costs within conditional effects are not supported.");
             }
             if (const auto* universal = as<UniversalEffect>(nested)) {
@@ -386,7 +386,7 @@ AnyEffectPtr ConditionalEffect::normalize() const
     }
 
     if (as<CostEffect>(norm_effect)) {
-        throw common::SystemExit(
+        throw common::UnsupportedError(
             "Costs within conditional effects are not supported.");
     }
 

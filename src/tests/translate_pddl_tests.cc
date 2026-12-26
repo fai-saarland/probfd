@@ -10,8 +10,8 @@
 #include "translate/pddl/predicates.h"
 #include "translate/pddl/tasks.h"
 
+#include "translate/common/errors.h"
 #include "translate/common/rational.h"
-#include "translate/common/system_exit.h"
 
 #include <format>
 #include <memory>
@@ -36,7 +36,7 @@ using namespace std::string_view_literals;
 using namespace translate::pddl;
 
 using translate::common::Rational;
-using translate::common::SystemExit;
+using translate::common::UnsupportedError;
 
 namespace {
 
@@ -885,15 +885,15 @@ TEST(TranslatePddlTests, test_unsupported_effects)
                 {{Rational(1, 2), simple(atom("p", {"?x"}))},
                  {Rational(1, 2), all_of({})}}))
             ->normalize(),
-        SystemExit);
+        UnsupportedError);
     EXPECT_THROW(
         for_each({object("?x")}, all_of({simple(atom("p")), cost(1)}))
             ->normalize(),
-        SystemExit);
+        UnsupportedError);
     EXPECT_THROW(
         for_each({object("?x")}, cost(1))->normalize()->extract_cost(),
-        SystemExit);
-    EXPECT_THROW(when(atom("c"), cost(1))->normalize(), SystemExit);
+        UnsupportedError);
+    EXPECT_THROW(when(atom("c"), cost(1))->normalize(), UnsupportedError);
     EXPECT_THROW(
         when(
             atom("c"),
@@ -901,11 +901,11 @@ TEST(TranslatePddlTests, test_unsupported_effects)
                 {{Rational(1, 2), all_of({simple(atom("a")), cost(1)})},
                  {Rational(1, 2), all_of({})}}))
             ->normalize(),
-        SystemExit);
+        UnsupportedError);
 }
 
 TEST(TranslatePddlTests, test_invalid_model_elements)
 {
-    EXPECT_THROW(Function("f", {}, "object"), SystemExit);
+    EXPECT_THROW(Function("f", {}, "object"), UnsupportedError);
     EXPECT_THROW(Requirements({":strips", ":fluents"}), std::invalid_argument);
 }
