@@ -24,6 +24,17 @@ SASTask translate_to_sas(
     const Options& options);
 
 /*
+  Like the overload above, but moves from the instantiated task and the fact
+  groups and releases each action once it is translated, which lowers the
+  peak memory.
+*/
+SASTask translate_to_sas(
+    const pddl::Task& task,
+    InstantiatedTask&& instantiated_task,
+    FactGroups&& fact_groups,
+    const Options& options);
+
+/*
   A task with one binary variable whose goal holds initially, with the
   metric of the task.
 */

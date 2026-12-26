@@ -21,6 +21,7 @@
 #include <set>
 #include <span>
 #include <stdexcept>
+#include <string>
 #include <tuple>
 #include <unordered_map>
 #include <utility>
@@ -321,14 +322,20 @@ public:
         const pddl::PropositionalAction& op,
         std::vector<SASOperator>& result)
     {
-        const std::optional<std::vector<FlatCondition>> conditions =
-            translate_strips_conditions(op.precondition);
-        if (!conditions) {
-            return;
-        }
-        for (const FlatCondition& condition : *conditions) {
-            result.push_back(translate_strips_operator_aux(op, condition));
-        }
+        translate_strips_operator(op, op.name, result);
+    }
+
+    /*
+      Like the overload above, but moves the name of the action into its
+      last operator and releases the action.
+    */
+    void translate_strips_operator(
+        pddl::PropositionalAction&& op,
+        std::vector<SASOperator>& result)
+    {
+        pddl::PropositionalAction action = std::move(op);
+        std::string name = std::move(action.name);
+        translate_strips_operator(action, std::move(name), result);
     }
 
     // Adds the SAS axioms of the axiom, one for each condition.
@@ -357,6 +364,30 @@ public:
     }
 
 private:
+    // Adds the SAS operators of the action, with the name, which is moved.
+    void translate_strips_operator(
+        const pddl::PropositionalAction& op,
+        std::string name,
+        std::vector<SASOperator>& result)
+    {
+        const std::optional<std::vector<FlatCondition>> conditions =
+            translate_strips_conditions(op.precondition);
+        if (!conditions) {
+            return;
+        }
+        for (std::size_t i = 0; i != conditions->size(); ++i) {
+            if (i + 1 == conditions->size()) {
+                result.push_back(translate_strips_operator_aux(
+                    op,
+                    std::move(name),
+                    (*conditions)[i]));
+            } else {
+                result.push_back(
+                    translate_strips_operator_aux(op, name, (*conditions)[i]));
+            }
+        }
+    }
+
     /*
       The negation of the disjunction of conjunctions, as conditions on the
       variables, or nothing if it is unsatisfiable.
@@ -400,9 +431,10 @@ private:
         }
     }
 
-    // The SAS operator of the action for one condition.
+    // The SAS operator of the action with the name for one condition.
     SASOperator translate_strips_operator_aux(
         const pddl::PropositionalAction& op,
+        std::string name,
         const FlatCondition& condition)
     {
         // The conditions of the effects of each variable of each outcome.
@@ -524,7 +556,7 @@ private:
                 outcome_effects[i]));
         }
         return SASOperator(
-            op.name,
+            std::move(name),
             std::move(precondition),
             std::move(outcomes),
             op.weight);
@@ -810,12 +842,16 @@ std::vector<LiteralPtr> get_goal_list(const pddl::Task& task)
     return result;
 }
 
-} // namespace
-
-SASTask translate_to_sas(
+/*
+  Translates the task, as translate_to_sas. If the instantiated task and the
+  fact groups are not const, it moves from them and releases each action once
+  it is translated. Otherwise, std::move copies.
+*/
+template <typename Instantiated, typename Groups>
+SASTask translate_to_sas_impl(
     const pddl::Task& task,
-    const InstantiatedTask& instantiated_task,
-    const FactGroups& fact_groups,
+    Instantiated& instantiated_task,
+    Groups& fact_groups,
     const Options& options)
 {
     const std::vector<LiteralPtr> goal_list = get_goal_list(task);
@@ -946,9 +982,8 @@ SASTask translate_to_sas(
         }
 
         std::vector<SASOperator> operators;
-        for (const pddl::PropositionalAction& action :
-             instantiated_task.actions) {
-            translator.translate_strips_operator(action, operators);
+        for (auto& action : instantiated_task.actions) {
+            translator.translate_strips_operator(std::move(action), operators);
         }
         std::vector<SASAxiom> axioms;
         for (const pddl::PropositionalAxiom& axiom : handled_axioms.axioms) {
@@ -970,7 +1005,7 @@ SASTask translate_to_sas(
         return SASTask(
             SASVariables{ranges,
                          std::move(axiom_layers),
-                         fact_groups.translation_key},
+                         std::move(fact_groups.translation_key)},
             std::move(mutexes),
             SASInit{std::move(init_values)},
             SASGoal(goal_pairs),
@@ -993,6 +1028,26 @@ SASTask translate_to_sas(
         "{} implied preconditions added",
         translator.added_implied_precondition_counter);
     return std::move(*sas_task);
+}
+
+} // namespace
+
+SASTask translate_to_sas(
+    const pddl::Task& task,
+    const InstantiatedTask& instantiated_task,
+    const FactGroups& fact_groups,
+    const Options& options)
+{
+    return translate_to_sas_impl(task, instantiated_task, fact_groups, options);
+}
+
+SASTask translate_to_sas(
+    const pddl::Task& task,
+    InstantiatedTask&& instantiated_task,
+    FactGroups&& fact_groups,
+    const Options& options)
+{
+    return translate_to_sas_impl(task, instantiated_task, fact_groups, options);
 }
 
 SASTask solvable_sas_task(std::string_view message, const pddl::Task& task)

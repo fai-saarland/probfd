@@ -243,8 +243,11 @@ ExitCode translate(const Options& options)
                 return ExitCode::SUCCESS;
             }
 
-            sas_task =
-                translate_to_sas(task, instantiated_task, fact_groups, options);
+            sas_task = translate_to_sas(
+                task,
+                std::move(instantiated_task),
+                std::move(fact_groups),
+                options);
             if (simplify_task(sas_task, task, options)) {
                 compile_task(*sas_task, options);
             }
