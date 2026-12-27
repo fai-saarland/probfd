@@ -878,21 +878,14 @@ void DecoratedEnumValueExpression::print(std::ostream& out, std::size_t indent)
 
 namespace {
 
-// Prints the conversion of the value as convert<From, To>(value).
+// Prints the conversion of the value as convert<To>(value).
 void print_conversion(
     std::ostream& out,
     std::size_t indent,
-    const Type& from_type,
     const Type& to_type,
     const DecoratedExpression& value)
 {
-    std::print(
-        out,
-        "{:{}}convert<{}, {}>(",
-        "",
-        indent,
-        from_type.name(),
-        to_type.name());
+    std::print(out, "{:{}}convert<{}>(", "", indent, to_type.name());
     value.print(out, 0);
     std::print(out, ")");
 }
@@ -954,7 +947,7 @@ void DecoratedConversionCallExpression::print(
     std::ostream& out,
     std::size_t indent) const
 {
-    print_conversion(out, indent, from_type, to_type, *value);
+    print_conversion(out, indent, to_type, *value);
 }
 
 DecoratedListConversionExpression::DecoratedListConversionExpression(
@@ -1011,12 +1004,7 @@ void DecoratedListConversionExpression::print(
     std::ostream& out,
     std::size_t indent) const
 {
-    print_conversion(
-        out,
-        indent,
-        conversion.get_from_type(),
-        conversion.get_to_type(),
-        *value);
+    print_conversion(out, indent, conversion.get_to_type(), *value);
 }
 
 std::unique_ptr<DecoratedExpression> make_conversion_expression(

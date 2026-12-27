@@ -311,7 +311,7 @@ public:
 /*
   The implicit conversion of a value of a basic, feature or enum type by the
   conversion function that is registered for the two types. It is printed as
-  convert<From, To>(value), which cannot be written in an expression.
+  convert<To>(value), which cannot be written in an expression.
 */
 class DecoratedConversionCallExpression : public DecoratedExpression {
     std::unique_ptr<DecoratedExpression> value;

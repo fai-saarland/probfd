@@ -42,7 +42,7 @@ public:
       there are no using-expressions, a call gives all arguments by their
       keywords, with the default values of the arguments that are not given,
       and a lambda states its result type. The implicit conversions, which
-      cannot be written, are printed as convert<From, To>(value).
+      cannot be written, are printed as convert<To>(value).
 
       The operands of the operators are printed with print_as_operand, so
       that no precedences are needed to read the expression.

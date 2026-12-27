@@ -2223,7 +2223,7 @@ TEST(ArithmeticTests, test_printing_parenthesizes_the_operands)
     EXPECT_EQ(print_with_suffixes("1 - (2 - 3)"), "1 - (2 - 3)");
     EXPECT_EQ(print_with_suffixes("-(1 + 2)"), "-(1 + 2)");
     EXPECT_EQ(print_with_suffixes("-1 * 2"), "(-1) * 2");
-    EXPECT_EQ(print_with_suffixes("1 + 2.5"), "convert<int, double>(1) + 2.5");
+    EXPECT_EQ(print_with_suffixes("1 + 2.5"), "convert<double>(1) + 2.5");
     EXPECT_EQ(
         print_with_suffixes("(if true then 1 else 2) + 3"),
         "(if true then 1 else 2) + 3");
@@ -2231,15 +2231,13 @@ TEST(ArithmeticTests, test_printing_parenthesizes_the_operands)
 
 TEST(PrintTests, test_implicit_conversions_are_printed)
 {
-    EXPECT_EQ(
-        print_with_suffixes("[1, 2.5]"),
-        "[convert<int, double>(1), 2.5]");
+    EXPECT_EQ(print_with_suffixes("[1, 2.5]"), "[convert<double>(1), 2.5]");
     EXPECT_EQ(
         print_with_suffixes("if true then [1] else [2.5]"),
-        "if true then convert<list of int, list of double>([1]) else [2.5]");
+        "if true then convert<list of double>([1]) else [2.5]");
     EXPECT_EQ(
         print_with_suffixes("if true then [] else [1]"),
-        "if true then convert<empty list, list of int>([]) else [1]");
+        "if true then convert<list of int>([]) else [1]");
 }
 
 TEST(ArithmeticTests, test_negated_infinity)
