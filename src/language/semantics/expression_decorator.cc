@@ -609,8 +609,7 @@ private:
     bool collect_argument(
         const Expression& arg,
         const bindings::ArgumentInfo& arg_info,
-        CollectedArguments& arguments,
-        bool is_default);
+        CollectedArguments& arguments);
 
     void collect_keyword_arguments(
         const FunctionCallExpression& expression,
@@ -757,8 +756,7 @@ std::unique_ptr<DecoratedExpression> ExpressionDecorator::decorate_and_convert(
 bool ExpressionDecorator::collect_argument(
     const Expression& arg,
     const bindings::ArgumentInfo& arg_info,
-    CollectedArguments& arguments,
-    bool is_default)
+    CollectedArguments& arguments)
 {
     string key = arg_info.key;
     if (arguments.contains(key)) {
@@ -771,7 +769,7 @@ bool ExpressionDecorator::collect_argument(
     arguments.emplace(
         std::piecewise_construct,
         std::forward_as_tuple(key),
-        std::forward_as_tuple(std::move(decorated_arg), is_default));
+        std::forward_as_tuple(std::move(decorated_arg)));
 
     return true;
 }
@@ -799,7 +797,7 @@ void ExpressionDecorator::collect_keyword_arguments(
                 valid_keys);
         }
         const bindings::ArgumentInfo& arg_info = argument_infos_by_key.at(key);
-        const bool success = collect_argument(*arg, arg_info, arguments, false);
+        const bool success = collect_argument(*arg, arg_info, arguments);
         if (!success) {
             throw ContextError(
                 "Multiple keyword definitions using the same key '{}'."
@@ -858,7 +856,7 @@ void ExpressionDecorator::collect_positional_arguments(
             i + 1,
             arg_info.key);
 
-        const bool success = collect_argument(arg, arg_info, arguments, false);
+        const bool success = collect_argument(arg, arg_info, arguments);
 
         if (!success) {
             context.error(
@@ -901,7 +899,7 @@ void ExpressionDecorator::collect_default_values(
                     DecorateContext::ScopesAside _(
                         context,
                         feature.get_namespace());
-                    success = collect_argument(*arg, arg_info, arguments, true);
+                    success = collect_argument(*arg, arg_info, arguments);
                 }
 
                 if (!success) {

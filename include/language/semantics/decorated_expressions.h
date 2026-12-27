@@ -36,8 +36,7 @@ public:
 
     void collect_variable_uses(VariableUses& uses) const override;
 
-    void print(std::ostream& out, std::size_t indent, bool print_default_args)
-        const override;
+    void print(std::ostream& out, std::size_t indent) const override;
 
     int get_precedence() const override;
 
@@ -46,19 +45,18 @@ public:
     DecoratedExpression* compress() override;
 };
 
+/*
+  The value of an argument of a call, which is the value that is given for it
+  or its default value.
+*/
 struct FunctionArgument {
     std::unique_ptr<DecoratedExpression> value;
-    bool is_default;
 
-    FunctionArgument(
-        std::unique_ptr<DecoratedExpression> value,
-        bool is_default);
+    explicit FunctionArgument(std::unique_ptr<DecoratedExpression> value);
 
     DecoratedExpression& get_value();
 
     const DecoratedExpression& get_value() const;
-
-    bool is_default_argument() const;
 };
 
 class DecoratedFunctionCallExpression : public DecoratedExpression {
@@ -74,8 +72,7 @@ public:
 
     void collect_variable_uses(VariableUses& uses) const override;
 
-    void print(std::ostream& out, std::size_t indent, bool print_default_args)
-        const override;
+    void print(std::ostream& out, std::size_t indent) const override;
 
     void remove_variable_usages() override;
 
@@ -101,8 +98,7 @@ public:
 
     void collect_variable_uses(VariableUses& uses) const override;
 
-    void print(std::ostream& out, std::size_t indent, bool print_default_args)
-        const override;
+    void print(std::ostream& out, std::size_t indent) const override;
 
     void remove_variable_usages() override;
 
@@ -122,8 +118,7 @@ public:
 
     void emit(bytecode::Emitter& emitter) const override;
 
-    void print(std::ostream& out, std::size_t indent, bool print_default_args)
-        const override;
+    void print(std::ostream& out, std::size_t indent) const override;
 };
 
 /*
@@ -147,8 +142,7 @@ public:
 
     void collect_variable_uses(VariableUses& uses) const override;
 
-    void print(std::ostream& out, std::size_t indent, bool print_default_args)
-        const override;
+    void print(std::ostream& out, std::size_t indent) const override;
 
     int get_precedence() const override;
 
@@ -170,8 +164,7 @@ public:
 
     void collect_variable_uses(VariableUses& uses) const override;
 
-    void print(std::ostream& out, std::size_t indent, bool print_default_args)
-        const override;
+    void print(std::ostream& out, std::size_t indent) const override;
 
     const std::vector<std::unique_ptr<DecoratedExpression>>&
     get_elements() const
@@ -197,8 +190,7 @@ public:
 
     void collect_variable_uses(VariableUses& uses) const override;
 
-    void print(std::ostream& out, std::size_t indent, bool print_default_args)
-        const override;
+    void print(std::ostream& out, std::size_t indent) const override;
 
     int get_precedence() const override;
 
@@ -226,8 +218,7 @@ public:
 
     void collect_variable_uses(VariableUses& uses) const override;
 
-    void print(std::ostream& out, std::size_t indent, bool print_default_args)
-        const override;
+    void print(std::ostream& out, std::size_t indent) const override;
 
     int get_precedence() const override;
 
@@ -251,8 +242,7 @@ public:
 
     void collect_variable_uses(VariableUses& uses) const override;
 
-    void print(std::ostream& out, std::size_t indent, bool print_default_args)
-        const override;
+    void print(std::ostream& out, std::size_t indent) const override;
 
     void remove_variable_usages() override;
 
@@ -267,8 +257,7 @@ public:
 
     void emit(bytecode::Emitter& emitter) const override;
 
-    void print(std::ostream& out, std::size_t indent, bool print_default_args)
-        const override;
+    void print(std::ostream& out, std::size_t indent) const override;
 };
 
 class DecoratedStringLiteralExpression : public DecoratedExpression {
@@ -279,8 +268,7 @@ public:
 
     void emit(bytecode::Emitter& emitter) const override;
 
-    void print(std::ostream& out, std::size_t indent, bool print_default_args)
-        const override;
+    void print(std::ostream& out, std::size_t indent) const override;
 };
 
 class DecoratedIntLiteralExpression : public DecoratedExpression {
@@ -291,8 +279,7 @@ public:
 
     void emit(bytecode::Emitter& emitter) const override;
 
-    void print(std::ostream& out, std::size_t indent, bool print_default_args)
-        const override;
+    void print(std::ostream& out, std::size_t indent) const override;
 };
 
 class DecoratedFloatLiteralExpression : public DecoratedExpression {
@@ -303,8 +290,7 @@ public:
 
     void emit(bytecode::Emitter& emitter) const override;
 
-    void print(std::ostream& out, std::size_t indent, bool print_default_args)
-        const override;
+    void print(std::ostream& out, std::size_t indent) const override;
 };
 
 // An enumerator, as in E::value.
@@ -317,8 +303,7 @@ public:
 
     void emit(bytecode::Emitter& emitter) const override;
 
-    void print(std::ostream& out, std::size_t indent, bool print_default_args)
-        const override;
+    void print(std::ostream& out, std::size_t indent) const override;
 };
 
 class DecoratedConvertExpression : public DecoratedExpression {
@@ -336,8 +321,7 @@ public:
 
     void collect_variable_uses(VariableUses& uses) const override;
 
-    void print(std::ostream& out, std::size_t indent, bool print_default_args)
-        const override;
+    void print(std::ostream& out, std::size_t indent) const override;
 
     int get_precedence() const override;
 
@@ -361,8 +345,7 @@ public:
 
     void emit(bytecode::Emitter& emitter) const override;
 
-    void print(std::ostream& out, std::size_t indent, bool print_default_args)
-        const override;
+    void print(std::ostream& out, std::size_t indent) const override;
 };
 
 /*
@@ -388,8 +371,7 @@ public:
 
     void emit(bytecode::Emitter& emitter) const override;
 
-    void print(std::ostream& out, std::size_t indent, bool print_default_args)
-        const override;
+    void print(std::ostream& out, std::size_t indent) const override;
 
     int get_precedence() const override;
 
@@ -418,8 +400,7 @@ public:
 
     void collect_variable_uses(VariableUses& uses) const override;
 
-    void print(std::ostream& out, std::size_t indent, bool print_default_args)
-        const override;
+    void print(std::ostream& out, std::size_t indent) const override;
 
     void remove_variable_usages() override;
 

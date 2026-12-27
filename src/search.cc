@@ -113,7 +113,7 @@ static shared_ptr<TaskSolverFactory>
 construct_solver(const DecoratedExpression& decorated)
 {
     std::cout << "Constructing solver from feature expression:\n";
-    decorated.print(std::cout, 4, false);
+    decorated.print(std::cout, 4);
     std::println(std::cout);
 
     const language::bytecode::Program program =

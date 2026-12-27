@@ -702,6 +702,17 @@ int evaluate_with_namespaces(const std::string& expression)
     return bytecode::execute<int>(program);
 }
 
+// Prints the decorated expression, with the features of the namespace registry.
+std::string print_with_namespaces(const std::string& expression)
+{
+    const auto parsed = parser::tokenize_and_parse(expression);
+    const auto decorated =
+        semantics::decorate(*parsed, make_namespace_registry());
+    std::ostringstream out;
+    decorated->print(out, 0);
+    return out.str();
+}
+
 std::string get_namespace_error(const std::string& expression)
 {
     try {
@@ -832,6 +843,17 @@ TEST(NamespaceTests, test_default_values_are_looked_up_in_namespace)
     // The using-expressions at the call are not visible in default values.
     EXPECT_EQ(evaluate_with_namespaces("using namespace a in global()"), 10);
     EXPECT_EQ(evaluate_with_namespaces("let value := 7 in a::shift()"), 20);
+}
+
+TEST(NamespaceTests, test_printed_default_values)
+{
+    // The default values are printed as arguments, with qualified names.
+    EXPECT_EQ(print_with_namespaces("a::shift()"), "a::shift(x=a::value(x=0))");
+    EXPECT_EQ(print_with_namespaces("a::top()"), "a::top(x=a::only(x=0))");
+    EXPECT_EQ(
+        print_with_namespaces("using namespace a in shift(3)"),
+        "a::shift(x=3)");
+    EXPECT_EQ(print_with_namespaces("combine(1)"), "combine(a=1, b=2)");
 }
 
 TEST(NamespaceTests, test_qualifier_is_looked_up_as_namespace)
@@ -1697,7 +1719,7 @@ std::string print_with_suffixes(const std::string& expression)
     const auto parsed = parser::tokenize_and_parse(expression);
     const auto decorated = semantics::decorate(*parsed, make_suffix_registry());
     std::ostringstream out;
-    decorated->print(out, 0, false);
+    decorated->print(out, 0);
     return out.str();
 }
 

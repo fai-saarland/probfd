@@ -14,7 +14,6 @@
 
 #include <algorithm>
 #include <cassert>
-#include <functional>
 #include <iostream>
 #include <limits>
 #include <ranges>
@@ -52,21 +51,17 @@ namespace {
 void print_operand(
     std::ostream& out,
     const DecoratedExpression& operand,
-    bool parenthesized,
-    bool print_default_args)
+    bool parenthesized)
 {
     if (parenthesized) out.put('(');
-    operand.print(out, 0, print_default_args);
+    operand.print(out, 0);
     if (parenthesized) out.put(')');
 }
 
 } // namespace
 
-FunctionArgument::FunctionArgument(
-    std::unique_ptr<DecoratedExpression> value,
-    bool is_default)
+FunctionArgument::FunctionArgument(std::unique_ptr<DecoratedExpression> value)
     : value(std::move(value))
-    , is_default(is_default)
 {
 }
 
@@ -78,11 +73,6 @@ DecoratedExpression& FunctionArgument::get_value()
 const DecoratedExpression& FunctionArgument::get_value() const
 {
     return *value;
-}
-
-bool FunctionArgument::is_default_argument() const
-{
-    return is_default;
 }
 
 DecoratedLetExpression::DecoratedLetExpression(
@@ -177,10 +167,7 @@ void DecoratedLetExpression::emit(bytecode::Emitter& emitter) const
     }
 }
 
-void DecoratedLetExpression::print(
-    std::ostream& out,
-    std::size_t indent,
-    bool print_default_args) const
+void DecoratedLetExpression::print(std::ostream& out, std::size_t indent) const
 {
     std::println(out, "{:>{}}", "let", indent + 3);
 
@@ -189,7 +176,7 @@ void DecoratedLetExpression::print(
             const auto& declaration = decorated_variable_definitions.front();
             std::print(out, "{:{}}", "", indent + 4);
             std::print(out, "{} := ", declaration.identifier);
-            declaration.variable_expression->print(out, 0, print_default_args);
+            declaration.variable_expression->print(out, 0);
         }
 
         for (const auto& declaration :
@@ -197,14 +184,14 @@ void DecoratedLetExpression::print(
             std::println(out, ",");
             std::print(out, "{:{}}", "", indent + 4);
             std::print(out, "{} := ", declaration.identifier);
-            declaration.variable_expression->print(out, 0, print_default_args);
+            declaration.variable_expression->print(out, 0);
         }
     }
 
     std::println(out);
     std::println(out, "{:>{}}", "in", indent + 2);
 
-    nested_value->print(out, indent + 4, print_default_args);
+    nested_value->print(out, indent + 4);
 }
 
 DecoratedFunctionCallExpression::DecoratedFunctionCallExpression(
@@ -269,8 +256,7 @@ void DecoratedFunctionCallExpression::emit(bytecode::Emitter& emitter) const
 
 void DecoratedFunctionCallExpression::print(
     std::ostream& out,
-    std::size_t indent,
-    bool print_default_args) const
+    std::size_t indent) const
 {
     std::print(
         out,
@@ -278,23 +264,18 @@ void DecoratedFunctionCallExpression::print(
         feature->get_qualified_name(),
         indent + feature->get_qualified_name().size());
 
-    auto filter =
-        print_default_args
-            ? static_cast<std::function<bool(
-                  const std::pair<std::string, FunctionArgument>&)>>(
-                  [](const auto&) { return true; })
-            : [](const auto& arg) { return !arg.second.is_default_argument(); };
-
-    if (auto args = arguments | std::views::filter(filter); !args.empty()) {
+    // The default values of the arguments that are not given are printed
+    // like the given arguments.
+    if (!arguments.empty()) {
         {
-            const auto& [key, arg] = args.front();
+            const auto& [key, arg] = arguments.front();
             std::print(out, "{}=", key);
-            arg.get_value().print(out, 0, print_default_args);
+            arg.get_value().print(out, 0);
         }
 
-        for (const auto& [key, arg] : args | std::views::drop(1)) {
+        for (const auto& [key, arg] : arguments | std::views::drop(1)) {
             std::print(out, ", {}=", key);
-            arg.get_value().print(out, 0, print_default_args);
+            arg.get_value().print(out, 0);
         }
     }
 
@@ -364,18 +345,17 @@ void DecoratedIndirectFunctionCallExpression::emit(
 
 void DecoratedIndirectFunctionCallExpression::print(
     std::ostream& out,
-    std::size_t indent,
-    bool print_default_args) const
+    std::size_t indent) const
 {
-    callee->print(out, indent, print_default_args);
+    callee->print(out, indent);
     std::print(out, "(");
 
     if (!arguments.empty()) {
-        arguments.front()->print(out, 0, print_default_args);
+        arguments.front()->print(out, 0);
 
         for (const auto& argument : arguments | std::views::drop(1)) {
             std::print(out, ", ");
-            argument->print(out, 0, print_default_args);
+            argument->print(out, 0);
         }
     }
 
@@ -399,10 +379,8 @@ void DecoratedFeatureExpression::emit(bytecode::Emitter& emitter) const
                                feature->get_qualified_name()});
 }
 
-void DecoratedFeatureExpression::print(
-    std::ostream& out,
-    std::size_t indent,
-    bool) const
+void DecoratedFeatureExpression::print(std::ostream& out, std::size_t indent)
+    const
 {
     std::print(
         out,
@@ -485,15 +463,14 @@ void DecoratedConditionalExpression::emit(bytecode::Emitter& emitter) const
 
 void DecoratedConditionalExpression::print(
     std::ostream& out,
-    std::size_t indent,
-    bool print_default_args) const
+    std::size_t indent) const
 {
     std::print(out, "{:>{}}", "if ", indent + 3);
-    condition->print(out, 0, print_default_args);
+    condition->print(out, 0);
     std::print(out, " then ");
-    then_branch->print(out, 0, print_default_args);
+    then_branch->print(out, 0);
     std::print(out, " else ");
-    else_branch->print(out, 0, print_default_args);
+    else_branch->print(out, 0);
 }
 
 DecoratedListExpression::DecoratedListExpression(
@@ -542,22 +519,19 @@ void DecoratedListExpression::emit(bytecode::Emitter& emitter) const
     emitter.emit_make_list(elements.size(), type);
 }
 
-void DecoratedListExpression::print(
-    std::ostream& out,
-    std::size_t indent,
-    bool print_default_args) const
+void DecoratedListExpression::print(std::ostream& out, std::size_t indent) const
 {
     std::print(out, "{:>{}}", "[", indent + 1);
 
     if (!elements.empty()) {
         {
             const auto& el = elements.front();
-            el->print(out, 0, print_default_args);
+            el->print(out, 0);
         }
 
         for (const auto& el : elements | std::views::drop(1)) {
             std::print(out, ", ");
-            el->print(out, 0, print_default_args);
+            el->print(out, 0);
         }
     }
 
@@ -605,10 +579,8 @@ void DecoratedUnaryExpression::emit(bytecode::Emitter& emitter) const
     }
 }
 
-void DecoratedUnaryExpression::print(
-    std::ostream& out,
-    std::size_t indent,
-    bool print_default_args) const
+void DecoratedUnaryExpression::print(std::ostream& out, std::size_t indent)
+    const
 {
     for (std::size_t i = 0; i != indent; ++i) {
         out.put(' ');
@@ -617,8 +589,7 @@ void DecoratedUnaryExpression::print(
     print_operand(
         out,
         *operand,
-        operand->get_precedence() < Precedence::PREFIX,
-        print_default_args);
+        operand->get_precedence() < Precedence::PREFIX);
 }
 
 int DecoratedUnaryExpression::get_precedence() const
@@ -681,10 +652,8 @@ void DecoratedBinaryExpression::emit(bytecode::Emitter& emitter) const
     emitter.emit_arithmetic(op);
 }
 
-void DecoratedBinaryExpression::print(
-    std::ostream& out,
-    std::size_t indent,
-    bool print_default_args) const
+void DecoratedBinaryExpression::print(std::ostream& out, std::size_t indent)
+    const
 {
     for (std::size_t i = 0; i != indent; ++i) {
         out.put(' ');
@@ -693,17 +662,9 @@ void DecoratedBinaryExpression::print(
     // The operators are left-associative, so a right operand with the same
     // precedence is parenthesized, as in 1 - (2 - 3).
     const int precedence = get_precedence();
-    print_operand(
-        out,
-        *left,
-        left->get_precedence() < precedence,
-        print_default_args);
+    print_operand(out, *left, left->get_precedence() < precedence);
     std::print(out, " {} ", token.content);
-    print_operand(
-        out,
-        *right,
-        right->get_precedence() <= precedence,
-        print_default_args);
+    print_operand(out, *right, right->get_precedence() <= precedence);
 }
 
 int DecoratedBinaryExpression::get_precedence() const
@@ -745,8 +706,7 @@ void DecoratedLocalIdentifierExpression::emit(bytecode::Emitter& emitter) const
 
 void DecoratedLocalIdentifierExpression::print(
     std::ostream& out,
-    std::size_t indent,
-    bool) const
+    std::size_t indent) const
 {
     std::print(
         out,
@@ -768,8 +728,7 @@ void DecoratedBoolLiteralExpression::emit(bytecode::Emitter& emitter) const
 
 void DecoratedBoolLiteralExpression::print(
     std::ostream& out,
-    std::size_t indent,
-    bool) const
+    std::size_t indent) const
 {
     std::print(out, "{}", std::string(indent, ' '));
     std::print(out, "{}", value);
@@ -817,8 +776,7 @@ void DecoratedStringLiteralExpression::emit(bytecode::Emitter& emitter) const
 
 void DecoratedStringLiteralExpression::print(
     std::ostream& out,
-    std::size_t indent,
-    bool) const
+    std::size_t indent) const
 {
     std::print(out, "{:>{}}", value, indent + value.size());
 }
@@ -868,10 +826,8 @@ void DecoratedIntLiteralExpression::emit(bytecode::Emitter& emitter) const
     emitter.emit_constant(x);
 }
 
-void DecoratedIntLiteralExpression::print(
-    std::ostream& out,
-    std::size_t indent,
-    bool) const
+void DecoratedIntLiteralExpression::print(std::ostream& out, std::size_t indent)
+    const
 {
     std::print(out, "{}", std::string(indent, ' '));
     std::print(out, "{}", value);
@@ -909,8 +865,7 @@ void DecoratedFloatLiteralExpression::emit(bytecode::Emitter& emitter) const
 
 void DecoratedFloatLiteralExpression::print(
     std::ostream& out,
-    std::size_t indent,
-    bool) const
+    std::size_t indent) const
 {
     std::print(out, "{}", std::string(indent, ' '));
     std::print(out, "{}", value);
@@ -930,10 +885,8 @@ void DecoratedEnumValueExpression::emit(bytecode::Emitter& emitter) const
         bytecode::Constant(*type.get_value_operations(), index));
 }
 
-void DecoratedEnumValueExpression::print(
-    std::ostream& out,
-    std::size_t indent,
-    bool) const
+void DecoratedEnumValueExpression::print(std::ostream& out, std::size_t indent)
+    const
 {
     std::print(
         out,
@@ -998,12 +951,10 @@ void DecoratedConvertExpression::emit(bytecode::Emitter& emitter) const
     }
 }
 
-void DecoratedConvertExpression::print(
-    std::ostream& out,
-    std::size_t indent,
-    bool print_default_args) const
+void DecoratedConvertExpression::print(std::ostream& out, std::size_t indent)
+    const
 {
-    value->print(out, indent, print_default_args);
+    value->print(out, indent);
 }
 
 DecoratedLiteralSuffixExpression::DecoratedLiteralSuffixExpression(
@@ -1026,10 +977,9 @@ void DecoratedLiteralSuffixExpression::emit(bytecode::Emitter& emitter) const
 
 void DecoratedLiteralSuffixExpression::print(
     std::ostream& out,
-    std::size_t indent,
-    bool print_default_args) const
+    std::size_t indent) const
 {
-    literal->print(out, indent, print_default_args);
+    literal->print(out, indent);
     std::print(out, "{}", suffix->get_key());
 }
 
@@ -1076,10 +1026,8 @@ void DecoratedLambdaExpression::emit(bytecode::Emitter& emitter) const
     });
 }
 
-void DecoratedLambdaExpression::print(
-    std::ostream& out,
-    std::size_t indent,
-    bool print_default_args) const
+void DecoratedLambdaExpression::print(std::ostream& out, std::size_t indent)
+    const
 {
     std::print(out, "{:{}}fun(", "", indent);
     bool first = true;
@@ -1093,7 +1041,7 @@ void DecoratedLambdaExpression::print(
             parameter.type->name());
     }
     std::print(out, ") -> {}: ", type.get_result_type().name());
-    body->print(out, 0, print_default_args);
+    body->print(out, 0);
 }
 
 void DecoratedLambdaExpression::remove_variable_usages()
@@ -1152,20 +1100,18 @@ void DecoratedLambdaCallExpression::collect_variable_uses(
     }
 }
 
-void DecoratedLambdaCallExpression::print(
-    std::ostream& out,
-    std::size_t indent,
-    bool print_default_args) const
+void DecoratedLambdaCallExpression::print(std::ostream& out, std::size_t indent)
+    const
 {
-    callee->print(out, indent, print_default_args);
+    callee->print(out, indent);
     std::print(out, "(");
 
     if (!arguments.empty()) {
-        arguments.front()->print(out, 0, print_default_args);
+        arguments.front()->print(out, 0);
 
         for (const auto& argument : arguments | std::views::drop(1)) {
             std::print(out, ", ");
-            argument->print(out, 0, print_default_args);
+            argument->print(out, 0);
         }
     }
 

@@ -36,9 +36,15 @@ public:
     {
     }
 
-    virtual void
-    print(std::ostream& out, std::size_t indent, bool print_default_args)
-        const = 0;
+    /*
+      Prints the expression without the syntactic sugar of the concrete
+      syntax: the features and enums are named by their qualified names, so
+      there are no using-expressions, a call gives all arguments by their
+      keywords, with the default values of the arguments that are not given,
+      and a lambda states its result type. The implicit conversions are not
+      printed.
+    */
+    virtual void print(std::ostream& out, std::size_t indent) const = 0;
 
     /*
       The precedence of the expression, see Precedence. An operand is printed
