@@ -1,20 +1,14 @@
-#ifndef LANGUAGE_AST_DECLARATION_H
-#define LANGUAGE_AST_DECLARATION_H
+#ifndef LANGUAGE_SEMANTICS_DECLARATION_H
+#define LANGUAGE_SEMANTICS_DECLARATION_H
 
 #include <memory>
 #include <string>
 #include <vector>
 
-namespace language::ast {
+namespace language::semantics {
 class DecoratedExpression;
 class DecoratedLocalIdentifierExpression;
-} // namespace language::ast
-
-namespace language::semantics {
 class Type;
-} // namespace language::semantics
-
-namespace language::ast {
 
 struct Declaration {
     std::string identifier;
@@ -27,13 +21,13 @@ struct Declaration {
 
 struct VariableDefinition : public Declaration {
     std::unique_ptr<DecoratedExpression> variable_expression;
-    const semantics::Type* type;
+    const Type* type;
     std::vector<DecoratedLocalIdentifierExpression*> usages;
 
     VariableDefinition(
         std::string variable_name,
         std::unique_ptr<DecoratedExpression> variable_expression,
-        const semantics::Type& type);
+        const Type& type);
 
     VariableDefinition(VariableDefinition&& other) noexcept;
     VariableDefinition& operator=(VariableDefinition&& other) noexcept;
@@ -41,5 +35,5 @@ struct VariableDefinition : public Declaration {
     friend void swap(VariableDefinition& lhs, VariableDefinition& rhs) noexcept;
 };
 
-} // namespace language::ast
+} // namespace language::semantics
 #endif

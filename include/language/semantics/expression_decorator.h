@@ -8,11 +8,11 @@ class RawRegistry;
 } // namespace language::plugins
 
 namespace language::ast {
-class DecoratedExpression;
 class Expression;
 } // namespace language::ast
 
 namespace language::semantics {
+class DecoratedExpression;
 
 /*
   Checks the types of the expression and of its subexpressions, and resolves
@@ -20,7 +20,7 @@ namespace language::semantics {
   Returns the decorated expression, with conversions inserted where a value
   needs another type. Reports the errors by throwing a ContextError.
 */
-std::unique_ptr<ast::DecoratedExpression> decorate(
+std::unique_ptr<DecoratedExpression> decorate(
     const ast::Expression& expression,
     const plugins::RawRegistry& raw_registry);
 

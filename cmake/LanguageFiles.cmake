@@ -34,8 +34,6 @@ create_library(
     NAME parser
     HELP "Option parsing"
     SOURCES
-    language/ast/declaration
-    language/ast/decorated_expressions
     language/ast/expression_dumper
     language/ast/expression_visitor
     language/ast/expressions
@@ -44,6 +42,8 @@ create_library(
     language/bytecode/virtual_machine
     language/parser/lexical_analyzer
     language/parser/syntax_analyzer
+    language/semantics/declaration
+    language/semantics/decorated_expressions
     language/semantics/expression_decorator
     language/token
     language/token_stream

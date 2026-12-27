@@ -1,7 +1,7 @@
 #include <gtest/gtest.h>
 
-#include "language/ast/decorated_expression.h"
 #include "language/ast/expression.h"
+#include "language/semantics/decorated_expression.h"
 #include "language/semantics/expression_decorator.h"
 
 #include "language/bytecode/emitter.h"

@@ -1,6 +1,6 @@
-#include "language/ast/decorated_expressions.h"
+#include "language/semantics/decorated_expressions.h"
 
-#include "language/ast/declaration.h"
+#include "language/semantics/declaration.h"
 
 #include "language/bytecode/emitter.h"
 
@@ -21,7 +21,7 @@
 
 using namespace std;
 
-namespace language::ast {
+namespace language::semantics {
 
 std::vector<VariableDefinition> DecoratedExpression::prune_unused_definitions()
 {
@@ -305,7 +305,7 @@ DecoratedIndirectFunctionCallExpression::
     DecoratedIndirectFunctionCallExpression(
         std::unique_ptr<DecoratedExpression> callee,
         vector<std::unique_ptr<DecoratedExpression>>&& arguments,
-        const semantics::Type& result_type)
+        const Type& result_type)
     : callee(std::move(callee))
     , arguments(std::move(arguments))
     , result_type(result_type)
@@ -415,7 +415,7 @@ DecoratedConditionalExpression::DecoratedConditionalExpression(
     std::unique_ptr<DecoratedExpression> condition,
     std::unique_ptr<DecoratedExpression> then_branch,
     std::unique_ptr<DecoratedExpression> else_branch,
-    const semantics::Type& type)
+    const Type& type)
     : condition(std::move(condition))
     , then_branch(std::move(then_branch))
     , else_branch(std::move(else_branch))
@@ -498,7 +498,7 @@ void DecoratedConditionalExpression::print(
 
 DecoratedListExpression::DecoratedListExpression(
     vector<std::unique_ptr<DecoratedExpression>>&& elements,
-    const semantics::Type& type)
+    const Type& type)
     : elements(std::move(elements))
     , type(type)
 {
@@ -917,7 +917,7 @@ void DecoratedFloatLiteralExpression::print(
 }
 
 DecoratedEnumValueExpression::DecoratedEnumValueExpression(
-    const semantics::EnumType& type,
+    const EnumType& type,
     int index)
     : type(type)
     , index(index)
@@ -945,8 +945,8 @@ void DecoratedEnumValueExpression::print(
 
 DecoratedConvertExpression::DecoratedConvertExpression(
     std::unique_ptr<DecoratedExpression> value,
-    const semantics::Type& from_type,
-    const semantics::Type& to_type)
+    const Type& from_type,
+    const Type& to_type)
     : value(std::move(value))
     , from_type(from_type)
     , to_type(to_type)
@@ -1034,7 +1034,7 @@ void DecoratedLiteralSuffixExpression::print(
 }
 
 DecoratedLambdaExpression::DecoratedLambdaExpression(
-    const semantics::LambdaType& type,
+    const LambdaType& type,
     std::list<VariableDefinition> parameters,
     std::unique_ptr<DecoratedExpression> body)
     : type(type)
@@ -1043,7 +1043,7 @@ DecoratedLambdaExpression::DecoratedLambdaExpression(
 {
 }
 
-const semantics::LambdaType& DecoratedLambdaExpression::get_type() const
+const LambdaType& DecoratedLambdaExpression::get_type() const
 {
     return type;
 }
@@ -1195,4 +1195,4 @@ DecoratedExpression* DecoratedLambdaCallExpression::compress()
     return this;
 }
 
-} // namespace language::ast
+} // namespace language::semantics

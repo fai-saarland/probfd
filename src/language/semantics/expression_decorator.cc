@@ -1,9 +1,9 @@
 #include "language/semantics/expression_decorator.h"
 
-#include "language/ast/declaration.h"
-#include "language/ast/decorated_expressions.h"
 #include "language/ast/expression_visitor.h"
 #include "language/ast/expressions.h"
+#include "language/semantics/declaration.h"
+#include "language/semantics/decorated_expressions.h"
 
 #include "language/parser/lexical_analyzer.h"
 #include "language/parser/syntax_analyzer.h"

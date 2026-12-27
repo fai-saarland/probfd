@@ -1,5 +1,5 @@
-#ifndef LANGUAGE_AST_DECORATED_EXPRESSION_H
-#define LANGUAGE_AST_DECORATED_EXPRESSION_H
+#ifndef LANGUAGE_SEMANTICS_DECORATED_EXPRESSION_H
+#define LANGUAGE_SEMANTICS_DECORATED_EXPRESSION_H
 
 #include <cstddef>
 #include <memory>
@@ -11,11 +11,8 @@ namespace language::bytecode {
 class Emitter;
 }
 
-namespace language::ast {
+namespace language::semantics {
 struct VariableDefinition;
-} // namespace language::ast
-
-namespace language::ast {
 
 // The number of uses of each variable.
 using VariableUses = std::unordered_map<const VariableDefinition*, std::size_t>;
@@ -63,5 +60,5 @@ public:
 std::unique_ptr<DecoratedExpression>
 compress(std::unique_ptr<DecoratedExpression> expr);
 
-} // namespace language::ast
+} // namespace language::semantics
 #endif

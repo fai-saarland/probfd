@@ -1,7 +1,7 @@
 #include "language/bytecode/emitter.h"
 
-#include "language/ast/declaration.h"
-#include "language/ast/decorated_expression.h"
+#include "language/semantics/declaration.h"
+#include "language/semantics/decorated_expression.h"
 
 #include "language/bindings/feature.h"
 #include "language/semantics/types.h"
@@ -40,7 +40,7 @@ void Emitter::emit_constant(Constant constant)
 }
 
 void Emitter::define_local(
-    const ast::VariableDefinition& definition,
+    const semantics::VariableDefinition& definition,
     std::size_t num_uses)
 {
     [[maybe_unused]]
@@ -53,7 +53,7 @@ void Emitter::define_local(
     assert(inserted);
 }
 
-void Emitter::emit_load_local(const ast::VariableDefinition& definition)
+void Emitter::emit_load_local(const semantics::VariableDefinition& definition)
 {
     LocalVariable& local = state.locals.at(&definition);
     assert(local.remaining_uses > 0);
@@ -77,7 +77,7 @@ void Emitter::emit_load_local(const ast::VariableDefinition& definition)
     state.operands.push_back(to);
 }
 
-void Emitter::emit_end_local(const ast::VariableDefinition& definition)
+void Emitter::emit_end_local(const semantics::VariableDefinition& definition)
 {
     const auto it = state.locals.find(&definition);
     assert(it != state.locals.end());
@@ -172,9 +172,9 @@ void Emitter::emit_call_indirect(
 }
 
 void Emitter::emit_lambda(
-    const ast::DecoratedLambdaExpression& lambda,
-    const std::vector<const ast::VariableDefinition*>& parameters,
-    const ast::VariableUses& uses,
+    const semantics::DecoratedLambdaExpression& lambda,
+    const std::vector<const semantics::VariableDefinition*>& parameters,
+    const semantics::VariableUses& uses,
     const std::function<void()>& emit_body)
 {
     // The body is only executed by calls, so the code jumps over it.
@@ -194,7 +194,7 @@ void Emitter::emit_lambda(
     {
         TraceBlock _(*this, "Executing the body of the lambda");
 
-        for (const ast::VariableDefinition* parameter : parameters) {
+        for (const semantics::VariableDefinition* parameter : parameters) {
             const Slot slot = allocate(get_value_operations(*parameter->type));
             function.parameters.push_back(slot.offset);
 
@@ -209,7 +209,7 @@ void Emitter::emit_lambda(
         emit_body();
 
         const Slot result = pop();
-        for (const ast::VariableDefinition* parameter :
+        for (const semantics::VariableDefinition* parameter :
              std::views::reverse(parameters)) {
             emit_end_local(*parameter);
         }
@@ -239,7 +239,7 @@ void Emitter::emit_lambda(
 }
 
 void Emitter::emit_call_lambda(
-    const ast::DecoratedLambdaExpression& lambda,
+    const semantics::DecoratedLambdaExpression& lambda,
     std::size_t num_arguments)
 {
     // The lambda is emitted before its calls, because it is the value of the
@@ -278,8 +278,8 @@ void Emitter::emit_call_lambda(
 
 void Emitter::emit_conditional(
     const semantics::Type& type,
-    const ast::VariableUses& then_uses,
-    const ast::VariableUses& else_uses,
+    const semantics::VariableUses& then_uses,
+    const semantics::VariableUses& else_uses,
     const std::function<void()>& emit_then,
     const std::function<void()>& emit_else)
 {
@@ -292,7 +292,7 @@ void Emitter::emit_conditional(
     const State start = state;
 
     // Each branch only uses the variables that the other branch does not use.
-    const auto skip_uses = [this](const ast::VariableUses& uses) {
+    const auto skip_uses = [this](const semantics::VariableUses& uses) {
         for (const auto& [definition, num_uses] : uses) {
             if (const auto it = state.locals.find(definition);
                 it != state.locals.end()) {
@@ -419,7 +419,7 @@ void Emitter::emit(Instruction instruction)
     program.instruction_traces.push_back(it->second);
 }
 
-Program compile(const ast::DecoratedExpression& expression)
+Program compile(const semantics::DecoratedExpression& expression)
 {
     Emitter emitter;
 

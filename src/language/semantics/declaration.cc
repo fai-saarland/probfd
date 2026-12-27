@@ -1,12 +1,12 @@
-#include "language/ast/declaration.h"
+#include "language/semantics/declaration.h"
 
-#include "language/ast/decorated_expressions.h"
+#include "language/semantics/decorated_expressions.h"
 
 #include <functional>
 
 using namespace std;
 
-namespace language::ast {
+namespace language::semantics {
 
 Declaration::Declaration(std::string variable_name)
     : identifier(std::move(variable_name))
@@ -16,7 +16,7 @@ Declaration::Declaration(std::string variable_name)
 VariableDefinition::VariableDefinition(
     std::string variable_name,
     std::unique_ptr<DecoratedExpression> variable_expression,
-    const semantics::Type& type)
+    const Type& type)
     : Declaration(std::move(variable_name))
     , variable_expression(std::move(variable_expression))
     , type(&type)
@@ -65,4 +65,4 @@ void swap(VariableDefinition& lhs, VariableDefinition& rhs) noexcept
     }
 }
 
-} // namespace language::ast
+} // namespace language::semantics

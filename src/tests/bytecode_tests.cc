@@ -4,8 +4,8 @@
 #include "language/bytecode/program.h"
 #include "language/bytecode/virtual_machine.h"
 
-#include "language/ast/declaration.h"
-#include "language/ast/decorated_expression.h"
+#include "language/semantics/declaration.h"
+#include "language/semantics/decorated_expression.h"
 
 #include "language/context.h"
 
@@ -71,9 +71,12 @@ const semantics::Type& get_type()
 }
 
 template <typename T>
-ast::VariableDefinition make_variable(std::string name)
+semantics::VariableDefinition make_variable(std::string name)
 {
-    return ast::VariableDefinition(std::move(name), nullptr, get_type<T>());
+    return semantics::VariableDefinition(
+        std::move(name),
+        nullptr,
+        get_type<T>());
 }
 
 } // namespace
@@ -133,7 +136,7 @@ TEST(BytecodeTests, test_empty_list)
 TEST(BytecodeTests, test_last_use_of_variable_moves_value)
 {
     const auto value = std::make_shared<int>(7);
-    const ast::VariableDefinition variable =
+    const semantics::VariableDefinition variable =
         make_variable<std::shared_ptr<int>>("x");
 
     Emitter emitter;
@@ -158,7 +161,7 @@ TEST(BytecodeTests, test_last_use_of_variable_moves_value)
 
 TEST(BytecodeTests, test_variable_is_destroyed_at_end_of_scope)
 {
-    const ast::VariableDefinition variable =
+    const semantics::VariableDefinition variable =
         make_variable<std::shared_ptr<int>>("x");
 
     Emitter emitter;
@@ -181,7 +184,7 @@ TEST(BytecodeTests, test_variable_is_destroyed_at_end_of_scope)
 TEST(BytecodeTests, test_unused_variable_is_destroyed)
 {
     const auto value = std::make_shared<int>(7);
-    const ast::VariableDefinition variable =
+    const semantics::VariableDefinition variable =
         make_variable<std::shared_ptr<int>>("x");
 
     Emitter emitter;
@@ -203,7 +206,8 @@ TEST(BytecodeTests, test_values_are_aligned)
 
     // The bool is consumed by the conditional, which selects the aligned value.
     const Program program = [&] {
-        const ast::VariableDefinition variable = make_variable<Aligned>("a");
+        const semantics::VariableDefinition variable =
+            make_variable<Aligned>("a");
         emitter.define_local(variable, 1);
         emitter.emit_conditional(
             get_type<Aligned>(),
@@ -292,7 +296,7 @@ TEST(BytecodeTests, test_call_error_is_reported_with_trace)
 TEST(BytecodeTests, test_values_are_destroyed_after_error)
 {
     const auto value = std::make_shared<int>(7);
-    const ast::VariableDefinition variable =
+    const semantics::VariableDefinition variable =
         make_variable<std::shared_ptr<int>>("x");
 
     // The variable is alive when the call fails.

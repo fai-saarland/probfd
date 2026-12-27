@@ -2,9 +2,9 @@
 
 #include "register_definitions.h"
 
-#include "language/ast/declaration.h"
-#include "language/ast/decorated_expressions.h"
 #include "language/ast/expressions.h"
+#include "language/semantics/declaration.h"
+#include "language/semantics/decorated_expressions.h"
 #include "language/semantics/expression_decorator.h"
 
 #include "language/bytecode/emitter.h"
