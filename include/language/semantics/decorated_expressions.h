@@ -38,7 +38,7 @@ public:
 
     void print(std::ostream& out, std::size_t indent) const override;
 
-    int get_precedence() const override;
+    void print_as_operand(std::ostream& out) const override;
 
     void remove_variable_usages() override;
 
@@ -144,7 +144,7 @@ public:
 
     void print(std::ostream& out, std::size_t indent) const override;
 
-    int get_precedence() const override;
+    void print_as_operand(std::ostream& out) const override;
 
     void remove_variable_usages() override;
 
@@ -192,7 +192,7 @@ public:
 
     void print(std::ostream& out, std::size_t indent) const override;
 
-    int get_precedence() const override;
+    void print_as_operand(std::ostream& out) const override;
 
     void remove_variable_usages() override;
 
@@ -220,7 +220,7 @@ public:
 
     void print(std::ostream& out, std::size_t indent) const override;
 
-    int get_precedence() const override;
+    void print_as_operand(std::ostream& out) const override;
 
     void remove_variable_usages() override;
 
@@ -323,7 +323,7 @@ public:
 
     void print(std::ostream& out, std::size_t indent) const override;
 
-    int get_precedence() const override;
+    void print_as_operand(std::ostream& out) const override;
 
     void remove_variable_usages() override;
 
@@ -373,7 +373,7 @@ public:
 
     void print(std::ostream& out, std::size_t indent) const override;
 
-    int get_precedence() const override;
+    void print_as_operand(std::ostream& out) const override;
 
     void remove_variable_usages() override;
 

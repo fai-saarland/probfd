@@ -43,15 +43,19 @@ public:
       keywords, with the default values of the arguments that are not given,
       and a lambda states its result type. The implicit conversions are not
       printed.
+
+      The operands of the operators are printed with print_as_operand, so
+      that no precedences are needed to read the expression.
     */
     virtual void print(std::ostream& out, std::size_t indent) const = 0;
 
     /*
-      The precedence of the expression, see Precedence. An operand is printed
-      in parentheses if the precedence of its operator requires them, so that
-      the printed expression has the structure of the expression.
+      Prints the expression as the operand of an operator. An operator
+      expression is enclosed in parentheses, and so is a let-, if- or
+      lambda-expression, which extends as far to the right as possible.
+      Other expressions are printed as by print.
     */
-    virtual int get_precedence() const;
+    virtual void print_as_operand(std::ostream& out) const;
 
     virtual void remove_variable_usages()
     {

@@ -3,9 +3,9 @@
 #include "language/ast/expressions.h"
 
 #include "language/parser/lexical_analyzer.h"
+#include "language/parser/precedence.h"
 
 #include "language/context.h"
-#include "language/precedence.h"
 #include "language/token.h"
 #include "language/token_stream.h"
 

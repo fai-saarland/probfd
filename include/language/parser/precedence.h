@@ -1,7 +1,7 @@
-#ifndef LANGUAGE_PRECEDENCE_H
-#define LANGUAGE_PRECEDENCE_H
+#ifndef LANGUAGE_PARSER_PRECEDENCE_H
+#define LANGUAGE_PARSER_PRECEDENCE_H
 
-namespace language {
+namespace language::parser {
 
 /*
   The precedences of the expressions, from the lowest to the highest. As in
@@ -19,6 +19,6 @@ enum Precedence : int {
     CALL = 8
 };
 
-} // namespace language
+} // namespace language::parser
 
 #endif

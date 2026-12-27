@@ -5,7 +5,6 @@
 #include "language/bytecode/emitter.h"
 
 #include "language/context.h"
-#include "language/precedence.h"
 
 #include "language/bindings/feature.h"
 #include "language/bindings/feature_documentation.h"
@@ -40,22 +39,19 @@ compress(std::unique_ptr<DecoratedExpression> expr)
     return expr;
 }
 
-int DecoratedExpression::get_precedence() const
+void DecoratedExpression::print_as_operand(std::ostream& out) const
 {
-    return Precedence::CALL;
+    print(out, 0);
 }
 
 namespace {
 
-// Prints the operand of an operator, in parentheses if parenthesized is true.
-void print_operand(
-    std::ostream& out,
-    const DecoratedExpression& operand,
-    bool parenthesized)
+// Prints the expression in parentheses.
+void print_parenthesized(std::ostream& out, const DecoratedExpression& expr)
 {
-    if (parenthesized) out.put('(');
-    operand.print(out, 0);
-    if (parenthesized) out.put(')');
+    std::print(out, "(");
+    expr.print(out, 0);
+    std::print(out, ")");
 }
 
 } // namespace
@@ -119,12 +115,6 @@ void DecoratedLetExpression::remove_variable_usages()
     }
 }
 
-int DecoratedLetExpression::get_precedence() const
-{
-    // It extends as far to the right as possible.
-    return Precedence::LOWEST;
-}
-
 DecoratedExpression* DecoratedLetExpression::compress()
 {
     auto* p = nested_value->compress();
@@ -169,7 +159,7 @@ void DecoratedLetExpression::emit(bytecode::Emitter& emitter) const
 
 void DecoratedLetExpression::print(std::ostream& out, std::size_t indent) const
 {
-    std::println(out, "{:>{}}", "let", indent + 3);
+    std::println(out, "{:{}}let", "", indent);
 
     if (!decorated_variable_definitions.empty()) {
         {
@@ -189,9 +179,14 @@ void DecoratedLetExpression::print(std::ostream& out, std::size_t indent) const
     }
 
     std::println(out);
-    std::println(out, "{:>{}}", "in", indent + 2);
+    std::println(out, "{:{}}in", "", indent);
 
     nested_value->print(out, indent + 4);
+}
+
+void DecoratedLetExpression::print_as_operand(std::ostream& out) const
+{
+    print_parenthesized(out, *this);
 }
 
 DecoratedFunctionCallExpression::DecoratedFunctionCallExpression(
@@ -416,12 +411,6 @@ void DecoratedConditionalExpression::remove_variable_usages()
     else_branch->remove_variable_usages();
 }
 
-int DecoratedConditionalExpression::get_precedence() const
-{
-    // It extends as far to the right as possible.
-    return Precedence::LOWEST;
-}
-
 DecoratedExpression* DecoratedConditionalExpression::compress()
 {
     for (auto* expression : {&condition, &then_branch, &else_branch}) {
@@ -465,12 +454,17 @@ void DecoratedConditionalExpression::print(
     std::ostream& out,
     std::size_t indent) const
 {
-    std::print(out, "{:>{}}", "if ", indent + 3);
+    std::print(out, "{:{}}if ", "", indent);
     condition->print(out, 0);
     std::print(out, " then ");
     then_branch->print(out, 0);
     std::print(out, " else ");
     else_branch->print(out, 0);
+}
+
+void DecoratedConditionalExpression::print_as_operand(std::ostream& out) const
+{
+    print_parenthesized(out, *this);
 }
 
 DecoratedListExpression::DecoratedListExpression(
@@ -582,19 +576,13 @@ void DecoratedUnaryExpression::emit(bytecode::Emitter& emitter) const
 void DecoratedUnaryExpression::print(std::ostream& out, std::size_t indent)
     const
 {
-    for (std::size_t i = 0; i != indent; ++i) {
-        out.put(' ');
-    }
-    std::print(out, "{}", token.content);
-    print_operand(
-        out,
-        *operand,
-        operand->get_precedence() < Precedence::PREFIX);
+    std::print(out, "{:{}}{}", "", indent, token.content);
+    operand->print_as_operand(out);
 }
 
-int DecoratedUnaryExpression::get_precedence() const
+void DecoratedUnaryExpression::print_as_operand(std::ostream& out) const
 {
-    return Precedence::PREFIX;
+    print_parenthesized(out, *this);
 }
 
 DecoratedBinaryExpression::DecoratedBinaryExpression(
@@ -655,23 +643,15 @@ void DecoratedBinaryExpression::emit(bytecode::Emitter& emitter) const
 void DecoratedBinaryExpression::print(std::ostream& out, std::size_t indent)
     const
 {
-    for (std::size_t i = 0; i != indent; ++i) {
-        out.put(' ');
-    }
-
-    // The operators are left-associative, so a right operand with the same
-    // precedence is parenthesized, as in 1 - (2 - 3).
-    const int precedence = get_precedence();
-    print_operand(out, *left, left->get_precedence() < precedence);
+    std::print(out, "{:{}}", "", indent);
+    left->print_as_operand(out);
     std::print(out, " {} ", token.content);
-    print_operand(out, *right, right->get_precedence() <= precedence);
+    right->print_as_operand(out);
 }
 
-int DecoratedBinaryExpression::get_precedence() const
+void DecoratedBinaryExpression::print_as_operand(std::ostream& out) const
 {
-    return token.type == TokenType::PLUS || token.type == TokenType::MINUS
-               ? Precedence::SUM
-               : Precedence::PRODUCT;
+    print_parenthesized(out, *this);
 }
 
 DecoratedLocalIdentifierExpression::DecoratedLocalIdentifierExpression(
@@ -916,12 +896,6 @@ void DecoratedConvertExpression::remove_variable_usages()
     value->remove_variable_usages();
 }
 
-int DecoratedConvertExpression::get_precedence() const
-{
-    // The conversion is not printed.
-    return value->get_precedence();
-}
-
 DecoratedExpression* DecoratedConvertExpression::compress()
 {
     auto* p = value->compress();
@@ -955,6 +929,12 @@ void DecoratedConvertExpression::print(std::ostream& out, std::size_t indent)
     const
 {
     value->print(out, indent);
+}
+
+void DecoratedConvertExpression::print_as_operand(std::ostream& out) const
+{
+    // The conversion is not printed.
+    value->print_as_operand(out);
 }
 
 DecoratedLiteralSuffixExpression::DecoratedLiteralSuffixExpression(
@@ -1044,15 +1024,14 @@ void DecoratedLambdaExpression::print(std::ostream& out, std::size_t indent)
     body->print(out, 0);
 }
 
+void DecoratedLambdaExpression::print_as_operand(std::ostream& out) const
+{
+    print_parenthesized(out, *this);
+}
+
 void DecoratedLambdaExpression::remove_variable_usages()
 {
     body->remove_variable_usages();
-}
-
-int DecoratedLambdaExpression::get_precedence() const
-{
-    // It extends as far to the right as possible.
-    return Precedence::LOWEST;
 }
 
 DecoratedExpression* DecoratedLambdaExpression::compress()

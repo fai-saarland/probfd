@@ -856,6 +856,22 @@ TEST(NamespaceTests, test_printed_default_values)
     EXPECT_EQ(print_with_namespaces("combine(1)"), "combine(a=1, b=2)");
 }
 
+TEST(PrintTests, test_let_and_lambda_are_parenthesized_only_as_operands)
+{
+    EXPECT_EQ(
+        print_with_namespaces("let f := fun(x : int): -x in f(1)"),
+        "let\n    f := fun(x : int) -> int: -x\nin\n    f(1)");
+    EXPECT_EQ(
+        print_with_namespaces("let x := 1 in x + 2"),
+        "let\n    x := 1\nin\n    x + 2");
+    EXPECT_EQ(
+        print_with_namespaces("1 + (let x := 2 in x)"),
+        "1 + (let\n    x := 2\nin\n    x)");
+    EXPECT_EQ(
+        print_with_namespaces("combine(if true then 1 else 2)"),
+        "combine(a=if true then 1 else 2, b=2)");
+}
+
 TEST(NamespaceTests, test_qualifier_is_looked_up_as_namespace)
 {
     // In a, the namespace e is a::e, which hides ::e.
@@ -2199,14 +2215,14 @@ TEST(ArithmeticTests, test_int_errors)
         "ints.");
 }
 
-TEST(ArithmeticTests, test_printing_keeps_the_structure)
+TEST(ArithmeticTests, test_printing_parenthesizes_the_operands)
 {
-    EXPECT_EQ(print_with_suffixes("1+2*3"), "1 + 2 * 3");
+    EXPECT_EQ(print_with_suffixes("1+2*3"), "1 + (2 * 3)");
     EXPECT_EQ(print_with_suffixes("(1 + 2) * 3"), "(1 + 2) * 3");
-    EXPECT_EQ(print_with_suffixes("(1 - 2) - 3"), "1 - 2 - 3");
+    EXPECT_EQ(print_with_suffixes("(1 - 2) - 3"), "(1 - 2) - 3");
     EXPECT_EQ(print_with_suffixes("1 - (2 - 3)"), "1 - (2 - 3)");
     EXPECT_EQ(print_with_suffixes("-(1 + 2)"), "-(1 + 2)");
-    EXPECT_EQ(print_with_suffixes("-1 * 2"), "-1 * 2");
+    EXPECT_EQ(print_with_suffixes("-1 * 2"), "(-1) * 2");
     EXPECT_EQ(print_with_suffixes("1 + 2.5"), "1 + 2.5");
     EXPECT_EQ(
         print_with_suffixes("(if true then 1 else 2) + 3"),
