@@ -592,6 +592,9 @@ public:
     TypedDecoratedExpressionPtr
     visit_lambda(const LambdaExpression& expression);
 
+    TypedDecoratedExpressionPtr
+    visit_convert(const ConvertExpression& expression);
+
 private:
     TypedDecoratedExpressionPtr decorate_feature_call(
         std::shared_ptr<const bindings::Feature> feature,
@@ -1494,6 +1497,26 @@ ExpressionDecorator::visit_using_enum(const UsingEnumExpression& expression)
     context.leave_scope();
 
     return decorated_nested_value;
+}
+
+TypedDecoratedExpressionPtr
+ExpressionDecorator::visit_convert(const ConvertExpression& expression)
+{
+    TraceBlock block(context, "Checking Convert");
+
+    const Type* type = nullptr;
+    {
+        TraceBlock _(context, "Checking target type");
+        type = &context.find_type(expression.get_type());
+    }
+
+    std::unique_ptr<DecoratedExpression> value;
+    {
+        TraceBlock _(context, "Checking converted value");
+        value = decorate_and_convert(expression.get_value(), *type);
+    }
+
+    return {.expression = std::move(value), .type = type};
 }
 
 TypedDecoratedExpressionPtr

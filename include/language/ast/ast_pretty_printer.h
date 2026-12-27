@@ -61,6 +61,8 @@ public:
 
     void visit_lambda(const LambdaExpression& expression) override;
 
+    void visit_convert(const ConvertExpression& expression) override;
+
 private:
     // Prints the expression with the given indentation.
     void print(const Expression& expression, std::size_t nested_indent);

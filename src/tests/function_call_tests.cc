@@ -2240,6 +2240,34 @@ TEST(PrintTests, test_implicit_conversions_are_printed)
         "if true then convert<list of int>([]) else [1]");
 }
 
+TEST(ConvertTests, test_explicit_conversion)
+{
+    const auto parsed = parser::tokenize_and_parse("convert<double>(3) / 2");
+    const auto decorated = semantics::decorate(*parsed, make_suffix_registry());
+    EXPECT_EQ(bytecode::execute<double>(bytecode::compile(*decorated)), 1.5);
+}
+
+TEST(ConvertTests, test_conversion_into_the_same_type_does_nothing)
+{
+    EXPECT_EQ(evaluate_with_suffixes("convert<int>(1) + 2"), 3);
+    EXPECT_EQ(print_with_suffixes("convert<int>(1) + 2"), "1 + 2");
+}
+
+TEST(ConvertTests, test_printed_conversion_is_read_back)
+{
+    const std::string printed = print_with_suffixes("1 + 2.5");
+    EXPECT_EQ(print_with_suffixes(printed), printed);
+}
+
+TEST(ConvertTests, test_invalid_conversions)
+{
+    expect_suffix_error(
+        "convert<bool>(1)",
+        "Cannot convert from type 'int' to type 'bool'");
+    expect_suffix_error("convert<int>(2.5)", "Cannot convert from type");
+    expect_suffix_error("convert<unknown>(1)", "unknown");
+}
+
 TEST(ArithmeticTests, test_negated_infinity)
 {
     EXPECT_EQ(

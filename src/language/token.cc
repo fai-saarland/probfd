@@ -25,6 +25,8 @@ std::string_view token_type_name(TokenType token_type)
     case TokenType::SLASH: return "/";
     case TokenType::PERCENT: return "%";
     case TokenType::ARROW: return "->";
+    case TokenType::LESS: return "<";
+    case TokenType::GREATER: return ">";
     case TokenType::LET: return "let";
     case TokenType::DEFINED_AS: return ":=";
     case TokenType::COLON: return ":";
@@ -36,6 +38,7 @@ std::string_view token_type_name(TokenType token_type)
     case TokenType::NAMESPACE: return "namespace";
     case TokenType::ENUM: return "enum";
     case TokenType::FUNCTIONAL: return "fun";
+    case TokenType::CONVERT: return "convert";
     case TokenType::TRUE: return "true";
     case TokenType::FALSE: return "false";
     case TokenType::STRING: return "String";

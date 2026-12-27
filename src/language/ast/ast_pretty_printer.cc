@@ -203,6 +203,14 @@ void AstPrettyPrinter::visit_lambda(const LambdaExpression& expression)
     print(expression.get_body(), 0);
 }
 
+void AstPrettyPrinter::visit_convert(const ConvertExpression& expression)
+{
+    print_indent();
+    std::print(out, "convert<{}>(", expression.get_type().to_string());
+    print(expression.get_value(), 0);
+    std::print(out, ")");
+}
+
 void AstPrettyPrinter::print(
     const Expression& expression,
     std::size_t nested_indent)

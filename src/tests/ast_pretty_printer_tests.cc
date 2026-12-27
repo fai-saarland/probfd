@@ -80,6 +80,12 @@ TEST(AstPrettyPrinterTests, test_lambdas)
     expect_printed_as_written("fun(x : int): if b then x else 0");
 }
 
+TEST(AstPrettyPrinterTests, test_convert)
+{
+    expect_printed_as_written("convert<double>(1 + 2)");
+    expect_printed_as_written("convert<a::T>(f(x))");
+}
+
 TEST(AstPrettyPrinterTests, test_let_is_printed_on_several_lines)
 {
     const std::string printed =

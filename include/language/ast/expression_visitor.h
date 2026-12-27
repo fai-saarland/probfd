@@ -14,6 +14,7 @@ class ConditionalExpression;
 class UsingExpression;
 class UsingEnumExpression;
 class LambdaExpression;
+class ConvertExpression;
 class DirectFunctionCallExpression;
 class IdentifierExpression;
 class IndirectFunctionCallExpression;
@@ -74,6 +75,8 @@ public:
     virtual void visit(const UsingEnumExpression& expression, void* result) = 0;
 
     virtual void visit(const LambdaExpression& expression, void* result) = 0;
+
+    virtual void visit(const ConvertExpression& expression, void* result) = 0;
 };
 
 /*
@@ -95,6 +98,7 @@ public:
     R visit_using(const UsingExpression&);
     R visit_using_enum(const UsingEnumExpression&);
     R visit_lambda(const LambdaExpression&);
+    R visit_convert(const ConvertExpression&);
 
   as public members (or makes this class a friend). They are called without a
   virtual call, so the only virtual call per visited expression is the double
@@ -210,6 +214,11 @@ private:
     {
         store(result, derived().visit_lambda(expression));
     }
+
+    void visit(const ConvertExpression& expression, void* result) final
+    {
+        store(result, derived().visit_convert(expression));
+    }
 };
 
 /*
@@ -255,6 +264,8 @@ public:
     virtual void visit_using_enum(const UsingEnumExpression& expression) = 0;
 
     virtual void visit_lambda(const LambdaExpression& expression) = 0;
+
+    virtual void visit_convert(const ConvertExpression& expression) = 0;
 };
 
 template <typename Derived, ExpressionVisitResult R>
