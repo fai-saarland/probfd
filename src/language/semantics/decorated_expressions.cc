@@ -876,36 +876,61 @@ void DecoratedEnumValueExpression::print(std::ostream& out, std::size_t indent)
         type.get_documented_enum_values()[index].first);
 }
 
-DecoratedConvertExpression::DecoratedConvertExpression(
+namespace {
+
+// Prints the conversion of the value as convert<From, To>(value).
+void print_conversion(
+    std::ostream& out,
+    std::size_t indent,
+    const Type& from_type,
+    const Type& to_type,
+    const DecoratedExpression& value)
+{
+    std::print(
+        out,
+        "{:{}}convert<{}, {}>(",
+        "",
+        indent,
+        from_type.name(),
+        to_type.name());
+    value.print(out, 0);
+    std::print(out, ")");
+}
+
+} // namespace
+
+DecoratedConversionCallExpression::DecoratedConversionCallExpression(
     std::unique_ptr<DecoratedExpression> value,
     const Type& from_type,
-    const Type& to_type)
+    const Type& to_type,
+    ConversionFunction function)
     : value(std::move(value))
     , from_type(from_type)
     , to_type(to_type)
+    , function(function)
 {
 }
 
-void DecoratedConvertExpression::collect_variable_uses(VariableUses& uses) const
+void DecoratedConversionCallExpression::collect_variable_uses(
+    VariableUses& uses) const
 {
     value->collect_variable_uses(uses);
 }
 
-void DecoratedConvertExpression::remove_variable_usages()
+void DecoratedConversionCallExpression::remove_variable_usages()
 {
     value->remove_variable_usages();
 }
 
-DecoratedExpression* DecoratedConvertExpression::compress()
+DecoratedExpression* DecoratedConversionCallExpression::compress()
 {
-    auto* p = value->compress();
-    if (p != value.get()) {
+    if (auto* p = value->compress(); p != value.get()) {
         value.reset(p);
     }
     return this;
 }
 
-void DecoratedConvertExpression::emit(bytecode::Emitter& emitter) const
+void DecoratedConversionCallExpression::emit(bytecode::Emitter& emitter) const
 {
     TraceBlock _(emitter, "Constructing value that requires conversion");
     {
@@ -921,20 +946,94 @@ void DecoratedConvertExpression::emit(bytecode::Emitter& emitter) const
             "Converting constructed value from '{}' to '{}'",
             from_type.name(),
             to_type.name());
-        emitter.emit_convert(from_type, to_type);
+        emitter.emit_call_conversion(function, to_type);
     }
 }
 
-void DecoratedConvertExpression::print(std::ostream& out, std::size_t indent)
-    const
+void DecoratedConversionCallExpression::print(
+    std::ostream& out,
+    std::size_t indent) const
 {
-    value->print(out, indent);
+    print_conversion(out, indent, from_type, to_type, *value);
 }
 
-void DecoratedConvertExpression::print_as_operand(std::ostream& out) const
+DecoratedListConversionExpression::DecoratedListConversionExpression(
+    std::unique_ptr<DecoratedExpression> value,
+    Conversion conversion)
+    : value(std::move(value))
+    , conversion(std::move(conversion))
 {
-    // The conversion is not printed.
-    value->print_as_operand(out);
+}
+
+void DecoratedListConversionExpression::collect_variable_uses(
+    VariableUses& uses) const
+{
+    value->collect_variable_uses(uses);
+}
+
+void DecoratedListConversionExpression::remove_variable_usages()
+{
+    value->remove_variable_usages();
+}
+
+DecoratedExpression* DecoratedListConversionExpression::compress()
+{
+    if (auto* p = value->compress(); p != value.get()) {
+        value.reset(p);
+    }
+    return this;
+}
+
+void DecoratedListConversionExpression::emit(bytecode::Emitter& emitter) const
+{
+    const Type& from_type = conversion.get_from_type();
+    const Type& to_type = conversion.get_to_type();
+
+    TraceBlock _(emitter, "Constructing list that requires conversion");
+    {
+        TraceBlock _(
+            emitter,
+            "Constructing value of type '{}'",
+            from_type.name());
+        value->emit(emitter);
+    }
+    {
+        TraceBlock _(
+            emitter,
+            "Converting constructed value from '{}' to '{}'",
+            from_type.name(),
+            to_type.name());
+        emitter.emit_convert(conversion);
+    }
+}
+
+void DecoratedListConversionExpression::print(
+    std::ostream& out,
+    std::size_t indent) const
+{
+    print_conversion(
+        out,
+        indent,
+        conversion.get_from_type(),
+        conversion.get_to_type(),
+        *value);
+}
+
+std::unique_ptr<DecoratedExpression> make_conversion_expression(
+    std::unique_ptr<DecoratedExpression> value,
+    const Conversion& conversion)
+{
+    if (const ConversionFunction function = conversion.get_function()) {
+        return std::make_unique<DecoratedConversionCallExpression>(
+            std::move(value),
+            conversion.get_from_type(),
+            conversion.get_to_type(),
+            function);
+    }
+
+    return std::make_unique<DecoratedListConversionExpression>(
+        std::move(value),
+        conversion);
 }
 
 DecoratedLiteralSuffixExpression::DecoratedLiteralSuffixExpression(

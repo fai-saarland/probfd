@@ -24,6 +24,7 @@ create_library(
     language/plugins/raw_registry
     language/plugins/registry
     language/plugins/registry_types
+    language/semantics/conversion
     language/semantics/type_registry
     language/semantics/types
     DEPENDS

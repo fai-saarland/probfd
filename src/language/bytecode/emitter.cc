@@ -122,13 +122,22 @@ void Emitter::emit_arithmetic(ArithmeticOperator op)
     free(right);
 }
 
-void Emitter::emit_convert(
-    const semantics::Type& from_type,
+void Emitter::emit_convert(const semantics::Conversion& conversion)
+{
+    const Slot to = allocate(get_value_operations(conversion.get_to_type()));
+    const Slot from = pop();
+    emit(Convert{conversion, from, to});
+    free(from);
+    state.operands.push_back(to);
+}
+
+void Emitter::emit_call_conversion(
+    semantics::ConversionFunction function,
     const semantics::Type& to_type)
 {
     const Slot to = allocate(get_value_operations(to_type));
     const Slot from = pop();
-    emit(Convert{&from_type, &to_type, from, to});
+    emit(CallConversion{function, from, to});
     free(from);
     state.operands.push_back(to);
 }

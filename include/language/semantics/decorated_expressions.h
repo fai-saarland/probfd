@@ -1,7 +1,9 @@
 #ifndef LANGUAGE_SEMANTICS_DECORATED_EXPRESSIONS_H
 #define LANGUAGE_SEMANTICS_DECORATED_EXPRESSIONS_H
 
+#include "language/semantics/conversion.h"
 #include "language/semantics/decorated_expression.h"
+#include "language/semantics/type_registry.h"
 
 #include "language/token.h"
 
@@ -306,16 +308,23 @@ public:
     void print(std::ostream& out, std::size_t indent) const override;
 };
 
-class DecoratedConvertExpression : public DecoratedExpression {
+/*
+  The implicit conversion of a value of a basic, feature or enum type by the
+  conversion function that is registered for the two types. It is printed as
+  convert<From, To>(value), which cannot be written in an expression.
+*/
+class DecoratedConversionCallExpression : public DecoratedExpression {
     std::unique_ptr<DecoratedExpression> value;
     const Type& from_type;
     const Type& to_type;
+    ConversionFunction function;
 
 public:
-    DecoratedConvertExpression(
+    DecoratedConversionCallExpression(
         std::unique_ptr<DecoratedExpression> value,
         const Type& from_type,
-        const Type& to_type);
+        const Type& to_type,
+        ConversionFunction function);
 
     void emit(bytecode::Emitter& emitter) const override;
 
@@ -323,12 +332,42 @@ public:
 
     void print(std::ostream& out, std::size_t indent) const override;
 
-    void print_as_operand(std::ostream& out) const override;
+    void remove_variable_usages() override;
+
+    DecoratedExpression* compress() override;
+};
+
+/*
+  The implicit conversion of a list, whose elements are converted one by one,
+  or of the empty list. It is printed like a conversion call.
+*/
+class DecoratedListConversionExpression : public DecoratedExpression {
+    std::unique_ptr<DecoratedExpression> value;
+    Conversion conversion;
+
+public:
+    DecoratedListConversionExpression(
+        std::unique_ptr<DecoratedExpression> value,
+        Conversion conversion);
+
+    void emit(bytecode::Emitter& emitter) const override;
+
+    void collect_variable_uses(VariableUses& uses) const override;
+
+    void print(std::ostream& out, std::size_t indent) const override;
 
     void remove_variable_usages() override;
 
     DecoratedExpression* compress() override;
 };
+
+/*
+  The expression that converts the value by the conversion: the call of the
+  conversion function, or the conversion of a list.
+*/
+std::unique_ptr<DecoratedExpression> make_conversion_expression(
+    std::unique_ptr<DecoratedExpression> value,
+    const Conversion& conversion);
 
 /*
   A number with a literal suffix, as in 10_k. The literal suffix is applied to

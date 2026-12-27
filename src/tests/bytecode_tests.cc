@@ -4,6 +4,7 @@
 #include "language/bytecode/program.h"
 #include "language/bytecode/virtual_machine.h"
 
+#include "language/semantics/conversion.h"
 #include "language/semantics/declaration.h"
 #include "language/semantics/decorated_expression.h"
 
@@ -126,9 +127,9 @@ TEST(BytecodeTests, test_empty_list)
 {
     Emitter emitter;
     emitter.emit_make_list(0, semantics::TypeRegistry::EMPTY_LIST_TYPE);
-    emitter.emit_convert(
+    emitter.emit_convert(*semantics::Conversion::resolve(
         semantics::TypeRegistry::EMPTY_LIST_TYPE,
-        get_type<std::vector<int>>());
+        get_type<std::vector<int>>()));
 
     EXPECT_TRUE(execute<std::vector<int>>(emitter.release_program()).empty());
 }
@@ -226,11 +227,16 @@ TEST(BytecodeTests, test_values_are_aligned)
 
 TEST(BytecodeTests, test_convert_int_to_double)
 {
+    const semantics::ConversionFunction int_to_double =
+        semantics::TypeRegistry::instance()->find_conversion(
+            get_type<int>(),
+            get_type<double>());
+
     Emitter emitter;
     emitter.emit_constant(5);
-    emitter.emit_convert(get_type<int>(), get_type<double>());
+    emitter.emit_call_conversion(int_to_double, get_type<double>());
     emitter.emit_constant(std::numeric_limits<int>::max());
-    emitter.emit_convert(get_type<int>(), get_type<double>());
+    emitter.emit_call_conversion(int_to_double, get_type<double>());
     emitter.emit_make_list(2, get_type<std::vector<double>>());
 
     const auto list = execute<std::vector<double>>(emitter.release_program());
@@ -246,9 +252,9 @@ TEST(BytecodeTests, test_convert_list_elements)
     emitter.emit_constant(1);
     emitter.emit_constant(2);
     emitter.emit_make_list(2, get_type<std::vector<int>>());
-    emitter.emit_convert(
+    emitter.emit_convert(*semantics::Conversion::resolve(
         get_type<std::vector<int>>(),
-        get_type<std::vector<double>>());
+        get_type<std::vector<double>>()));
 
     EXPECT_EQ(
         execute<std::vector<double>>(emitter.release_program()),

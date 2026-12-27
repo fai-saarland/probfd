@@ -7,10 +7,6 @@
 #include <typeindex>
 #include <vector>
 
-namespace language {
-class Context;
-}
-
 namespace language::plugins {
 struct ValueOperations;
 } // namespace language::plugins
@@ -252,18 +248,6 @@ public:
 
     const Type& get_result_type() const;
 };
-
-/*
-  Constructs the value of type to_type in the storage to that the value from of
-  type from_type converts into. The value is moved out of from, but not
-  destroyed.
-*/
-extern void convert(
-    void* from,
-    const Type& from_type,
-    void* to,
-    const Type& to_type,
-    Context& context);
 
 } // namespace language::semantics
 

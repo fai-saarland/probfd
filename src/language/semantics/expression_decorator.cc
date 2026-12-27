@@ -2,6 +2,7 @@
 
 #include "language/ast/expression_visitor.h"
 #include "language/ast/expressions.h"
+#include "language/semantics/conversion.h"
 #include "language/semantics/declaration.h"
 #include "language/semantics/decorated_expressions.h"
 
@@ -27,6 +28,7 @@
 #include <list>
 #include <map>
 #include <memory>
+#include <optional>
 #include <ranges>
 #include <set>
 #include <string>
@@ -646,6 +648,21 @@ const FunctionType& get_function_type(const bindings::Feature& feature)
         feature.get_type());
 }
 
+/*
+  The expression that converts the value of type from_type into to_type. The
+  type from_type must convert into to_type.
+*/
+std::unique_ptr<DecoratedExpression> convert_into(
+    std::unique_ptr<DecoratedExpression> value,
+    const Type& from_type,
+    const Type& to_type)
+{
+    const optional<Conversion> conversion =
+        Conversion::resolve(from_type, to_type);
+    assert(conversion);
+    return make_conversion_expression(std::move(value), *conversion);
+}
+
 const Type* get_common_element_type(const std::vector<const Type*>& types)
 {
     const Type* common_element_type = nullptr;
@@ -737,11 +754,11 @@ std::unique_ptr<DecoratedExpression> ExpressionDecorator::decorate_and_convert(
 
     if (*type != target_type) {
         TraceBlock block(context, "Adding casting expression");
-        if (type->can_convert_into(target_type)) {
-            return std::make_unique<DecoratedConvertExpression>(
+        if (const optional<Conversion> conversion =
+                Conversion::resolve(*type, target_type)) {
+            return make_conversion_expression(
                 std::move(decorated_expression),
-                *type,
-                target_type);
+                *conversion);
         }
 
         context.error(
@@ -1167,11 +1184,10 @@ ExpressionDecorator::visit_list(const ListExpression& expression)
             assert(element_type->can_convert_into(*common_element_type));
             std::unique_ptr<DecoratedExpression>& decorated_element_expression =
                 decorated_elements[i];
-            decorated_element_expression =
-                std::make_unique<DecoratedConvertExpression>(
-                    std::move(decorated_element_expression),
-                    *element_type,
-                    *common_element_type);
+            decorated_element_expression = convert_into(
+                std::move(decorated_element_expression),
+                *element_type,
+                *common_element_type);
         }
     }
 
@@ -1399,11 +1415,10 @@ ExpressionDecorator::visit_binary(const BinaryExpression& expression)
         type = &double_type;
         for (TypedDecoratedExpressionPtr* operand : {&left, &right}) {
             if (*operand->type == int_type) {
-                operand->expression =
-                    std::make_unique<DecoratedConvertExpression>(
-                        std::move(operand->expression),
-                        int_type,
-                        double_type);
+                operand->expression = convert_into(
+                    std::move(operand->expression),
+                    int_type,
+                    double_type);
             }
         }
     }
@@ -1588,7 +1603,7 @@ ExpressionDecorator::visit_conditional(const ConditionalExpression& expression)
 
     for (TypedDecoratedExpressionPtr* branch : {&then_branch, &else_branch}) {
         if (*branch->type != *type) {
-            branch->expression = std::make_unique<DecoratedConvertExpression>(
+            branch->expression = convert_into(
                 std::move(branch->expression),
                 *branch->type,
                 *type);

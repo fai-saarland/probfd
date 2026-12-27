@@ -3,6 +3,8 @@
 
 #include "language/plugins/function_value.h"
 #include "language/plugins/value_operations.h"
+#include "language/semantics/conversion.h"
+#include "language/semantics/type_registry.h"
 
 #include <cstddef>
 #include <new>
@@ -86,10 +88,17 @@ struct Arithmetic {
     Slot right;
 };
 
-/// Converts a value from one type into another and destroys it.
+/// Converts a value by the conversion, which the type checker resolved, and
+/// destroys it.
 struct Convert {
-    const semantics::Type* from_type;
-    const semantics::Type* to_type;
+    semantics::Conversion conversion;
+    Slot from;
+    Slot to;
+};
+
+/// Converts a value by a conversion function and destroys it.
+struct CallConversion {
+    semantics::ConversionFunction function;
     Slot from;
     Slot to;
 };
@@ -165,6 +174,7 @@ using Instruction = std::variant<
     Negate,
     Arithmetic,
     Convert,
+    CallConversion,
     Call,
     CallIndirect,
     CallLambda,

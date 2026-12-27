@@ -142,8 +142,13 @@ public:
     // which are replaced by the result.
     void emit_arithmetic(ArithmeticOperator op);
 
-    void emit_convert(
-        const semantics::Type& from_type,
+    // Converts the value on top of the stack by the conversion.
+    void emit_convert(const semantics::Conversion& conversion);
+
+    // Converts the value on top of the stack into a value of the type by the
+    // conversion function.
+    void emit_call_conversion(
+        semantics::ConversionFunction function,
         const semantics::Type& to_type);
 
     void emit_call(
