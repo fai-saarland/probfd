@@ -1,6 +1,7 @@
 #include "probfd_cli/pdbs/pattern_collection_generator_classical.h"
 
-#include "language/plugins/plugin.h"
+#include "language/bindings/argument.h"
+#include "language/bindings/feature.h"
 #include "language/plugins/raw_registry.h"
 
 #include "downward_cli/utils/logging_options.h"
@@ -16,6 +17,7 @@ using namespace probfd::pdbs;
 using namespace probfd::cli::pdbs;
 
 using namespace language;
+using namespace language::bindings;
 using namespace language::plugins;
 
 using downward::cli::utils::LogArgs;

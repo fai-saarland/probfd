@@ -1,6 +1,6 @@
 #include "downward_cli/tasks/identity_task_transformation_feature.h"
 
-#include "language/plugins/plugin.h"
+#include "language/bindings/feature.h"
 #include "language/plugins/raw_registry.h"
 
 #include "downward/transformations/identity_transformation.h"
@@ -9,6 +9,7 @@ using namespace std;
 using namespace downward;
 
 using namespace language;
+using namespace language::bindings;
 using namespace language::plugins;
 
 namespace {

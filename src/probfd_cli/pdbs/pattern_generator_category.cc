@@ -1,6 +1,5 @@
 #include "probfd_cli/pdbs/pattern_generator_category.h"
 
-#include "language/plugins/plugin.h"
 #include "language/plugins/raw_registry.h"
 
 #include "probfd/pdbs/pattern_generator.h"

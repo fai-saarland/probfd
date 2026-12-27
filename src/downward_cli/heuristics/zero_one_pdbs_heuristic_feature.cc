@@ -1,6 +1,7 @@
 #include "downward_cli/heuristics/zero_one_pdbs_heuristic_feature.h"
 
-#include "language/plugins/plugin.h"
+#include "language/bindings/argument.h"
+#include "language/bindings/feature.h"
 #include "language/plugins/raw_registry.h"
 
 #include "downward_cli/heuristics/heuristic_options.h"
@@ -16,6 +17,7 @@ using namespace downward::utils;
 using namespace downward::pdbs;
 
 using namespace language;
+using namespace language::bindings;
 using namespace language::plugins;
 
 using downward::cli::get_heuristic_arguments;

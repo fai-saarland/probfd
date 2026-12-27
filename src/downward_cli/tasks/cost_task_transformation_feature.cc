@@ -1,6 +1,6 @@
 #include "downward_cli/tasks/cost_task_transformation_feature.h"
 
-#include "language/plugins/plugin.h"
+#include "language/bindings/feature.h"
 #include "language/plugins/raw_registry.h"
 
 #include "downward_cli/operator_cost_options.h"
@@ -17,6 +17,7 @@ using namespace downward;
 using namespace downward::tasks;
 
 using namespace language;
+using namespace language::bindings;
 using namespace language::plugins;
 
 using downward::cli::CostTypeArgs;

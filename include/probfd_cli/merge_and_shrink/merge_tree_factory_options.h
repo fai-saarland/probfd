@@ -2,7 +2,7 @@
 #ifndef PROBFD_CLI_MERGE_AND_SHRINK_MERGE_TREE_FACTORY_OPTIONS_H
 #define PROBFD_CLI_MERGE_AND_SHRINK_MERGE_TREE_FACTORY_OPTIONS_H
 
-#include "language/plugins/argument.h"
+#include "language/bindings/argument.h"
 
 #include "downward/utils/logging.h"
 
@@ -17,7 +17,8 @@ namespace probfd::cli::merge_and_shrink {
 using MergeTreeFactoryArgs = std::tuple<
     std::shared_ptr<downward::merge_and_shrink::MergeUpdateStrategy>>;
 
-extern language::plugins::ArgumentGroup<std::tuple_size_v<MergeTreeFactoryArgs>>
+extern language::bindings::ArgumentGroup<
+    std::tuple_size_v<MergeTreeFactoryArgs>>
 get_merge_tree_factory_arguments();
 
 } // namespace probfd::cli::merge_and_shrink

@@ -1,4 +1,4 @@
-#include "language/plugins/plugin_info.h"
+#include "language/bindings/feature_documentation.h"
 
 #include <algorithm>
 #include <cassert>
@@ -7,7 +7,7 @@ using namespace std;
 
 using namespace language::semantics;
 
-namespace language::plugins {
+namespace language::bindings {
 const string ArgumentInfo::NO_DEFAULT = "<none>";
 
 ArgumentInfo::ArgumentInfo(
@@ -55,4 +55,4 @@ LanguageSupportInfo::LanguageSupportInfo(
     , description(description)
 {
 }
-} // namespace language::plugins
+} // namespace language::bindings

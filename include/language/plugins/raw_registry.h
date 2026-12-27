@@ -1,7 +1,10 @@
 #ifndef LANGUAGE_PLUGINS_RAW_REGISTRY_H
 #define LANGUAGE_PLUGINS_RAW_REGISTRY_H
 
-#include "language/plugins/plugin.h"
+#include "language/bindings/conversion_information.h"
+#include "language/bindings/enum_information.h"
+#include "language/bindings/plugin.h"
+#include "language/bindings/type_information.h"
 #include "language/plugins/registry_types.h"
 
 #include <concepts>
@@ -38,14 +41,16 @@ class RawRegistry {
     // A plugin together with the namespace of its feature, from the outermost
     // to the innermost namespace, e.g. {"a", "b"} for a::b.
     struct PluginInNamespace {
-        std::unique_ptr<Plugin> plugin;
+        std::unique_ptr<bindings::Plugin> plugin;
         std::vector<std::string> namespace_path;
     };
 
-    std::vector<std::unique_ptr<TypeInformation>> type_information;
-    std::vector<std::unique_ptr<SubcategoryPlugin>> subcategory_plugins;
-    std::vector<std::unique_ptr<EnumInformation>> enum_information;
-    std::vector<std::unique_ptr<ConversionInformation>> conversion_information;
+    std::vector<std::unique_ptr<bindings::TypeInformation>> type_information;
+    std::vector<std::unique_ptr<bindings::SubcategoryPlugin>>
+        subcategory_plugins;
+    std::vector<std::unique_ptr<bindings::EnumInformation>> enum_information;
+    std::vector<std::unique_ptr<bindings::ConversionInformation>>
+        conversion_information;
     std::vector<PluginInNamespace> plugins;
     std::vector<PluginInNamespace> literal_suffix_plugins;
 
@@ -69,26 +74,28 @@ class RawRegistry {
         std::vector<std::string>& errors) const;
 
 public:
-    template <std::derived_from<SubcategoryPlugin> T>
+    template <std::derived_from<bindings::SubcategoryPlugin> T>
     void insert_subcategory_plugin()
     {
         subcategory_plugins.push_back(std::make_unique<T>());
     }
 
     template <typename T>
-    TypeInformation& insert_type_information(std::string name)
+    bindings::TypeInformation& insert_type_information(std::string name)
     {
         return *type_information.emplace_back(
-            std::make_unique<TypedTypeInformation<T>>(std::move(name)));
+            std::make_unique<bindings::TypedTypeInformation<T>>(
+                std::move(name)));
     }
 
     // Inserts the information of the feature type whose values are the values
     // of T, see TypedValueTypeInformation.
     template <typename T>
-    TypeInformation& insert_value_type_information(std::string name)
+    bindings::TypeInformation& insert_value_type_information(std::string name)
     {
         return *type_information.emplace_back(
-            std::make_unique<TypedValueTypeInformation<T>>(std::move(name)));
+            std::make_unique<bindings::TypedValueTypeInformation<T>>(
+                std::move(name)));
     }
 
     template <template <bool...> typename T, bool... b>
@@ -113,7 +120,9 @@ public:
         std::initializer_list<std::pair<std::string, std::string>> enum_values)
     {
         enum_information.emplace_back(
-            std::make_unique<TypedEnumInformation<T>>(name_path, enum_values));
+            std::make_unique<bindings::TypedEnumInformation<T>>(
+                name_path,
+                enum_values));
     }
 
     /*
@@ -124,11 +133,12 @@ public:
     template <
         typename From,
         typename To,
-        auto convert = construct_from<From, To>>
+        auto convert = bindings::construct_from<From, To>>
     void insert_conversion()
     {
         conversion_information.push_back(
-            std::make_unique<TypedConversionInformation<From, To, convert>>());
+            std::make_unique<
+                bindings::TypedConversionInformation<From, To, convert>>());
     }
 
     /*
@@ -166,7 +176,7 @@ public:
     void insert_literal_suffix_plugin(const Components&... components)
     {
         literal_suffix_plugins.push_back(
-            {std::make_unique<FeaturePlugin<T>>(),
+            {std::make_unique<bindings::FeaturePlugin<T>>(),
              {std::string(components)...}});
     }
 
@@ -177,7 +187,8 @@ private:
     void insert_feature_plugin_into(std::vector<std::string> namespace_path)
     {
         plugins.push_back(
-            {std::make_unique<FeaturePlugin<T>>(), std::move(namespace_path)});
+            {std::make_unique<bindings::FeaturePlugin<T>>(),
+             std::move(namespace_path)});
     }
 
     template <template <bool...> typename T, bool... b>

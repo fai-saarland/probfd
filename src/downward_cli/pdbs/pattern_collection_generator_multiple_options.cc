@@ -1,6 +1,7 @@
 #include "downward_cli/pdbs/pattern_collection_generator_multiple_options.h"
 
-#include "language/plugins/plugin.h"
+#include "language/bindings/argument.h"
+#include "language/bindings/feature.h"
 
 #include "downward_cli/pdbs/pattern_generator_options.h"
 
@@ -16,7 +17,8 @@ using downward::cli::utils::get_rng_arguments;
 
 namespace downward::cli::pdbs {
 
-void document_multiple_algorithm_implementation_notes(plugins::Feature& feature)
+void document_multiple_algorithm_implementation_notes(
+    bindings::Feature& feature)
 {
     feature.document_note(
         "Short description of the 'multiple algorithm framework'",
@@ -53,47 +55,47 @@ void document_multiple_algorithm_implementation_notes(plugins::Feature& feature)
         true);
 }
 
-plugins::ArgumentGroup<
+bindings::ArgumentGroup<
     std::tuple_size_v<PatternCollectionGeneratorMultipleArgs>>
 get_multiple_arguments()
 {
-    return plugins::join_arguments(
+    return bindings::join_arguments(
         get_generator_arguments(),
-        plugins::Argument(
+        bindings::Argument(
             "max_pdb_size",
             "maximum number of states for each pattern database, computed "
             "by compute_pattern (possibly ignored by singleton patterns "
             "consisting "
             "of a goal variable)",
             "1'000'000"),
-        plugins::Argument(
+        bindings::Argument(
             "max_collection_size",
             "maximum number of states in all pattern databases of the "
             "collection (possibly ignored, see max_pdb_size)",
             "10'000'000"),
-        plugins::Argument(
+        bindings::Argument(
             "pattern_generation_max_time",
             "maximum time in seconds for each call to the algorithm for "
             "computing a single pattern",
             "infinity"),
-        plugins::Argument(
+        bindings::Argument(
             "total_max_time",
             "maximum time in seconds for this pattern collection generator. "
             "It will always execute at least one iteration, i.e., call the "
             "algorithm for computing a single pattern at least once.",
             "100.0"),
-        plugins::Argument(
+        bindings::Argument(
             "stagnation_limit",
             "maximum time in seconds this pattern generator is allowed to run "
             "without generating a new pattern. It terminates prematurely if "
             "this "
             "limit is hit unless enable_blacklist_on_stagnation is enabled.",
             "20.0"),
-        plugins::Argument(
+        bindings::Argument(
             "blacklist_trigger_percentage",
             "percentage of total_max_time after which blacklisting is enabled",
             "0.75"),
-        plugins::Argument(
+        bindings::Argument(
             "enable_blacklist_on_stagnation",
             "if true, blacklisting is enabled when stagnation_limit is hit "
             "for the first time (unless it was already enabled due to "

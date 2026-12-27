@@ -2,7 +2,7 @@
 
 #include "downward_cli/utils/rng_options.h"
 
-#include "language/plugins/plugin.h"
+#include "language/bindings/feature.h"
 #include "language/plugins/raw_registry.h"
 
 #include "downward/merge_and_shrink/merge_tree.h"
@@ -15,6 +15,7 @@ using namespace downward::merge_and_shrink;
 using namespace downward::utils;
 
 using namespace language;
+using namespace language::bindings;
 using namespace language::plugins;
 
 namespace downward::cli::merge_and_shrink {

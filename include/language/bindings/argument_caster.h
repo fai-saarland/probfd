@@ -1,12 +1,12 @@
-#ifndef LANGUAGE_PLUGINS_ARGUMENT_CASTER_H
-#define LANGUAGE_PLUGINS_ARGUMENT_CASTER_H
+#ifndef LANGUAGE_BINDINGS_ARGUMENT_CASTER_H
+#define LANGUAGE_BINDINGS_ARGUMENT_CASTER_H
 
 #include <chrono>
 #include <concepts>
 #include <utility>
 #include <vector>
 
-namespace language::plugins {
+namespace language::bindings {
 /*
   Moves an argument of type T out of the value of its declared type Declared,
   which is the type of the language that the argument has. Normally, both types
@@ -53,6 +53,6 @@ struct ArgumentCaster<std::vector<T>> {
     }
 };
 
-} // namespace language::plugins
+} // namespace language::bindings
 
 #endif

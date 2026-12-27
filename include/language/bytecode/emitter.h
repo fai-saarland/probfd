@@ -22,9 +22,9 @@ class DecoratedLambdaExpression;
 struct VariableDefinition;
 } // namespace language::ast
 
-namespace language::plugins {
+namespace language::bindings {
 class Feature;
-} // namespace language::plugins
+} // namespace language::bindings
 
 namespace language::semantics {
 class Type;
@@ -145,7 +145,7 @@ public:
         const semantics::Type& to_type);
 
     void emit_call(
-        std::shared_ptr<const plugins::Feature> feature,
+        std::shared_ptr<const bindings::Feature> feature,
         std::vector<std::size_t> argument_positions);
 
     /// Emits the call of a function value, which is pushed before its

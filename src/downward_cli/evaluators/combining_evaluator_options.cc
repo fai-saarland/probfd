@@ -1,6 +1,6 @@
 #include "downward_cli/evaluators/combining_evaluator_options.h"
 
-#include "language/plugins/plugin.h"
+#include "language/bindings/argument.h"
 
 #include "downward_cli/evaluators/evaluator_options.h"
 
@@ -10,7 +10,7 @@
 
 using namespace std;
 
-using namespace language::plugins;
+using namespace language::bindings;
 
 namespace downward::cli::combining_evaluator {
 

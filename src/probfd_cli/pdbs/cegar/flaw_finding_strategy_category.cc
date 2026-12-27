@@ -1,6 +1,5 @@
 #include "probfd_cli/pdbs/cegar/flaw_finding_strategy_category.h"
 
-#include "language/plugins/plugin.h"
 #include "language/plugins/raw_registry.h"
 
 #include "probfd/pdbs/cegar/flaw_finding_strategy.h"

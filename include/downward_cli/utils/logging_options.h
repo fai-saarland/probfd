@@ -1,7 +1,7 @@
 #ifndef DOWNWARD_PLUGINS_UTILS_LOGGING_H
 #define DOWNWARD_PLUGINS_UTILS_LOGGING_H
 
-#include "language/plugins/argument.h"
+#include "language/bindings/argument.h"
 
 #include <tuple>
 
@@ -13,7 +13,7 @@ namespace downward::cli::utils {
 
 using LogArgs = std::tuple<downward::utils::Verbosity>;
 
-extern language::plugins::ArgumentGroup<std::tuple_size_v<LogArgs>>
+extern language::bindings::ArgumentGroup<std::tuple_size_v<LogArgs>>
 get_log_arguments();
 
 } // namespace downward::cli::utils

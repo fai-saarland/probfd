@@ -1,6 +1,7 @@
 #include "probfd_cli/solvers/exhaustive_dfs.h"
 
-#include "language/plugins/plugin.h"
+#include "language/bindings/argument.h"
+#include "language/bindings/feature.h"
 #include "language/plugins/raw_registry.h"
 
 #include "probfd_cli/solvers/mdp_solver_options.h"
@@ -30,6 +31,7 @@ using namespace probfd::solvers;
 using namespace probfd::cli::solvers;
 
 using namespace language;
+using namespace language::bindings;
 using namespace language::plugins;
 
 namespace {

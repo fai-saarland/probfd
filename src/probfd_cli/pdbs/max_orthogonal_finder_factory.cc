@@ -1,6 +1,6 @@
 #include "probfd_cli/pdbs/max_orthogonal_finder_factory.h"
 
-#include "language/plugins/plugin.h"
+#include "language/bindings/feature.h"
 #include "language/plugins/raw_registry.h"
 
 #include "probfd/pdbs/max_orthogonal_finder_factory.h"
@@ -11,6 +11,7 @@ using namespace language;
 
 using namespace probfd::pdbs;
 
+using namespace language::bindings;
 using namespace language::plugins;
 
 namespace {

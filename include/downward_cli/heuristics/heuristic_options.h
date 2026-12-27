@@ -1,7 +1,7 @@
 #ifndef DOWNWARD_PLUGINS_HEURISTIC_H
 #define DOWNWARD_PLUGINS_HEURISTIC_H
 
-#include "language/plugins/argument.h"
+#include "language/bindings/argument.h"
 
 #include <memory>
 #include <string>
@@ -23,7 +23,7 @@ using HeuristicArgs = std::tuple<
     std::string,
     utils::Verbosity>;
 
-extern language::plugins::ArgumentGroup<std::tuple_size_v<HeuristicArgs>>
+extern language::bindings::ArgumentGroup<std::tuple_size_v<HeuristicArgs>>
 get_heuristic_arguments(const std::string& description);
 
 } // namespace downward::cli

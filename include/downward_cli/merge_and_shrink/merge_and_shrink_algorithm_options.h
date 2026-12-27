@@ -1,7 +1,7 @@
 #ifndef DOWNWARD_PLUGINS_MERGE_AND_SHRINK_MERGE_AND_SHRINK_ALGORITHM_H
 #define DOWNWARD_PLUGINS_MERGE_AND_SHRINK_MERGE_AND_SHRINK_ALGORITHM_H
 
-#include "language/plugins/argument.h"
+#include "language/bindings/argument.h"
 
 #include "downward/utils/timer.h"
 
@@ -27,13 +27,13 @@ using MergeAndShrinkAlgorithmArgs = std::tuple<
     int,
     downward::utils::FSeconds>;
 
-extern language::plugins::ArgumentGroup<
+extern language::bindings::ArgumentGroup<
     std::tuple_size_v<MergeAndShrinkAlgorithmArgs>>
 get_merge_and_shrink_algorithm_arguments();
 
 using TransitionSystemSizeLimitArgs = std::tuple<int, int, int>;
 
-extern language::plugins::ArgumentGroup<
+extern language::bindings::ArgumentGroup<
     std::tuple_size_v<TransitionSystemSizeLimitArgs>>
 get_transition_system_size_limit_arguments();
 

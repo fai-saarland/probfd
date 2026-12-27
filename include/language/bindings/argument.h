@@ -1,5 +1,5 @@
-#ifndef LANGUAGE_PLUGINS_ARGUMENT_H
-#define LANGUAGE_PLUGINS_ARGUMENT_H
+#ifndef LANGUAGE_BINDINGS_ARGUMENT_H
+#define LANGUAGE_BINDINGS_ARGUMENT_H
 
 #include <array>
 #include <cstddef>
@@ -8,7 +8,7 @@
 #include <type_traits>
 #include <utility>
 
-namespace language::plugins {
+namespace language::bindings {
 /*
   The declaration of an argument of a feature: its keyword, documentation and
   default value. The type of the argument is the type of the function
@@ -69,6 +69,6 @@ join_arguments(A... declarations)
         },
         std::tuple_cat(as_tuple(std::move(declarations))...));
 }
-} // namespace language::plugins
+} // namespace language::bindings
 
 #endif

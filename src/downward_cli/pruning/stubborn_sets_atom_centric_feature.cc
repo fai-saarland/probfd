@@ -2,7 +2,8 @@
 
 #include "downward_cli/pruning/pruning_method_options.h"
 
-#include "language/plugins/plugin.h"
+#include "language/bindings/argument.h"
+#include "language/bindings/feature.h"
 #include "language/plugins/raw_registry.h"
 
 #include "downward/pruning/stubborn_sets_atom_centric.h"
@@ -17,6 +18,7 @@ using namespace downward::stubborn_sets_atom_centric;
 using namespace downward::cli;
 
 using namespace language;
+using namespace language::bindings;
 using namespace language::plugins;
 
 namespace {

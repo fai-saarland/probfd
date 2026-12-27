@@ -1,7 +1,7 @@
 #ifndef DOWNWARD_PLUGINS_SEARCH_ALGORITHMS_EAGER_SEARCH_H
 #define DOWNWARD_PLUGINS_SEARCH_ALGORITHMS_EAGER_SEARCH_H
 
-#include "language/plugins/argument.h"
+#include "language/bindings/argument.h"
 
 #include "downward/utils/timer.h"
 
@@ -30,7 +30,7 @@ using EagerSearchArgs = std::tuple<
     std::string,
     utils::Verbosity>;
 
-extern language::plugins::ArgumentGroup<std::tuple_size_v<EagerSearchArgs>>
+extern language::bindings::ArgumentGroup<std::tuple_size_v<EagerSearchArgs>>
 get_eager_search_arguments(const std::string& description);
 
 } // namespace downward::cli::eager_search

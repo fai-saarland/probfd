@@ -9,8 +9,8 @@
 
 #include "language/context.h"
 
-#include "language/plugins/argument.h"
-#include "language/plugins/plugin.h"
+#include "language/bindings/argument.h"
+#include "language/bindings/feature.h"
 #include "language/semantics/type_registry.h"
 #include "language/semantics/types.h"
 
@@ -24,6 +24,7 @@
 #include <vector>
 
 using namespace language;
+using namespace language::bindings;
 using namespace language::bytecode;
 
 namespace {
@@ -35,26 +36,26 @@ constexpr auto encode =
                c.value_or(9) * 10 + d;
     };
 
-class EncodeFeature : public plugins::FunctionFeature<int, encode> {
+class EncodeFeature : public bindings::FunctionFeature<int, encode> {
 public:
     EncodeFeature()
         : FunctionFeature(
               "encode",
-              plugins::join_arguments(
-                  plugins::Argument("a"),
-                  plugins::Argument("b")),
-              plugins::Argument("c"),
-              plugins::Argument("d"))
+              bindings::join_arguments(
+                  bindings::Argument("a"),
+                  bindings::Argument("b")),
+              bindings::Argument("c"),
+              bindings::Argument("d"))
     {
     }
 };
 
 constexpr auto fail = [](int) -> int { throw std::invalid_argument("failed"); };
 
-class FailFeature : public plugins::FunctionFeature<int, fail> {
+class FailFeature : public bindings::FunctionFeature<int, fail> {
 public:
     FailFeature()
-        : FunctionFeature("fail", plugins::Argument("x"))
+        : FunctionFeature("fail", bindings::Argument("x"))
     {
     }
 };

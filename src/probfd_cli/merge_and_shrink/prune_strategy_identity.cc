@@ -1,6 +1,6 @@
 #include "probfd_cli/merge_and_shrink/prune_strategy_identity.h"
 
-#include "language/plugins/plugin.h"
+#include "language/bindings/feature.h"
 #include "language/plugins/raw_registry.h"
 
 #include "probfd/merge_and_shrink/prune_strategy_identity.h"
@@ -9,6 +9,7 @@ using namespace probfd::merge_and_shrink;
 using namespace downward;
 
 using namespace language;
+using namespace language::bindings;
 using namespace language::plugins;
 
 namespace {

@@ -9,8 +9,11 @@
 #include <string>
 #include <vector>
 
-namespace language::plugins {
+namespace language::bindings {
 class Feature;
+} // namespace language::bindings
+
+namespace language::plugins {
 class Registry;
 
 class DocPrinter {
@@ -18,20 +21,21 @@ class DocPrinter {
     print_category(const semantics::FeatureType& type, bool recursive) const;
     virtual void print_subcategory(
         const std::string& subcategory_name,
-        const std::vector<const Feature*>& plugins) const;
-    virtual void print_feature(const Feature& plugin) const;
+        const std::vector<const bindings::Feature*>& plugins) const;
+    virtual void print_feature(const bindings::Feature& plugin) const;
 
 protected:
     std::ostream& os;
     const Registry& registry;
 
-    virtual void print_header(const Feature& plugin) const = 0;
-    virtual void print_synopsis(const Feature& plugin) const = 0;
-    virtual void print_usage(const Feature& plugin) const = 0;
-    virtual void print_arguments(const Feature& plugin) const = 0;
-    virtual void print_notes(const Feature& plugin) const = 0;
-    virtual void print_language_features(const Feature& plugin) const = 0;
-    virtual void print_properties(const Feature& plugin) const = 0;
+    virtual void print_header(const bindings::Feature& plugin) const = 0;
+    virtual void print_synopsis(const bindings::Feature& plugin) const = 0;
+    virtual void print_usage(const bindings::Feature& plugin) const = 0;
+    virtual void print_arguments(const bindings::Feature& plugin) const = 0;
+    virtual void print_notes(const bindings::Feature& plugin) const = 0;
+    virtual void
+    print_language_features(const bindings::Feature& plugin) const = 0;
+    virtual void print_properties(const bindings::Feature& plugin) const = 0;
 
     virtual void
     print_category_header(const semantics::FeatureType& type) const = 0;
@@ -39,7 +43,8 @@ protected:
 
     virtual void print_category_members(
         const semantics::FeatureType&,
-        const std::map<std::string, std::vector<const Feature*>>&) const
+        const std::map<std::string, std::vector<const bindings::Feature*>>&)
+        const
     {
     }
 
@@ -49,13 +54,13 @@ protected:
     virtual void print_literal_suffixes_header() const;
 
     // The list of the literal suffixes in their section.
-    virtual void
-    print_literal_suffixes_members(const std::vector<const Feature*>&) const
+    virtual void print_literal_suffixes_members(
+        const std::vector<const bindings::Feature*>&) const
     {
     }
 
     // Whether the feature is a literal suffix rather than a feature.
-    bool is_literal_suffix(const Feature& feature) const;
+    bool is_literal_suffix(const bindings::Feature& feature) const;
 
 public:
     DocPrinter(std::ostream& out, Registry& registry);
@@ -74,13 +79,16 @@ public:
 
 class Txt2TagsPrinter : public DocPrinter {
 protected:
-    virtual void print_header(const Feature& plugin) const override;
-    virtual void print_synopsis(const Feature& plugin) const override;
-    virtual void print_usage(const Feature& plugin) const override;
-    virtual void print_arguments(const Feature& plugin) const override;
-    virtual void print_notes(const Feature& plugin) const override;
-    virtual void print_language_features(const Feature& plugin) const override;
-    virtual void print_properties(const Feature& plugin) const override;
+    virtual void print_header(const bindings::Feature& plugin) const override;
+    virtual void print_synopsis(const bindings::Feature& plugin) const override;
+    virtual void print_usage(const bindings::Feature& plugin) const override;
+    virtual void
+    print_arguments(const bindings::Feature& plugin) const override;
+    virtual void print_notes(const bindings::Feature& plugin) const override;
+    virtual void
+    print_language_features(const bindings::Feature& plugin) const override;
+    virtual void
+    print_properties(const bindings::Feature& plugin) const override;
     virtual void
     print_category_header(const semantics::FeatureType& type) const override;
     virtual void
@@ -97,13 +105,16 @@ class PlainPrinter : public DocPrinter {
     bool print_all;
 
 protected:
-    virtual void print_header(const Feature& plugin) const override;
-    virtual void print_synopsis(const Feature& plugin) const override;
-    virtual void print_usage(const Feature& plugin) const override;
-    virtual void print_arguments(const Feature& plugin) const override;
-    virtual void print_notes(const Feature& plugin) const override;
-    virtual void print_language_features(const Feature& plugin) const override;
-    virtual void print_properties(const Feature& plugin) const override;
+    virtual void print_header(const bindings::Feature& plugin) const override;
+    virtual void print_synopsis(const bindings::Feature& plugin) const override;
+    virtual void print_usage(const bindings::Feature& plugin) const override;
+    virtual void
+    print_arguments(const bindings::Feature& plugin) const override;
+    virtual void print_notes(const bindings::Feature& plugin) const override;
+    virtual void
+    print_language_features(const bindings::Feature& plugin) const override;
+    virtual void
+    print_properties(const bindings::Feature& plugin) const override;
     virtual void
     print_category_header(const semantics::FeatureType& type) const override;
     virtual void

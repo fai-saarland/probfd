@@ -1,5 +1,5 @@
-#ifndef LANGUAGE_PLUGINS_PLUGIN_INFO_H
-#define LANGUAGE_PLUGINS_PLUGIN_INFO_H
+#ifndef LANGUAGE_BINDINGS_FEATURE_DOCUMENTATION_H
+#define LANGUAGE_BINDINGS_FEATURE_DOCUMENTATION_H
 
 #include "language/semantics/types.h"
 
@@ -7,7 +7,7 @@
 #include <typeindex>
 #include <vector>
 
-namespace language::plugins {
+namespace language::bindings {
 struct ArgumentInfo {
     std::string key;
     std::string help;
@@ -52,6 +52,6 @@ struct LanguageSupportInfo {
         const std::string& feature,
         const std::string& description);
 };
-} // namespace language::plugins
+} // namespace language::bindings
 
 #endif

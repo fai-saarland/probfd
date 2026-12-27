@@ -3,16 +3,16 @@
 
 #include "probfd_cli/solvers/mdp_solver_options_fwd.h"
 
-#include "language/plugins/argument.h"
+#include "language/bindings/argument.h"
 
 /// This namespace contains the solver plugins for various search algorithms.
 namespace probfd::cli::solvers {
 
-extern language::plugins::ArgumentGroup<
+extern language::bindings::ArgumentGroup<
     std::tuple_size_v<MDPSolverNoAlgorithmArgs>>
 get_base_solver_arguments_except_algorithm();
 
-extern language::plugins::ArgumentGroup<std::tuple_size_v<MDPSolverArgs>>
+extern language::bindings::ArgumentGroup<std::tuple_size_v<MDPSolverArgs>>
 get_base_solver_arguments();
 
 } // namespace probfd::cli::solvers

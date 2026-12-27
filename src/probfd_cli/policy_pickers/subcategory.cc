@@ -1,6 +1,8 @@
 #include "probfd_cli/policy_pickers/subcategory.h"
 
-#include "language/plugins/plugin.h"
+#include "language/bindings/argument.h"
+#include "language/bindings/feature.h"
+#include "language/bindings/type_information.h"
 #include "language/plugins/raw_registry.h"
 
 #include "downward_cli/utils/rng_options.h"
@@ -33,6 +35,7 @@ using namespace probfd::policy_pickers;
 using namespace probfd::cli;
 
 using namespace language;
+using namespace language::bindings;
 using namespace language::plugins;
 
 using downward::cli::utils::get_rng_arguments;

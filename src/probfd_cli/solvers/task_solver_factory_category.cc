@@ -1,6 +1,5 @@
 #include "probfd_cli/solvers/task_solver_factory_category.h"
 
-#include "language/plugins/plugin.h"
 #include "language/plugins/raw_registry.h"
 
 #include "probfd/solver_interface.h"

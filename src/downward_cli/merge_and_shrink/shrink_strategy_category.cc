@@ -1,6 +1,5 @@
 #include "downward_cli/merge_and_shrink/shrink_strategy_category.h"
 
-#include "language/plugins/plugin.h"
 #include "language/plugins/raw_registry.h"
 
 #include "downward/merge_and_shrink/shrink_strategy.h"

@@ -1,6 +1,7 @@
 #include "probfd_cli/task_state_space_factory_features.h"
 
-#include "language/plugins/plugin.h"
+#include "language/bindings/argument.h"
+#include "language/bindings/feature.h"
 #include "language/plugins/raw_registry.h"
 
 #include "probfd/caching_task_state_space.h"
@@ -12,6 +13,7 @@ using namespace downward;
 using namespace downward::utils;
 
 using namespace language;
+using namespace language::bindings;
 using namespace language::plugins;
 
 namespace {

@@ -1,6 +1,7 @@
 #include "probfd_cli/open_lists/subcategory.h"
 
-#include "language/plugins/plugin.h"
+#include "language/bindings/feature.h"
+#include "language/bindings/type_information.h"
 #include "language/plugins/raw_registry.h"
 
 #include "probfd_cli/naming_conventions.h"
@@ -25,6 +26,7 @@ using namespace probfd::algorithms;
 using namespace probfd::open_lists;
 
 using namespace language;
+using namespace language::bindings;
 using namespace language::plugins;
 
 namespace {

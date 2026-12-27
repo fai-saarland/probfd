@@ -12,13 +12,16 @@ class EnumType;
 class FeatureType;
 } // namespace language::semantics
 
-namespace language::plugins {
+namespace language::bindings {
 class TypeInformation;
 class EnumInformation;
 class Feature;
 class Plugin;
-class Registry;
 class SubcategoryPlugin;
+} // namespace language::bindings
+
+namespace language::plugins {
+class Registry;
 
 // A qualified name given by its components, from the outermost namespace to
 // the name, e.g. {"utils", "Verbosity"} for utils::Verbosity.
@@ -27,7 +30,7 @@ using NamePath = std::vector<std::string>;
 using FeatureTypes = std::vector<const semantics::FeatureType*>;
 using EnumInfo = std::vector<std::pair<std::string, std::string>>;
 // Maps the qualified names of the features to them.
-using Features = std::map<NamePath, std::shared_ptr<Feature>>;
+using Features = std::map<NamePath, std::shared_ptr<bindings::Feature>>;
 
 /*
   The overloads of a literal suffix with one name, as in C++. The overload for
@@ -35,8 +38,8 @@ using Features = std::map<NamePath, std::shared_ptr<Feature>>;
   type double. Either may be missing.
 */
 struct LiteralSuffix {
-    std::shared_ptr<Feature> integer_overload;
-    std::shared_ptr<Feature> float_overload;
+    std::shared_ptr<bindings::Feature> integer_overload;
+    std::shared_ptr<bindings::Feature> float_overload;
 };
 
 // Maps the qualified names of the literal suffixes to their overloads.
@@ -44,6 +47,6 @@ using LiteralSuffixes = std::map<NamePath, LiteralSuffix>;
 // Maps the qualified names of the enums to them.
 using Enums = std::map<NamePath, const semantics::EnumType*>;
 using SubcategoryPlugins =
-    std::unordered_map<std::string, const SubcategoryPlugin*>;
+    std::unordered_map<std::string, const bindings::SubcategoryPlugin*>;
 } // namespace language::plugins
 #endif

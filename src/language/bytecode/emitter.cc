@@ -3,7 +3,7 @@
 #include "language/ast/declaration.h"
 #include "language/ast/decorated_expression.h"
 
-#include "language/plugins/plugin.h"
+#include "language/bindings/feature.h"
 #include "language/semantics/types.h"
 
 #include <algorithm>
@@ -134,7 +134,7 @@ void Emitter::emit_convert(
 }
 
 void Emitter::emit_call(
-    std::shared_ptr<const plugins::Feature> feature,
+    std::shared_ptr<const bindings::Feature> feature,
     std::vector<std::size_t> argument_positions)
 {
     const Slot result = allocate(get_value_operations(feature->get_type()));

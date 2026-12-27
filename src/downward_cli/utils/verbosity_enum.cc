@@ -1,6 +1,5 @@
 #include "downward_cli/utils/verbosity_enum.h"
 
-#include "language/plugins/plugin.h"
 #include "language/plugins/raw_registry.h"
 
 #include "downward/utils/logging.h"

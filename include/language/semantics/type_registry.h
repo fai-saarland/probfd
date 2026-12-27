@@ -13,10 +13,10 @@
 #include <utility>
 #include <vector>
 
-namespace language::plugins {
+namespace language::bindings {
 class EnumInformation;
 class TypeInformation;
-} // namespace language::plugins
+} // namespace language::bindings
 
 namespace language::semantics {
 
@@ -102,14 +102,14 @@ public:
       type if it does not exist yet.
     */
     const FeatureType&
-    document_feature_type(const plugins::TypeInformation& information);
+    document_feature_type(const bindings::TypeInformation& information);
 
     /*
       Defines the values of the enum type that the information describes.
       Creates the type if it does not exist yet.
     */
     const EnumType&
-    define_enum_type(const plugins::EnumInformation& information);
+    define_enum_type(const bindings::EnumInformation& information);
 
     const ListType& create_list_type(const Type& element_type);
 

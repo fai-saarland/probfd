@@ -8,6 +8,8 @@
 
 #include "language/context.h"
 
+#include "language/bindings/feature.h"
+#include "language/bindings/feature_documentation.h"
 #include "language/plugins/doc_printer.h"
 #include "language/plugins/raw_registry.h"
 #include "language/plugins/registry.h"
@@ -25,6 +27,7 @@
 
 using namespace std;
 using namespace language::parser;
+using namespace language::bindings;
 using namespace language::plugins;
 using namespace language::semantics;
 

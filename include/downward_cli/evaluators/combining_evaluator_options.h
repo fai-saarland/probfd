@@ -1,7 +1,7 @@
 #ifndef DOWNWARD_PLUGINS_EVALUATORS_COMBINING_EVALUATOR_H
 #define DOWNWARD_PLUGINS_EVALUATORS_COMBINING_EVALUATOR_H
 
-#include "language/plugins/argument.h"
+#include "language/bindings/argument.h"
 
 #include "downward/task_dependent_factory_fwd.h"
 
@@ -24,7 +24,7 @@ using CombiningEvaluatorArgs = std::tuple<
     std::string,
     utils::Verbosity>;
 
-extern language::plugins::ArgumentGroup<
+extern language::bindings::ArgumentGroup<
     std::tuple_size_v<CombiningEvaluatorArgs>>
 get_combining_evaluator_arguments(const std::string& description);
 

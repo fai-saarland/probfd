@@ -10,10 +10,17 @@ create_library(
     NAME plugins
     HELP "Plugin definition"
     SOURCES
+    language/bindings/argument
+    language/bindings/argument_caster
+    language/bindings/argument_reader
+    language/bindings/conversion_information
+    language/bindings/enum_information
+    language/bindings/feature
+    language/bindings/feature_documentation
+    language/bindings/plugin
+    language/bindings/type_information
     language/plugins/doc_printer
     language/plugins/literal_suffixes
-    language/plugins/plugin
-    language/plugins/plugin_info
     language/plugins/raw_registry
     language/plugins/registry
     language/plugins/registry_types

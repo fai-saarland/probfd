@@ -1,6 +1,5 @@
 #include "downward_cli/pdbs/pattern_collection_generator_category.h"
 
-#include "language/plugins/plugin.h"
 #include "language/plugins/raw_registry.h"
 
 #include "downward/pdbs/pattern_generator.h"

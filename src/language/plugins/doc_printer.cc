@@ -1,6 +1,8 @@
 #include "language/plugins/doc_printer.h"
 
-#include "language/plugins/plugin.h"
+#include "language/bindings/feature.h"
+#include "language/bindings/feature_documentation.h"
+#include "language/bindings/plugin.h"
 
 #include <algorithm>
 #include <map>
@@ -8,6 +10,7 @@
 
 using namespace std;
 
+using namespace language::bindings;
 using namespace language::semantics;
 
 namespace language::plugins {

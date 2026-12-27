@@ -2,7 +2,6 @@
 
 #include "probfd/merge_and_shrink/merge_strategy_factory_sccs_order.h"
 
-#include "language/plugins/plugin.h"
 #include "language/plugins/raw_registry.h"
 
 using namespace std;

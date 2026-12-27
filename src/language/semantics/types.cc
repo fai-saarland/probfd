@@ -3,9 +3,9 @@
 #include "language/context.h"
 #include "language/keywords.h"
 #include "language/plugins/function_value.h"
-#include "language/plugins/plugin.h"
 #include "language/plugins/registry.h"
 #include "language/plugins/value_operations.h"
+#include "language/semantics/type_registry.h"
 
 #include <algorithm>
 #include <chrono>

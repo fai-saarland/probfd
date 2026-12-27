@@ -1,6 +1,5 @@
 #include "downward_cli/pruning/pruning_method_category.h"
 
-#include "language/plugins/plugin.h"
 #include "language/plugins/raw_registry.h"
 
 #include "downward/pruning_method.h"

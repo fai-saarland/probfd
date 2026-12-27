@@ -1,6 +1,6 @@
 #include "probfd_cli/solvers/mdp_heuristic_search_options.h"
 
-#include "language/plugins/plugin.h"
+#include "language/bindings/argument.h"
 
 #include "probfd_cli/naming_conventions.h"
 
@@ -16,7 +16,7 @@
 #include <utility>
 
 using namespace language;
-using namespace language::plugins;
+using namespace language::bindings;
 
 namespace probfd::cli::solvers {
 

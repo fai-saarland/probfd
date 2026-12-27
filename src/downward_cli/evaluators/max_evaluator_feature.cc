@@ -1,6 +1,6 @@
 #include "downward_cli/evaluators/max_evaluator_feature.h"
 
-#include "language/plugins/plugin.h"
+#include "language/bindings/feature.h"
 #include "language/plugins/raw_registry.h"
 
 #include "downward_cli/evaluators/combining_evaluator_options.h"
@@ -21,6 +21,7 @@ using namespace downward::max_evaluator;
 using namespace downward::cli;
 
 using namespace language;
+using namespace language::bindings;
 using namespace language::plugins;
 
 using downward::cli::combining_evaluator::get_combining_evaluator_arguments;

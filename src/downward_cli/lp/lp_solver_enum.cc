@@ -1,6 +1,5 @@
 #include "downward_cli/lp/lp_solver_enum.h"
 
-#include "language/plugins/plugin.h"
 #include "language/plugins/raw_registry.h"
 
 #include "downward/lp/lp_solver.h"

@@ -1,6 +1,7 @@
 #include "probfd_cli/solvers/bisimulation_vi.h"
 
-#include "language/plugins/plugin.h"
+#include "language/bindings/argument.h"
+#include "language/bindings/feature.h"
 #include "language/plugins/raw_registry.h"
 
 #include "probfd/solver_interface.h"
@@ -43,6 +44,7 @@ using namespace probfd;
 using namespace probfd::bisimulation;
 
 using namespace language;
+using namespace language::bindings;
 using namespace language::plugins;
 
 namespace {

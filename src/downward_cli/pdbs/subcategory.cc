@@ -1,8 +1,9 @@
 #include "downward_cli/pdbs/subcategory.h"
 
-#include "language/plugins/plugin.h"
+#include "language/bindings/plugin.h"
 #include "language/plugins/raw_registry.h"
 
+using namespace language::bindings;
 using namespace language::plugins;
 
 namespace {

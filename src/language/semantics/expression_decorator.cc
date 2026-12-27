@@ -8,7 +8,8 @@
 #include "language/parser/lexical_analyzer.h"
 #include "language/parser/syntax_analyzer.h"
 
-#include "language/plugins/plugin.h"
+#include "language/bindings/feature.h"
+#include "language/bindings/feature_documentation.h"
 #include "language/plugins/raw_registry.h"
 #include "language/plugins/registry.h"
 #include "language/semantics/type_registry.h"
@@ -251,7 +252,7 @@ public:
     bool has_namespace(const vector<string>& namespace_path) const
     {
         const auto in_namespace =
-            [&](const shared_ptr<const plugins::Feature>& feature) {
+            [&](const shared_ptr<const bindings::Feature>& feature) {
                 return std::ranges::starts_with(
                     feature->get_namespace(),
                     namespace_path);
@@ -278,7 +279,7 @@ public:
 
     // What a name declared in a namespace or an enum names.
     struct Declaration {
-        shared_ptr<const plugins::Feature> feature;
+        shared_ptr<const bindings::Feature> feature;
         const EnumType* enum_type = nullptr;
         int enum_index = -1;
     };
@@ -444,7 +445,7 @@ public:
     }
 
 private:
-    shared_ptr<const plugins::Feature>
+    shared_ptr<const bindings::Feature>
     find_feature(const plugins::NamePath& key) const
     {
         return registry.has_feature(key) ? registry.get_feature(key) : nullptr;
@@ -591,7 +592,7 @@ public:
 
 private:
     TypedDecoratedExpressionPtr decorate_feature_call(
-        std::shared_ptr<const plugins::Feature> feature,
+        std::shared_ptr<const bindings::Feature> feature,
         const FunctionCallExpression& expression);
 
     TypedDecoratedExpressionPtr decorate_lambda_call(
@@ -607,22 +608,22 @@ private:
 
     bool collect_argument(
         const Expression& arg,
-        const plugins::ArgumentInfo& arg_info,
+        const bindings::ArgumentInfo& arg_info,
         CollectedArguments& arguments,
         bool is_default);
 
     void collect_keyword_arguments(
         const FunctionCallExpression& expression,
-        const vector<plugins::ArgumentInfo>& argument_infos,
+        const vector<bindings::ArgumentInfo>& argument_infos,
         CollectedArguments& arguments);
 
     void collect_positional_arguments(
         const FunctionCallExpression& expression,
-        const vector<plugins::ArgumentInfo>& argument_infos,
+        const vector<bindings::ArgumentInfo>& argument_infos,
         CollectedArguments& arguments);
 
     void collect_default_values(
-        const plugins::Feature& feature,
+        const bindings::Feature& feature,
         CollectedArguments& arguments);
 };
 
@@ -634,10 +635,10 @@ auto get_keys(const R& map)
 }
 
 // The type of the function value of the feature.
-const FunctionType& get_function_type(const plugins::Feature& feature)
+const FunctionType& get_function_type(const bindings::Feature& feature)
 {
     vector<const Type*> parameter_types;
-    for (const plugins::ArgumentInfo& arg_info : feature.get_arguments()) {
+    for (const bindings::ArgumentInfo& arg_info : feature.get_arguments()) {
         parameter_types.push_back(&arg_info.type);
     }
 
@@ -755,7 +756,7 @@ std::unique_ptr<DecoratedExpression> ExpressionDecorator::decorate_and_convert(
 
 bool ExpressionDecorator::collect_argument(
     const Expression& arg,
-    const plugins::ArgumentInfo& arg_info,
+    const bindings::ArgumentInfo& arg_info,
     CollectedArguments& arguments,
     bool is_default)
 {
@@ -777,11 +778,11 @@ bool ExpressionDecorator::collect_argument(
 
 void ExpressionDecorator::collect_keyword_arguments(
     const FunctionCallExpression& expression,
-    const vector<plugins::ArgumentInfo>& argument_infos,
+    const vector<bindings::ArgumentInfo>& argument_infos,
     CollectedArguments& arguments)
 {
-    unordered_map<string, plugins::ArgumentInfo> argument_infos_by_key;
-    for (const plugins::ArgumentInfo& arg_info : argument_infos) {
+    unordered_map<string, bindings::ArgumentInfo> argument_infos_by_key;
+    for (const bindings::ArgumentInfo& arg_info : argument_infos) {
         assert(!argument_infos_by_key.contains(arg_info.key));
         argument_infos_by_key.insert({arg_info.key, arg_info});
     }
@@ -797,7 +798,7 @@ void ExpressionDecorator::collect_keyword_arguments(
                 key,
                 valid_keys);
         }
-        const plugins::ArgumentInfo& arg_info = argument_infos_by_key.at(key);
+        const bindings::ArgumentInfo& arg_info = argument_infos_by_key.at(key);
         const bool success = collect_argument(*arg, arg_info, arguments, false);
         if (!success) {
             throw ContextError(
@@ -812,7 +813,7 @@ void ExpressionDecorator::collect_keyword_arguments(
 /* This function has to be called *AFTER* collect_keyword_arguments. */
 void ExpressionDecorator::collect_positional_arguments(
     const FunctionCallExpression& expression,
-    const vector<plugins::ArgumentInfo>& argument_infos,
+    const vector<bindings::ArgumentInfo>& argument_infos,
     CollectedArguments& arguments)
 {
     const auto& positional_arguments = expression.get_positional_arguments();
@@ -850,7 +851,7 @@ void ExpressionDecorator::collect_positional_arguments(
 
     for (std::size_t i = 0; i < num_pos_args; ++i) {
         const Expression& arg = *positional_arguments[i];
-        const plugins::ArgumentInfo& arg_info = argument_infos[i];
+        const bindings::ArgumentInfo& arg_info = argument_infos[i];
         TraceBlock block(
             context,
             "Checking the {}. positional argument ({})",
@@ -871,10 +872,10 @@ void ExpressionDecorator::collect_positional_arguments(
 
 /* This function has to be called *AFTER* collect_positional_arguments. */
 void ExpressionDecorator::collect_default_values(
-    const plugins::Feature& feature,
+    const bindings::Feature& feature,
     CollectedArguments& arguments)
 {
-    for (const plugins::ArgumentInfo& arg_info : feature.get_arguments()) {
+    for (const bindings::ArgumentInfo& arg_info : feature.get_arguments()) {
         const string& key = arg_info.key;
         if (!arguments.contains(key)) {
             TraceBlock block(
@@ -986,10 +987,10 @@ TypedDecoratedExpressionPtr ExpressionDecorator::visit_indirect_function_call(
 }
 
 TypedDecoratedExpressionPtr ExpressionDecorator::decorate_feature_call(
-    std::shared_ptr<const plugins::Feature> feature,
+    std::shared_ptr<const bindings::Feature> feature,
     const FunctionCallExpression& expression)
 {
-    const vector<plugins::ArgumentInfo>& argument_infos =
+    const vector<bindings::ArgumentInfo>& argument_infos =
         feature->get_arguments();
 
     CollectedArguments arguments_by_key;
@@ -1019,7 +1020,7 @@ TypedDecoratedExpressionPtr ExpressionDecorator::decorate_feature_call(
         take_argument(key);
     }
 
-    for (const plugins::ArgumentInfo& arg_info : argument_infos) {
+    for (const bindings::ArgumentInfo& arg_info : argument_infos) {
         if (arguments_by_key.contains(arg_info.key)) {
             take_argument(arg_info.key);
         }
@@ -1249,7 +1250,7 @@ TypedDecoratedExpressionPtr ExpressionDecorator::decorate_literal_suffix(
     const auto& [integer_overload, float_overload] =
         context.find_literal_suffix(suffix);
 
-    shared_ptr<const plugins::Feature> feature;
+    shared_ptr<const bindings::Feature> feature;
     std::unique_ptr<DecoratedExpression> literal;
     if (value.type == TokenType::INTEGER && integer_overload) {
         feature = integer_overload;

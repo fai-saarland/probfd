@@ -1,6 +1,7 @@
 #include "downward_cli/merge_and_shrink/merge_selector_score_based_filtering_feature.h"
 
-#include "language/plugins/plugin.h"
+#include "language/bindings/argument.h"
+#include "language/bindings/feature.h"
 #include "language/plugins/raw_registry.h"
 
 #include "downward/merge_and_shrink/merge_selector_score_based_filtering.h"
@@ -10,6 +11,7 @@ using namespace downward::utils;
 using namespace downward::merge_and_shrink;
 
 using namespace language;
+using namespace language::bindings;
 using namespace language::plugins;
 
 namespace {

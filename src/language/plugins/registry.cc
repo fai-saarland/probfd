@@ -1,6 +1,7 @@
 #include "language/plugins/registry.h"
 
-#include "language/plugins/plugin.h"
+#include "language/bindings/feature.h"
+#include "language/bindings/plugin.h"
 
 #include "language/keywords.h"
 
@@ -9,6 +10,7 @@
 
 using namespace std;
 
+using namespace language::bindings;
 using namespace language::semantics;
 
 namespace language::plugins {

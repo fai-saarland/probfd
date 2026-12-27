@@ -1,6 +1,6 @@
 #include "downward_cli/pdbs/canonical_pdbs_heuristic_options.h"
 
-#include "language/plugins/plugin.h"
+#include "language/bindings/argument.h"
 
 #include "downward/pdbs/canonical_pdbs_heuristic.h"
 
@@ -11,11 +11,11 @@ using namespace language;
 
 namespace downward::cli::pdbs {
 
-plugins::ArgumentGroup<std::tuple_size_v<CanonicalPDBsArgs>>
+bindings::ArgumentGroup<std::tuple_size_v<CanonicalPDBsArgs>>
 get_canonical_pdbs_arguments()
 {
-    return plugins::join_arguments(
-        plugins::Argument(
+    return bindings::join_arguments(
+        bindings::Argument(
             "max_time_dominance_pruning",
             "The maximum time in seconds spent on dominance pruning. Using 0.0 "
             "turns off dominance pruning. Dominance pruning excludes patterns "

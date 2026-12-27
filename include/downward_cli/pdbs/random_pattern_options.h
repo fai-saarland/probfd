@@ -1,22 +1,22 @@
 #ifndef DOWNWARD_PLUGINS_PDBS_RANDOM_PATTERN_H
 #define DOWNWARD_PLUGINS_PDBS_RANDOM_PATTERN_H
 
-#include "language/plugins/argument.h"
+#include "language/bindings/argument.h"
 
 #include <tuple>
 
-namespace language::plugins {
+namespace language::bindings {
 class Feature;
-} // namespace language::plugins
+} // namespace language::bindings
 
 namespace downward::cli::pdbs {
 
 extern void document_random_pattern_implementation_notes(
-    language::plugins::Feature& feature);
+    language::bindings::Feature& feature);
 
 using RandomPatternBidirectionalArgs = std::tuple<bool>;
 
-extern language::plugins::ArgumentGroup<
+extern language::bindings::ArgumentGroup<
     std::tuple_size_v<RandomPatternBidirectionalArgs>>
 get_random_pattern_bidirectional_argument();
 

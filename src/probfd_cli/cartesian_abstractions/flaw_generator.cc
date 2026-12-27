@@ -1,6 +1,5 @@
 #include "probfd_cli/cartesian_abstractions/flaw_generator_category.h"
 
-#include "language/plugins/plugin.h"
 #include "language/plugins/raw_registry.h"
 
 #include "probfd/cartesian_abstractions/flaw_generator.h"

@@ -1,7 +1,7 @@
 #ifndef DOWNWARD_PLUGINS_UTILS_RNG_OPTIONS_H
 #define DOWNWARD_PLUGINS_UTILS_RNG_OPTIONS_H
 
-#include "language/plugins/argument.h"
+#include "language/bindings/argument.h"
 
 #include "language/plugins/raw_registry.h"
 
@@ -19,7 +19,7 @@ namespace downward::cli::utils {
 using RNGArgs =
     std::tuple<std::shared_ptr<downward::utils::RandomNumberGenerator>>;
 
-extern language::plugins::ArgumentGroup<std::tuple_size_v<RNGArgs>>
+extern language::bindings::ArgumentGroup<std::tuple_size_v<RNGArgs>>
 get_rng_arguments();
 
 void add_rng_category(language::plugins::RawRegistry& raw_registry);

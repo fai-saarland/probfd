@@ -1,6 +1,7 @@
 #include "downward_cli/pdbs/cegar_options.h"
 
-#include "language/plugins/plugin.h"
+#include "language/bindings/argument.h"
+#include "language/bindings/feature.h"
 
 using namespace std;
 
@@ -8,7 +9,7 @@ using namespace language;
 
 namespace downward::cli::pdbs {
 
-void document_cegar_implementation_notes(plugins::Feature& feature)
+void document_cegar_implementation_notes(bindings::Feature& feature)
 {
     feature.document_note(
         "Short description of the CEGAR algorithm",
@@ -84,11 +85,11 @@ void document_cegar_implementation_notes(plugins::Feature& feature)
         true);
 }
 
-plugins::ArgumentGroup<std::tuple_size_v<CEGARWildcardArgs>>
+bindings::ArgumentGroup<std::tuple_size_v<CEGARWildcardArgs>>
 get_cegar_wildcard_argument()
 {
-    return plugins::join_arguments(
-        plugins::Argument(
+    return bindings::join_arguments(
+        bindings::Argument(
             "use_wildcard_plans",
             "if true, compute wildcard plans which are sequences of sets of "
             "operators that induce the same transition; otherwise compute "

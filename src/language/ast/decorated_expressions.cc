@@ -7,8 +7,9 @@
 #include "language/context.h"
 #include "language/precedence.h"
 
+#include "language/bindings/feature.h"
+#include "language/bindings/feature_documentation.h"
 #include "language/plugins/function_value.h"
-#include "language/plugins/plugin.h"
 #include "language/semantics/types.h"
 
 #include <algorithm>
@@ -207,7 +208,7 @@ void DecoratedLetExpression::print(
 }
 
 DecoratedFunctionCallExpression::DecoratedFunctionCallExpression(
-    const shared_ptr<const plugins::Feature>& feature,
+    const shared_ptr<const bindings::Feature>& feature,
     vector<std::pair<std::string, FunctionArgument>>&& arguments)
     : feature(feature)
     , arguments(std::move(arguments))
@@ -248,14 +249,16 @@ void DecoratedFunctionCallExpression::emit(bytecode::Emitter& emitter) const
         "Constructing feature '{}'",
         feature->get_qualified_name());
 
-    const std::vector<plugins::ArgumentInfo>& argument_infos =
+    const std::vector<bindings::ArgumentInfo>& argument_infos =
         feature->get_arguments();
     std::vector<std::size_t> argument_positions;
     argument_positions.reserve(arguments.size());
     for (const auto& [key, arg] : arguments) {
         TraceBlock _(emitter, "Constructing argument '{}'", key);
-        const auto it =
-            std::ranges::find(argument_infos, key, &plugins::ArgumentInfo::key);
+        const auto it = std::ranges::find(
+            argument_infos,
+            key,
+            &bindings::ArgumentInfo::key);
         assert(it != argument_infos.end());
         argument_positions.push_back(it - argument_infos.begin());
         arg.get_value().emit(emitter);
@@ -380,7 +383,7 @@ void DecoratedIndirectFunctionCallExpression::print(
 }
 
 DecoratedFeatureExpression::DecoratedFeatureExpression(
-    std::shared_ptr<const plugins::Feature> feature)
+    std::shared_ptr<const bindings::Feature> feature)
     : feature(std::move(feature))
 {
 }
@@ -1004,7 +1007,7 @@ void DecoratedConvertExpression::print(
 }
 
 DecoratedLiteralSuffixExpression::DecoratedLiteralSuffixExpression(
-    std::shared_ptr<const plugins::Feature> suffix,
+    std::shared_ptr<const bindings::Feature> suffix,
     std::unique_ptr<DecoratedExpression> literal)
     : suffix(std::move(suffix))
     , literal(std::move(literal))

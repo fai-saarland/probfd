@@ -2,7 +2,8 @@
 
 #include "language/plugins/raw_registry.h"
 
-#include "language/plugins/plugin.h"
+#include "language/bindings/argument.h"
+#include "language/bindings/feature.h"
 
 #include "probfd/pdbs/cegar/bfs_flaw_finder.h"
 
@@ -10,6 +11,7 @@ using namespace downward;
 using namespace probfd::pdbs::cegar;
 
 using namespace language;
+using namespace language::bindings;
 using namespace language::plugins;
 
 namespace {

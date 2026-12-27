@@ -2,7 +2,7 @@
 
 #include "downward_cli/pruning/pruning_method_options.h"
 
-#include "language/plugins/plugin.h"
+#include "language/bindings/feature.h"
 #include "language/plugins/raw_registry.h"
 
 #include "downward/pruning/null_pruning_method.h"
@@ -16,6 +16,7 @@ using namespace downward::null_pruning_method;
 using namespace downward::cli;
 
 using namespace language;
+using namespace language::bindings;
 using namespace language::plugins;
 
 namespace {

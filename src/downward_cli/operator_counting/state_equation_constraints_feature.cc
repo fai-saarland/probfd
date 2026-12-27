@@ -1,6 +1,6 @@
 #include "downward_cli/operator_counting/state_equation_constraints_feature.h"
 
-#include "language/plugins/plugin.h"
+#include "language/bindings/feature.h"
 #include "language/plugins/raw_registry.h"
 
 #include "downward_cli/utils/logging_options.h"
@@ -15,6 +15,7 @@ using namespace downward::utils;
 using namespace downward::operator_counting;
 
 using namespace language;
+using namespace language::bindings;
 using namespace language::plugins;
 
 using downward::cli::utils::get_log_arguments;

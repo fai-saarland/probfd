@@ -1,6 +1,7 @@
 #include "downward_cli/landmarks/landmark_factory_rpg_exhaust_feature.h"
 
-#include "language/plugins/plugin.h"
+#include "language/bindings/argument.h"
+#include "language/bindings/feature.h"
 #include "language/plugins/raw_registry.h"
 
 #include "downward_cli/landmarks/landmark_factory_options.h"
@@ -11,6 +12,7 @@ using namespace std;
 using namespace downward::utils;
 
 using namespace language;
+using namespace language::bindings;
 using namespace language::plugins;
 
 using downward::cli::landmarks::get_landmark_factory_arguments;

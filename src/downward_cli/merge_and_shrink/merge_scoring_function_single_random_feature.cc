@@ -1,6 +1,6 @@
 #include "downward_cli/merge_and_shrink/merge_scoring_function_single_random_feature.h"
 
-#include "language/plugins/plugin.h"
+#include "language/bindings/feature.h"
 #include "language/plugins/raw_registry.h"
 
 #include "downward_cli/utils/rng_options.h"
@@ -14,6 +14,7 @@ using namespace downward::merge_and_shrink;
 using namespace downward::utils;
 
 using namespace language;
+using namespace language::bindings;
 using namespace language::plugins;
 
 using downward::cli::utils::get_rng_arguments;

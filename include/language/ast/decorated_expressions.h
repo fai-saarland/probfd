@@ -10,9 +10,9 @@
 #include <string>
 #include <vector>
 
-namespace language::plugins {
+namespace language::bindings {
 class Feature;
-} // namespace language::plugins
+} // namespace language::bindings
 
 namespace language::semantics {
 class EnumType;
@@ -68,12 +68,12 @@ struct FunctionArgument {
 };
 
 class DecoratedFunctionCallExpression : public DecoratedExpression {
-    std::shared_ptr<const plugins::Feature> feature;
+    std::shared_ptr<const bindings::Feature> feature;
     std::vector<std::pair<std::string, FunctionArgument>> arguments;
 
 public:
     DecoratedFunctionCallExpression(
-        const std::shared_ptr<const plugins::Feature>& feature,
+        const std::shared_ptr<const bindings::Feature>& feature,
         std::vector<std::pair<std::string, FunctionArgument>>&& arguments);
 
     void emit(bytecode::Emitter& emitter) const override;
@@ -120,11 +120,11 @@ public:
   constructs the feature.
 */
 class DecoratedFeatureExpression : public DecoratedExpression {
-    std::shared_ptr<const plugins::Feature> feature;
+    std::shared_ptr<const bindings::Feature> feature;
 
 public:
     explicit DecoratedFeatureExpression(
-        std::shared_ptr<const plugins::Feature> feature);
+        std::shared_ptr<const bindings::Feature> feature);
 
     void emit(bytecode::Emitter& emitter) const override;
 
@@ -357,12 +357,12 @@ public:
   the number like a feature to its argument.
 */
 class DecoratedLiteralSuffixExpression : public DecoratedExpression {
-    std::shared_ptr<const plugins::Feature> suffix;
+    std::shared_ptr<const bindings::Feature> suffix;
     std::unique_ptr<DecoratedExpression> literal;
 
 public:
     DecoratedLiteralSuffixExpression(
-        std::shared_ptr<const plugins::Feature> suffix,
+        std::shared_ptr<const bindings::Feature> suffix,
         std::unique_ptr<DecoratedExpression> literal);
 
     void emit(bytecode::Emitter& emitter) const override;

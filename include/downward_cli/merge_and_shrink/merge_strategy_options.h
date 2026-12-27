@@ -1,7 +1,7 @@
 #ifndef DOWNWARD_PLUGINS_MERGE_AND_SHRINK_MERGE_STRATEGY_FACTORY_H
 #define DOWNWARD_PLUGINS_MERGE_AND_SHRINK_MERGE_STRATEGY_FACTORY_H
 
-#include "language/plugins/argument.h"
+#include "language/bindings/argument.h"
 
 #include <tuple>
 
@@ -13,7 +13,7 @@ namespace downward::cli::merge_and_shrink {
 
 using MergeStrategyArgs = std::tuple<utils::Verbosity>;
 
-extern language::plugins::ArgumentGroup<std::tuple_size_v<MergeStrategyArgs>>
+extern language::bindings::ArgumentGroup<std::tuple_size_v<MergeStrategyArgs>>
 get_merge_strategy_arguments();
 
 } // namespace downward::cli::merge_and_shrink

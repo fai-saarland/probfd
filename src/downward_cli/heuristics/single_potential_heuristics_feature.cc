@@ -1,6 +1,6 @@
 #include "downward_cli/heuristics/single_potential_heuristics_feature.h"
 
-#include "language/plugins/plugin.h"
+#include "language/bindings/feature.h"
 #include "language/plugins/raw_registry.h"
 
 #include "downward_cli/potentials/potential_options.h"
@@ -25,6 +25,7 @@ using namespace downward::potentials;
 using namespace downward::cli::potentials;
 
 using namespace language;
+using namespace language::bindings;
 using namespace language::plugins;
 
 namespace {

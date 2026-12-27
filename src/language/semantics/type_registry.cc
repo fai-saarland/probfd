@@ -1,6 +1,7 @@
 #include "language/semantics/type_registry.h"
 
-#include "language/plugins/plugin.h"
+#include "language/bindings/enum_information.h"
+#include "language/bindings/type_information.h"
 #include "language/plugins/registry.h"
 
 #include <cassert>
@@ -12,6 +13,7 @@
 
 using namespace std;
 
+using namespace language::bindings;
 using namespace language::plugins;
 
 namespace language::semantics {

@@ -10,7 +10,7 @@
 using namespace std;
 
 using namespace language;
-using namespace language::plugins;
+using namespace language::bindings;
 
 using downward::cli::get_search_algorithm_arguments;
 using downward::cli::get_search_pruning_arguments;

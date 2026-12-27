@@ -1,6 +1,7 @@
 #include "downward_cli/utils/byte_literal_suffixes.h"
 
-#include "language/plugins/plugin.h"
+#include "language/bindings/argument.h"
+#include "language/bindings/feature.h"
 #include "language/plugins/raw_registry.h"
 
 #include "downward/utils/byte_units.h"
@@ -14,6 +15,7 @@
 #include <string>
 #include <string_view>
 
+using namespace language::bindings;
 using namespace language::plugins;
 
 using namespace downward::utils;
@@ -198,13 +200,13 @@ void add_byte_literal_suffixes(RawRegistry& raw_registry)
         ByteUnit<Mebibytes, FMebibytes, "mebibytes", "Mebibytes">,
         ByteUnit<Gigabytes, FGigabytes, "gigabytes", "Gigabytes">,
         ByteUnit<Gibibytes, FGibibytes, "gibibytes", "Gibibytes">
-        //ByteUnit<Terabytes, FTerabytes, "terabytes", "Terabytes">,
-        //ByteUnit<Tebibytes, FTebibytes, "tebibytes", "Tebibytes">,
-        //ByteUnit<Petabytes, FPetabytes, "petabytes", "Petabytes">,
-        //ByteUnit<Pebibytes, FPebibytes, "pebibytes", "Pebibytes">,
-        //ByteUnit<Exabytes, FExabytes, "exabytes", "Exabytes">,
-        //ByteUnit<Exbibytes, FExbibytes, "exbibytes", "Exbibytes">>
-    >(raw_registry);
+        // ByteUnit<Terabytes, FTerabytes, "terabytes", "Terabytes">,
+        // ByteUnit<Tebibytes, FTebibytes, "tebibytes", "Tebibytes">,
+        // ByteUnit<Petabytes, FPetabytes, "petabytes", "Petabytes">,
+        // ByteUnit<Pebibytes, FPebibytes, "pebibytes", "Pebibytes">,
+        // ByteUnit<Exabytes, FExabytes, "exabytes", "Exabytes">,
+        // ByteUnit<Exbibytes, FExbibytes, "exbibytes", "Exbibytes">>
+        >(raw_registry);
 }
 
 } // namespace downward::cli::utils

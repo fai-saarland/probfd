@@ -1,6 +1,6 @@
 #include "probfd_cli/cartesian_abstractions/trace_based_flaw_generator.h"
 
-#include "language/plugins/plugin.h"
+#include "language/bindings/feature.h"
 #include "language/plugins/raw_registry.h"
 
 #include "probfd/cartesian_abstractions/trace_based_flaw_generator.h"
@@ -11,6 +11,7 @@ using namespace utils;
 using namespace probfd::cartesian_abstractions;
 
 using namespace language;
+using namespace language::bindings;
 using namespace language::plugins;
 
 namespace {

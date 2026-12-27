@@ -1,6 +1,6 @@
 #include "probfd_cli/cartesian_abstractions/split_selector.h"
 
-#include "language/plugins/plugin.h"
+#include "language/bindings/feature.h"
 #include "language/plugins/raw_registry.h"
 
 #include "downward_cli/utils/rng_options.h"
@@ -13,6 +13,7 @@ using namespace downward;
 using namespace downward::utils;
 
 using namespace language;
+using namespace language::bindings;
 using namespace language::plugins;
 
 using namespace probfd::cartesian_abstractions;
