@@ -1,9 +1,10 @@
-#ifndef LANGUAGE_AST_EXPRESSION_DUMPER_H
-#define LANGUAGE_AST_EXPRESSION_DUMPER_H
+#ifndef LANGUAGE_AST_AST_PRETTY_PRINTER_H
+#define LANGUAGE_AST_AST_PRETTY_PRINTER_H
 
 #include "language/ast/expression_visitor.h"
 
-#include <string>
+#include <cstddef>
+#include <iosfwd>
 
 namespace language::ast {
 class FunctionCallExpression;
@@ -12,16 +13,24 @@ class FunctionCallExpression;
 namespace language::ast {
 
 /*
-  Prints an expression to standard output as a tree, one node per line. Each
-  line starts with the indentation given to the constructor, and nested
-  expressions are indented further.
+  Prints an expression in its concrete syntax, in the layout of
+  semantics::DecoratedExpression::print. A let-expression prints its keywords
+  on lines of their own and its definitions and its body indented by four more
+  spaces. All other expressions are printed on one line. Parentheses are
+  printed where they are written.
+
+  The printing starts with the indentation given to the constructor. The
+  subexpressions are printed without an indentation, except for the body of a
+  let-expression and the callee of an indirect call.
 */
-class ExpressionDumper : public VoidExpressionVisitor {
+class AstPrettyPrinter : public VoidExpressionVisitor {
+    std::ostream& out;
+
     // The indentation of the expression that is visited.
-    std::string indent;
+    std::size_t indent;
 
 public:
-    explicit ExpressionDumper(std::string indent = "");
+    explicit AstPrettyPrinter(std::ostream& out, std::size_t indent = 0);
 
     void visit_let(const LetExpression& expression) override;
 
@@ -38,6 +47,7 @@ public:
     void visit_literal(const LiteralExpression& expression) override;
 
     void visit_prefix(const PrefixExpression& expression) override;
+
     void visit_binary(const BinaryExpression& expression) override;
 
     void
@@ -52,11 +62,14 @@ public:
     void visit_lambda(const LambdaExpression& expression) override;
 
 private:
-    // Dumps the expression with the given indentation.
-    void dump(const Expression& expression, std::string nested_indent);
+    // Prints the expression with the given indentation.
+    void print(const Expression& expression, std::size_t nested_indent);
 
-    // Dumps the arguments of the call.
-    void dump_arguments(const FunctionCallExpression& expression);
+    // Prints the indentation of the expression that is visited.
+    void print_indent();
+
+    // Prints the arguments of the call in parentheses.
+    void print_arguments(const FunctionCallExpression& expression);
 };
 
 } // namespace language::ast

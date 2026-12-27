@@ -34,7 +34,7 @@ create_library(
     NAME parser
     HELP "Option parsing"
     SOURCES
-    language/ast/expression_dumper
+    language/ast/ast_pretty_printer
     language/ast/expression_visitor
     language/ast/expressions
     language/bytecode/emitter
