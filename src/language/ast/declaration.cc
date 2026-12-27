@@ -16,7 +16,7 @@ Declaration::Declaration(std::string variable_name)
 VariableDefinition::VariableDefinition(
     std::string variable_name,
     std::unique_ptr<DecoratedExpression> variable_expression,
-    const plugins::Type& type)
+    const semantics::Type& type)
     : Declaration(std::move(variable_name))
     , variable_expression(std::move(variable_expression))
     , type(&type)

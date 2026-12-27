@@ -1,4 +1,4 @@
-#include "language/plugins/types.h"
+#include "language/semantics/types.h"
 
 #include "language/context.h"
 #include "language/keywords.h"
@@ -25,7 +25,9 @@
 
 using namespace std;
 
-namespace language::plugins {
+using namespace language::plugins;
+
+namespace language::semantics {
 
 namespace {
 // The name of the C++ type as written in the source code.
@@ -559,4 +561,4 @@ void convert(
     context.error("Cannot convert {} to {}.", from_type.name(), to_type.name());
 }
 
-} // namespace language::plugins
+} // namespace language::semantics

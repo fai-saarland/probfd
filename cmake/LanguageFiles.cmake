@@ -17,8 +17,8 @@ create_library(
     language/plugins/raw_registry
     language/plugins/registry
     language/plugins/registry_types
-    language/plugins/types
-    language/plugins/type_registry
+    language/semantics/type_registry
+    language/semantics/types
     DEPENDS
     context
 )
@@ -29,7 +29,6 @@ create_library(
     SOURCES
     language/ast/declaration
     language/ast/decorated_expressions
-    language/ast/expression_decorator
     language/ast/expression_dumper
     language/ast/expression_visitor
     language/ast/expressions
@@ -38,6 +37,7 @@ create_library(
     language/bytecode/virtual_machine
     language/parser/lexical_analyzer
     language/parser/syntax_analyzer
+    language/semantics/expression_decorator
     language/token
     language/token_stream
     DEPENDS

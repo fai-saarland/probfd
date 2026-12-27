@@ -10,9 +10,9 @@ class DecoratedExpression;
 class DecoratedLocalIdentifierExpression;
 } // namespace language::ast
 
-namespace language::plugins {
+namespace language::semantics {
 class Type;
-} // namespace language::plugins
+} // namespace language::semantics
 
 namespace language::ast {
 
@@ -27,13 +27,13 @@ struct Declaration {
 
 struct VariableDefinition : public Declaration {
     std::unique_ptr<DecoratedExpression> variable_expression;
-    const plugins::Type* type;
+    const semantics::Type* type;
     std::vector<DecoratedLocalIdentifierExpression*> usages;
 
     VariableDefinition(
         std::string variable_name,
         std::unique_ptr<DecoratedExpression> variable_expression,
-        const plugins::Type& type);
+        const semantics::Type& type);
 
     VariableDefinition(VariableDefinition&& other) noexcept;
     VariableDefinition& operator=(VariableDefinition&& other) noexcept;

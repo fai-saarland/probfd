@@ -11,8 +11,8 @@
 
 #include "language/plugins/argument.h"
 #include "language/plugins/plugin.h"
-#include "language/plugins/type_registry.h"
-#include "language/plugins/types.h"
+#include "language/semantics/type_registry.h"
+#include "language/semantics/types.h"
 
 #include <limits>
 #include <memory>
@@ -64,9 +64,9 @@ struct alignas(64) Aligned {
 };
 
 template <typename T>
-const plugins::Type& get_type()
+const semantics::Type& get_type()
 {
-    return plugins::TypeRegistry::instance()->get_type<T>();
+    return semantics::TypeRegistry::instance()->get_type<T>();
 }
 
 template <typename T>
@@ -121,9 +121,9 @@ TEST(BytecodeTests, test_list_keeps_order)
 TEST(BytecodeTests, test_empty_list)
 {
     Emitter emitter;
-    emitter.emit_make_list(0, plugins::TypeRegistry::EMPTY_LIST_TYPE);
+    emitter.emit_make_list(0, semantics::TypeRegistry::EMPTY_LIST_TYPE);
     emitter.emit_convert(
-        plugins::TypeRegistry::EMPTY_LIST_TYPE,
+        semantics::TypeRegistry::EMPTY_LIST_TYPE,
         get_type<std::vector<int>>());
 
     EXPECT_TRUE(execute<std::vector<int>>(emitter.release_program()).empty());

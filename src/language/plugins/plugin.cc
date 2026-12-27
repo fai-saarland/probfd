@@ -6,6 +6,8 @@
 
 using namespace std;
 
+using namespace language::semantics;
+
 namespace language::plugins {
 
 Feature::Feature(const Type& type, const string& key, VmFunction vm_function)

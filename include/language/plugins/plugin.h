@@ -6,7 +6,7 @@
 #include "language/plugins/function_value.h"
 #include "language/plugins/plugin_info.h"
 #include "language/plugins/registry_types.h"
-#include "language/plugins/type_registry.h"
+#include "language/semantics/type_registry.h"
 
 #include "language/tuples.h"
 
@@ -29,7 +29,7 @@
 
 namespace language::plugins {
 class Feature {
-    const Type& type;
+    const semantics::Type& type;
     std::vector<ArgumentInfo> arguments;
 
     // The function that constructs the feature from all of its arguments.
@@ -49,7 +49,10 @@ class Feature {
     std::vector<NoteInfo> notes;
 
 public:
-    Feature(const Type& type, const std::string& key, VmFunction vm_function);
+    Feature(
+        const semantics::Type& type,
+        const std::string& key,
+        VmFunction vm_function);
 
     virtual ~Feature() = default;
 
@@ -68,7 +71,7 @@ public:
         const std::string& note,
         bool long_text = false);
 
-    const Type& get_type() const;
+    const semantics::Type& get_type() const;
 
     void set_namespace(std::vector<std::string> namespace_path);
 
@@ -94,7 +97,7 @@ protected:
     void add_argument(
         const std::string& key,
         const std::string& help,
-        const Type& type,
+        const semantics::Type& type,
         const std::string& default_value);
 };
 
@@ -105,7 +108,7 @@ using DeclaredType = typename ArgumentCaster<T>::Declared;
 
 // The declared type of a parameter and whether it may have no value.
 struct ParameterInfo {
-    const Type* type;
+    const semantics::Type* type;
     bool optional;
 };
 
@@ -183,7 +186,8 @@ struct ParameterReader {
     static void collect(std::vector<ParameterInfo>& infos)
     {
         infos.push_back(
-            {&TypeRegistry::instance()->get_type<DeclaredType<T>>(), false});
+            {&semantics::TypeRegistry::instance()->get_type<DeclaredType<T>>(),
+             false});
     }
 };
 
@@ -200,7 +204,8 @@ struct ParameterReader<std::optional<T>> {
     static void collect(std::vector<ParameterInfo>& infos)
     {
         infos.push_back(
-            {&TypeRegistry::instance()->get_type<DeclaredType<T>>(), true});
+            {&semantics::TypeRegistry::instance()->get_type<DeclaredType<T>>(),
+             true});
     }
 };
 
@@ -307,7 +312,7 @@ public:
     template <detail::ArgumentDeclaration... D>
     explicit FunctionFeature(const std::string& key, D... declarations)
         : Feature(
-              TypeRegistry::instance()->get_type<ReturnType>(),
+              semantics::TypeRegistry::instance()->get_type<ReturnType>(),
               key,
               &construct_from_arguments)
     {
@@ -464,22 +469,22 @@ public:
   conversion uses at most one such conversion, so conversions are not chained.
 */
 class ConversionInformation {
-    const Type& from_type;
-    const Type& to_type;
-    ConversionFunction function;
+    const semantics::Type& from_type;
+    const semantics::Type& to_type;
+    semantics::ConversionFunction function;
 
 protected:
     ConversionInformation(
-        const Type& from_type,
-        const Type& to_type,
-        ConversionFunction function);
+        const semantics::Type& from_type,
+        const semantics::Type& to_type,
+        semantics::ConversionFunction function);
 
 public:
     virtual ~ConversionInformation() = default;
 
-    const Type& get_from_type() const;
-    const Type& get_to_type() const;
-    ConversionFunction get_function() const;
+    const semantics::Type& get_from_type() const;
+    const semantics::Type& get_to_type() const;
+    semantics::ConversionFunction get_function() const;
 };
 
 // Constructs a To from a From.
@@ -497,8 +502,8 @@ class TypedConversionInformation : public ConversionInformation {
 public:
     TypedConversionInformation()
         : ConversionInformation(
-              TypeRegistry::instance()->get_type<From>(),
-              TypeRegistry::instance()->get_type<To>(),
+              semantics::TypeRegistry::instance()->get_type<From>(),
+              semantics::TypeRegistry::instance()->get_type<To>(),
               [](void* from, void* to) {
                   ::new (to) To(convert(std::move(*static_cast<From*>(from))));
               })

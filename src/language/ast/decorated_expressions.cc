@@ -9,7 +9,7 @@
 
 #include "language/plugins/function_value.h"
 #include "language/plugins/plugin.h"
-#include "language/plugins/types.h"
+#include "language/semantics/types.h"
 
 #include <algorithm>
 #include <cassert>
@@ -302,7 +302,7 @@ DecoratedIndirectFunctionCallExpression::
     DecoratedIndirectFunctionCallExpression(
         std::unique_ptr<DecoratedExpression> callee,
         vector<std::unique_ptr<DecoratedExpression>>&& arguments,
-        const plugins::Type& result_type)
+        const semantics::Type& result_type)
     : callee(std::move(callee))
     , arguments(std::move(arguments))
     , result_type(result_type)
@@ -412,7 +412,7 @@ DecoratedConditionalExpression::DecoratedConditionalExpression(
     std::unique_ptr<DecoratedExpression> condition,
     std::unique_ptr<DecoratedExpression> then_branch,
     std::unique_ptr<DecoratedExpression> else_branch,
-    const plugins::Type& type)
+    const semantics::Type& type)
     : condition(std::move(condition))
     , then_branch(std::move(then_branch))
     , else_branch(std::move(else_branch))
@@ -495,7 +495,7 @@ void DecoratedConditionalExpression::print(
 
 DecoratedListExpression::DecoratedListExpression(
     vector<std::unique_ptr<DecoratedExpression>>&& elements,
-    const plugins::Type& type)
+    const semantics::Type& type)
     : elements(std::move(elements))
     , type(type)
 {
@@ -914,7 +914,7 @@ void DecoratedFloatLiteralExpression::print(
 }
 
 DecoratedEnumValueExpression::DecoratedEnumValueExpression(
-    const plugins::EnumType& type,
+    const semantics::EnumType& type,
     int index)
     : type(type)
     , index(index)
@@ -942,8 +942,8 @@ void DecoratedEnumValueExpression::print(
 
 DecoratedConvertExpression::DecoratedConvertExpression(
     std::unique_ptr<DecoratedExpression> value,
-    const plugins::Type& from_type,
-    const plugins::Type& to_type)
+    const semantics::Type& from_type,
+    const semantics::Type& to_type)
     : value(std::move(value))
     , from_type(from_type)
     , to_type(to_type)
@@ -1031,7 +1031,7 @@ void DecoratedLiteralSuffixExpression::print(
 }
 
 DecoratedLambdaExpression::DecoratedLambdaExpression(
-    const plugins::LambdaType& type,
+    const semantics::LambdaType& type,
     std::list<VariableDefinition> parameters,
     std::unique_ptr<DecoratedExpression> body)
     : type(type)
@@ -1040,7 +1040,7 @@ DecoratedLambdaExpression::DecoratedLambdaExpression(
 {
 }
 
-const plugins::LambdaType& DecoratedLambdaExpression::get_type() const
+const semantics::LambdaType& DecoratedLambdaExpression::get_type() const
 {
     return type;
 }

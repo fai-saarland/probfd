@@ -11,9 +11,9 @@
 #include <variant>
 #include <vector>
 
-namespace language::plugins {
+namespace language::semantics {
 class Type;
-} // namespace language::plugins
+} // namespace language::semantics
 
 namespace language::bytecode {
 
@@ -88,8 +88,8 @@ struct Arithmetic {
 
 /// Converts a value from one type into another and destroys it.
 struct Convert {
-    const plugins::Type* from_type;
-    const plugins::Type* to_type;
+    const semantics::Type* from_type;
+    const semantics::Type* to_type;
     Slot from;
     Slot to;
 };

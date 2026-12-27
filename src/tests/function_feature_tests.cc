@@ -3,8 +3,8 @@
 #include "language/plugins/argument.h"
 #include "language/plugins/plugin.h"
 #include "language/plugins/plugin_info.h"
-#include "language/plugins/type_registry.h"
 #include "language/plugins/value_operations.h"
+#include "language/semantics/type_registry.h"
 
 #include <memory>
 #include <optional>
@@ -14,6 +14,7 @@
 #include <vector>
 
 using namespace language::plugins;
+using namespace language::semantics;
 
 namespace {
 

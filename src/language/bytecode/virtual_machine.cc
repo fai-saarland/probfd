@@ -5,8 +5,8 @@
 #include "language/context.h"
 
 #include "language/plugins/function_value.h"
-#include "language/plugins/types.h"
 #include "language/plugins/value_operations.h"
+#include "language/semantics/types.h"
 
 #include <algorithm>
 #include <cassert>
@@ -347,7 +347,7 @@ private:
         const std::vector<std::string> trace = get_trace(instruction);
         context.set_trace(trace);
         report_errors(trace, [&] {
-            plugins::convert(
+            semantics::convert(
                 at(convert.from.offset),
                 *convert.from_type,
                 at(convert.to.offset),

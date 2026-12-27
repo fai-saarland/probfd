@@ -2,7 +2,7 @@
 
 #include "language/ast/decorated_expression.h"
 #include "language/ast/expression.h"
-#include "language/ast/expression_decorator.h"
+#include "language/semantics/expression_decorator.h"
 
 #include "language/bytecode/emitter.h"
 #include "language/bytecode/program.h"
@@ -299,7 +299,7 @@ plugins::RawRegistry make_registry()
 int evaluate(const std::string& expression)
 {
     const auto parsed = parser::tokenize_and_parse(expression);
-    const auto decorated = ast::decorate(*parsed, make_registry());
+    const auto decorated = semantics::decorate(*parsed, make_registry());
     const bytecode::Program program = bytecode::compile(*decorated);
     return bytecode::execute<int>(program);
 }
@@ -695,7 +695,8 @@ plugins::RawRegistry make_namespace_registry()
 int evaluate_with_namespaces(const std::string& expression)
 {
     const auto parsed = parser::tokenize_and_parse(expression);
-    const auto decorated = ast::decorate(*parsed, make_namespace_registry());
+    const auto decorated =
+        semantics::decorate(*parsed, make_namespace_registry());
     const bytecode::Program program = bytecode::compile(*decorated);
     return bytecode::execute<int>(program);
 }
@@ -998,7 +999,7 @@ plugins::RawRegistry make_enum_registry()
 int evaluate_with_enums(const std::string& expression)
 {
     const auto parsed = parser::tokenize_and_parse(expression);
-    const auto decorated = ast::decorate(*parsed, make_enum_registry());
+    const auto decorated = semantics::decorate(*parsed, make_enum_registry());
     const bytecode::Program program = bytecode::compile(*decorated);
     return bytecode::execute<int>(program);
 }
@@ -1208,7 +1209,7 @@ namespace {
 void decorate_with_enums(const std::string& expression)
 {
     const auto parsed = parser::tokenize_and_parse(expression);
-    ast::decorate(*parsed, make_enum_registry());
+    semantics::decorate(*parsed, make_enum_registry());
 }
 
 // The message of the ContextError thrown by the decoration.
@@ -1465,7 +1466,7 @@ plugins::RawRegistry make_lambda_registry()
 int evaluate_lambdas(const std::string& expression)
 {
     const auto parsed = parser::tokenize_and_parse(expression);
-    const auto decorated = ast::decorate(*parsed, make_lambda_registry());
+    const auto decorated = semantics::decorate(*parsed, make_lambda_registry());
     const bytecode::Program program = bytecode::compile(*decorated);
     return bytecode::execute<int>(program);
 }
@@ -1672,7 +1673,7 @@ plugins::RawRegistry make_suffix_registry()
 int evaluate_with_suffixes(const std::string& expression)
 {
     const auto parsed = parser::tokenize_and_parse(expression);
-    const auto decorated = ast::decorate(*parsed, make_suffix_registry());
+    const auto decorated = semantics::decorate(*parsed, make_suffix_registry());
     const bytecode::Program program = bytecode::compile(*decorated);
     return bytecode::execute<int>(program);
 }
@@ -1693,7 +1694,7 @@ void expect_suffix_error(
 std::string print_with_suffixes(const std::string& expression)
 {
     const auto parsed = parser::tokenize_and_parse(expression);
-    const auto decorated = ast::decorate(*parsed, make_suffix_registry());
+    const auto decorated = semantics::decorate(*parsed, make_suffix_registry());
     std::ostringstream out;
     decorated->print(out, 0, false);
     return out.str();
@@ -1849,7 +1850,7 @@ double evaluate_durations(const std::string& expression)
     raw_registry.insert_feature_plugin<WaitFeature>();
 
     const auto parsed = parser::tokenize_and_parse(expression);
-    const auto decorated = ast::decorate(*parsed, raw_registry);
+    const auto decorated = semantics::decorate(*parsed, raw_registry);
     const bytecode::Program program = bytecode::compile(*decorated);
     return bytecode::execute<double>(program);
 }
@@ -1935,7 +1936,7 @@ int evaluate_overloads(const std::string& expression)
     raw_registry.insert_literal_suffix_plugin<FloatMillisecondsSuffix>();
 
     const auto parsed = parser::tokenize_and_parse(expression);
-    const auto decorated = ast::decorate(*parsed, raw_registry);
+    const auto decorated = semantics::decorate(*parsed, raw_registry);
     const bytecode::Program program = bytecode::compile(*decorated);
     return bytecode::execute<int>(program);
 }
@@ -2024,7 +2025,7 @@ double evaluate_bytes(const std::string& expression)
         std::format(
             "using namespace downward::byte_literals in {}",
             expression));
-    const auto decorated = ast::decorate(*parsed, make_byte_registry());
+    const auto decorated = semantics::decorate(*parsed, make_byte_registry());
     const bytecode::Program program = bytecode::compile(*decorated);
     return bytecode::execute<double>(program);
 }

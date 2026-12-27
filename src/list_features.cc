@@ -26,6 +26,7 @@
 using namespace std;
 using namespace language::parser;
 using namespace language::plugins;
+using namespace language::semantics;
 
 using downward::utils::ExitCode;
 

@@ -4,7 +4,7 @@
 #include "language/ast/decorated_expression.h"
 
 #include "language/plugins/plugin.h"
-#include "language/plugins/types.h"
+#include "language/semantics/types.h"
 
 #include <algorithm>
 #include <cassert>
@@ -89,11 +89,11 @@ void Emitter::emit_end_local(const ast::VariableDefinition& definition)
 
 void Emitter::emit_make_list(
     std::size_t num_elements,
-    const plugins::Type& type)
+    const semantics::Type& type)
 {
     if (type.is_empty_list_type()) {
         assert(num_elements == 0);
-        emit_constant(plugins::EmptyList{});
+        emit_constant(semantics::EmptyList{});
         return;
     }
 
@@ -123,8 +123,8 @@ void Emitter::emit_arithmetic(ArithmeticOperator op)
 }
 
 void Emitter::emit_convert(
-    const plugins::Type& from_type,
-    const plugins::Type& to_type)
+    const semantics::Type& from_type,
+    const semantics::Type& to_type)
 {
     const Slot to = allocate(get_value_operations(to_type));
     const Slot from = pop();
@@ -156,7 +156,7 @@ void Emitter::emit_call(
 
 void Emitter::emit_call_indirect(
     std::size_t num_arguments,
-    const plugins::Type& result_type)
+    const semantics::Type& result_type)
 {
     const Slot result = allocate(get_value_operations(result_type));
     std::vector<Slot> arguments = pop(num_arguments);
@@ -235,7 +235,7 @@ void Emitter::emit_lambda(
     const bool inserted = lambdas.emplace(&lambda, std::move(function)).second;
     assert(inserted);
 
-    emit_constant(plugins::LambdaValue{});
+    emit_constant(semantics::LambdaValue{});
 }
 
 void Emitter::emit_call_lambda(
@@ -277,7 +277,7 @@ void Emitter::emit_call_lambda(
 }
 
 void Emitter::emit_conditional(
-    const plugins::Type& type,
+    const semantics::Type& type,
     const ast::VariableUses& then_uses,
     const ast::VariableUses& else_uses,
     const std::function<void()>& emit_then,
@@ -337,7 +337,7 @@ Program Emitter::release_program()
 }
 
 const plugins::ValueOperations&
-Emitter::get_value_operations(const plugins::Type& type) const
+Emitter::get_value_operations(const semantics::Type& type) const
 {
     const plugins::ValueOperations* operations = type.get_value_operations();
     if (!operations) {

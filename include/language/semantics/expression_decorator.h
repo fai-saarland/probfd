@@ -1,5 +1,5 @@
-#ifndef LANGUAGE_AST_EXPRESSION_DECORATOR_H
-#define LANGUAGE_AST_EXPRESSION_DECORATOR_H
+#ifndef LANGUAGE_SEMANTICS_EXPRESSION_DECORATOR_H
+#define LANGUAGE_SEMANTICS_EXPRESSION_DECORATOR_H
 
 #include <memory>
 
@@ -12,7 +12,7 @@ class DecoratedExpression;
 class Expression;
 } // namespace language::ast
 
-namespace language::ast {
+namespace language::semantics {
 
 /*
   Checks the types of the expression and of its subexpressions, and resolves
@@ -20,10 +20,10 @@ namespace language::ast {
   Returns the decorated expression, with conversions inserted where a value
   needs another type. Reports the errors by throwing a ContextError.
 */
-std::unique_ptr<DecoratedExpression> decorate(
-    const Expression& expression,
+std::unique_ptr<ast::DecoratedExpression> decorate(
+    const ast::Expression& expression,
     const plugins::RawRegistry& raw_registry);
 
-} // namespace language::ast
+} // namespace language::semantics
 
 #endif

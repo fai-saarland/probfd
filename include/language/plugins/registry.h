@@ -82,7 +82,7 @@ public:
         Enums&& enums);
 
     bool has_enum(const NamePath& name) const;
-    const EnumType& get_enum(const NamePath& name) const;
+    const semantics::EnumType& get_enum(const NamePath& name) const;
     const Enums& get_enums() const;
 
     bool has_feature(const NamePath& name) const;

@@ -24,8 +24,11 @@ struct VariableDefinition;
 
 namespace language::plugins {
 class Feature;
-class Type;
 } // namespace language::plugins
+
+namespace language::semantics {
+class Type;
+} // namespace language::semantics
 
 namespace language::bytecode {
 
@@ -128,7 +131,7 @@ public:
     /// scope.
     void emit_end_local(const ast::VariableDefinition& definition);
 
-    void emit_make_list(std::size_t num_elements, const plugins::Type& type);
+    void emit_make_list(std::size_t num_elements, const semantics::Type& type);
 
     // Negates the int or the double on top of the stack.
     void emit_negate();
@@ -137,8 +140,9 @@ public:
     // which are replaced by the result.
     void emit_arithmetic(ArithmeticOperator op);
 
-    void
-    emit_convert(const plugins::Type& from_type, const plugins::Type& to_type);
+    void emit_convert(
+        const semantics::Type& from_type,
+        const semantics::Type& to_type);
 
     void emit_call(
         std::shared_ptr<const plugins::Feature> feature,
@@ -148,7 +152,7 @@ public:
     /// arguments.
     void emit_call_indirect(
         std::size_t num_arguments,
-        const plugins::Type& result_type);
+        const semantics::Type& result_type);
 
     /**
      * @brief Emits a conditional with the value of the given type, whose
@@ -178,7 +182,7 @@ public:
         std::size_t num_arguments);
 
     void emit_conditional(
-        const plugins::Type& type,
+        const semantics::Type& type,
         const ast::VariableUses& then_uses,
         const ast::VariableUses& else_uses,
         const std::function<void()>& emit_then,
@@ -188,7 +192,7 @@ public:
 
 private:
     const plugins::ValueOperations&
-    get_value_operations(const plugins::Type& type) const;
+    get_value_operations(const semantics::Type& type) const;
 
     Slot allocate(const plugins::ValueOperations& operations);
 

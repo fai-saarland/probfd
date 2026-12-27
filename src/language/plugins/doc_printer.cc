@@ -8,6 +8,8 @@
 
 using namespace std;
 
+using namespace language::semantics;
+
 namespace language::plugins {
 DocPrinter::DocPrinter(ostream& out, Registry& registry)
     : os(out)

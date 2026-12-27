@@ -4,8 +4,8 @@
 
 #include "language/ast/declaration.h"
 #include "language/ast/decorated_expressions.h"
-#include "language/ast/expression_decorator.h"
 #include "language/ast/expressions.h"
+#include "language/semantics/expression_decorator.h"
 
 #include "language/bytecode/emitter.h"
 #include "language/bytecode/program.h"
@@ -61,6 +61,7 @@ using namespace downward::utils;
 using namespace language::ast;
 using namespace language::parser;
 using namespace language::plugins;
+using namespace language::semantics;
 
 using downward::utils::ExitCode;
 

@@ -5,6 +5,8 @@
 
 using namespace std;
 
+using namespace language::semantics;
+
 namespace language::plugins {
 const string ArgumentInfo::NO_DEFAULT = "<none>";
 

@@ -1,4 +1,4 @@
-#include "language/ast/expression_decorator.h"
+#include "language/semantics/expression_decorator.h"
 
 #include "language/ast/declaration.h"
 #include "language/ast/decorated_expressions.h"
@@ -11,8 +11,8 @@
 #include "language/plugins/plugin.h"
 #include "language/plugins/raw_registry.h"
 #include "language/plugins/registry.h"
-#include "language/plugins/type_registry.h"
-#include "language/plugins/types.h"
+#include "language/semantics/type_registry.h"
+#include "language/semantics/types.h"
 
 #include "language/context.h"
 #include "language/keywords.h"
@@ -35,7 +35,9 @@
 
 using namespace std;
 
-namespace language::ast {
+using namespace language::ast;
+
+namespace language::semantics {
 
 namespace {
 /*
@@ -43,7 +45,7 @@ namespace {
   nullptr and the type is the enum type.
 */
 struct TypedDefinition {
-    const plugins::Type* type;
+    const Type* type;
     VariableDefinition* definition;
     int enum_index = -1;
 };
@@ -61,8 +63,7 @@ public:
         }
     }
 
-    void
-    insert_enumerators(const Context& context, const plugins::EnumType& type)
+    void insert_enumerators(const Context& context, const EnumType& type)
     {
         const plugins::EnumInfo& values = type.get_documented_enum_values();
         for (int index = 0; index != static_cast<int>(values.size()); ++index) {
@@ -114,7 +115,7 @@ class DecorateContext : public Context {
       The types that can be named: the basic types and the feature types by
       their names, and the enums by their qualified names.
     */
-    std::map<vector<string>, const plugins::Type*> named_types;
+    std::map<vector<string>, const Type*> named_types;
 
     /*
       The number of scopes outside of the innermost lambda body. The body
@@ -124,9 +125,7 @@ class DecorateContext : public Context {
     size_t lambda_boundary = 0;
 
     // The lambdas by their types, so that a call of a lambda finds it.
-    std::unordered_map<
-        const plugins::LambdaType*,
-        const DecoratedLambdaExpression*>
+    std::unordered_map<const LambdaType*, const DecoratedLambdaExpression*>
         lambdas;
 
 public:
@@ -134,15 +133,15 @@ public:
         : registry(raw_registry.construct_registry())
         , scopes(1)
     {
-        plugins::TypeRegistry& types = *plugins::TypeRegistry::instance();
-        for (const plugins::Type* type : {&types.get_type<bool>(),
-                                          &types.get_type<int>(),
-                                          &types.get_type<double>(),
-                                          &types.get_type<string>()}) {
+        TypeRegistry& types = *TypeRegistry::instance();
+        for (const Type* type : {&types.get_type<bool>(),
+                                 &types.get_type<int>(),
+                                 &types.get_type<double>(),
+                                 &types.get_type<string>()}) {
             named_types.emplace(vector<string>{type->name()}, type);
         }
 
-        for (const plugins::FeatureType* type : registry.get_feature_types()) {
+        for (const FeatureType* type : registry.get_feature_types()) {
             named_types.emplace(vector<string>{type->name()}, type);
         }
 
@@ -153,7 +152,7 @@ public:
 
     void add_variable(
         const string& name,
-        const plugins::Type& type,
+        const Type& type,
         VariableDefinition& definition)
     {
         scopes.back().insert(
@@ -180,7 +179,7 @@ public:
     }
 
     // Declares the values of the enum in the innermost scope.
-    void add_enumerators(const plugins::EnumType& type)
+    void add_enumerators(const EnumType& type)
     {
         scopes.back().insert_enumerators(*this, type);
     }
@@ -227,8 +226,7 @@ public:
         lambdas.emplace(&lambda.get_type(), &lambda);
     }
 
-    const DecoratedLambdaExpression&
-    get_lambda(const plugins::LambdaType& type) const
+    const DecoratedLambdaExpression& get_lambda(const LambdaType& type) const
     {
         return *lambdas.at(&type);
     }
@@ -265,7 +263,7 @@ public:
                    in_namespace) ||
                std::ranges::any_of(
                    registry.get_enums() | views::values,
-                   [&](const plugins::EnumType* type) {
+                   [&](const EnumType* type) {
                        const vector<string>& name_path = type->get_name_path();
                        return std::ranges::starts_with(
                            name_path | views::take(name_path.size() - 1),
@@ -281,7 +279,7 @@ public:
     // What a name declared in a namespace or an enum names.
     struct Declaration {
         shared_ptr<const plugins::Feature> feature;
-        const plugins::EnumType* enum_type = nullptr;
+        const EnumType* enum_type = nullptr;
         int enum_index = -1;
     };
 
@@ -310,7 +308,7 @@ public:
 
         const vector<string> scope = find_scope(name);
         if (is_enum(scope)) {
-            const plugins::EnumType& type = registry.get_enum(scope);
+            const EnumType& type = registry.get_enum(scope);
             const int index = type.find_enum_index(name.name);
             if (index == -1) {
                 error(
@@ -331,7 +329,7 @@ public:
 
     // Returns the enum with the name, looked up as described for
     // find_declaration.
-    const plugins::EnumType& find_enum(const QualifiedName& name) const
+    const EnumType& find_enum(const QualifiedName& name) const
     {
         vector<string> path;
         if (name.is_qualified()) {
@@ -371,7 +369,7 @@ public:
 
     // Returns the type with the name, looked up as described for
     // find_declaration.
-    const plugins::Type& find_type(const QualifiedName& name) const
+    const Type& find_type(const QualifiedName& name) const
     {
         vector<string> path;
         if (name.is_qualified()) {
@@ -533,7 +531,7 @@ private:
 
 struct TypedDecoratedExpressionPtr {
     std::unique_ptr<DecoratedExpression> expression;
-    const plugins::Type* type;
+    const Type* type;
 };
 
 /*
@@ -604,9 +602,8 @@ private:
         TypedDecoratedExpressionPtr callee,
         const FunctionCallExpression& expression);
 
-    std::unique_ptr<DecoratedExpression> decorate_and_convert(
-        const Expression& expression,
-        const plugins::Type& target_type);
+    std::unique_ptr<DecoratedExpression>
+    decorate_and_convert(const Expression& expression, const Type& target_type);
 
     bool collect_argument(
         const Expression& arg,
@@ -637,23 +634,22 @@ auto get_keys(const R& map)
 }
 
 // The type of the function value of the feature.
-const plugins::FunctionType& get_function_type(const plugins::Feature& feature)
+const FunctionType& get_function_type(const plugins::Feature& feature)
 {
-    vector<const plugins::Type*> parameter_types;
+    vector<const Type*> parameter_types;
     for (const plugins::ArgumentInfo& arg_info : feature.get_arguments()) {
         parameter_types.push_back(&arg_info.type);
     }
 
-    return plugins::TypeRegistry::instance()->create_function_type(
+    return TypeRegistry::instance()->create_function_type(
         std::move(parameter_types),
         feature.get_type());
 }
 
-const plugins::Type*
-get_common_element_type(const std::vector<const plugins::Type*>& types)
+const Type* get_common_element_type(const std::vector<const Type*>& types)
 {
-    const plugins::Type* common_element_type = nullptr;
-    for (const plugins::Type* element_type : types) {
+    const Type* common_element_type = nullptr;
+    for (const Type* element_type : types) {
         if (!common_element_type || *element_type == *common_element_type) {
             common_element_type = element_type;
             continue;
@@ -677,7 +673,7 @@ get_common_element_type(const std::vector<const plugins::Type*>& types)
 
     // Conversions are not chained, so every type must convert into the common
     // type directly.
-    for (const plugins::Type* element_type : types) {
+    for (const Type* element_type : types) {
         if (!element_type->can_convert_into(*common_element_type)) {
             return nullptr;
         }
@@ -735,7 +731,7 @@ ExpressionDecorator::visit_let(const LetExpression& expression)
 
 std::unique_ptr<DecoratedExpression> ExpressionDecorator::decorate_and_convert(
     const Expression& expression,
-    const plugins::Type& target_type)
+    const Type& target_type)
 {
     auto [decorated_expression, type] = (*this)(expression);
 
@@ -1031,7 +1027,7 @@ TypedDecoratedExpressionPtr ExpressionDecorator::decorate_feature_call(
 
     assert(arguments_by_key.empty());
 
-    const plugins::Type& type = feature->get_type();
+    const Type& type = feature->get_type();
     return {.expression = std::make_unique<DecoratedFunctionCallExpression>(
                 std::move(feature),
                 std::move(arguments)),
@@ -1048,9 +1044,8 @@ TypedDecoratedExpressionPtr ExpressionDecorator::decorate_function_value_call(
             callee.type->name());
     }
 
-    const auto& function_type =
-        static_cast<const plugins::FunctionType&>(*callee.type);
-    const vector<const plugins::Type*>& parameter_types =
+    const auto& function_type = static_cast<const FunctionType&>(*callee.type);
+    const vector<const Type*>& parameter_types =
         function_type.get_parameter_types();
 
     if (const auto& keyword_arguments = expression.get_keyword_arguments();
@@ -1093,9 +1088,8 @@ TypedDecoratedExpressionPtr ExpressionDecorator::decorate_lambda_call(
     TypedDecoratedExpressionPtr callee,
     const FunctionCallExpression& expression)
 {
-    const auto& lambda_type =
-        static_cast<const plugins::LambdaType&>(*callee.type);
-    const vector<const plugins::Type*>& parameter_types =
+    const auto& lambda_type = static_cast<const LambdaType&>(*callee.type);
+    const vector<const Type*>& parameter_types =
         lambda_type.get_parameter_types();
 
     if (const auto& keyword_arguments = expression.get_keyword_arguments();
@@ -1139,13 +1133,13 @@ ExpressionDecorator::visit_list(const ListExpression& expression)
 
     TraceBlock block(context, "Checking list");
     vector<std::unique_ptr<DecoratedExpression>> decorated_elements;
-    vector<const plugins::Type*> types;
+    vector<const Type*> types;
 
     if (elements.empty()) {
         return {.expression = std::make_unique<DecoratedListExpression>(
                     std::move(decorated_elements),
-                    plugins::TypeRegistry::EMPTY_LIST_TYPE),
-                .type = &plugins::TypeRegistry::EMPTY_LIST_TYPE};
+                    TypeRegistry::EMPTY_LIST_TYPE),
+                .type = &TypeRegistry::EMPTY_LIST_TYPE};
     }
 
     for (size_t i = 0; i < elements.size(); i++) {
@@ -1155,12 +1149,12 @@ ExpressionDecorator::visit_list(const ListExpression& expression)
         types.push_back(type);
     }
 
-    const plugins::Type* common_element_type = get_common_element_type(types);
+    const Type* common_element_type = get_common_element_type(types);
 
     if (!common_element_type) {
         vector<string> element_type_names;
         element_type_names.reserve(elements.size());
-        for (const plugins::Type* element_type : types) {
+        for (const Type* element_type : types) {
             element_type_names.push_back(element_type->name());
         }
         context.error(
@@ -1169,7 +1163,7 @@ ExpressionDecorator::visit_list(const ListExpression& expression)
     }
 
     for (size_t i = 0; i < elements.size(); i++) {
-        if (const plugins::Type* element_type = types[i];
+        if (const Type* element_type = types[i];
             element_type != common_element_type) {
             assert(element_type->can_convert_into(*common_element_type));
             std::unique_ptr<DecoratedExpression>& decorated_element_expression =
@@ -1182,9 +1176,8 @@ ExpressionDecorator::visit_list(const ListExpression& expression)
         }
     }
 
-    const plugins::Type& list_type =
-        plugins::TypeRegistry::instance()->create_list_type(
-            *common_element_type);
+    const Type& list_type =
+        TypeRegistry::instance()->create_list_type(*common_element_type);
 
     return {.expression = std::make_unique<DecoratedListExpression>(
                 std::move(decorated_elements),
@@ -1209,7 +1202,7 @@ TypedDecoratedExpressionPtr ExpressionDecorator::visit_identifier(
         if (!td->definition) {
             return {.expression =
                         std::make_unique<DecoratedEnumValueExpression>(
-                            static_cast<const plugins::EnumType&>(*td->type),
+                            static_cast<const EnumType&>(*td->type),
                             td->enum_index),
                     .type = td->type};
         }
@@ -1231,7 +1224,7 @@ TypedDecoratedExpressionPtr ExpressionDecorator::visit_identifier(
 
     // A feature that is not called is its function value.
     if (feature) {
-        const plugins::Type& type = get_function_type(*feature);
+        const Type& type = get_function_type(*feature);
         return {.expression = std::make_unique<DecoratedFeatureExpression>(
                     std::move(feature)),
                 .type = &type};
@@ -1274,7 +1267,7 @@ TypedDecoratedExpressionPtr ExpressionDecorator::decorate_literal_suffix(
             value.content);
     }
 
-    const plugins::Type& type = feature->get_type();
+    const Type& type = feature->get_type();
     return {.expression = std::make_unique<DecoratedLiteralSuffixExpression>(
                 std::move(feature),
                 std::move(literal)),
@@ -1296,24 +1289,24 @@ ExpressionDecorator::visit_literal(const LiteralExpression& expression) const
     case TokenType::TRUE:
         return {.expression =
                     std::make_unique<DecoratedBoolLiteralExpression>(true),
-                .type = &plugins::TypeRegistry::instance()->get_type<bool>()};
+                .type = &TypeRegistry::instance()->get_type<bool>()};
     case TokenType::FALSE:
         return {.expression =
                     std::make_unique<DecoratedBoolLiteralExpression>(false),
-                .type = &plugins::TypeRegistry::instance()->get_type<bool>()};
+                .type = &TypeRegistry::instance()->get_type<bool>()};
     case TokenType::STRING:
         return {.expression =
                     std::make_unique<DecoratedStringLiteralExpression>(
                         value.content),
-                .type = &plugins::TypeRegistry::instance()->get_type<string>()};
+                .type = &TypeRegistry::instance()->get_type<string>()};
     case TokenType::INTEGER:
         return {.expression = std::make_unique<DecoratedIntLiteralExpression>(
                     value.content),
-                .type = &plugins::TypeRegistry::instance()->get_type<int>()};
+                .type = &TypeRegistry::instance()->get_type<int>()};
     case TokenType::FLOAT:
         return {.expression = std::make_unique<DecoratedFloatLiteralExpression>(
                     value.content),
-                .type = &plugins::TypeRegistry::instance()->get_type<double>()};
+                .type = &TypeRegistry::instance()->get_type<double>()};
     default:
         throw ContextError(
             "LiteralExpression has unexpected token type '{}'.",
@@ -1337,7 +1330,7 @@ ExpressionDecorator::visit_prefix(const PrefixExpression& expression)
     case TokenType::PLUS:
     case TokenType::MINUS: {
         // A sign applies to an int or a double, and keeps its type.
-        plugins::TypeRegistry& types = *plugins::TypeRegistry::instance();
+        TypeRegistry& types = *TypeRegistry::instance();
         if (*type != types.get_type<int>() &&
             *type != types.get_type<double>()) {
             context.error(
@@ -1377,9 +1370,9 @@ ExpressionDecorator::visit_binary(const BinaryExpression& expression)
     TypedDecoratedExpressionPtr left = (*this)(expression.get_left());
     TypedDecoratedExpressionPtr right = (*this)(expression.get_right());
 
-    plugins::TypeRegistry& types = *plugins::TypeRegistry::instance();
-    const plugins::Type& int_type = types.get_type<int>();
-    const plugins::Type& double_type = types.get_type<double>();
+    TypeRegistry& types = *TypeRegistry::instance();
+    const Type& int_type = types.get_type<int>();
+    const Type& double_type = types.get_type<double>();
 
     for (const auto& [operand, side] :
          {pair{&left, "left"}, pair{&right, "right"}}) {
@@ -1402,7 +1395,7 @@ ExpressionDecorator::visit_binary(const BinaryExpression& expression)
             right.type->name());
     }
 
-    const plugins::Type* type = &int_type;
+    const Type* type = &int_type;
     if (*left.type == double_type || *right.type == double_type) {
         type = &double_type;
         for (TypedDecoratedExpressionPtr* operand : {&left, &right}) {
@@ -1495,7 +1488,7 @@ ExpressionDecorator::visit_lambda(const LambdaExpression& expression)
     TraceBlock block(context, "Checking Lambda");
 
     std::list<VariableDefinition> parameters;
-    vector<const plugins::Type*> parameter_types;
+    vector<const Type*> parameter_types;
     for (const LambdaParameter& parameter : expression.get_parameters()) {
         TraceBlock _(context, "Checking parameter '{}'", parameter.name);
         if (std::ranges::contains(
@@ -1507,13 +1500,13 @@ ExpressionDecorator::visit_lambda(const LambdaExpression& expression)
                 parameter.name);
         }
 
-        const plugins::Type& type = context.find_type(parameter.type);
+        const Type& type = context.find_type(parameter.type);
         parameter_types.push_back(&type);
         parameters.emplace_back(parameter.name, nullptr, type);
     }
 
     // Without a return type, the return type is the type of the body.
-    const plugins::Type* return_type = nullptr;
+    const Type* return_type = nullptr;
     if (const auto& return_type_name = expression.get_return_type()) {
         TraceBlock _(context, "Checking return type");
         return_type = &context.find_type(*return_type_name);
@@ -1544,10 +1537,9 @@ ExpressionDecorator::visit_lambda(const LambdaExpression& expression)
         }
     }
 
-    const plugins::LambdaType& type =
-        plugins::TypeRegistry::instance()->create_lambda_type(
-            std::move(parameter_types),
-            *return_type);
+    const LambdaType& type = TypeRegistry::instance()->create_lambda_type(
+        std::move(parameter_types),
+        *return_type);
     auto lambda = std::make_unique<DecoratedLambdaExpression>(
         type,
         std::move(parameters),
@@ -1567,7 +1559,7 @@ ExpressionDecorator::visit_conditional(const ConditionalExpression& expression)
         TraceBlock _(context, "Checking condition");
         condition = decorate_and_convert(
             expression.get_condition(),
-            plugins::TypeRegistry::instance()->get_type<bool>());
+            TypeRegistry::instance()->get_type<bool>());
     }
 
     TypedDecoratedExpressionPtr then_branch;
@@ -1584,7 +1576,7 @@ ExpressionDecorator::visit_conditional(const ConditionalExpression& expression)
 
     // As for the elements of a list, one branch must convert into the type of
     // the other.
-    const plugins::Type* type =
+    const Type* type =
         get_common_element_type({then_branch.type, else_branch.type});
 
     if (!type) {
@@ -1620,4 +1612,4 @@ decorate(const Expression& expression, const plugins::RawRegistry& raw_registry)
     return ExpressionDecorator(context)(expression).expression;
 }
 
-} // namespace language::ast
+} // namespace language::semantics

@@ -1,4 +1,4 @@
-#include "language/plugins/type_registry.h"
+#include "language/semantics/type_registry.h"
 
 #include "language/plugins/plugin.h"
 #include "language/plugins/registry.h"
@@ -12,7 +12,9 @@
 
 using namespace std;
 
-namespace language::plugins {
+using namespace language::plugins;
+
+namespace language::semantics {
 
 EmptyListType TypeRegistry::EMPTY_LIST_TYPE;
 BasicType TypeRegistry::NO_TYPE = BasicType(typeid(void), "<no type>", nullptr);
@@ -189,4 +191,4 @@ Type& TypeRegistry::get_or_create_feature_type(
     return *registered;
 }
 
-} // namespace language::plugins
+} // namespace language::semantics

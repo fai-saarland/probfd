@@ -9,6 +9,8 @@
 
 using namespace std;
 
+using namespace language::semantics;
+
 namespace language::plugins {
 Registry::Registry(
     FeatureTypes&& feature_types,

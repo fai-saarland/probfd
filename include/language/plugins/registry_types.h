@@ -7,12 +7,15 @@
 #include <unordered_map>
 #include <vector>
 
+namespace language::semantics {
+class EnumType;
+class FeatureType;
+} // namespace language::semantics
+
 namespace language::plugins {
 class TypeInformation;
 class EnumInformation;
-class EnumType;
 class Feature;
-class FeatureType;
 class Plugin;
 class Registry;
 class SubcategoryPlugin;
@@ -21,7 +24,7 @@ class SubcategoryPlugin;
 // the name, e.g. {"utils", "Verbosity"} for utils::Verbosity.
 using NamePath = std::vector<std::string>;
 
-using FeatureTypes = std::vector<const FeatureType*>;
+using FeatureTypes = std::vector<const semantics::FeatureType*>;
 using EnumInfo = std::vector<std::pair<std::string, std::string>>;
 // Maps the qualified names of the features to them.
 using Features = std::map<NamePath, std::shared_ptr<Feature>>;
@@ -39,7 +42,7 @@ struct LiteralSuffix {
 // Maps the qualified names of the literal suffixes to their overloads.
 using LiteralSuffixes = std::map<NamePath, LiteralSuffix>;
 // Maps the qualified names of the enums to them.
-using Enums = std::map<NamePath, const EnumType*>;
+using Enums = std::map<NamePath, const semantics::EnumType*>;
 using SubcategoryPlugins =
     std::unordered_map<std::string, const SubcategoryPlugin*>;
 } // namespace language::plugins

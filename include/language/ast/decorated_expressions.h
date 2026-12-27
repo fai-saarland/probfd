@@ -12,10 +12,13 @@
 
 namespace language::plugins {
 class Feature;
+} // namespace language::plugins
+
+namespace language::semantics {
 class EnumType;
 class LambdaType;
 class Type;
-} // namespace language::plugins
+} // namespace language::semantics
 
 namespace language::ast {
 struct Declaration;
@@ -92,13 +95,13 @@ public:
 class DecoratedIndirectFunctionCallExpression : public DecoratedExpression {
     std::unique_ptr<DecoratedExpression> callee;
     std::vector<std::unique_ptr<DecoratedExpression>> arguments;
-    const plugins::Type& result_type;
+    const semantics::Type& result_type;
 
 public:
     DecoratedIndirectFunctionCallExpression(
         std::unique_ptr<DecoratedExpression> callee,
         std::vector<std::unique_ptr<DecoratedExpression>>&& arguments,
-        const plugins::Type& result_type);
+        const semantics::Type& result_type);
 
     void emit(bytecode::Emitter& emitter) const override;
 
@@ -137,14 +140,14 @@ class DecoratedConditionalExpression : public DecoratedExpression {
     std::unique_ptr<DecoratedExpression> condition;
     std::unique_ptr<DecoratedExpression> then_branch;
     std::unique_ptr<DecoratedExpression> else_branch;
-    const plugins::Type& type;
+    const semantics::Type& type;
 
 public:
     DecoratedConditionalExpression(
         std::unique_ptr<DecoratedExpression> condition,
         std::unique_ptr<DecoratedExpression> then_branch,
         std::unique_ptr<DecoratedExpression> else_branch,
-        const plugins::Type& type);
+        const semantics::Type& type);
 
     void emit(bytecode::Emitter& emitter) const override;
 
@@ -162,12 +165,12 @@ public:
 
 class DecoratedListExpression : public DecoratedExpression {
     std::vector<std::unique_ptr<DecoratedExpression>> elements;
-    const plugins::Type& type;
+    const semantics::Type& type;
 
 public:
     DecoratedListExpression(
         std::vector<std::unique_ptr<DecoratedExpression>>&& elements,
-        const plugins::Type& type);
+        const semantics::Type& type);
 
     void emit(bytecode::Emitter& emitter) const override;
 
@@ -312,11 +315,11 @@ public:
 
 // An enumerator, as in E::value.
 class DecoratedEnumValueExpression : public DecoratedExpression {
-    const plugins::EnumType& type;
+    const semantics::EnumType& type;
     int index;
 
 public:
-    DecoratedEnumValueExpression(const plugins::EnumType& type, int index);
+    DecoratedEnumValueExpression(const semantics::EnumType& type, int index);
 
     void emit(bytecode::Emitter& emitter) const override;
 
@@ -326,14 +329,14 @@ public:
 
 class DecoratedConvertExpression : public DecoratedExpression {
     std::unique_ptr<DecoratedExpression> value;
-    const plugins::Type& from_type;
-    const plugins::Type& to_type;
+    const semantics::Type& from_type;
+    const semantics::Type& to_type;
 
 public:
     DecoratedConvertExpression(
         std::unique_ptr<DecoratedExpression> value,
-        const plugins::Type& from_type,
-        const plugins::Type& to_type);
+        const semantics::Type& from_type,
+        const semantics::Type& to_type);
 
     void emit(bytecode::Emitter& emitter) const override;
 
@@ -373,17 +376,17 @@ public:
   use.
 */
 class DecoratedLambdaExpression : public DecoratedExpression {
-    const plugins::LambdaType& type;
+    const semantics::LambdaType& type;
     std::list<VariableDefinition> parameters;
     std::unique_ptr<DecoratedExpression> body;
 
 public:
     DecoratedLambdaExpression(
-        const plugins::LambdaType& type,
+        const semantics::LambdaType& type,
         std::list<VariableDefinition> parameters,
         std::unique_ptr<DecoratedExpression> body);
 
-    const plugins::LambdaType& get_type() const;
+    const semantics::LambdaType& get_type() const;
 
     const std::list<VariableDefinition>& get_parameters() const;
 

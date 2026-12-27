@@ -14,7 +14,8 @@ class Feature;
 class Registry;
 
 class DocPrinter {
-    virtual void print_category(const FeatureType& type, bool recursive) const;
+    virtual void
+    print_category(const semantics::FeatureType& type, bool recursive) const;
     virtual void print_subcategory(
         const std::string& subcategory_name,
         const std::vector<const Feature*>& plugins) const;
@@ -32,11 +33,12 @@ protected:
     virtual void print_language_features(const Feature& plugin) const = 0;
     virtual void print_properties(const Feature& plugin) const = 0;
 
-    virtual void print_category_header(const FeatureType& type) const = 0;
+    virtual void
+    print_category_header(const semantics::FeatureType& type) const = 0;
     virtual void print_category_synopsis(const std::string& synopsis) const = 0;
 
     virtual void print_category_members(
-        const FeatureType&,
+        const semantics::FeatureType&,
         const std::map<std::string, std::vector<const Feature*>>&) const
     {
     }
@@ -79,7 +81,8 @@ protected:
     virtual void print_notes(const Feature& plugin) const override;
     virtual void print_language_features(const Feature& plugin) const override;
     virtual void print_properties(const Feature& plugin) const override;
-    virtual void print_category_header(const FeatureType& type) const override;
+    virtual void
+    print_category_header(const semantics::FeatureType& type) const override;
     virtual void
     print_category_synopsis(const std::string& synopsis) const override;
     virtual void print_category_footer() const override;
@@ -101,7 +104,8 @@ protected:
     virtual void print_notes(const Feature& plugin) const override;
     virtual void print_language_features(const Feature& plugin) const override;
     virtual void print_properties(const Feature& plugin) const override;
-    virtual void print_category_header(const FeatureType& type) const override;
+    virtual void
+    print_category_header(const semantics::FeatureType& type) const override;
     virtual void
     print_category_synopsis(const std::string& synopsis) const override;
     virtual void print_category_footer() const override;
