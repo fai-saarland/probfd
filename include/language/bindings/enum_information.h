@@ -19,6 +19,7 @@ namespace language::bindings {
   enum, as in E::value. Without it, an enum type has no name and no values.
 */
 class EnumInformation {
+    std::type_index type;
     const plugins::ValueOperations& operations;
     std::string class_name;
     std::vector<std::string> name_path;
@@ -26,6 +27,7 @@ class EnumInformation {
 
 protected:
     EnumInformation(
+        std::type_index type,
         const plugins::ValueOperations& operations,
         const std::string& class_name,
         std::initializer_list<std::string> name_path,
@@ -50,6 +52,7 @@ public:
         std::initializer_list<std::string> name_path,
         std::initializer_list<std::pair<std::string, std::string>> enum_values)
         : EnumInformation(
+              typeid(T),
               plugins::get_value_operations<T>(),
               typeid(std::shared_ptr<T>).name(),
               name_path,

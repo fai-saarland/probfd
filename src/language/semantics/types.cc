@@ -127,17 +127,17 @@ const ValueOperations* BasicType::get_value_operations() const
     return operations;
 }
 
-FeatureType::FeatureType(const ValueOperations& operations)
-    : operations(operations)
-    , type_name(get_readable_name(operations.type))
+FeatureType::FeatureType(type_index type, const ValueOperations& operations)
+    : type(type)
+    , operations(operations)
+    , type_name(get_readable_name(type))
 {
 }
 
 bool FeatureType::operator==(const Type& other) const
 {
     const auto other_ptr = dynamic_cast<const FeatureType*>(&other);
-    return other_ptr != nullptr &&
-           operations.type == other_ptr->operations.type;
+    return other_ptr != nullptr && type == other_ptr->type;
 }
 
 void FeatureType::document(const string& type_name, const string& synopsis)
@@ -168,8 +168,7 @@ string FeatureType::name() const
 
 size_t FeatureType::get_hash() const
 {
-    return hash<type_index>()(typeid(FeatureType)) ^
-           hash<type_index>()(operations.type);
+    return hash<type_index>()(typeid(FeatureType)) ^ hash<type_index>()(type);
 }
 
 const ValueOperations* FeatureType::get_value_operations() const
@@ -270,16 +269,16 @@ const ValueOperations* EmptyListType::get_value_operations() const
     return &plugins::get_value_operations<EmptyList>();
 }
 
-EnumType::EnumType(const ValueOperations& operations)
-    : operations(operations)
+EnumType::EnumType(type_index type, const ValueOperations& operations)
+    : type(type)
+    , operations(operations)
 {
 }
 
 bool EnumType::operator==(const Type& other) const
 {
     const auto other_ptr = dynamic_cast<const EnumType*>(&other);
-    return other_ptr != nullptr &&
-           operations.type == other_ptr->operations.type;
+    return other_ptr != nullptr && type == other_ptr->type;
 }
 
 void EnumType::define_name(const vector<string>& name_path)
@@ -321,7 +320,7 @@ const EnumInfo& EnumType::get_documented_enum_values() const
 string EnumType::name() const
 {
     if (name_path.empty()) {
-        return get_readable_name(operations.type);
+        return get_readable_name(type);
     }
 
     return format_qualified_name(name_path);
@@ -331,8 +330,7 @@ size_t EnumType::get_hash() const
 {
     // The values are defined after the type is created, so they must not
     // change the hash.
-    return hash<type_index>()(typeid(EnumType)) ^
-           hash<type_index>()(operations.type);
+    return hash<type_index>()(typeid(EnumType)) ^ hash<type_index>()(type);
 }
 
 const ValueOperations* EnumType::get_value_operations() const

@@ -71,7 +71,9 @@ void TypeRegistry::insert_basic_type()
 FeatureType&
 TypeRegistry::document_feature_type(const TypeInformation& information)
 {
-    Type& type = get_or_create_feature_type(information.get_value_operations());
+    Type& type = get_or_create_feature_type(
+        information.get_pointer_type(),
+        information.get_value_operations());
     auto* feature_type = dynamic_cast<FeatureType*>(&type);
     if (!feature_type) {
         throw RegistryError<std::runtime_error>(
@@ -90,7 +92,9 @@ TypeRegistry::document_feature_type(const TypeInformation& information)
 const EnumType&
 TypeRegistry::define_enum_type(const EnumInformation& information)
 {
-    Type& type = get_or_create_enum_type(information.get_value_operations());
+    Type& type = get_or_create_enum_type(
+        information.get_type(),
+        information.get_value_operations());
     auto* enum_type = dynamic_cast<EnumType*>(&type);
     if (!enum_type) {
         throw RegistryError<std::runtime_error>(
@@ -171,21 +175,24 @@ bool TypeRegistry::can_define_conversion(const Type& type)
            type.is_enum_type();
 }
 
-Type& TypeRegistry::get_or_create_enum_type(const ValueOperations& operations)
+Type& TypeRegistry::get_or_create_enum_type(
+    type_index type,
+    const ValueOperations& operations)
 {
-    unique_ptr<Type>& registered = registered_types[operations.type];
+    unique_ptr<Type>& registered = registered_types[type];
     if (!registered) {
-        registered = make_unique<EnumType>(operations);
+        registered = make_unique<EnumType>(type, operations);
     }
     return *registered;
 }
 
 Type& TypeRegistry::get_or_create_feature_type(
+    type_index type,
     const ValueOperations& operations)
 {
-    unique_ptr<Type>& registered = registered_types[operations.type];
+    unique_ptr<Type>& registered = registered_types[type];
     if (!registered) {
-        registered = make_unique<FeatureType>(operations);
+        registered = make_unique<FeatureType>(type, operations);
     }
     return *registered;
 }

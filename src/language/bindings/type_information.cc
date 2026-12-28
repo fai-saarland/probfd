@@ -7,10 +7,12 @@ using namespace language::plugins;
 namespace language::bindings {
 
 TypeInformation::TypeInformation(
+    type_index type,
     const ValueOperations& operations,
     const string& class_name,
     const string& category_name)
-    : operations(operations)
+    : type(type)
+    , operations(operations)
     , class_name(class_name)
     , category_name(category_name)
 {
@@ -18,7 +20,7 @@ TypeInformation::TypeInformation(
 
 type_index TypeInformation::get_pointer_type() const
 {
-    return operations.type;
+    return type;
 }
 
 const ValueOperations& TypeInformation::get_value_operations() const

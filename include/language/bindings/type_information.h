@@ -16,6 +16,7 @@ namespace language::bindings {
   documentation and in messages.
 */
 class TypeInformation {
+    std::type_index type;
     const plugins::ValueOperations& operations;
     std::string class_name;
 
@@ -35,6 +36,7 @@ class TypeInformation {
 
 protected:
     TypeInformation(
+        std::type_index type,
         const plugins::ValueOperations& operations,
         const std::string& class_name,
         const std::string& category_name);
@@ -56,6 +58,7 @@ class TypedTypeInformation : public TypeInformation {
 public:
     explicit TypedTypeInformation(const std::string& category_name)
         : TypeInformation(
+              typeid(std::shared_ptr<T>),
               plugins::get_value_operations<std::shared_ptr<T>>(),
               typeid(std::shared_ptr<T>).name(),
               category_name)
@@ -70,6 +73,7 @@ class TypedValueTypeInformation : public TypeInformation {
 public:
     explicit TypedValueTypeInformation(const std::string& category_name)
         : TypeInformation(
+              typeid(T),
               plugins::get_value_operations<T>(),
               typeid(T).name(),
               category_name)
