@@ -59,7 +59,12 @@ public:
 class LandmarkCutHeuristicFeature
     : public SharedFunctionFeature<
           TaskDependentFactory<Evaluator>,
-          make_shared_from_arg_tuples<LMCutHeuristicFactory, HeuristicArgs>> {
+          construct_shared<
+              LMCutHeuristicFactory,
+              std::shared_ptr<downward::TaskTransformation>,
+              bool,
+              std::string,
+              downward::utils::Verbosity>> {
 public:
     LandmarkCutHeuristicFeature()
         : FunctionFeature("lmcut_heuristic", get_heuristic_arguments("lmcut"))

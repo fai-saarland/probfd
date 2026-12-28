@@ -25,9 +25,9 @@ namespace {
 class OptimalCostPartitioningHeuristicFactoryFeature
     : public SharedFunctionFeature<
           TaskHeuristicFactory,
-          make_shared_from_arg_tuples<
+          construct_shared<
               OCPHeuristicFactory,
-              downward::cli::lp::LPSolverArgs,
+              downward::lp::LPSolverType,
               std::shared_ptr<PatternCollectionGenerator>>> {
 public:
     OptimalCostPartitioningHeuristicFactoryFeature()

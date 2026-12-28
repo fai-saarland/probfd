@@ -18,9 +18,8 @@ namespace {
 class SeededRNGFeature
     : public bindings::SharedFunctionFeature<
           downward::utils::RandomNumberGenerator,
-          bindings::make_shared_from_arg_tuples<
-              downward::utils::RandomNumberGenerator,
-              int>> {
+          bindings::
+              construct_shared<downward::utils::RandomNumberGenerator, int>> {
 public:
     SeededRNGFeature()
         : FunctionFeature(

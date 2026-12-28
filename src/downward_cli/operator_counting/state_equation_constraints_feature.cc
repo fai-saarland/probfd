@@ -25,7 +25,9 @@ namespace {
 class StateEquationConstraintsFeature
     : public SharedFunctionFeature<
           ConstraintGenerator,
-          make_shared_from_arg_tuples<StateEquationConstraints, LogArgs>> {
+          construct_shared<
+              StateEquationConstraints,
+              downward::utils::Verbosity>> {
 public:
     StateEquationConstraintsFeature()
         : FunctionFeature("state_equation_constraints", get_log_arguments())

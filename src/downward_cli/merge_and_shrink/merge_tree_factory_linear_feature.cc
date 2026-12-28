@@ -33,9 +33,9 @@ namespace {
 class MergeTreeFactoryLinearFeature
     : public SharedFunctionFeature<
           MergeTreeFactory,
-          make_shared_from_arg_tuples<
+          construct_shared<
               MergeTreeFactoryLinear,
-              MergeTreeArgs,
+              std::shared_ptr<downward::merge_and_shrink::MergeUpdateStrategy>,
               std::shared_ptr<
                   downward::variable_order::TaskVariableOrderFactory>>> {
 public:

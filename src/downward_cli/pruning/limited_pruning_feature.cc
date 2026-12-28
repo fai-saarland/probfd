@@ -24,9 +24,9 @@ namespace {
 class LimitedPruningFeature
     : public SharedFunctionFeature<
           downward::PruningMethod,
-          make_shared_from_arg_tuples<
+          construct_shared<
               LimitedPruning,
-              PruningArgs,
+              downward::utils::Verbosity,
               shared_ptr<downward::PruningMethod>,
               double,
               int>> {

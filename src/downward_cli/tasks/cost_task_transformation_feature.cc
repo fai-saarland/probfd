@@ -50,9 +50,9 @@ public:
 class CostAdaptedTaskTransformationFeature
     : public SharedFunctionFeature<
           TaskTransformation,
-          make_shared_from_arg_tuples<
+          construct_shared<
               CostAdaptedTaskTransformation,
-              CostTypeArgs>> {
+              downward::OperatorCost>> {
 public:
     CostAdaptedTaskTransformationFeature()
         : FunctionFeature("adapt_costs", get_cost_type_arguments())

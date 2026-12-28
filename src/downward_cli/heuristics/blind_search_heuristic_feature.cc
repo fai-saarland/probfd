@@ -59,9 +59,12 @@ public:
 class BlindSearchHeuristicFeature
     : public SharedFunctionFeature<
           TaskDependentFactory<Evaluator>,
-          make_shared_from_arg_tuples<
+          construct_shared<
               BlindSearchHeuristicFactory,
-              HeuristicArgs>> {
+              std::shared_ptr<downward::TaskTransformation>,
+              bool,
+              std::string,
+              downward::utils::Verbosity>> {
 public:
     BlindSearchHeuristicFeature()
         : FunctionFeature("blind_heuristic", get_heuristic_arguments("blind"))

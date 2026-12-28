@@ -25,11 +25,11 @@ namespace {
 class ProbabilityAwarePDBHeuristicFactoryFeature
     : public SharedFunctionFeature<
           TaskHeuristicFactory,
-          make_shared_from_arg_tuples<
+          construct_shared<
               ProbabilityAwarePDBHeuristicFactory,
               std::shared_ptr<PatternCollectionGenerator>,
               utils::FSeconds,
-              downward::cli::utils::LogArgs>> {
+              downward::utils::Verbosity>> {
 public:
     ProbabilityAwarePDBHeuristicFactoryFeature()
         : FunctionFeature(

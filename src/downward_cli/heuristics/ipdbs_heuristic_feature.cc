@@ -137,16 +137,19 @@ public:
 class IPDBFeature
     : public SharedFunctionFeature<
           TaskDependentFactory<Evaluator>,
-          make_shared_from_arg_tuples<
+          construct_shared<
               IPDBsHeuristicFactory,
               int,
               int,
               int,
               int,
               FSeconds,
-              cli::utils::RNGArgs,
+              std::shared_ptr<downward::utils::RandomNumberGenerator>,
               FSeconds,
-              HeuristicArgs>> {
+              std::shared_ptr<downward::TaskTransformation>,
+              bool,
+              std::string,
+              downward::utils::Verbosity>> {
 public:
     IPDBFeature()
         : FunctionFeature(

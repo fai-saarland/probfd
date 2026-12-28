@@ -31,13 +31,13 @@ namespace {
 class PatternGeneratorCEGARFeature
     : public SharedFunctionFeature<
           PatternGenerator,
-          make_shared_from_arg_tuples<
+          construct_shared<
               PatternGeneratorCEGAR,
-              GeneratorArgs,
+              downward::utils::Verbosity,
               int,
               FSeconds,
-              CEGARWildcardArgs,
-              RNGArgs>> {
+              bool,
+              std::shared_ptr<downward::utils::RandomNumberGenerator>>> {
 public:
     PatternGeneratorCEGARFeature()
         : FunctionFeature(

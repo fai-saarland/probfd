@@ -25,9 +25,9 @@ namespace {
 class LandmarkFactoryRpgSaspFeature
     : public SharedFunctionFeature<
           LandmarkFactory,
-          make_shared_from_arg_tuples<
+          construct_shared<
               LandmarkFactoryRpgSasp,
-              LandmarkFactoryArgs,
+              downward::utils::Verbosity,
               bool,
               bool>> {
 public:

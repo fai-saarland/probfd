@@ -45,7 +45,10 @@ public:
 class PrefEvaluatorFeature
     : public SharedFunctionFeature<
           TaskDependentFactory<Evaluator>,
-          make_shared_from_arg_tuples<PrefEvaluatorFactory, EvaluatorArgs>> {
+          construct_shared<
+              PrefEvaluatorFactory,
+              std::string,
+              downward::utils::Verbosity>> {
 public:
     PrefEvaluatorFeature()
         : FunctionFeature("pref", get_evaluator_arguments("pref"))

@@ -24,9 +24,9 @@ namespace {
 class LandmarkFactoryRpgExhaustFeature
     : public SharedFunctionFeature<
           LandmarkFactory,
-          make_shared_from_arg_tuples<
+          construct_shared<
               LandmarkFactoryRpgExhaust,
-              LandmarkFactoryArgs,
+              downward::utils::Verbosity,
               bool>> {
 public:
     LandmarkFactoryRpgExhaustFeature()

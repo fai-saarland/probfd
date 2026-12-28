@@ -33,12 +33,12 @@ template <typename T>
 class EpsilonGreedyOpenListFeature
     : public SharedFunctionFeature<
           downward::TaskDependentFactory<downward::OpenList<T>>,
-          make_shared_from_arg_tuples<
+          construct_shared<
               EpsilonGreedyOpenListFactory<T>,
               shared_ptr<downward::TaskDependentFactory<downward::Evaluator>>,
               double,
-              RNGArgs,
-              OpenListArgs>> {
+              std::shared_ptr<downward::utils::RandomNumberGenerator>,
+              bool>> {
 public:
     EpsilonGreedyOpenListFeature()
         requires(std::same_as<T, downward::StateOpenListEntry>)

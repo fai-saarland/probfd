@@ -25,9 +25,9 @@ namespace {
 class ShrinkStrategyEqualDistanceFeature
     : public SharedFunctionFeature<
           ShrinkStrategy,
-          make_shared_from_arg_tuples<
+          construct_shared<
               ShrinkStrategyEqualDistance,
-              BucketBasedShrinkArgs,
+              std::shared_ptr<downward::utils::RandomNumberGenerator>,
               ShrinkStrategyEqualDistance::Priority>> {
 public:
     ShrinkStrategyEqualDistanceFeature()

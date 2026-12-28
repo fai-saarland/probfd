@@ -18,7 +18,7 @@ namespace {
 class TrivialFinderFactoryFeature
     : public SharedFunctionFeature<
           SubCollectionFinderFactory,
-          make_shared_from_arg_tuples<TrivialFinderFactory>> {
+          construct_shared<TrivialFinderFactory>> {
 public:
     TrivialFinderFactoryFeature()
         : FunctionFeature("finder_trivial_factory")

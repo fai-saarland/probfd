@@ -30,11 +30,10 @@ namespace {
 class SCPHeuristicFactoryFeature
     : public SharedFunctionFeature<
           TaskHeuristicFactory,
-          make_shared_from_arg_tuples<
+          construct_shared<
               SCPHeuristicFactory,
               std::shared_ptr<PatternCollectionGenerator>,
-              std::shared_ptr<PatternCollectionSorterFactory>,
-              TaskDependentHeuristicArgs>> {
+              std::shared_ptr<PatternCollectionSorterFactory>>> {
 public:
     SCPHeuristicFactoryFeature()
         : FunctionFeature(

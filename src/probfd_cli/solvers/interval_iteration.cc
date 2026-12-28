@@ -57,12 +57,25 @@ public:
 };
 
 constexpr auto create_interval_iteration_solver =
-    [](MDPSolverNoAlgorithmArgs mdp_solver_no_algorithm_args,
+    [](std::shared_ptr<TaskStateSpaceFactory> state_space,
+       std::shared_ptr<TaskHeuristicFactory> heuristic,
+       std::optional<value_t> report_epsilon,
+       bool report_enabled,
+       std::string policy_file,
+       bool discard_policy,
+       bool print_fact_names,
+       downward::utils::Verbosity verbosity,
        value_t convergence_epsilon) {
-        return make_shared_from_arg_tuples<MDPSolver>(
-            make_shared_from_arg_tuples<IntervalIterationSolver>(
-                convergence_epsilon),
-            std::move(mdp_solver_no_algorithm_args));
+        return std::make_shared<MDPSolver>(
+            std::make_shared<IntervalIterationSolver>(convergence_epsilon),
+            std::move(state_space),
+            std::move(heuristic),
+            report_epsilon,
+            report_enabled,
+            std::move(policy_file),
+            discard_policy,
+            print_fact_names,
+            verbosity);
     };
 
 class IntervalIterationSolverFeature

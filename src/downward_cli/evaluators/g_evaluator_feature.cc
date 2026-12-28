@@ -45,7 +45,10 @@ public:
 class GEvaluatorFeature
     : public SharedFunctionFeature<
           TaskDependentFactory<Evaluator>,
-          make_shared_from_arg_tuples<GEvaluatorFactory, EvaluatorArgs>> {
+          construct_shared<
+              GEvaluatorFactory,
+              std::string,
+              downward::utils::Verbosity>> {
 public:
     GEvaluatorFeature()
         : FunctionFeature("g", get_evaluator_arguments("g"))

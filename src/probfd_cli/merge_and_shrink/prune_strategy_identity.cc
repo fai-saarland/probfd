@@ -16,7 +16,7 @@ namespace {
 class PruneStrategyIdentityFeature
     : public SharedFunctionFeature<
           PruneStrategy,
-          make_shared_from_arg_tuples<PruneStrategyIdentity>> {
+          construct_shared<PruneStrategyIdentity>> {
 public:
     PruneStrategyIdentityFeature()
         : FunctionFeature("prune_identity")

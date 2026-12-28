@@ -63,10 +63,13 @@ public:
 class ZeroOnePDBsHeuristicFeature
     : public SharedFunctionFeature<
           TaskDependentFactory<Evaluator>,
-          make_shared_from_arg_tuples<
+          construct_shared<
               ZOPDBsHeuristicFactory,
               shared_ptr<PatternCollectionGenerator>,
-              HeuristicArgs>> {
+              std::shared_ptr<downward::TaskTransformation>,
+              bool,
+              std::string,
+              downward::utils::Verbosity>> {
 public:
     ZeroOnePDBsHeuristicFeature()
         : FunctionFeature(

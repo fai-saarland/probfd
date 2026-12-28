@@ -22,9 +22,9 @@ namespace {
 class PatternGeneratorManualFeature
     : public SharedFunctionFeature<
           PatternGenerator,
-          make_shared_from_arg_tuples<
+          construct_shared<
               PatternGeneratorManual,
-              GeneratorArgs,
+              downward::utils::Verbosity,
               std::vector<int>>> {
 public:
     PatternGeneratorManualFeature()

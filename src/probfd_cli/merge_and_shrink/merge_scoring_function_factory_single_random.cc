@@ -21,9 +21,9 @@ namespace {
 class MergeScoringFunctionSingleRandomFeature
     : public SharedFunctionFeature<
           MergeScoringFunctionFactory,
-          make_shared_from_arg_tuples<
+          construct_shared<
               MergeScoringFunctionFactorySingleRandom,
-              downward::cli::utils::RNGArgs>> {
+              std::shared_ptr<downward::utils::RandomNumberGenerator>>> {
 public:
     MergeScoringFunctionSingleRandomFeature()
         : FunctionFeature(

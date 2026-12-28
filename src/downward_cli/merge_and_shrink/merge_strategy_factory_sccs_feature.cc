@@ -26,9 +26,9 @@ namespace {
 class MergeStrategyFactorySCCsFeature
     : public SharedFunctionFeature<
           MergeStrategyFactory,
-          make_shared_from_arg_tuples<
+          construct_shared<
               MergeStrategyFactorySCCs,
-              MergeStrategyArgs,
+              downward::utils::Verbosity,
               OrderOfSCCs,
               shared_ptr<MergeSelector>>> {
 public:

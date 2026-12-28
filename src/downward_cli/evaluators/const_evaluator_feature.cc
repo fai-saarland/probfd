@@ -52,10 +52,11 @@ public:
 class ConstEvaluatorFeature
     : public SharedFunctionFeature<
           TaskDependentFactory<Evaluator>,
-          make_shared_from_arg_tuples<
+          construct_shared<
               ConstEvaluatorFactory,
               int,
-              EvaluatorArgs>> {
+              std::string,
+              downward::utils::Verbosity>> {
 public:
     ConstEvaluatorFeature()
         : FunctionFeature(

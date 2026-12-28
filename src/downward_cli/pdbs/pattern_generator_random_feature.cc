@@ -29,13 +29,13 @@ namespace {
 class PatternGeneratorRandomFeature
     : public SharedFunctionFeature<
           PatternGenerator,
-          make_shared_from_arg_tuples<
+          construct_shared<
               PatternGeneratorRandom,
-              GeneratorArgs,
+              downward::utils::Verbosity,
               int,
               downward::utils::FSeconds,
-              RandomPatternBidirectionalArgs,
-              RNGArgs>> {
+              bool,
+              std::shared_ptr<downward::utils::RandomNumberGenerator>>> {
 public:
     PatternGeneratorRandomFeature()
         : FunctionFeature(

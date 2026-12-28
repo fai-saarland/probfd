@@ -82,12 +82,16 @@ public:
 class EnforcedHillClimbingSearchFeature
     : public SharedFunctionFeature<
           TaskDependentFactory<SearchAlgorithm>,
-          make_shared_from_arg_tuples<
+          construct_shared<
               EnforcedHillClimbingSearchFactory,
               shared_ptr<TaskDependentFactory<Evaluator>>,
               PreferredUsage,
               std::vector<shared_ptr<TaskDependentFactory<Evaluator>>>,
-              SearchAlgorithmArgs>> {
+              downward::OperatorCost,
+              int,
+              downward::utils::FSeconds,
+              std::string,
+              downward::utils::Verbosity>> {
 public:
     EnforcedHillClimbingSearchFeature()
         : FunctionFeature(

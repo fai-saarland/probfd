@@ -33,10 +33,10 @@ namespace {
 class MergeStrategyFactorySCCsTreeFeature
     : public SharedFunctionFeature<
           MergeStrategyFactory,
-          make_shared_from_arg_tuples<
+          construct_shared<
               MergeStrategyFactorySCCsTree,
-              downward::cli::utils::LogArgs,
-              MergeStrategySCCsArgs,
+              downward::utils::Verbosity,
+              probfd::merge_and_shrink::OrderOfSCCs,
               shared_ptr<MergeTreeFactory>>> {
 public:
     MergeStrategyFactorySCCsTreeFeature()

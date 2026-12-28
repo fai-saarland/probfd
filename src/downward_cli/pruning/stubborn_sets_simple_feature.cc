@@ -24,7 +24,7 @@ namespace {
 class StubbornSetsSimpleFeature
     : public SharedFunctionFeature<
           downward::PruningMethod,
-          make_shared_from_arg_tuples<StubbornSetsSimple, PruningArgs>> {
+          construct_shared<StubbornSetsSimple, downward::utils::Verbosity>> {
 public:
     StubbornSetsSimpleFeature()
         : FunctionFeature("stubborn_sets_simple", get_pruning_arguments())

@@ -83,12 +83,15 @@ public:
 class OperatorCountingHeuristicFeature
     : public SharedFunctionFeature<
           TaskDependentFactory<Evaluator>,
-          make_shared_from_arg_tuples<
+          construct_shared<
               OperatorCountingHeuristicFactory,
               std::vector<shared_ptr<ConstraintGenerator>>,
               bool,
-              LPSolverArgs,
-              HeuristicArgs>> {
+              downward::lp::LPSolverType,
+              std::shared_ptr<downward::TaskTransformation>,
+              bool,
+              std::string,
+              downward::utils::Verbosity>> {
 public:
     OperatorCountingHeuristicFeature()
         : FunctionFeature(

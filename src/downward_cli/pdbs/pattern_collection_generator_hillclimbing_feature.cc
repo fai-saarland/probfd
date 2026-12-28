@@ -63,10 +63,15 @@ std::string paper_references()
 class PatternCollectionGeneratorHillclimbingFeature
     : public SharedFunctionFeature<
           PatternCollectionGenerator,
-          make_shared_from_arg_tuples<
+          construct_shared<
               PatternCollectionGeneratorHillclimbing,
-              GeneratorArgs,
-              HillclimbingArgs>> {
+              downward::utils::Verbosity,
+              int,
+              int,
+              int,
+              int,
+              downward::utils::FSeconds,
+              std::shared_ptr<downward::utils::RandomNumberGenerator>>> {
 public:
     PatternCollectionGeneratorHillclimbingFeature()
         : FunctionFeature(

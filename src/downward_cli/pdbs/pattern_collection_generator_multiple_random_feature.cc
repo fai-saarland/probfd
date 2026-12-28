@@ -22,10 +22,18 @@ namespace {
 class PatternCollectionGeneratorMultipleRandomFeature
     : public SharedFunctionFeature<
           PatternCollectionGenerator,
-          make_shared_from_arg_tuples<
+          construct_shared<
               PatternCollectionGeneratorMultipleRandom,
-              PatternCollectionGeneratorMultipleArgs,
-              RandomPatternBidirectionalArgs>> {
+              downward::utils::Verbosity,
+              int,
+              int,
+              downward::utils::FSeconds,
+              downward::utils::FSeconds,
+              downward::utils::FSeconds,
+              double,
+              bool,
+              std::shared_ptr<downward::utils::RandomNumberGenerator>,
+              bool>> {
 public:
     PatternCollectionGeneratorMultipleRandomFeature()
         : FunctionFeature(

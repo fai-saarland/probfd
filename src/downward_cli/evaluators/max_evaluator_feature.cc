@@ -67,9 +67,12 @@ public:
 class MaxEvaluatorFeature
     : public SharedFunctionFeature<
           TaskDependentFactory<Evaluator>,
-          make_shared_from_arg_tuples<
+          construct_shared<
               MaxEvaluatorFactory,
-              CombiningEvaluatorArgs>> {
+              std::vector<std::shared_ptr<
+                  downward::TaskDependentFactory<downward::Evaluator>>>,
+              std::string,
+              downward::utils::Verbosity>> {
 public:
     MaxEvaluatorFeature()
         : FunctionFeature("max", get_combining_evaluator_arguments("max"))

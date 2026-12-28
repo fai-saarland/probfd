@@ -100,15 +100,29 @@ constexpr auto create_exhaustive_dfs_solver =
        bool dual_bounds,
        bool reverse_path_updates,
        bool only_propagate_when_changed,
-       MDPSolverNoAlgorithmArgs mdp_solver_no_algorithm_args) {
-        return make_shared_from_arg_tuples<MDPSolver>(
-            make_shared_from_arg_tuples<ExhaustiveDFSSolver>(
+       std::shared_ptr<TaskStateSpaceFactory> state_space,
+       std::shared_ptr<TaskHeuristicFactory> heuristic,
+       std::optional<value_t> report_epsilon,
+       bool report_enabled,
+       std::string policy_file,
+       bool discard_policy,
+       bool print_fact_names,
+       downward::utils::Verbosity verbosity) {
+        return std::make_shared<MDPSolver>(
+            std::make_shared<ExhaustiveDFSSolver>(
                 convergence_epsilon,
                 order.value_or(nullptr),
                 dual_bounds,
                 reverse_path_updates,
                 only_propagate_when_changed),
-            std::move(mdp_solver_no_algorithm_args));
+            std::move(state_space),
+            std::move(heuristic),
+            report_epsilon,
+            report_enabled,
+            std::move(policy_file),
+            discard_policy,
+            print_fact_names,
+            verbosity);
     };
 
 class ExhaustiveDFSSolverFeature

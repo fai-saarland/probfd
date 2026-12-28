@@ -27,11 +27,15 @@ using namespace language::plugins;
 namespace {
 constexpr auto create_merge_scoring_function_miasm =
     [](shared_ptr<ShrinkStrategy> shrink_strategy,
-       TransitionSystemSizeLimitArgs transition_system_size_limit_args,
+       int max_states,
+       int max_states_before_merge,
+       int threshold_before_merge,
        bool use_caching) {
-        return make_shared_from_arg_tuples<MergeScoringFunctionFactoryMIASM>(
+        return std::make_shared<MergeScoringFunctionFactoryMIASM>(
             std::move(shrink_strategy),
-            std::move(transition_system_size_limit_args),
+            max_states,
+            max_states_before_merge,
+            threshold_before_merge,
             use_caching,
             utils::get_log_for_verbosity(utils::Verbosity::NORMAL));
     };

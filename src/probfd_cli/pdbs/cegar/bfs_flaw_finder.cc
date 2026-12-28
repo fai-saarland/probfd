@@ -18,7 +18,7 @@ namespace {
 class BFSFlawFinderFeature
     : public SharedFunctionFeature<
           FlawFindingStrategy,
-          make_shared_from_arg_tuples<BFSFlawFinder, int>> {
+          construct_shared<BFSFlawFinder, int>> {
 public:
     BFSFlawFinderFeature()
         : FunctionFeature(

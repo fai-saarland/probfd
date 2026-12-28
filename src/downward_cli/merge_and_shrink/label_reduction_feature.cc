@@ -29,13 +29,13 @@ namespace {
 class LabelReductionFeature
     : public SharedFunctionFeature<
           LabelReduction,
-          make_shared_from_arg_tuples<
+          construct_shared<
               LabelReduction,
               bool,
               bool,
               LabelReductionMethod,
               LabelReductionSystemOrder,
-              RNGArgs>> {
+              std::shared_ptr<downward::utils::RandomNumberGenerator>>> {
 public:
     LabelReductionFeature()
         : FunctionFeature(

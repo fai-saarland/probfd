@@ -20,7 +20,7 @@ namespace {
 class MergeSelectorScoreBasedFilteringFeature
     : public SharedFunctionFeature<
           MergeSelectorFactory,
-          make_shared_from_arg_tuples<
+          construct_shared<
               MergeSelectorFactoryScoreBasedFiltering,
               std::vector<std::shared_ptr<MergeScoringFunctionFactory>>>> {
 public:

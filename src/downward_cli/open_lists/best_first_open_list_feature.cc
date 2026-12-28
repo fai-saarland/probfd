@@ -28,10 +28,10 @@ template <typename T>
 class BestFirstOpenListFeature
     : public SharedFunctionFeature<
           downward::TaskDependentFactory<downward::OpenList<T>>,
-          make_shared_from_arg_tuples<
+          construct_shared<
               BestFirstOpenListFactory<T>,
               shared_ptr<downward::TaskDependentFactory<downward::Evaluator>>,
-              OpenListArgs>> {
+              bool>> {
 public:
     BestFirstOpenListFeature()
         requires(std::same_as<T, downward::StateOpenListEntry>)

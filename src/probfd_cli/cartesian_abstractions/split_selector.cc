@@ -26,7 +26,9 @@ namespace {
 class SplitSelectorRandomFactoryFeature
     : public SharedFunctionFeature<
           SplitSelectorFactory,
-          make_shared_from_arg_tuples<SplitSelectorRandomFactory, RNGArgs>> {
+          construct_shared<
+              SplitSelectorRandomFactory,
+              std::shared_ptr<downward::utils::RandomNumberGenerator>>> {
 public:
     SplitSelectorRandomFactoryFeature()
         : FunctionFeature("random", get_rng_arguments())
@@ -39,7 +41,7 @@ public:
 class SplitSelectorMinUnwantedFactoryFeature
     : public SharedFunctionFeature<
           SplitSelectorFactory,
-          make_shared_from_arg_tuples<SplitSelectorMinUnwantedFactory>> {
+          construct_shared<SplitSelectorMinUnwantedFactory>> {
 public:
     SplitSelectorMinUnwantedFactoryFeature()
         : FunctionFeature("min_unwanted")
@@ -54,7 +56,7 @@ public:
 class SplitSelectorMaxUnwantedFactoryFeature
     : public SharedFunctionFeature<
           SplitSelectorFactory,
-          make_shared_from_arg_tuples<SplitSelectorMaxUnwantedFactory>> {
+          construct_shared<SplitSelectorMaxUnwantedFactory>> {
 public:
     SplitSelectorMaxUnwantedFactoryFeature()
         : FunctionFeature("max_unwanted")
@@ -69,7 +71,7 @@ public:
 class SplitSelectorMinRefinedFactoryFeature
     : public SharedFunctionFeature<
           SplitSelectorFactory,
-          make_shared_from_arg_tuples<SplitSelectorMinRefinedFactory>> {
+          construct_shared<SplitSelectorMinRefinedFactory>> {
 public:
     SplitSelectorMinRefinedFactoryFeature()
         : FunctionFeature("min_refined")
@@ -84,7 +86,7 @@ public:
 class SplitSelectorMaxRefinedFactoryFeature
     : public SharedFunctionFeature<
           SplitSelectorFactory,
-          make_shared_from_arg_tuples<SplitSelectorMaxRefinedFactory>> {
+          construct_shared<SplitSelectorMaxRefinedFactory>> {
 public:
     SplitSelectorMaxRefinedFactoryFeature()
         : FunctionFeature("max_refined")
@@ -99,7 +101,7 @@ public:
 class SplitSelectorMinHAddFactoryFeature
     : public SharedFunctionFeature<
           SplitSelectorFactory,
-          make_shared_from_arg_tuples<SplitSelectorMinHAddFactory>> {
+          construct_shared<SplitSelectorMinHAddFactory>> {
 public:
     SplitSelectorMinHAddFactoryFeature()
         : FunctionFeature("min_hadd")
@@ -113,7 +115,7 @@ public:
 class SplitSelectorMaxHAddFactoryFeature
     : public SharedFunctionFeature<
           SplitSelectorFactory,
-          make_shared_from_arg_tuples<SplitSelectorMaxHAddFactory>> {
+          construct_shared<SplitSelectorMaxHAddFactory>> {
 public:
     SplitSelectorMaxHAddFactoryFeature()
         : FunctionFeature("max_hadd")

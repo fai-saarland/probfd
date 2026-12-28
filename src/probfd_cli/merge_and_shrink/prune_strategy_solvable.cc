@@ -16,7 +16,7 @@ namespace {
 class PruneStrategySolvableFeature
     : public SharedFunctionFeature<
           PruneStrategy,
-          make_shared_from_arg_tuples<PruneStrategySolvable>> {
+          construct_shared<PruneStrategySolvable>> {
 public:
     PruneStrategySolvableFeature()
         : FunctionFeature("prune_solvable")

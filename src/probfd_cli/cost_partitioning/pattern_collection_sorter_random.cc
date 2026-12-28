@@ -21,9 +21,9 @@ namespace {
 class PatternCollectionSorterRandomFactoryFeature
     : public SharedFunctionFeature<
           PatternCollectionSorterFactory,
-          make_shared_from_arg_tuples<
+          construct_shared<
               PatternCollectionSorterRandomFactory,
-              downward::cli::utils::RNGArgs>> {
+              std::shared_ptr<downward::utils::RandomNumberGenerator>>> {
 public:
     PatternCollectionSorterRandomFactoryFeature()
         : FunctionFeature(

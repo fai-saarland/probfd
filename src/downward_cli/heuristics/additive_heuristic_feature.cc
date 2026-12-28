@@ -58,9 +58,12 @@ public:
 class AdditiveHeuristicFeature
     : public SharedFunctionFeature<
           TaskDependentFactory<Evaluator>,
-          make_shared_from_arg_tuples<
+          construct_shared<
               AdditiveHeuristicFactory,
-              HeuristicArgs>> {
+              std::shared_ptr<downward::TaskTransformation>,
+              bool,
+              std::string,
+              downward::utils::Verbosity>> {
 public:
     AdditiveHeuristicFeature()
         : FunctionFeature("add_heuristic", get_heuristic_arguments("add"))

@@ -114,13 +114,13 @@ public:
 class LabelReductionFeature
     : public SharedFunctionFeature<
           LabelReductionFactory,
-          make_shared_from_arg_tuples<
+          construct_shared<
               DefaultLabelReductionFactory,
               bool,
               bool,
               LabelReductionMethod,
               LabelReductionSystemOrder,
-              downward::cli::utils::RNGArgs>> {
+              std::shared_ptr<downward::utils::RandomNumberGenerator>>> {
 public:
     LabelReductionFeature()
         : FunctionFeature(

@@ -19,7 +19,7 @@ template <typename T>
 class AlternationOpenListFeature
     : public SharedFunctionFeature<
           downward::TaskDependentFactory<downward::OpenList<T>>,
-          make_shared_from_arg_tuples<
+          construct_shared<
               AlternationOpenListFactory<T>,
               std::vector<shared_ptr<
                   downward::TaskDependentFactory<downward::OpenList<T>>>>,

@@ -64,8 +64,7 @@ template <bool Fret>
 class ArbitrarySuccessorSamplerFeature
     : public SharedFunctionFeature<
           SuccessorSampler<Fret>,
-          make_shared_from_arg_tuples<
-              Wrapper<ArbitrarySuccessorSampler, Fret>>> {
+          construct_shared<Wrapper<ArbitrarySuccessorSampler, Fret>>> {
 public:
     ArbitrarySuccessorSamplerFeature()
         : ArbitrarySuccessorSamplerFeature::FunctionFeature(
@@ -79,8 +78,7 @@ template <bool Fret>
 class MostLikelySuccessorSamplerFeature
     : public SharedFunctionFeature<
           SuccessorSampler<Fret>,
-          make_shared_from_arg_tuples<
-              Wrapper<MostLikelySuccessorSampler, Fret>>> {
+          construct_shared<Wrapper<MostLikelySuccessorSampler, Fret>>> {
 public:
     MostLikelySuccessorSamplerFeature()
         : MostLikelySuccessorSamplerFeature::FunctionFeature(
@@ -94,9 +92,9 @@ template <bool Fret>
 class UniformSuccessorSamplerFeature
     : public SharedFunctionFeature<
           SuccessorSampler<Fret>,
-          make_shared_from_arg_tuples<
+          construct_shared<
               Wrapper<UniformSuccessorSampler, Fret>,
-              RNGArgs>> {
+              std::shared_ptr<downward::utils::RandomNumberGenerator>>> {
 public:
     UniformSuccessorSamplerFeature()
         : UniformSuccessorSamplerFeature::FunctionFeature(
@@ -111,9 +109,9 @@ template <bool Fret>
 class RandomSuccessorSamplerFeature
     : public SharedFunctionFeature<
           SuccessorSampler<Fret>,
-          make_shared_from_arg_tuples<
+          construct_shared<
               Wrapper<RandomSuccessorSampler, Fret>,
-              RNGArgs>> {
+              std::shared_ptr<downward::utils::RandomNumberGenerator>>> {
 public:
     RandomSuccessorSamplerFeature()
         : RandomSuccessorSamplerFeature::FunctionFeature(
@@ -127,9 +125,9 @@ template <bool Fret>
 class VBiasedSuccessorSamplerFeature
     : public SharedFunctionFeature<
           SuccessorSampler<Fret>,
-          make_shared_from_arg_tuples<
+          construct_shared<
               Wrapper<VBiasedSuccessorSampler, Fret>,
-              RNGArgs>> {
+              std::shared_ptr<downward::utils::RandomNumberGenerator>>> {
 public:
     VBiasedSuccessorSamplerFeature()
         : VBiasedSuccessorSamplerFeature::FunctionFeature(
@@ -143,9 +141,9 @@ template <bool Fret>
 class VDiffSuccessorSamplerFeature
     : public SharedFunctionFeature<
           SuccessorSampler<Fret>,
-          make_shared_from_arg_tuples<
+          construct_shared<
               Wrapper<VDiffSuccessorSampler, Fret>,
-              RNGArgs,
+              std::shared_ptr<downward::utils::RandomNumberGenerator>,
               bool>> {
 public:
     VDiffSuccessorSamplerFeature()

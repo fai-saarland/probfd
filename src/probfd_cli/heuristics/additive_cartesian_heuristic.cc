@@ -25,7 +25,7 @@ namespace {
 class AdditiveCartesianHeuristicFactoryFeature
     : public SharedFunctionFeature<
           TaskHeuristicFactory,
-          make_shared_from_arg_tuples<
+          construct_shared<
               AdditiveCartesianHeuristicFactory,
               std::vector<std::shared_ptr<SubtaskGenerator>>,
               std::shared_ptr<FlawGeneratorFactory>,
@@ -34,7 +34,7 @@ class AdditiveCartesianHeuristicFactoryFeature
               int,
               utils::FSeconds,
               bool,
-              downward::cli::utils::LogArgs>> {
+              downward::utils::Verbosity>> {
 public:
     AdditiveCartesianHeuristicFactoryFeature()
         : FunctionFeature(

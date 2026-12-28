@@ -16,7 +16,7 @@ namespace {
 class IdentityTaskTransformationFeature
     : public SharedFunctionFeature<
           TaskTransformation,
-          make_shared_from_arg_tuples<IdentityTaskTransformation>> {
+          construct_shared<IdentityTaskTransformation>> {
 public:
     IdentityTaskTransformationFeature()
         : FunctionFeature("no_transform")

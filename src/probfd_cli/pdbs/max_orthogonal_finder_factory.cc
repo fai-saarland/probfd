@@ -18,7 +18,7 @@ namespace {
 class AdditiveMaxOrthogonalityFinderFactoryFeature
     : public SharedFunctionFeature<
           SubCollectionFinderFactory,
-          make_shared_from_arg_tuples<AdditiveMaxOrthogonalityFinderFactory>> {
+          construct_shared<AdditiveMaxOrthogonalityFinderFactory>> {
 public:
     AdditiveMaxOrthogonalityFinderFactoryFeature()
         : FunctionFeature("additive_max_orthogonality_factory")
@@ -29,8 +29,7 @@ public:
 class MultiplicativeMaxOrthogonalityFinderFactoryFeature
     : public SharedFunctionFeature<
           SubCollectionFinderFactory,
-          make_shared_from_arg_tuples<
-              MultiplicativeMaxOrthogonalityFinderFactory>> {
+          construct_shared<MultiplicativeMaxOrthogonalityFinderFactory>> {
 public:
     MultiplicativeMaxOrthogonalityFinderFactoryFeature()
         : FunctionFeature("multiplicative_max_orthogonality_factory")

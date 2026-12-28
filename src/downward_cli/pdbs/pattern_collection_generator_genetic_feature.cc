@@ -33,15 +33,15 @@ namespace {
 class PatternCollectionGeneratorGeneticFeature
     : public SharedFunctionFeature<
           PatternCollectionGenerator,
-          make_shared_from_arg_tuples<
+          construct_shared<
               PatternCollectionGeneratorGenetic,
-              GeneratorArgs,
+              downward::utils::Verbosity,
               int,
               int,
               int,
               double,
               bool,
-              RNGArgs>> {
+              std::shared_ptr<downward::utils::RandomNumberGenerator>>> {
 public:
     PatternCollectionGeneratorGeneticFeature()
         : FunctionFeature(

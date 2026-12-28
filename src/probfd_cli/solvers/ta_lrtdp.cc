@@ -84,15 +84,33 @@ constexpr auto create_trap_aware_lrtdp_solver =
     [](std::shared_ptr<QSuccessorSampler> successor_sampler,
        TrialTerminationCondition terminate_trial,
        bool reexpand_traps,
-       MDPSolverNoAlgorithmArgs mdp_solver_no_algorithm_args,
-       MDPHeuristicSearchBaseArgs<false, true> mdp_heuristic_search_base_args) {
-        return make_shared_from_arg_tuples<MDPSolver>(
-            make_shared_from_arg_tuples<TrapAwareLRTDPSolver>(
-                std::move(mdp_heuristic_search_base_args),
+       std::shared_ptr<TaskStateSpaceFactory> state_space,
+       std::shared_ptr<TaskHeuristicFactory> heuristic,
+       std::optional<value_t> report_epsilon,
+       bool report_enabled,
+       std::string policy_file,
+       bool discard_policy,
+       bool print_fact_names,
+       downward::utils::Verbosity verbosity,
+       value_t convergence_epsilon,
+       bool dual_bounds,
+       std::shared_ptr<PolicyPickerType<false, true>> policy) {
+        return std::make_shared<MDPSolver>(
+            std::make_shared<TrapAwareLRTDPSolver>(
+                convergence_epsilon,
+                dual_bounds,
+                std::move(policy),
                 std::move(successor_sampler),
                 terminate_trial,
                 reexpand_traps),
-            std::move(mdp_solver_no_algorithm_args));
+            std::move(state_space),
+            std::move(heuristic),
+            report_epsilon,
+            report_enabled,
+            std::move(policy_file),
+            discard_policy,
+            print_fact_names,
+            verbosity);
     };
 
 class TrapAwareLRTDPSolverFeature

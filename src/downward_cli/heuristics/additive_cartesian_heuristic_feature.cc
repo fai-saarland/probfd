@@ -101,7 +101,7 @@ public:
 class AdditiveCartesianHeuristicFeature
     : public SharedFunctionFeature<
           TaskDependentFactory<Evaluator>,
-          make_shared_from_arg_tuples<
+          construct_shared<
               AdditiveCartesianHeuristicFactory,
               std::vector<shared_ptr<SubtaskGenerator>>,
               int,
@@ -109,8 +109,11 @@ class AdditiveCartesianHeuristicFeature
               FSeconds,
               PickSplit,
               bool,
-              RNGArgs,
-              HeuristicArgs>> {
+              std::shared_ptr<downward::utils::RandomNumberGenerator>,
+              std::shared_ptr<downward::TaskTransformation>,
+              bool,
+              std::string,
+              downward::utils::Verbosity>> {
 public:
     AdditiveCartesianHeuristicFeature()
         : FunctionFeature(

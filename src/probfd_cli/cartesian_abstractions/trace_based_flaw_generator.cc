@@ -18,7 +18,7 @@ namespace {
 class AStarFlawGeneratorFactoryFeature
     : public SharedFunctionFeature<
           FlawGeneratorFactory,
-          make_shared_from_arg_tuples<AStarFlawGeneratorFactory>> {
+          construct_shared<AStarFlawGeneratorFactory>> {
 public:
     AStarFlawGeneratorFactoryFeature()
         : FunctionFeature("flaws_astar")

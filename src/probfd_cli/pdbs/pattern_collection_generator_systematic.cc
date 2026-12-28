@@ -24,9 +24,9 @@ namespace {
 class PatternCollectionGeneratorSystematicFeature
     : public SharedFunctionFeature<
           PatternCollectionGenerator,
-          make_shared_from_arg_tuples<
+          construct_shared<
               PatternCollectionGeneratorSystematic,
-              LogArgs,
+              downward::utils::Verbosity,
               int,
               bool>> {
 public:

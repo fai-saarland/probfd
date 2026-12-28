@@ -23,9 +23,9 @@ namespace {
 class PatternCollectionGeneratorComboFeature
     : public SharedFunctionFeature<
           PatternCollectionGenerator,
-          make_shared_from_arg_tuples<
+          construct_shared<
               PatternCollectionGeneratorCombo,
-              GeneratorArgs,
+              downward::utils::Verbosity,
               int>> {
 public:
     PatternCollectionGeneratorComboFeature()

@@ -19,7 +19,7 @@ namespace {
 class MergeScoringFunctionDFPFeature
     : public SharedFunctionFeature<
           MergeScoringFunction,
-          make_shared_from_arg_tuples<MergeScoringFunctionDFP>> {
+          construct_shared<MergeScoringFunctionDFP>> {
 public:
     MergeScoringFunctionDFPFeature()
         : FunctionFeature("dfp")

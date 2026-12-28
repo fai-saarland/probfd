@@ -122,15 +122,21 @@ public:
 class LazyWAstarSearchFeature
     : public SharedFunctionFeature<
           TaskDependentFactory<SearchAlgorithm>,
-          make_shared_from_arg_tuples<
+          construct_shared<
               LazyWAstarSearchFactory,
               std::vector<shared_ptr<TaskDependentFactory<Evaluator>>>,
               std::vector<shared_ptr<TaskDependentFactory<Evaluator>>>,
               bool,
               int,
               int,
-              SuccessorsOrderArgs,
-              SearchAlgorithmArgs>> {
+              bool,
+              bool,
+              std::shared_ptr<downward::utils::RandomNumberGenerator>,
+              downward::OperatorCost,
+              int,
+              downward::utils::FSeconds,
+              std::string,
+              downward::utils::Verbosity>> {
 public:
     LazyWAstarSearchFeature()
         : FunctionFeature(

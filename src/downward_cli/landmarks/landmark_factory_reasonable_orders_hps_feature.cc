@@ -29,9 +29,9 @@ namespace {
 class LandmarkFactoryReasonableOrdersHPSFeature
     : public SharedFunctionFeature<
           LandmarkFactory,
-          make_shared_from_arg_tuples<
+          construct_shared<
               LandmarkFactoryReasonableOrdersHPS,
-              LandmarkFactoryArgs,
+              downward::utils::Verbosity,
               shared_ptr<LandmarkFactory>,
               std::shared_ptr<TaskDependentFactory<MutexInformation>>>> {
 public:

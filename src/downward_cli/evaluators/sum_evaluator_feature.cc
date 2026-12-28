@@ -64,9 +64,12 @@ public:
 class SumEvaluatorFeature
     : public SharedFunctionFeature<
           TaskDependentFactory<Evaluator>,
-          make_shared_from_arg_tuples<
+          construct_shared<
               SumEvaluatorFactory,
-              CombiningEvaluatorArgs>> {
+              std::vector<std::shared_ptr<
+                  downward::TaskDependentFactory<downward::Evaluator>>>,
+              std::string,
+              downward::utils::Verbosity>> {
 public:
     SumEvaluatorFeature()
         : FunctionFeature("sum", get_combining_evaluator_arguments("sum"))

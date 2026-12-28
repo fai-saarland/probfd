@@ -22,7 +22,7 @@ namespace {
 class ShrinkProbabilisticBisimulationFeature
     : public SharedFunctionFeature<
           ShrinkStrategy,
-          make_shared_from_arg_tuples<
+          construct_shared<
               ShrinkStrategyProbabilisticBisimulation,
               ShrinkStrategyProbabilisticBisimulation::AtLimit,
               bool>> {

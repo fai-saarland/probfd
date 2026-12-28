@@ -23,9 +23,9 @@ namespace {
 class MergeStrategyFactoryStatelessFeature
     : public SharedFunctionFeature<
           MergeStrategyFactory,
-          make_shared_from_arg_tuples<
+          construct_shared<
               MergeStrategyFactoryStateless,
-              MergeStrategyArgs,
+              downward::utils::Verbosity,
               shared_ptr<MergeSelector>>> {
 public:
     MergeStrategyFactoryStatelessFeature()

@@ -66,7 +66,13 @@ public:
 class CGHeuristicFeature
     : public SharedFunctionFeature<
           TaskDependentFactory<Evaluator>,
-          make_shared_from_arg_tuples<CGHeuristicFactory, int, HeuristicArgs>> {
+          construct_shared<
+              CGHeuristicFactory,
+              int,
+              std::shared_ptr<downward::TaskTransformation>,
+              bool,
+              std::string,
+              downward::utils::Verbosity>> {
 public:
     CGHeuristicFeature()
         : FunctionFeature(

@@ -60,9 +60,12 @@ public:
 class ContextEnhancedAdditiveHeuristicFeature
     : public SharedFunctionFeature<
           TaskDependentFactory<Evaluator>,
-          make_shared_from_arg_tuples<
+          construct_shared<
               ContextEnhancedAdditiveHeuristicFactory,
-              HeuristicArgs>> {
+              std::shared_ptr<downward::TaskTransformation>,
+              bool,
+              std::string,
+              downward::utils::Verbosity>> {
 public:
     ContextEnhancedAdditiveHeuristicFeature()
         : FunctionFeature("cea_heuristic", get_heuristic_arguments("cea"))

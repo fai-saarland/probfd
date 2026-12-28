@@ -24,9 +24,9 @@ namespace {
 class LandmarkFactoryZhuGivanFeature
     : public SharedFunctionFeature<
           LandmarkFactory,
-          make_shared_from_arg_tuples<
+          construct_shared<
               LandmarkFactoryZhuGivan,
-              LandmarkFactoryArgs,
+              downward::utils::Verbosity,
               bool>> {
 public:
     LandmarkFactoryZhuGivanFeature()

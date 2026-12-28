@@ -18,7 +18,7 @@ namespace {
 class FullyAdditiveFinderFactoryFeature
     : public SharedFunctionFeature<
           SubCollectionFinderFactory,
-          make_shared_from_arg_tuples<FullyAdditiveFinderFactory>> {
+          construct_shared<FullyAdditiveFinderFactory>> {
 public:
     FullyAdditiveFinderFactoryFeature()
         : FunctionFeature("fully_additive_factory")

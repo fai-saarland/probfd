@@ -26,9 +26,9 @@ namespace {
 class ShrinkFHFeature
     : public SharedFunctionFeature<
           ShrinkStrategy,
-          make_shared_from_arg_tuples<
+          construct_shared<
               ShrinkFH,
-              ShrinkBucketArgs,
+              std::shared_ptr<downward::utils::RandomNumberGenerator>,
               ShrinkFH::HighLow,
               ShrinkFH::HighLow>> {
 public:

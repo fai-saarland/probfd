@@ -33,13 +33,13 @@ template <typename T>
 class ParetoOpenListFeature
     : public SharedFunctionFeature<
           downward::TaskDependentFactory<downward::OpenList<T>>,
-          make_shared_from_arg_tuples<
+          construct_shared<
               ParetoOpenListFactory<T>,
               std::vector<shared_ptr<
                   downward::TaskDependentFactory<downward::Evaluator>>>,
               bool,
-              RNGArgs,
-              OpenListArgs>> {
+              std::shared_ptr<downward::utils::RandomNumberGenerator>,
+              bool>> {
 public:
     ParetoOpenListFeature()
         requires(std::same_as<T, downward::StateOpenListEntry>)

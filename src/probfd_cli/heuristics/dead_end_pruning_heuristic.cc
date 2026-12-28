@@ -19,7 +19,7 @@ namespace {
 class DeadEndPruningHeuristicFactoryFeature
     : public SharedFunctionFeature<
           TaskHeuristicFactory,
-          make_shared_from_arg_tuples<
+          construct_shared<
               DeadEndPruningHeuristicFactory,
               std::shared_ptr<downward::TaskDependentFactory<Evaluator>>>> {
 public:

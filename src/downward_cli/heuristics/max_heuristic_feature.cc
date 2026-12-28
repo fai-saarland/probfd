@@ -57,7 +57,12 @@ public:
 class HSPMaxHeuristicFeature
     : public SharedFunctionFeature<
           TaskDependentFactory<Evaluator>,
-          make_shared_from_arg_tuples<HMaxHeuristicFactory, HeuristicArgs>> {
+          construct_shared<
+              HMaxHeuristicFactory,
+              std::shared_ptr<downward::TaskTransformation>,
+              bool,
+              std::string,
+              downward::utils::Verbosity>> {
 public:
     HSPMaxHeuristicFeature()
         : FunctionFeature("hmax", get_heuristic_arguments("hmax"))

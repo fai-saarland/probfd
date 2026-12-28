@@ -55,7 +55,7 @@ template <bool Fret>
 class FifoOpenListFeature
     : public SharedFunctionFeature<
           OpenList<Fret>,
-          make_shared_from_arg_tuples<Wrapped<FifoOpenList, Fret>>> {
+          construct_shared<Wrapped<FifoOpenList, Fret>>> {
 public:
     FifoOpenListFeature()
         : FifoOpenListFeature::FunctionFeature(
@@ -68,7 +68,7 @@ template <bool Fret>
 class LifoOpenListFeature
     : public SharedFunctionFeature<
           OpenList<Fret>,
-          make_shared_from_arg_tuples<Wrapped<LifoOpenList, Fret>>> {
+          construct_shared<Wrapped<LifoOpenList, Fret>>> {
 public:
     LifoOpenListFeature()
         : LifoOpenListFeature::FunctionFeature(

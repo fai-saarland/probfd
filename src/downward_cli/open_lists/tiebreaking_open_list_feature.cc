@@ -26,11 +26,11 @@ template <typename T>
 class TieBreakingOpenListFeature
     : public SharedFunctionFeature<
           downward::TaskDependentFactory<downward::OpenList<T>>,
-          make_shared_from_arg_tuples<
+          construct_shared<
               TieBreakingOpenListFactory<T>,
               std::vector<shared_ptr<downward::Evaluator>>,
               bool,
-              OpenListArgs>> {
+              bool>> {
 public:
     TieBreakingOpenListFeature()
         requires(std::same_as<T, downward::StateOpenListEntry>)

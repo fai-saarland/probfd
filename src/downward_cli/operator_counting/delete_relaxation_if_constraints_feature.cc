@@ -22,10 +22,7 @@ namespace {
 class DeleteRelaxationIFConstraintsFeature
     : public SharedFunctionFeature<
           ConstraintGenerator,
-          make_shared_from_arg_tuples<
-              DeleteRelaxationIFConstraints,
-              bool,
-              bool>> {
+          construct_shared<DeleteRelaxationIFConstraints, bool, bool>> {
 public:
     DeleteRelaxationIFConstraintsFeature()
         : FunctionFeature(

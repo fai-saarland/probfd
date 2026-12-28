@@ -19,7 +19,7 @@ namespace {
 class LMCutConstraintsFeature
     : public SharedFunctionFeature<
           ConstraintGenerator,
-          make_shared_from_arg_tuples<LMCutConstraints>> {
+          construct_shared<LMCutConstraints>> {
 public:
     LMCutConstraintsFeature()
         : FunctionFeature("lmcut_constraints")

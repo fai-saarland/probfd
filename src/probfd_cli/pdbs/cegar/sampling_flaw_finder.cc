@@ -26,7 +26,10 @@ namespace {
 class SamplingFlawFinderFeature
     : public SharedFunctionFeature<
           FlawFindingStrategy,
-          make_shared_from_arg_tuples<SamplingFlawFinder, RNGArgs, int>> {
+          construct_shared<
+              SamplingFlawFinder,
+              std::shared_ptr<downward::utils::RandomNumberGenerator>,
+              int>> {
 public:
     SamplingFlawFinderFeature()
         : FunctionFeature(

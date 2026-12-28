@@ -100,12 +100,17 @@ public:
 class EagerGreedySearchFeature
     : public SharedFunctionFeature<
           TaskDependentFactory<SearchAlgorithm>,
-          make_shared_from_arg_tuples<
+          construct_shared<
               EagerGreedySearchFactory,
               std::vector<shared_ptr<TaskDependentFactory<Evaluator>>>,
               std::vector<shared_ptr<TaskDependentFactory<Evaluator>>>,
               int,
-              EagerSearchArgs>> {
+              std::shared_ptr<downward::PruningMethod>,
+              downward::OperatorCost,
+              int,
+              downward::utils::FSeconds,
+              std::string,
+              downward::utils::Verbosity>> {
 public:
     EagerGreedySearchFeature()
         : FunctionFeature(

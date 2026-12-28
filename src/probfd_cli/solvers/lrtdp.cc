@@ -108,22 +108,76 @@ public:
     }
 };
 
-// The solver and LRTDP both use the verbosity.
+// Without FRET. The solver and LRTDP both use the verbosity.
 template <bool Bisimulation, bool Fret>
 constexpr auto create_lrtdp_solver =
-    [](MDPSolverNoAlgorithmArgs mdp_solver_args,
-       MDPHeuristicSearchArgs<Bisimulation, Fret> mdp_hs_args,
+    [](std::shared_ptr<TaskStateSpaceFactory> state_space,
+       std::shared_ptr<TaskHeuristicFactory> heuristic,
+       std::optional<value_t> report_epsilon,
+       bool report_enabled,
+       std::string policy_file,
+       bool discard_policy,
+       bool print_fact_names,
+       downward::utils::Verbosity verbosity,
+       value_t convergence_epsilon,
+       bool dual_bounds,
+       std::shared_ptr<PolicyPickerType<Bisimulation, Fret>> policy,
        std::shared_ptr<SuccessorSampler<ActionType<Bisimulation, Fret>>>
            successor_sampler,
        TrialTerminationCondition trial_termination) {
-        const Verbosity verbosity = std::get<Verbosity>(mdp_solver_args);
-        return make_shared_from_arg_tuples<MDPSolver>(
-            make_shared_from_arg_tuples<LRTDPSolver<Bisimulation, Fret>>(
-                std::move(mdp_hs_args),
+        return std::make_shared<MDPSolver>(
+            std::make_shared<LRTDPSolver<Bisimulation, Fret>>(
+                convergence_epsilon,
+                dual_bounds,
+                std::move(policy),
                 std::move(successor_sampler),
                 trial_termination,
                 verbosity),
-            std::move(mdp_solver_args));
+            std::move(state_space),
+            std::move(heuristic),
+            report_epsilon,
+            report_enabled,
+            std::move(policy_file),
+            discard_policy,
+            print_fact_names,
+            verbosity);
+    };
+
+// With FRET, the heuristic search also reads fret_on_policy.
+template <bool Bisimulation>
+constexpr auto create_lrtdp_solver<Bisimulation, true> =
+    [](std::shared_ptr<TaskStateSpaceFactory> state_space,
+       std::shared_ptr<TaskHeuristicFactory> heuristic,
+       std::optional<value_t> report_epsilon,
+       bool report_enabled,
+       std::string policy_file,
+       bool discard_policy,
+       bool print_fact_names,
+       downward::utils::Verbosity verbosity,
+       value_t convergence_epsilon,
+       bool dual_bounds,
+       std::shared_ptr<PolicyPickerType<Bisimulation, true>> policy,
+       bool fret_on_policy,
+       std::shared_ptr<SuccessorSampler<ActionType<Bisimulation, true>>>
+           successor_sampler,
+       TrialTerminationCondition trial_termination) {
+        return std::make_shared<MDPSolver>(
+            std::make_shared<LRTDPSolver<Bisimulation, true>>(
+                convergence_epsilon,
+                dual_bounds,
+                std::move(policy),
+                fret_on_policy,
+                std::move(successor_sampler),
+                trial_termination,
+                verbosity),
+            std::move(state_space),
+            std::move(heuristic),
+            report_epsilon,
+            report_enabled,
+            std::move(policy_file),
+            discard_policy,
+            print_fact_names,
+            verbosity);
     };
 
 template <bool Bisimulation, bool Fret>

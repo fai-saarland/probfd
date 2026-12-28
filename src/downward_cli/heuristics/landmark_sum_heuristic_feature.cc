@@ -80,9 +80,17 @@ public:
 class LandmarkSumHeuristicFeature
     : public SharedFunctionFeature<
           TaskDependentFactory<Evaluator>,
-          make_shared_from_arg_tuples<
+          construct_shared<
               LandmarkSumHeuristicFactory,
-              LandmarkHeuristicArgs>> {
+              std::shared_ptr<downward::landmarks::LandmarkFactory>,
+              bool,
+              bool,
+              bool,
+              bool,
+              std::shared_ptr<downward::TaskTransformation>,
+              bool,
+              std::string,
+              downward::utils::Verbosity>> {
 public:
     LandmarkSumHeuristicFeature()
         : FunctionFeature(

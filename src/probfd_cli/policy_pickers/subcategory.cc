@@ -78,7 +78,7 @@ template <bool Bisimulation, bool Fret>
 class ArbitraryTieBreakerFeature
     : public SharedFunctionFeature<
           PolicyPicker<Bisimulation, Fret>,
-          make_shared_from_arg_tuples<
+          construct_shared<
               Wrapper<ArbitraryTiebreaker, Bisimulation, Fret>,
               bool>> {
     using R = Wrapper<ArbitraryTiebreaker, Bisimulation, Fret>;
@@ -96,7 +96,7 @@ public:
 class OperatorIDTieBreakerFeature
     : public SharedFunctionFeature<
           FDRPolicyPicker,
-          make_shared_from_arg_tuples<OperatorIdTiebreaker, bool, bool>> {
+          construct_shared<OperatorIdTiebreaker, bool, bool>> {
 public:
     OperatorIDTieBreakerFeature()
         : FunctionFeature(
@@ -111,10 +111,10 @@ template <bool Bisimulation, bool Fret>
 class RandomTieBreakerFeature
     : public SharedFunctionFeature<
           PolicyPicker<Bisimulation, Fret>,
-          make_shared_from_arg_tuples<
+          construct_shared<
               Wrapper<RandomTiebreaker, Bisimulation, Fret>,
               bool,
-              RNGArgs>> {
+              std::shared_ptr<downward::utils::RandomNumberGenerator>>> {
 
     using R = Wrapper<RandomTiebreaker, Bisimulation, Fret>;
 
@@ -133,7 +133,7 @@ template <bool Bisimulation, bool Fret>
 class ValueGapTieBreakerFeature
     : public SharedFunctionFeature<
           PolicyPicker<Bisimulation, Fret>,
-          make_shared_from_arg_tuples<
+          construct_shared<
               Wrapper<VDiffTiebreaker, Bisimulation, Fret>,
               bool,
               bool>> {

@@ -100,7 +100,7 @@ public:
 class DiversePotentialMaxHeuristicFeature
     : public SharedFunctionFeature<
           TaskDependentFactory<Evaluator>,
-          make_shared_from_arg_tuples<
+          construct_shared<
               DiversePotentialMaxHeuristicFactory,
               int,
               int,
@@ -110,7 +110,7 @@ class DiversePotentialMaxHeuristicFeature
               bool,
               string,
               Verbosity,
-              RNGArgs>> {
+              std::shared_ptr<downward::utils::RandomNumberGenerator>>> {
 public:
     DiversePotentialMaxHeuristicFeature()
         : FunctionFeature(

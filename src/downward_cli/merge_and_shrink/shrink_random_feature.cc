@@ -22,7 +22,9 @@ namespace {
 class ShrinkRandomFeature
     : public SharedFunctionFeature<
           ShrinkStrategy,
-          make_shared_from_arg_tuples<ShrinkRandom, ShrinkBucketArgs>> {
+          construct_shared<
+              ShrinkRandom,
+              std::shared_ptr<downward::utils::RandomNumberGenerator>>> {
 public:
     ShrinkRandomFeature()
         : FunctionFeature("shrink_random", get_shrink_bucket_arguments())

@@ -44,7 +44,7 @@ ArgumentGroup<tuple_size_v<FactOrderArgs>> get_fact_order_arguments()
 class TaskDuplicatorFeature
     : public SharedFunctionFeature<
           SubtaskGenerator,
-          make_shared_from_arg_tuples<TaskDuplicator, int>> {
+          construct_shared<TaskDuplicator, int>> {
 public:
     TaskDuplicatorFeature()
         : FunctionFeature(
@@ -57,7 +57,10 @@ public:
 class GoalDecompositionFeature
     : public SharedFunctionFeature<
           SubtaskGenerator,
-          make_shared_from_arg_tuples<GoalDecomposition, FactOrderArgs>> {
+          construct_shared<
+              GoalDecomposition,
+              FactOrder,
+              std::shared_ptr<downward::utils::RandomNumberGenerator>>> {
 public:
     GoalDecompositionFeature()
         : FunctionFeature("goals", get_fact_order_arguments())
@@ -68,10 +71,11 @@ public:
 class LandmarkDecompositionFeature
     : public SharedFunctionFeature<
           SubtaskGenerator,
-          make_shared_from_arg_tuples<
+          construct_shared<
               LandmarkDecomposition,
               std::shared_ptr<TaskDependentFactory<MutexInformation>>,
-              FactOrderArgs,
+              FactOrder,
+              std::shared_ptr<downward::utils::RandomNumberGenerator>,
               bool>> {
 public:
     LandmarkDecompositionFeature()

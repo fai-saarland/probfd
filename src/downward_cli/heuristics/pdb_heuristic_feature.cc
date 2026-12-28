@@ -63,10 +63,13 @@ public:
 class PDBHeuristicFeature
     : public SharedFunctionFeature<
           TaskDependentFactory<Evaluator>,
-          make_shared_from_arg_tuples<
+          construct_shared<
               PDBHeuristicFactory,
               shared_ptr<PatternGenerator>,
-              HeuristicArgs>> {
+              std::shared_ptr<downward::TaskTransformation>,
+              bool,
+              std::string,
+              downward::utils::Verbosity>> {
 public:
     PDBHeuristicFeature()
         : FunctionFeature(

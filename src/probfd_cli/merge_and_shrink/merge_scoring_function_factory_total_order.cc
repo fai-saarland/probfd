@@ -27,12 +27,12 @@ namespace {
 class MergeScoringFunctionTotalOrderFeature
     : public SharedFunctionFeature<
           MergeScoringFunctionFactory,
-          make_shared_from_arg_tuples<
+          construct_shared<
               MergeScoringFunctionFactoryTotalOrder,
               AtomicTSOrder,
               ProductTSOrder,
               bool,
-              downward::cli::utils::RNGArgs>> {
+              std::shared_ptr<downward::utils::RandomNumberGenerator>>> {
 public:
     MergeScoringFunctionTotalOrderFeature()
         : FunctionFeature(

@@ -26,9 +26,9 @@ namespace {
 class PatternCollectionGeneratorClassicalFeature
     : public SharedFunctionFeature<
           PatternCollectionGenerator,
-          make_shared_from_arg_tuples<
+          construct_shared<
               PatternCollectionGeneratorClassical,
-              LogArgs,
+              downward::utils::Verbosity,
               std::shared_ptr<::pdbs::PatternCollectionGenerator>,
               std::shared_ptr<SubCollectionFinderFactory>>> {
 public:

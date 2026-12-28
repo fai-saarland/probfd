@@ -8,8 +8,6 @@
 #include "language/plugins/registry_types.h"
 #include "language/semantics/type_registry.h"
 
-#include "language/tuples.h"
-
 #include <cassert>
 #include <cstddef>
 #include <memory>
@@ -164,20 +162,14 @@ template <typename ReturnType, auto F>
 using SharedFunctionFeature = FunctionFeature<std::shared_ptr<ReturnType>, F>;
 
 /*
-  Expects constructor arguments of T. Consecutive arguments may be
-  grouped in a tuple. All tuples in the arguments will be flattened
-  before calling the constructor. The resulting arguments will be used
-  as arguments to make_shared.
+  Constructs a T from the arguments with std::make_shared. Pass
+  construct_shared<T, Args...> as the function of a SharedFunctionFeature whose
+  parameters are the parameters of a constructor of T.
 */
-template <typename T, typename... Arguments>
-std::shared_ptr<T> make_shared_from_arg_tuples(Arguments... arguments)
+template <typename T, typename... Args>
+std::shared_ptr<T> construct_shared(Args... args)
 {
-    return std::apply(
-        []<typename... A>(A&&... flattened_args)
-            requires requires { T{flattened_args...}; }
-        { return std::make_shared<T>(std::forward<A>(flattened_args)...); },
-        flatten_tuple(
-            std::tuple<Arguments...>(std::forward<Arguments>(arguments)...)));
+    return std::make_shared<T>(std::move(args)...);
 }
 
 } // namespace language::bindings

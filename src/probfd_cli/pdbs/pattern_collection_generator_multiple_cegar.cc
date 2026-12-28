@@ -25,12 +25,21 @@ namespace {
 class PatternCollectionGeneratorMultipleCegarFeature
     : public SharedFunctionFeature<
           PatternCollectionGenerator,
-          make_shared_from_arg_tuples<
+          construct_shared<
               PatternCollectionGeneratorMultipleCegar,
-              PatternCollectionGeneratorMultipleArgs,
+              downward::utils::Verbosity,
+              int,
+              int,
+              downward::utils::FSeconds,
+              downward::utils::FSeconds,
+              downward::utils::FSeconds,
+              double,
+              bool,
+              bool,
+              std::shared_ptr<downward::utils::RandomNumberGenerator>,
               probfd::value_t,
               std::shared_ptr<cegar::FlawFindingStrategy>,
-              CEGARArgs>> {
+              bool>> {
 public:
     PatternCollectionGeneratorMultipleCegarFeature()
         : FunctionFeature(

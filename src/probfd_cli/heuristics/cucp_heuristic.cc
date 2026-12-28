@@ -24,9 +24,8 @@ namespace {
 class CUCPHeuristicFactoryFeature
     : public SharedFunctionFeature<
           TaskHeuristicFactory,
-          make_shared_from_arg_tuples<
+          construct_shared<
               CUCPHeuristicFactory,
-              TaskDependentHeuristicArgs,
               std::shared_ptr<PatternCollectionGenerator>>> {
 public:
     CUCPHeuristicFactoryFeature()

@@ -19,8 +19,7 @@ namespace {
 class MergeScoringFunctionGoalRelevanceFeature
     : public SharedFunctionFeature<
           MergeScoringFunctionFactory,
-          make_shared_from_arg_tuples<
-              MergeScoringFunctionFactoryGoalRelevance>> {
+          construct_shared<MergeScoringFunctionFactoryGoalRelevance>> {
 public:
     MergeScoringFunctionGoalRelevanceFeature()
         : FunctionFeature("goal_relevance")

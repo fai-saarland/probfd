@@ -29,9 +29,9 @@ namespace {
 class PatternCollectionGeneratorHillclimbingFeature
     : public SharedFunctionFeature<
           PatternCollectionGenerator,
-          make_shared_from_arg_tuples<
+          construct_shared<
               PatternCollectionGeneratorHillclimbing,
-              PatternCollectionGeneratorArgs,
+              downward::utils::Verbosity,
               std::shared_ptr<PatternCollectionGenerator>,
               std::shared_ptr<SubCollectionFinderFactory>,
               int,
@@ -40,7 +40,7 @@ class PatternCollectionGeneratorHillclimbingFeature
               int,
               int,
               utils::FSeconds,
-              RNGArgs>> {
+              std::shared_ptr<downward::utils::RandomNumberGenerator>>> {
 public:
     PatternCollectionGeneratorHillclimbingFeature()
         : FunctionFeature(

@@ -99,12 +99,20 @@ public:
 class LandmarkCostPartitioningHeuristicFeature
     : public SharedFunctionFeature<
           TaskDependentFactory<Evaluator>,
-          make_shared_from_arg_tuples<
+          construct_shared<
               LandmarkCostPartitioningHeuristicFactory,
-              LandmarkHeuristicArgs,
+              std::shared_ptr<downward::landmarks::LandmarkFactory>,
+              bool,
+              bool,
+              bool,
+              bool,
+              std::shared_ptr<downward::TaskTransformation>,
+              bool,
+              std::string,
+              downward::utils::Verbosity,
               CostPartitioningMethod,
               bool,
-              LPSolverArgs>> {
+              downward::lp::LPSolverType>> {
 public:
     LandmarkCostPartitioningHeuristicFeature()
         : FunctionFeature(

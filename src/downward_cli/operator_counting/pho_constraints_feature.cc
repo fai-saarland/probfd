@@ -21,7 +21,7 @@ namespace {
 class PhOConstraintsFeature
     : public SharedFunctionFeature<
           ConstraintGenerator,
-          make_shared_from_arg_tuples<
+          construct_shared<
               PhOConstraints,
               shared_ptr<PatternCollectionGenerator>>> {
 public:

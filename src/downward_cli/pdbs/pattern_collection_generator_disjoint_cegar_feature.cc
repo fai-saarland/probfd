@@ -32,14 +32,14 @@ namespace {
 class PatternCollectionGeneratorDisjointCegarFeature
     : public SharedFunctionFeature<
           PatternCollectionGenerator,
-          make_shared_from_arg_tuples<
+          construct_shared<
               PatternCollectionGeneratorDisjointCegar,
-              GeneratorArgs,
+              downward::utils::Verbosity,
               int,
               int,
               FSeconds,
-              CEGARWildcardArgs,
-              RNGArgs>> {
+              bool,
+              std::shared_ptr<downward::utils::RandomNumberGenerator>>> {
 public:
     PatternCollectionGeneratorDisjointCegarFeature()
         : FunctionFeature(

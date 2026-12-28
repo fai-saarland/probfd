@@ -143,6 +143,7 @@ public:
     }
 };
 
+// Without FRET.
 template <bool Bisimulation, bool Fret>
 constexpr auto create_dfhs_solver =
     [](bool labeling,
@@ -150,18 +151,78 @@ constexpr auto create_dfhs_solver =
        BacktrackingUpdateType bwup,
        bool cutoff_inconsistent,
        bool cutoff_tip,
-       MDPSolverNoAlgorithmArgs mdp_solver_no_algorithm_args,
-       MDPHeuristicSearchArgs<Bisimulation, Fret> mdp_heuristic_search_args) {
-        return make_shared_from_arg_tuples<MDPSolver>(
-            make_shared_from_arg_tuples<DFHSSolver<Bisimulation, Fret>>(
-                std::move(mdp_heuristic_search_args),
+       std::shared_ptr<TaskStateSpaceFactory> state_space,
+       std::shared_ptr<TaskHeuristicFactory> heuristic,
+       std::optional<value_t> report_epsilon,
+       bool report_enabled,
+       std::string policy_file,
+       bool discard_policy,
+       bool print_fact_names,
+       downward::utils::Verbosity verbosity,
+       value_t convergence_epsilon,
+       bool dual_bounds,
+       std::shared_ptr<PolicyPickerType<Bisimulation, Fret>> policy) {
+        return std::make_shared<MDPSolver>(
+            std::make_shared<DFHSSolver<Bisimulation, Fret>>(
+                convergence_epsilon,
+                dual_bounds,
+                std::move(policy),
                 "dfhs",
                 fwup,
                 bwup,
                 cutoff_tip,
                 cutoff_inconsistent,
                 labeling),
-            std::move(mdp_solver_no_algorithm_args));
+            std::move(state_space),
+            std::move(heuristic),
+            report_epsilon,
+            report_enabled,
+            std::move(policy_file),
+            discard_policy,
+            print_fact_names,
+            verbosity);
+    };
+
+// With FRET, the heuristic search also reads fret_on_policy.
+template <bool Bisimulation>
+constexpr auto create_dfhs_solver<Bisimulation, true> =
+    [](bool labeling,
+       bool fwup,
+       BacktrackingUpdateType bwup,
+       bool cutoff_inconsistent,
+       bool cutoff_tip,
+       std::shared_ptr<TaskStateSpaceFactory> state_space,
+       std::shared_ptr<TaskHeuristicFactory> heuristic,
+       std::optional<value_t> report_epsilon,
+       bool report_enabled,
+       std::string policy_file,
+       bool discard_policy,
+       bool print_fact_names,
+       downward::utils::Verbosity verbosity,
+       value_t convergence_epsilon,
+       bool dual_bounds,
+       std::shared_ptr<PolicyPickerType<Bisimulation, true>> policy,
+       bool fret_on_policy) {
+        return std::make_shared<MDPSolver>(
+            std::make_shared<DFHSSolver<Bisimulation, true>>(
+                convergence_epsilon,
+                dual_bounds,
+                std::move(policy),
+                fret_on_policy,
+                "dfhs",
+                fwup,
+                bwup,
+                cutoff_tip,
+                cutoff_inconsistent,
+                labeling),
+            std::move(state_space),
+            std::move(heuristic),
+            report_epsilon,
+            report_enabled,
+            std::move(policy_file),
+            discard_policy,
+            print_fact_names,
+            verbosity);
     };
 
 template <bool Bisimulation, bool Fret>
@@ -185,20 +246,76 @@ public:
     }
 };
 
+// Without FRET.
 template <bool Bisimulation, bool Fret>
 constexpr auto create_ilao_solver =
-    [](MDPSolverNoAlgorithmArgs mdp_solver_no_algorithm_args,
-       MDPHeuristicSearchArgs<Bisimulation, Fret> mdp_heuristic_search_args) {
-        return make_shared_from_arg_tuples<MDPSolver>(
-            make_shared_from_arg_tuples<DFHSSolver<Bisimulation, Fret>>(
-                std::move(mdp_heuristic_search_args),
+    [](std::shared_ptr<TaskStateSpaceFactory> state_space,
+       std::shared_ptr<TaskHeuristicFactory> heuristic,
+       std::optional<value_t> report_epsilon,
+       bool report_enabled,
+       std::string policy_file,
+       bool discard_policy,
+       bool print_fact_names,
+       downward::utils::Verbosity verbosity,
+       value_t convergence_epsilon,
+       bool dual_bounds,
+       std::shared_ptr<PolicyPickerType<Bisimulation, Fret>> policy) {
+        return std::make_shared<MDPSolver>(
+            std::make_shared<DFHSSolver<Bisimulation, Fret>>(
+                convergence_epsilon,
+                dual_bounds,
+                std::move(policy),
                 "ilao",
                 false,
                 BacktrackingUpdateType::SINGLE,
                 true,
                 false,
                 false),
-            std::move(mdp_solver_no_algorithm_args));
+            std::move(state_space),
+            std::move(heuristic),
+            report_epsilon,
+            report_enabled,
+            std::move(policy_file),
+            discard_policy,
+            print_fact_names,
+            verbosity);
+    };
+
+// With FRET, the heuristic search also reads fret_on_policy.
+template <bool Bisimulation>
+constexpr auto create_ilao_solver<Bisimulation, true> =
+    [](std::shared_ptr<TaskStateSpaceFactory> state_space,
+       std::shared_ptr<TaskHeuristicFactory> heuristic,
+       std::optional<value_t> report_epsilon,
+       bool report_enabled,
+       std::string policy_file,
+       bool discard_policy,
+       bool print_fact_names,
+       downward::utils::Verbosity verbosity,
+       value_t convergence_epsilon,
+       bool dual_bounds,
+       std::shared_ptr<PolicyPickerType<Bisimulation, true>> policy,
+       bool fret_on_policy) {
+        return std::make_shared<MDPSolver>(
+            std::make_shared<DFHSSolver<Bisimulation, true>>(
+                convergence_epsilon,
+                dual_bounds,
+                std::move(policy),
+                fret_on_policy,
+                "ilao",
+                false,
+                BacktrackingUpdateType::SINGLE,
+                true,
+                false,
+                false),
+            std::move(state_space),
+            std::move(heuristic),
+            report_epsilon,
+            report_enabled,
+            std::move(policy_file),
+            discard_policy,
+            print_fact_names,
+            verbosity);
     };
 
 template <bool Bisimulation, bool Fret>
@@ -217,20 +334,76 @@ public:
     }
 };
 
+// Without FRET.
 template <bool Bisimulation, bool Fret>
 constexpr auto create_lilao_solver =
-    [](MDPSolverNoAlgorithmArgs mdp_solver_no_algorithm_args,
-       MDPHeuristicSearchArgs<Bisimulation, Fret> mdp_heuristic_search_args) {
-        return make_shared_from_arg_tuples<MDPSolver>(
-            make_shared_from_arg_tuples<DFHSSolver<Bisimulation, Fret>>(
-                std::move(mdp_heuristic_search_args),
+    [](std::shared_ptr<TaskStateSpaceFactory> state_space,
+       std::shared_ptr<TaskHeuristicFactory> heuristic,
+       std::optional<value_t> report_epsilon,
+       bool report_enabled,
+       std::string policy_file,
+       bool discard_policy,
+       bool print_fact_names,
+       downward::utils::Verbosity verbosity,
+       value_t convergence_epsilon,
+       bool dual_bounds,
+       std::shared_ptr<PolicyPickerType<Bisimulation, Fret>> policy) {
+        return std::make_shared<MDPSolver>(
+            std::make_shared<DFHSSolver<Bisimulation, Fret>>(
+                convergence_epsilon,
+                dual_bounds,
+                std::move(policy),
                 "lilao",
                 false,
                 BacktrackingUpdateType::SINGLE,
                 true,
                 false,
                 true),
-            std::move(mdp_solver_no_algorithm_args));
+            std::move(state_space),
+            std::move(heuristic),
+            report_epsilon,
+            report_enabled,
+            std::move(policy_file),
+            discard_policy,
+            print_fact_names,
+            verbosity);
+    };
+
+// With FRET, the heuristic search also reads fret_on_policy.
+template <bool Bisimulation>
+constexpr auto create_lilao_solver<Bisimulation, true> =
+    [](std::shared_ptr<TaskStateSpaceFactory> state_space,
+       std::shared_ptr<TaskHeuristicFactory> heuristic,
+       std::optional<value_t> report_epsilon,
+       bool report_enabled,
+       std::string policy_file,
+       bool discard_policy,
+       bool print_fact_names,
+       downward::utils::Verbosity verbosity,
+       value_t convergence_epsilon,
+       bool dual_bounds,
+       std::shared_ptr<PolicyPickerType<Bisimulation, true>> policy,
+       bool fret_on_policy) {
+        return std::make_shared<MDPSolver>(
+            std::make_shared<DFHSSolver<Bisimulation, true>>(
+                convergence_epsilon,
+                dual_bounds,
+                std::move(policy),
+                fret_on_policy,
+                "lilao",
+                false,
+                BacktrackingUpdateType::SINGLE,
+                true,
+                false,
+                true),
+            std::move(state_space),
+            std::move(heuristic),
+            report_epsilon,
+            report_enabled,
+            std::move(policy_file),
+            discard_policy,
+            print_fact_names,
+            verbosity);
     };
 
 template <bool Bisimulation, bool Fret>
@@ -249,20 +422,76 @@ public:
     }
 };
 
+// Without FRET.
 template <bool Bisimulation, bool Fret>
 constexpr auto create_hdp_solver =
-    [](MDPSolverNoAlgorithmArgs mdp_solver_no_algorithm_args,
-       MDPHeuristicSearchArgs<Bisimulation, Fret> mdp_heuristic_search_args) {
-        return make_shared_from_arg_tuples<MDPSolver>(
-            make_shared_from_arg_tuples<DFHSSolver<Bisimulation, Fret>>(
-                std::move(mdp_heuristic_search_args),
+    [](std::shared_ptr<TaskStateSpaceFactory> state_space,
+       std::shared_ptr<TaskHeuristicFactory> heuristic,
+       std::optional<value_t> report_epsilon,
+       bool report_enabled,
+       std::string policy_file,
+       bool discard_policy,
+       bool print_fact_names,
+       downward::utils::Verbosity verbosity,
+       value_t convergence_epsilon,
+       bool dual_bounds,
+       std::shared_ptr<PolicyPickerType<Bisimulation, Fret>> policy) {
+        return std::make_shared<MDPSolver>(
+            std::make_shared<DFHSSolver<Bisimulation, Fret>>(
+                convergence_epsilon,
+                dual_bounds,
+                std::move(policy),
                 "hdp",
                 true,
                 BacktrackingUpdateType::ON_DEMAND,
                 false,
                 true,
                 false),
-            std::move(mdp_solver_no_algorithm_args));
+            std::move(state_space),
+            std::move(heuristic),
+            report_epsilon,
+            report_enabled,
+            std::move(policy_file),
+            discard_policy,
+            print_fact_names,
+            verbosity);
+    };
+
+// With FRET, the heuristic search also reads fret_on_policy.
+template <bool Bisimulation>
+constexpr auto create_hdp_solver<Bisimulation, true> =
+    [](std::shared_ptr<TaskStateSpaceFactory> state_space,
+       std::shared_ptr<TaskHeuristicFactory> heuristic,
+       std::optional<value_t> report_epsilon,
+       bool report_enabled,
+       std::string policy_file,
+       bool discard_policy,
+       bool print_fact_names,
+       downward::utils::Verbosity verbosity,
+       value_t convergence_epsilon,
+       bool dual_bounds,
+       std::shared_ptr<PolicyPickerType<Bisimulation, true>> policy,
+       bool fret_on_policy) {
+        return std::make_shared<MDPSolver>(
+            std::make_shared<DFHSSolver<Bisimulation, true>>(
+                convergence_epsilon,
+                dual_bounds,
+                std::move(policy),
+                fret_on_policy,
+                "hdp",
+                true,
+                BacktrackingUpdateType::ON_DEMAND,
+                false,
+                true,
+                false),
+            std::move(state_space),
+            std::move(heuristic),
+            report_epsilon,
+            report_enabled,
+            std::move(policy_file),
+            discard_policy,
+            print_fact_names,
+            verbosity);
     };
 
 template <bool Bisimulation, bool Fret>

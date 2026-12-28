@@ -16,7 +16,7 @@ namespace {
 class PruneStrategyAliveFeature
     : public SharedFunctionFeature<
           PruneStrategy,
-          make_shared_from_arg_tuples<PruneStrategyAlive>> {
+          construct_shared<PruneStrategyAlive>> {
 public:
     PruneStrategyAliveFeature()
         : FunctionFeature("prune_alive")

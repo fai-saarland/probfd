@@ -23,7 +23,7 @@ namespace {
 class NullPruningMethodFeature
     : public SharedFunctionFeature<
           downward::PruningMethod,
-          make_shared_from_arg_tuples<NullPruningMethod, PruningArgs>> {
+          construct_shared<NullPruningMethod, downward::utils::Verbosity>> {
 public:
     NullPruningMethodFeature()
         : FunctionFeature("null", get_pruning_arguments())

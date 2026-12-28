@@ -22,7 +22,7 @@ namespace {
 class DeleteRelaxationRRConstraintsFeature
     : public SharedFunctionFeature<
           ConstraintGenerator,
-          make_shared_from_arg_tuples<
+          construct_shared<
               DeleteRelaxationRRConstraints,
               AcyclicityType,
               bool>> {

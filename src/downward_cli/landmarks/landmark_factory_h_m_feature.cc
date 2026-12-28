@@ -30,9 +30,9 @@ namespace {
 class LandmarkFactoryHMFeature
     : public SharedFunctionFeature<
           LandmarkFactory,
-          make_shared_from_arg_tuples<
+          construct_shared<
               LandmarkFactoryHM,
-              LandmarkFactoryArgs,
+              downward::utils::Verbosity,
               int,
               std::shared_ptr<TaskDependentFactory<MutexInformation>>,
               bool,

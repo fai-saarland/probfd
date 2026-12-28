@@ -59,11 +59,12 @@ public:
 class WeightedEvaluatorFeature
     : public SharedFunctionFeature<
           TaskDependentFactory<Evaluator>,
-          make_shared_from_arg_tuples<
+          construct_shared<
               WeightedEvaluatorFactory,
               shared_ptr<TaskDependentFactory<Evaluator>>,
               int,
-              EvaluatorArgs>> {
+              std::string,
+              downward::utils::Verbosity>> {
 public:
     WeightedEvaluatorFeature()
         : FunctionFeature(

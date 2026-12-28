@@ -94,13 +94,19 @@ public:
 class LazySearchFeature
     : public SharedFunctionFeature<
           TaskDependentFactory<SearchAlgorithm>,
-          make_shared_from_arg_tuples<
+          construct_shared<
               LazySearchFactory,
               shared_ptr<TaskDependentFactory<EdgeOpenList>>,
               bool,
               std::vector<shared_ptr<TaskDependentFactory<Evaluator>>>,
-              SuccessorsOrderArgs,
-              SearchAlgorithmArgs>> {
+              bool,
+              bool,
+              std::shared_ptr<downward::utils::RandomNumberGenerator>,
+              downward::OperatorCost,
+              int,
+              downward::utils::FSeconds,
+              std::string,
+              downward::utils::Verbosity>> {
 public:
     LazySearchFeature()
         : FunctionFeature(

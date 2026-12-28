@@ -27,7 +27,7 @@ namespace {
 class ShrinkBisimulationFeature
     : public SharedFunctionFeature<
           ShrinkStrategy,
-          make_shared_from_arg_tuples<
+          construct_shared<
               ShrinkStrategyBisimulation,
               ShrinkStrategyBisimulation::AtLimit,
               bool>> {

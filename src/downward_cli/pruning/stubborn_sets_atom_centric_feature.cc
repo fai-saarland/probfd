@@ -25,9 +25,9 @@ namespace {
 class StubbornSetsAtomCentricFeature
     : public SharedFunctionFeature<
           downward::PruningMethod,
-          make_shared_from_arg_tuples<
+          construct_shared<
               StubbornSetsAtomCentric,
-              PruningArgs,
+              downward::utils::Verbosity,
               bool,
               AtomSelectionStrategy>> {
 public:

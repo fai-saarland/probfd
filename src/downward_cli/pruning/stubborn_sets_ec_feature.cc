@@ -25,7 +25,7 @@ namespace {
 class StubbornSetsECFeature
     : public SharedFunctionFeature<
           PruningMethod,
-          make_shared_from_arg_tuples<StubbornSetsEC, PruningArgs>> {
+          construct_shared<StubbornSetsEC, downward::utils::Verbosity>> {
 public:
     StubbornSetsECFeature()
         : FunctionFeature("stubborn_sets_ec", get_pruning_arguments())

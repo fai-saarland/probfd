@@ -19,7 +19,7 @@ namespace {
 class FromFileMutexFactoryFeature
     : public SharedFunctionFeature<
           TaskDependentFactory<MutexInformation>,
-          make_shared_from_arg_tuples<FromFileMutexFactory, std::string>> {
+          construct_shared<FromFileMutexFactory, std::string>> {
 public:
     FromFileMutexFactoryFeature()
         : FunctionFeature(

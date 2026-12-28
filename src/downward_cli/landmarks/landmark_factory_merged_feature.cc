@@ -25,9 +25,9 @@ namespace {
 class LandmarkFactoryMergedFeature
     : public SharedFunctionFeature<
           LandmarkFactory,
-          make_shared_from_arg_tuples<
+          construct_shared<
               LandmarkFactoryMerged,
-              LandmarkFactoryArgs,
+              downward::utils::Verbosity,
               std::vector<shared_ptr<LandmarkFactory>>>> {
 public:
     LandmarkFactoryMergedFeature()

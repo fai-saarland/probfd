@@ -30,10 +30,10 @@ template <typename T>
 class TypeBasedOpenListFeature
     : public SharedFunctionFeature<
           downward::TaskDependentFactory<downward::OpenList<T>>,
-          make_shared_from_arg_tuples<
+          construct_shared<
               TypeBasedOpenListFactory<T>,
               std::vector<shared_ptr<downward::Evaluator>>,
-              RNGArgs>> {
+              std::shared_ptr<downward::utils::RandomNumberGenerator>>> {
 public:
     TypeBasedOpenListFeature()
         requires(std::same_as<T, downward::StateOpenListEntry>)

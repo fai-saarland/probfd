@@ -22,9 +22,9 @@ namespace {
 class PatternGeneratorGreedyFeature
     : public SharedFunctionFeature<
           PatternGenerator,
-          make_shared_from_arg_tuples<
+          construct_shared<
               PatternGeneratorGreedy,
-              GeneratorArgs,
+              downward::utils::Verbosity,
               int>> {
 public:
     PatternGeneratorGreedyFeature()

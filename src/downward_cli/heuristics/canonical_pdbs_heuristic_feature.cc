@@ -72,11 +72,14 @@ public:
 class CanonicalPDBsHeuristicFeature
     : public SharedFunctionFeature<
           TaskDependentFactory<Evaluator>,
-          make_shared_from_arg_tuples<
+          construct_shared<
               CanonicalPDBsHeuristicFactory,
               shared_ptr<PatternCollectionGenerator>,
-              CanonicalPDBsArgs,
-              HeuristicArgs>> {
+              downward::utils::FSeconds,
+              std::shared_ptr<downward::TaskTransformation>,
+              bool,
+              std::string,
+              downward::utils::Verbosity>> {
 public:
     CanonicalPDBsHeuristicFeature()
         : FunctionFeature(

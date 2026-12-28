@@ -73,9 +73,9 @@ ArgumentGroup<7> get_pattern_collection_generator_cegar_arguments()
 class PatternCollectionGeneratorDisjointCEGARFeature
     : public SharedFunctionFeature<
           PatternCollectionGenerator,
-          make_shared_from_arg_tuples<
+          construct_shared<
               PatternCollectionGeneratorDisjointCegar,
-              PatternCollectionGeneratorArgs,
+              downward::utils::Verbosity,
               value_t,
               bool,
               int,
@@ -83,8 +83,8 @@ class PatternCollectionGeneratorDisjointCEGARFeature
               utils::FSeconds,
               std::shared_ptr<SubCollectionFinderFactory>,
               std::shared_ptr<FlawFindingStrategy>,
-              CEGARArgs,
-              RNGArgs>> {
+              bool,
+              std::shared_ptr<downward::utils::RandomNumberGenerator>>> {
 public:
     PatternCollectionGeneratorDisjointCEGARFeature()
         : FunctionFeature(

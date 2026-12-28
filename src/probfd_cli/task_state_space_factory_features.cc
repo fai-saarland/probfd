@@ -64,7 +64,7 @@ public:
 class DefaultTaskStateSpaceFactoryFeature
     : public SharedFunctionFeature<
           TaskStateSpaceFactory,
-          make_shared_from_arg_tuples<
+          construct_shared<
               DefaultTaskStateSpaceFactory,
               std::vector<std::shared_ptr<Evaluator>>>> {
 public:
@@ -86,7 +86,7 @@ public:
 class CachingTaskStateSpaceFactoryFeature
     : public SharedFunctionFeature<
           TaskStateSpaceFactory,
-          make_shared_from_arg_tuples<
+          construct_shared<
               CachingTaskStateSpaceFactory,
               std::vector<std::shared_ptr<Evaluator>>>> {
 public:

@@ -19,10 +19,7 @@ namespace {
 class ILAOFlawGeneratorFactoryFeature
     : public SharedFunctionFeature<
           FlawGeneratorFactory,
-          make_shared_from_arg_tuples<
-              ILAOFlawGeneratorFactory,
-              probfd::value_t,
-              int>> {
+          construct_shared<ILAOFlawGeneratorFactory, probfd::value_t, int>> {
 public:
     ILAOFlawGeneratorFactoryFeature()
         : FunctionFeature(

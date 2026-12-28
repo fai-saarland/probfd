@@ -19,7 +19,7 @@ namespace {
 class BlindHeuristicFactoryFeature
     : public SharedFunctionFeature<
           TaskHeuristicFactory,
-          make_shared_from_arg_tuples<BlindHeuristicFactory>> {
+          construct_shared<BlindHeuristicFactory>> {
 public:
     BlindHeuristicFactoryFeature()
         : FunctionFeature("blind_heuristic")

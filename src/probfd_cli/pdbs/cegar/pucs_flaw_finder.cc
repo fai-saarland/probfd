@@ -19,7 +19,7 @@ namespace {
 class PUCSFlawFinderFeature
     : public SharedFunctionFeature<
           FlawFindingStrategy,
-          make_shared_from_arg_tuples<PUCSFlawFinder, int>> {
+          construct_shared<PUCSFlawFinder, int>> {
 public:
     PUCSFlawFinderFeature()
         : FunctionFeature(

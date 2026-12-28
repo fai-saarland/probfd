@@ -19,7 +19,7 @@ namespace {
 class AdaptiveFlawGeneratorFactoryFeature
     : public SharedFunctionFeature<
           FlawGeneratorFactory,
-          make_shared_from_arg_tuples<
+          construct_shared<
               AdaptiveFlawGeneratorFactory,
               std::vector<std::shared_ptr<FlawGeneratorFactory>>>> {
 public:

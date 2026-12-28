@@ -26,7 +26,7 @@ namespace {
 class TaskDuplicatorFeature
     : public SharedFunctionFeature<
           SubtaskGenerator,
-          make_shared_from_arg_tuples<TaskDuplicator, int>> {
+          construct_shared<TaskDuplicator, int>> {
 public:
     TaskDuplicatorFeature()
         : FunctionFeature(
@@ -39,7 +39,10 @@ public:
 class GoalDecompositionFeature
     : public SharedFunctionFeature<
           SubtaskGenerator,
-          make_shared_from_arg_tuples<GoalDecomposition, FactOrder, RNGArgs>> {
+          construct_shared<
+              GoalDecomposition,
+              FactOrder,
+              std::shared_ptr<downward::utils::RandomNumberGenerator>>> {
 public:
     GoalDecompositionFeature()
         : FunctionFeature(
@@ -56,11 +59,11 @@ public:
 class LandmarkDecompositionFeature
     : public SharedFunctionFeature<
           SubtaskGenerator,
-          make_shared_from_arg_tuples<
+          construct_shared<
               LandmarkDecomposition,
               std::shared_ptr<TaskDependentFactory<MutexInformation>>,
               FactOrder,
-              RNGArgs,
+              std::shared_ptr<downward::utils::RandomNumberGenerator>,
               bool>> {
 public:
     LandmarkDecompositionFeature()
