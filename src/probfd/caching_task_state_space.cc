@@ -76,6 +76,7 @@ void CachingTaskStateSpace::generate_action_transitions(
     for (const auto out = (*operators_)[*it];
          const auto outcome : out.get_outcomes()) {
         const auto succ = *succs++;
+        if (state.get_id() == succ) continue;
         successor_pmf.add_non_source_probability(
             succ,
             outcome.get_probability());
@@ -89,7 +90,8 @@ void CachingTaskStateSpace::generate_all_transitions(
     std::vector<OperatorID>& aops,
     std::vector<SuccessorPMF>& successor_pmfs)
 {
-    auto& [naops, cached_aops, succs] = lookup(state);
+    const auto& [naops, cached_aops, cached_succs] = lookup(state);
+    const StateID* succs = cached_succs;
     aops.reserve(naops);
     successor_pmfs.reserve(naops);
 
@@ -102,6 +104,7 @@ void CachingTaskStateSpace::generate_all_transitions(
 
         for (const auto outcome : op.get_outcomes()) {
             const auto succ = *succs++;
+            if (state.get_id() == succ) continue;
             successor_pmf.add_non_source_probability(
                 succ,
                 outcome.get_probability());
@@ -116,7 +119,8 @@ void CachingTaskStateSpace::generate_all_transitions(
     const State& state,
     std::vector<LPMFType>& transitions)
 {
-    auto& [naops, cached_aops, succs] = lookup(state);
+    const auto& [naops, cached_aops, cached_succs] = lookup(state);
+    const StateID* succs = cached_succs;
     transitions.reserve(naops);
 
     for (OperatorID op_id : counted(cached_aops, naops)) {
