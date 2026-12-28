@@ -1,6 +1,6 @@
 #include "probfd_cli/merge_and_shrink/merge_tree_factory_category.h"
 
-#include "language/plugins/raw_registry.h"
+#include "language/plugins/registry.h"
 
 #include "probfd/merge_and_shrink/merge_tree_factory.h"
 
@@ -11,10 +11,10 @@ using namespace probfd::merge_and_shrink;
 
 namespace probfd::cli::merge_and_shrink {
 
-void add_merge_tree_factory_category(RawRegistry& raw_registry)
+void add_merge_tree_factory_category(Registry& registry)
 {
     auto& category =
-        raw_registry.insert_type_information<MergeTreeFactory>("PMergeTree");
+        registry.insert_type_information<MergeTreeFactory>("PMergeTree");
     category.document_synopsis(
         "This page describes the available merge trees that can be used to "
         "precompute a merge strategy, either for the entire task or a "

@@ -2,13 +2,13 @@
 #define DOWNWARD_CLI_POTENTIALS_SUBCATEGORY_H
 
 namespace language::plugins {
-class RawRegistry;
+class Registry;
 }
 
 namespace downward::cli::potentials {
 
 void add_potential_heuristics_subcategory(
-    language::plugins::RawRegistry& raw_registry);
+    language::plugins::Registry& registry);
 
 }
 

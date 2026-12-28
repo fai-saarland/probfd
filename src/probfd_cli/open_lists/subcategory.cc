@@ -2,7 +2,7 @@
 
 #include "language/bindings/feature.h"
 #include "language/bindings/type_information.h"
-#include "language/plugins/raw_registry.h"
+#include "language/plugins/registry.h"
 
 #include "probfd_cli/naming_conventions.h"
 
@@ -80,14 +80,13 @@ public:
 
 namespace probfd::cli::open_lists {
 
-void add_open_list_features(RawRegistry& raw_registry)
+void add_open_list_features(Registry& registry)
 {
-    raw_registry
-        .insert_type_information_variants<ProbfdOpenListTypeInformation>();
-    raw_registry.insert_feature_plugins<FifoOpenListFeature>(
+    registry.insert_type_information_variants<ProbfdOpenListTypeInformation>();
+    registry.insert_feature_plugins<FifoOpenListFeature>(
         "probfd",
         "open_lists");
-    raw_registry.insert_feature_plugins<LifoOpenListFeature>(
+    registry.insert_feature_plugins<LifoOpenListFeature>(
         "probfd",
         "open_lists");
 }

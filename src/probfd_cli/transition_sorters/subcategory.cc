@@ -2,7 +2,7 @@
 
 #include "language/bindings/argument.h"
 #include "language/bindings/feature.h"
-#include "language/plugins/raw_registry.h"
+#include "language/plugins/registry.h"
 
 #include "probfd/transition_sorters/vdiff_sorter.h"
 
@@ -35,11 +35,11 @@ public:
 
 namespace probfd::cli::transiton_sorters {
 
-void add_transition_sorter_features(RawRegistry& raw_registry)
+void add_transition_sorter_features(Registry& registry)
 {
-    raw_registry.insert_type_information<FDRTransitionSorter>(
+    registry.insert_type_information<FDRTransitionSorter>(
         "FDRTransitionSorter");
-    raw_registry.insert_feature_plugin<VDiffSorterFeature>(
+    registry.insert_feature_plugin<VDiffSorterFeature>(
         "probfd",
         "transition_sorters");
 }

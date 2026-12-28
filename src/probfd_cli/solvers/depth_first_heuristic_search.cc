@@ -10,7 +10,7 @@
 
 #include "probfd/algorithms/depth_first_heuristic_search.h"
 
-#include "language/plugins/raw_registry.h"
+#include "language/plugins/registry.h"
 
 #include <memory>
 #include <stdexcept>
@@ -513,16 +513,14 @@ public:
 
 namespace probfd::cli::solvers {
 
-void add_depth_first_heuristic_search_features(RawRegistry& raw_registry)
+void add_depth_first_heuristic_search_features(Registry& registry)
 {
-    raw_registry.insert_feature_plugins<DFHSSolverFeature>("probfd", "solvers");
-    raw_registry.insert_feature_plugins<ILAOSolverFeature>("probfd", "solvers");
-    raw_registry.insert_feature_plugins<LILAOSolverFeature>(
-        "probfd",
-        "solvers");
-    raw_registry.insert_feature_plugins<HDPSolverFeature>("probfd", "solvers");
+    registry.insert_feature_plugins<DFHSSolverFeature>("probfd", "solvers");
+    registry.insert_feature_plugins<ILAOSolverFeature>("probfd", "solvers");
+    registry.insert_feature_plugins<LILAOSolverFeature>("probfd", "solvers");
+    registry.insert_feature_plugins<HDPSolverFeature>("probfd", "solvers");
 
-    raw_registry.insert_enum_information<BacktrackingUpdateType>(
+    registry.insert_enum_information<BacktrackingUpdateType>(
         {"probfd",
          "algorithms",
          "heuristic_depth_first_search",

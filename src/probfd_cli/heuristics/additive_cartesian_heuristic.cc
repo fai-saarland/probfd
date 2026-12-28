@@ -2,7 +2,7 @@
 
 #include "language/bindings/argument.h"
 #include "language/bindings/feature.h"
-#include "language/plugins/raw_registry.h"
+#include "language/plugins/registry.h"
 
 #include "probfd_cli/heuristics/task_dependent_heuristic_options.h"
 
@@ -91,12 +91,11 @@ public:
 
 namespace probfd::cli::heuristics {
 
-void add_additive_cartesian_heuristic_feature(RawRegistry& raw_registry)
+void add_additive_cartesian_heuristic_feature(Registry& registry)
 {
-    raw_registry
-        .insert_feature_plugin<AdditiveCartesianHeuristicFactoryFeature>(
-            "probfd",
-            "heuristics");
+    registry.insert_feature_plugin<AdditiveCartesianHeuristicFactoryFeature>(
+        "probfd",
+        "heuristics");
 }
 
 } // namespace probfd::cli::heuristics

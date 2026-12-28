@@ -2,7 +2,7 @@
 
 #include "language/bindings/argument.h"
 #include "language/bindings/feature.h"
-#include "language/plugins/raw_registry.h"
+#include "language/plugins/registry.h"
 
 #include "downward_cli/heuristics/heuristic_options.h"
 
@@ -113,9 +113,9 @@ public:
 
 namespace downward::cli::heuristics {
 
-void add_zero_one_pdbs_heuristic_features(RawRegistry& raw_registry)
+void add_zero_one_pdbs_heuristic_features(Registry& registry)
 {
-    raw_registry.insert_feature_plugin<ZeroOnePDBsHeuristicFeature>(
+    registry.insert_feature_plugin<ZeroOnePDBsHeuristicFeature>(
         "downward",
         "heuristics");
 }

@@ -2,7 +2,7 @@
 
 #include "language/bindings/argument.h"
 #include "language/bindings/feature.h"
-#include "language/plugins/raw_registry.h"
+#include "language/plugins/registry.h"
 
 #include "downward_cli/landmarks/landmark_heuristic_options.h"
 
@@ -204,14 +204,13 @@ public:
 
 namespace downward::cli::heuristics {
 
-void add_landmark_cost_partitioning_heuristic_feature(RawRegistry& raw_registry)
+void add_landmark_cost_partitioning_heuristic_feature(Registry& registry)
 {
-    raw_registry
-        .insert_feature_plugin<LandmarkCostPartitioningHeuristicFeature>(
-            "downward",
-            "heuristics");
+    registry.insert_feature_plugin<LandmarkCostPartitioningHeuristicFeature>(
+        "downward",
+        "heuristics");
 
-    raw_registry.insert_enum_information<CostPartitioningMethod>(
+    registry.insert_enum_information<CostPartitioningMethod>(
         {"downward", "landmarks", "CostPartitioningMethod"},
         {
             {"optimal", "use optimal (LP-based) cost partitioning"},

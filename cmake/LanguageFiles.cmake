@@ -20,7 +20,6 @@ create_library(
     language/bindings/plugin
     language/bindings/type_information
     language/plugins/literal_suffixes
-    language/plugins/raw_registry
     language/plugins/registry
     language/plugins/registry_types
     language/semantics/conversion

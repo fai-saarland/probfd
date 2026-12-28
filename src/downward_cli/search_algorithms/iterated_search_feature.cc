@@ -3,7 +3,7 @@
 
 #include "language/bindings/argument.h"
 #include "language/bindings/feature.h"
-#include "language/plugins/raw_registry.h"
+#include "language/plugins/registry.h"
 
 #include "downward/search_algorithms/iterated_search.h"
 
@@ -171,9 +171,9 @@ public:
 
 namespace downward::cli::search_algorithms {
 
-void add_iterated_search_feature(RawRegistry& raw_registry)
+void add_iterated_search_feature(Registry& registry)
 {
-    raw_registry.insert_feature_plugin<IteratedSearchFeature>(
+    registry.insert_feature_plugin<IteratedSearchFeature>(
         "downward",
         "search_algorithms");
 }

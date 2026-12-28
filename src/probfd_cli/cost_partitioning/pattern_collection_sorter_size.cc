@@ -1,7 +1,7 @@
 #include "probfd_cli/cost_partitioning/pattern_collection_sorter_size.h"
 
 #include "language/bindings/feature.h"
-#include "language/plugins/raw_registry.h"
+#include "language/plugins/registry.h"
 
 #include "probfd/cost_partitioning/pattern_collection_sorter_size_factory.h"
 
@@ -45,13 +45,13 @@ public:
 
 namespace probfd::cli::cost_partitioning {
 
-void add_pattern_collection_sorter_size_features(RawRegistry& raw_registry)
+void add_pattern_collection_sorter_size_features(Registry& registry)
 {
-    raw_registry.insert_feature_plugin<
+    registry.insert_feature_plugin<
         PatternCollectionSorterSizeAscendingFactoryFeature>(
         "probfd",
         "cost_partitioning");
-    raw_registry.insert_feature_plugin<
+    registry.insert_feature_plugin<
         PatternCollectionSorterSizeDescendingFactoryFeature>(
         "probfd",
         "cost_partitioning");

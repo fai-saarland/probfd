@@ -2,7 +2,7 @@
 
 #include "language/bindings/argument.h"
 #include "language/bindings/feature.h"
-#include "language/plugins/raw_registry.h"
+#include "language/plugins/registry.h"
 
 #include "downward_cli/utils/logging_options.h"
 
@@ -361,40 +361,40 @@ public:
 
 namespace probfd::cli::occupation_measures {
 
-void add_occupation_measure_heuristics_features(RawRegistry& raw_registry)
+void add_occupation_measure_heuristics_features(Registry& registry)
 {
-    raw_registry.insert_feature_plugin<HROCFactoryFeature>(
+    registry.insert_feature_plugin<HROCFactoryFeature>(
         "probfd",
         "occupation_measures");
-    raw_registry.insert_feature_plugin<HPOMFactoryFeature>(
+    registry.insert_feature_plugin<HPOMFactoryFeature>(
         "probfd",
         "occupation_measures");
-    raw_registry.insert_feature_plugin<HOHPOMFactoryFeature>(
+    registry.insert_feature_plugin<HOHPOMFactoryFeature>(
         "probfd",
         "occupation_measures");
-    raw_registry.insert_feature_plugin<HPHOFactoryFeature>(
+    registry.insert_feature_plugin<HPHOFactoryFeature>(
         "probfd",
         "occupation_measures");
-    raw_registry.insert_feature_plugin<HSPHOFactoryFeature>(
+    registry.insert_feature_plugin<HSPHOFactoryFeature>(
         "probfd",
         "occupation_measures");
 
-    raw_registry.insert_feature_plugin<HOCMFactoryFeature>(
+    registry.insert_feature_plugin<HOCMFactoryFeature>(
         "probfd",
         "occupation_measures");
-    raw_registry.insert_feature_plugin<POMConstraintsFeature>(
+    registry.insert_feature_plugin<POMConstraintsFeature>(
         "probfd",
         "occupation_measures");
-    raw_registry.insert_feature_plugin<ROCConstraintsFeature>(
+    registry.insert_feature_plugin<ROCConstraintsFeature>(
         "probfd",
         "occupation_measures");
-    raw_registry.insert_feature_plugin<PHOConstraintsFeature>(
+    registry.insert_feature_plugin<PHOConstraintsFeature>(
         "probfd",
         "occupation_measures");
-    raw_registry.insert_feature_plugin<SPHOConstraintsFeature>(
+    registry.insert_feature_plugin<SPHOConstraintsFeature>(
         "probfd",
         "occupation_measures");
-    raw_registry.insert_feature_plugin<UnionConstraintsFeature>(
+    registry.insert_feature_plugin<UnionConstraintsFeature>(
         "probfd",
         "occupation_measures");
 }

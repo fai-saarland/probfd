@@ -3,7 +3,7 @@
 #include "downward_cli/pruning/pruning_method_options.h"
 
 #include "language/bindings/feature.h"
-#include "language/plugins/raw_registry.h"
+#include "language/plugins/registry.h"
 
 #include "downward/pruning/stubborn_sets_ec.h"
 
@@ -65,9 +65,9 @@ public:
 
 namespace downward::cli::pruning {
 
-void add_stubborn_sets_ec_feature(RawRegistry& raw_registry)
+void add_stubborn_sets_ec_feature(Registry& registry)
 {
-    raw_registry.insert_feature_plugin<StubbornSetsECFeature>(
+    registry.insert_feature_plugin<StubbornSetsECFeature>(
         "downward",
         "pruning");
 }

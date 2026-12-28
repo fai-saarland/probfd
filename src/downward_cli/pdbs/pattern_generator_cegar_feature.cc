@@ -6,7 +6,7 @@
 
 #include "language/bindings/argument.h"
 #include "language/bindings/feature.h"
-#include "language/plugins/raw_registry.h"
+#include "language/plugins/registry.h"
 
 #include "downward_cli/utils/rng_options.h"
 
@@ -73,9 +73,9 @@ public:
 
 namespace downward::cli::pdbs {
 
-void add_pattern_generator_cegar_feature(RawRegistry& raw_registry)
+void add_pattern_generator_cegar_feature(Registry& registry)
 {
-    raw_registry.insert_feature_plugin<PatternGeneratorCEGARFeature>(
+    registry.insert_feature_plugin<PatternGeneratorCEGARFeature>(
         "downward",
         "pdbs");
 }

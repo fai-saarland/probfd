@@ -2,7 +2,7 @@
 
 #include "language/bindings/argument.h"
 #include "language/bindings/feature.h"
-#include "language/plugins/raw_registry.h"
+#include "language/plugins/registry.h"
 
 #include "downward_cli/lp/lp_solver_options.h"
 
@@ -54,9 +54,9 @@ public:
 
 namespace probfd::cli::heuristics {
 
-void add_ocp_heuristic_feature(RawRegistry& raw_registry)
+void add_ocp_heuristic_feature(Registry& registry)
 {
-    raw_registry
+    registry
         .insert_feature_plugin<OptimalCostPartitioningHeuristicFactoryFeature>(
             "probfd",
             "heuristics");

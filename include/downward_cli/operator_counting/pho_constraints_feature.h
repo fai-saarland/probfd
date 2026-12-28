@@ -2,13 +2,12 @@
 #define DOWNWARD_CLI_OPERATOR_COUNTING_PHO_CONSTRAINTS_FEATURE_H
 
 namespace language::plugins {
-class RawRegistry;
+class Registry;
 }
 
 namespace downward::cli::operator_counting {
 
-void add_pho_constraints_feature(
-    language::plugins::RawRegistry& raw_registry);
+void add_pho_constraints_feature(language::plugins::Registry& registry);
 
 }
 

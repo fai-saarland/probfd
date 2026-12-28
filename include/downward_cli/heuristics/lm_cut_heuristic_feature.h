@@ -2,13 +2,12 @@
 #define DOWNWARD_HEURISTICS_LANDMARK_CUT_HEURISTIC_FEATURE_H
 
 namespace language::plugins {
-class RawRegistry;
+class Registry;
 }
 
 namespace downward::cli::heuristics {
 
-void add_landmark_cut_heuristic_feature(
-    language::plugins::RawRegistry& raw_registry);
+void add_landmark_cut_heuristic_feature(language::plugins::Registry& registry);
 
 }
 

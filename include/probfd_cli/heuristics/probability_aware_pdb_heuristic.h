@@ -2,13 +2,12 @@
 #define PROBFD_CLI_HEURISTICS_PROBABILITY_AWARE_PDB_HEURISTIC_H
 
 namespace language::plugins {
-class RawRegistry;
+class Registry;
 }
 
 namespace probfd::cli::heuristics {
 
-void add_pdb_heuristic_feature(
-    language::plugins::RawRegistry& raw_registry);
+void add_pdb_heuristic_feature(language::plugins::Registry& registry);
 
 }
 

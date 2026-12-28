@@ -2,7 +2,7 @@
 
 #include "language/bindings/argument.h"
 #include "language/bindings/feature.h"
-#include "language/plugins/raw_registry.h"
+#include "language/plugins/registry.h"
 
 #include "downward_cli/landmarks/landmark_factory_options.h"
 
@@ -76,13 +76,11 @@ public:
 
 namespace downward::cli::landmarks {
 
-void add_landmark_factory_reasonable_orders_hps_feature(
-    RawRegistry& raw_registry)
+void add_landmark_factory_reasonable_orders_hps_feature(Registry& registry)
 {
-    raw_registry
-        .insert_feature_plugin<LandmarkFactoryReasonableOrdersHPSFeature>(
-            "downward",
-            "landmarks");
+    registry.insert_feature_plugin<LandmarkFactoryReasonableOrdersHPSFeature>(
+        "downward",
+        "landmarks");
 }
 
 } // namespace downward::cli::landmarks

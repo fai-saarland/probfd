@@ -3,7 +3,7 @@
 
 #include "language/bindings/argument.h"
 
-#include "language/plugins/raw_registry.h"
+#include "language/plugins/registry.h"
 
 #include <memory>
 #include <tuple>
@@ -22,8 +22,8 @@ using RNGArgs =
 extern language::bindings::ArgumentGroup<std::tuple_size_v<RNGArgs>>
 get_rng_arguments();
 
-void add_rng_category(language::plugins::RawRegistry& raw_registry);
-void add_rng_features(language::plugins::RawRegistry& raw_registry);
+void add_rng_category(language::plugins::Registry& registry);
+void add_rng_features(language::plugins::Registry& registry);
 
 } // namespace downward::cli::utils
 

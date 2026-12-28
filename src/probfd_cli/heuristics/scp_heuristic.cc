@@ -2,7 +2,7 @@
 
 #include "language/bindings/argument.h"
 #include "language/bindings/feature.h"
-#include "language/plugins/raw_registry.h"
+#include "language/plugins/registry.h"
 
 #include "downward_cli/utils/rng_options.h"
 
@@ -73,9 +73,9 @@ public:
 
 namespace probfd::cli::heuristics {
 
-void add_scp_heuristic_feature(RawRegistry& raw_registry)
+void add_scp_heuristic_feature(Registry& registry)
 {
-    raw_registry.insert_feature_plugin<SCPHeuristicFactoryFeature>(
+    registry.insert_feature_plugin<SCPHeuristicFactoryFeature>(
         "probfd",
         "heuristics");
 }

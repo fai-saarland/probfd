@@ -53,19 +53,19 @@ bindings::ArgumentGroup<std::tuple_size_v<RNGArgs>> get_rng_arguments()
             "downward::utils::default_rng()"));
 }
 
-void add_rng_category(language::plugins::RawRegistry& raw_registry)
+void add_rng_category(language::plugins::Registry& registry)
 {
     auto& category =
-        raw_registry
+        registry
             .insert_type_information<downward::utils::RandomNumberGenerator>(
                 "RandomNumberGenerator");
     category.document_synopsis("Represents a random number generator.");
 }
 
-void add_rng_features(language::plugins::RawRegistry& raw_registry)
+void add_rng_features(language::plugins::Registry& registry)
 {
-    raw_registry.insert_feature_plugin<DefaultRNGFeature>("downward", "utils");
-    raw_registry.insert_feature_plugin<SeededRNGFeature>("downward", "utils");
+    registry.insert_feature_plugin<DefaultRNGFeature>("downward", "utils");
+    registry.insert_feature_plugin<SeededRNGFeature>("downward", "utils");
 }
 
 } // namespace downward::cli::utils

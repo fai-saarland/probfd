@@ -1,7 +1,7 @@
 #include "probfd_cli/solvers/acyclic_vi.h"
 
 #include "language/bindings/feature.h"
-#include "language/plugins/raw_registry.h"
+#include "language/plugins/registry.h"
 
 #include "probfd_cli/solvers/mdp_solver_options.h"
 
@@ -137,11 +137,9 @@ public:
 
 namespace probfd::cli::solvers {
 
-void add_acyclic_value_iteration_feature(RawRegistry& raw_registry)
+void add_acyclic_value_iteration_feature(Registry& registry)
 {
-    raw_registry.insert_feature_plugin<AcyclicVISolverFeature>(
-        "probfd",
-        "solvers");
+    registry.insert_feature_plugin<AcyclicVISolverFeature>("probfd", "solvers");
 }
 
 } // namespace probfd::cli::solvers

@@ -2,13 +2,13 @@
 #define PROBFD_CLI_PDBS_PATTERN_COLLECTION_GENERATOR_CLASSICAL_H
 
 namespace language::plugins {
-class RawRegistry;
+class Registry;
 }
 
 namespace probfd::cli::pdbs {
 
 void add_pattern_collection_generator_classical_feature(
-    language::plugins::RawRegistry& raw_registry);
+    language::plugins::Registry& registry);
 
 }
 

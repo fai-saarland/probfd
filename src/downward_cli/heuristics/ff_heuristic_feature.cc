@@ -1,7 +1,7 @@
 #include "downward_cli/heuristics/ff_heuristic_feature.h"
 
 #include "language/bindings/feature.h"
-#include "language/plugins/raw_registry.h"
+#include "language/plugins/registry.h"
 
 #include "downward_cli/heuristics/heuristic_options.h"
 
@@ -89,9 +89,9 @@ public:
 
 namespace downward::cli::heuristics {
 
-void add_ff_heuristic_features(RawRegistry& raw_registry)
+void add_ff_heuristic_features(Registry& registry)
 {
-    raw_registry.insert_feature_plugin<FFHeuristicFeature>(
+    registry.insert_feature_plugin<FFHeuristicFeature>(
         "downward",
         "heuristics");
 }

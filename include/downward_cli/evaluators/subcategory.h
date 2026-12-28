@@ -2,13 +2,12 @@
 #define DOWNWARD_EVALUATORS_SUBCATEGORY_H
 
 namespace language::plugins {
-class RawRegistry;
+class Registry;
 }
 
 namespace downward::cli::evaluators {
 
-void add_evaluator_subcategory(
-    language::plugins::RawRegistry& raw_registry);
+void add_evaluator_subcategory(language::plugins::Registry& registry);
 
 }
 

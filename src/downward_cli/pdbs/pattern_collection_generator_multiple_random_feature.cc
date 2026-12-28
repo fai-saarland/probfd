@@ -4,7 +4,7 @@
 #include "downward_cli/pdbs/utils.h"
 
 #include "language/bindings/feature.h"
-#include "language/plugins/raw_registry.h"
+#include "language/plugins/registry.h"
 
 #include "downward/pdbs/pattern_collection_generator_multiple_random.h"
 
@@ -61,9 +61,9 @@ public:
 namespace downward::cli::pdbs {
 
 void add_pattern_collection_generator_multiple_random_feature(
-    RawRegistry& raw_registry)
+    Registry& registry)
 {
-    raw_registry
+    registry
         .insert_feature_plugin<PatternCollectionGeneratorMultipleRandomFeature>(
             "downward",
             "pdbs");

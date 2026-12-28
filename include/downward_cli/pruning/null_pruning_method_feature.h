@@ -2,13 +2,12 @@
 #define DOWNWARD_CLI_PRUNING_NULL_PRUNING_METHOD_FEATURE_H
 
 namespace language::plugins {
-class RawRegistry;
+class Registry;
 }
 
 namespace downward::cli::pruning {
 
-void add_null_pruning_method_feature(
-    language::plugins::RawRegistry& raw_registry);
+void add_null_pruning_method_feature(language::plugins::Registry& registry);
 
 }
 

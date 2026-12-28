@@ -2,7 +2,7 @@
 
 #include "language/bindings/argument.h"
 #include "language/bindings/feature.h"
-#include "language/plugins/raw_registry.h"
+#include "language/plugins/registry.h"
 
 #include "probfd/merge_and_shrink/merge_strategy_factory_stateless.h"
 
@@ -68,9 +68,9 @@ public:
 
 namespace probfd::cli::merge_and_shrink {
 
-void add_merge_strategy_factory_stateless_feature(RawRegistry& raw_registry)
+void add_merge_strategy_factory_stateless_feature(Registry& registry)
 {
-    raw_registry.insert_feature_plugin<MergeStrategyFactoryStatelessFeature>(
+    registry.insert_feature_plugin<MergeStrategyFactoryStatelessFeature>(
         "probfd",
         "merge_and_shrink");
 }

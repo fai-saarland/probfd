@@ -1,7 +1,7 @@
 #include "downward_cli/heuristics/blind_search_heuristic_feature.h"
 
 #include "language/bindings/feature.h"
-#include "language/plugins/raw_registry.h"
+#include "language/plugins/registry.h"
 
 #include "downward_cli/heuristics/heuristic_options.h"
 
@@ -88,9 +88,9 @@ public:
 
 namespace downward::cli::heuristics {
 
-void add_blind_heuristic_feature(RawRegistry& raw_registry)
+void add_blind_heuristic_feature(Registry& registry)
 {
-    raw_registry.insert_feature_plugin<BlindSearchHeuristicFeature>(
+    registry.insert_feature_plugin<BlindSearchHeuristicFeature>(
         "downward",
         "heuristics");
 }

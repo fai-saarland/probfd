@@ -1,6 +1,6 @@
 #include "downward_cli/merge_and_shrink/merge_selector_category.h"
 
-#include "language/plugins/raw_registry.h"
+#include "language/plugins/registry.h"
 
 #include "downward/merge_and_shrink/merge_selector.h"
 
@@ -10,10 +10,10 @@ using namespace language::plugins;
 
 namespace downward::cli::merge_and_shrink {
 
-void add_merge_selector_category(RawRegistry& raw_registry)
+void add_merge_selector_category(Registry& registry)
 {
     auto& category =
-        raw_registry.insert_type_information<MergeSelector>("MergeSelector");
+        registry.insert_type_information<MergeSelector>("MergeSelector");
     category.document_synopsis(
         "This page describes the available merge selectors. They are used "
         "to "

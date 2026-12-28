@@ -4,7 +4,7 @@
 
 #include "language/bindings/argument.h"
 #include "language/bindings/feature.h"
-#include "language/plugins/raw_registry.h"
+#include "language/plugins/registry.h"
 
 #include "downward/pruning/stubborn_sets_atom_centric.h"
 
@@ -81,12 +81,12 @@ public:
 
 namespace downward::cli::pruning {
 
-void add_stubborn_sets_atom_centric_feature(RawRegistry& raw_registry)
+void add_stubborn_sets_atom_centric_feature(Registry& registry)
 {
-    raw_registry.insert_feature_plugin<StubbornSetsAtomCentricFeature>(
+    registry.insert_feature_plugin<StubbornSetsAtomCentricFeature>(
         "downward",
         "pruning");
-    raw_registry.insert_enum_information<AtomSelectionStrategy>(
+    registry.insert_enum_information<AtomSelectionStrategy>(
         {"downward", "stubborn_sets_atom_centric", "AtomSelectionStrategy"},
         {{"fast_downward",
           "select the atom (v, d) with the variable v that comes first in the "

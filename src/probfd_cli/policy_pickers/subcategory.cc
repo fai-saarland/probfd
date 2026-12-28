@@ -3,7 +3,7 @@
 #include "language/bindings/argument.h"
 #include "language/bindings/feature.h"
 #include "language/bindings/type_information.h"
-#include "language/plugins/raw_registry.h"
+#include "language/plugins/registry.h"
 
 #include "downward_cli/utils/rng_options.h"
 
@@ -153,21 +153,20 @@ public:
 
 namespace probfd::cli::policy_pickers {
 
-void add_policy_picker_features(RawRegistry& raw_registry)
+void add_policy_picker_features(Registry& registry)
 {
-    raw_registry
-        .insert_type_information_variants<PolicyPickerTypeInformation>();
+    registry.insert_type_information_variants<PolicyPickerTypeInformation>();
 
-    raw_registry.insert_feature_plugin<OperatorIDTieBreakerFeature>(
+    registry.insert_feature_plugin<OperatorIDTieBreakerFeature>(
         "probfd",
         "policy_pickers");
-    raw_registry.insert_feature_plugins<ArbitraryTieBreakerFeature>(
+    registry.insert_feature_plugins<ArbitraryTieBreakerFeature>(
         "probfd",
         "policy_pickers");
-    raw_registry.insert_feature_plugins<RandomTieBreakerFeature>(
+    registry.insert_feature_plugins<RandomTieBreakerFeature>(
         "probfd",
         "policy_pickers");
-    raw_registry.insert_feature_plugins<ValueGapTieBreakerFeature>(
+    registry.insert_feature_plugins<ValueGapTieBreakerFeature>(
         "probfd",
         "policy_pickers");
 }

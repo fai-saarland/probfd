@@ -2,7 +2,7 @@
 
 #include "language/bindings/argument.h"
 #include "language/bindings/feature.h"
-#include "language/plugins/raw_registry.h"
+#include "language/plugins/registry.h"
 
 #include "probfd_cli/solvers/mdp_solver_options.h"
 
@@ -150,9 +150,9 @@ public:
 
 namespace probfd::cli::solvers {
 
-void add_exhaustive_dfs_feature(RawRegistry& raw_registry)
+void add_exhaustive_dfs_feature(Registry& registry)
 {
-    raw_registry.insert_feature_plugin<ExhaustiveDFSSolverFeature>(
+    registry.insert_feature_plugin<ExhaustiveDFSSolverFeature>(
         "probfd",
         "solvers");
 }

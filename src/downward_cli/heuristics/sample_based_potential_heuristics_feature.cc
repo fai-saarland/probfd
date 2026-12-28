@@ -2,7 +2,7 @@
 
 #include "language/bindings/argument.h"
 #include "language/bindings/feature.h"
-#include "language/plugins/raw_registry.h"
+#include "language/plugins/registry.h"
 
 #include "downward_cli/potentials/potential_options.h"
 #include "downward_cli/utils/rng_options.h"
@@ -161,9 +161,9 @@ public:
 
 namespace downward::cli::heuristics {
 
-void add_sample_based_potential_heuristics_feature(RawRegistry& raw_registry)
+void add_sample_based_potential_heuristics_feature(Registry& registry)
 {
-    raw_registry.insert_feature_plugin<SampleBasedPotentialMaxHeuristicFeature>(
+    registry.insert_feature_plugin<SampleBasedPotentialMaxHeuristicFeature>(
         "downward",
         "heuristics");
 }

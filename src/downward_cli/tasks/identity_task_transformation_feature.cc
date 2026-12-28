@@ -1,7 +1,7 @@
 #include "downward_cli/tasks/identity_task_transformation_feature.h"
 
 #include "language/bindings/feature.h"
-#include "language/plugins/raw_registry.h"
+#include "language/plugins/registry.h"
 
 #include "downward/transformations/identity_transformation.h"
 
@@ -27,9 +27,9 @@ public:
 
 namespace downward::cli::tasks {
 
-void add_identity_task_transformation_features(RawRegistry& raw_registry)
+void add_identity_task_transformation_features(Registry& registry)
 {
-    raw_registry.insert_feature_plugin<IdentityTaskTransformationFeature>(
+    registry.insert_feature_plugin<IdentityTaskTransformationFeature>(
         "downward",
         "tasks");
 }

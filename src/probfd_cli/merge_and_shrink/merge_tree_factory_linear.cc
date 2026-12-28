@@ -2,7 +2,7 @@
 
 #include "language/bindings/argument.h"
 #include "language/bindings/feature.h"
-#include "language/plugins/raw_registry.h"
+#include "language/plugins/registry.h"
 
 #include "probfd_cli/merge_and_shrink/merge_tree_factory_options.h"
 
@@ -162,37 +162,33 @@ public:
 
 namespace probfd::cli::merge_and_shrink {
 
-void add_merge_tree_factory_linear_feature(RawRegistry& raw_registry)
+void add_merge_tree_factory_linear_feature(Registry& registry)
 {
-    raw_registry.insert_feature_plugin<MergeTreeFactoryLinearFeature>(
+    registry.insert_feature_plugin<MergeTreeFactoryLinearFeature>(
         "probfd",
         "merge_and_shrink");
 
-    raw_registry.insert_type_information<TaskVariableOrderFactory>(
+    registry.insert_type_information<TaskVariableOrderFactory>(
         "PTaskVariableOrderFactory");
 
-    raw_registry.insert_feature_plugin<TaskVariableOrderFactoryLevelFeature>(
+    registry.insert_feature_plugin<TaskVariableOrderFactoryLevelFeature>(
         "probfd",
         "merge_and_shrink");
-    raw_registry
-        .insert_feature_plugin<TaskVariableOrderFactoryReverseLevelFeature>(
-            "probfd",
-            "merge_and_shrink");
-    raw_registry.insert_feature_plugin<TaskVariableOrderFactoryRandomFeature>(
+    registry.insert_feature_plugin<TaskVariableOrderFactoryReverseLevelFeature>(
         "probfd",
         "merge_and_shrink");
-    raw_registry
-        .insert_feature_plugin<TaskVariableOrderFactoryCGGoalLevelFeature>(
-            "probfd",
-            "merge_and_shrink");
-    raw_registry
-        .insert_feature_plugin<TaskVariableOrderFactoryGoalCGLevelFeature>(
-            "probfd",
-            "merge_and_shrink");
-    raw_registry
-        .insert_feature_plugin<TaskVariableOrderFactoryGoalCGRandomFeature>(
-            "probfd",
-            "merge_and_shrink");
+    registry.insert_feature_plugin<TaskVariableOrderFactoryRandomFeature>(
+        "probfd",
+        "merge_and_shrink");
+    registry.insert_feature_plugin<TaskVariableOrderFactoryCGGoalLevelFeature>(
+        "probfd",
+        "merge_and_shrink");
+    registry.insert_feature_plugin<TaskVariableOrderFactoryGoalCGLevelFeature>(
+        "probfd",
+        "merge_and_shrink");
+    registry.insert_feature_plugin<TaskVariableOrderFactoryGoalCGRandomFeature>(
+        "probfd",
+        "merge_and_shrink");
 }
 
 } // namespace probfd::cli::merge_and_shrink

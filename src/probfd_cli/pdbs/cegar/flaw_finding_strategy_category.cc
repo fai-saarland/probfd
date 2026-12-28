@@ -1,6 +1,6 @@
 #include "probfd_cli/pdbs/cegar/flaw_finding_strategy_category.h"
 
-#include "language/plugins/raw_registry.h"
+#include "language/plugins/registry.h"
 
 #include "probfd/pdbs/cegar/flaw_finding_strategy.h"
 
@@ -10,9 +10,9 @@ using namespace language::plugins;
 
 namespace probfd::cli::pdbs::cegar {
 
-void add_flaw_finding_strategy_category(RawRegistry& raw_registry)
+void add_flaw_finding_strategy_category(Registry& registry)
 {
-    auto& category = raw_registry.insert_type_information<FlawFindingStrategy>(
+    auto& category = registry.insert_type_information<FlawFindingStrategy>(
         "FlawFindingStrategy");
     category.document_synopsis("Policy CEGAR flaw finding strategy.");
 }

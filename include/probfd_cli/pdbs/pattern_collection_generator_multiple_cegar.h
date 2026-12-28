@@ -2,13 +2,13 @@
 #define PROBFD_CLI_PDBS_PATTERN_COLLECTION_GENERATOR_MULTIPLE_CEGAR_H
 
 namespace language::plugins {
-class RawRegistry;
+class Registry;
 }
 
 namespace probfd::cli::pdbs {
 
 void add_pattern_collection_generator_multiple_cegar_feature(
-    language::plugins::RawRegistry& raw_registry);
+    language::plugins::Registry& registry);
 
 }
 

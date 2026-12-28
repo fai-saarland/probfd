@@ -11,7 +11,6 @@
 
 #include "language/bindings/feature.h"
 #include "language/bindings/feature_documentation.h"
-#include "language/plugins/raw_registry.h"
 #include "language/plugins/registry.h"
 #include "language/semantics/type_registry.h"
 #include "language/semantics/types.h"
@@ -100,7 +99,7 @@ public:
 };
 
 class DecorateContext : public Context {
-    const plugins::Registry registry;
+    const plugins::Registry& registry;
     std::deque<Scope> scopes;
 
     // The namespaces named by the enclosing using-expressions.
@@ -134,8 +133,8 @@ class DecorateContext : public Context {
         lambdas;
 
 public:
-    explicit DecorateContext(const plugins::RawRegistry& raw_registry)
-        : registry(raw_registry.construct_registry())
+    explicit DecorateContext(const plugins::Registry& registry)
+        : registry(registry)
         , scopes(1)
     {
         TypeRegistry& types = *TypeRegistry::instance();
@@ -1716,9 +1715,9 @@ ExpressionDecorator::visit_conditional(const ConditionalExpression& expression)
 }
 
 std::unique_ptr<DecoratedExpression>
-decorate(const Expression& expression, const plugins::RawRegistry& raw_registry)
+decorate(const Expression& expression, const plugins::Registry& registry)
 {
-    DecorateContext context(raw_registry);
+    DecorateContext context(registry);
     TraceBlock block(context, "Start semantic analysis");
     return ExpressionDecorator(context)(expression).expression;
 }

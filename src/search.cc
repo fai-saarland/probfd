@@ -15,7 +15,7 @@
 #include "language/parser/lexical_analyzer.h"
 #include "language/parser/syntax_analyzer.h"
 
-#include "language/plugins/raw_registry.h"
+#include "language/plugins/registry.h"
 
 #include "language/context.h"
 #include "language/keywords.h"
@@ -155,12 +155,12 @@ static auto construct_solver(const argparse::ArgumentParser& parser)
     std::print(std::cout, "\n\n");
 
     // Register internal pre-definitions
-    RawRegistry raw_registry;
-    register_definitions(raw_registry);
+    Registry registry;
+    register_definitions(registry);
 
     // Type check
     std::unique_ptr<DecoratedExpression> decorated =
-        decorate(*parsed, raw_registry);
+        decorate(*parsed, registry);
 
     // std::println(std::cout, "Decorated expression AST:");
     // decorated->print(std::cout, 4);

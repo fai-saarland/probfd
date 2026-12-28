@@ -1,6 +1,6 @@
 #include "probfd_cli/pdbs/cegar/bfs_flaw_finder.h"
 
-#include "language/plugins/raw_registry.h"
+#include "language/plugins/registry.h"
 
 #include "language/bindings/argument.h"
 #include "language/bindings/feature.h"
@@ -36,9 +36,9 @@ public:
 
 namespace probfd::cli::pdbs::cegar {
 
-void add_bfs_flaw_finder_feature(RawRegistry& raw_registry)
+void add_bfs_flaw_finder_feature(Registry& registry)
 {
-    raw_registry.insert_feature_plugin<BFSFlawFinderFeature>(
+    registry.insert_feature_plugin<BFSFlawFinderFeature>(
         "probfd",
         "pdbs",
         "cegar");

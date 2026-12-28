@@ -19,7 +19,6 @@
 #include "language/bindings/argument.h"
 #include "language/bindings/feature.h"
 #include "language/plugins/literal_suffixes.h"
-#include "language/plugins/raw_registry.h"
 #include "language/plugins/registry.h"
 
 #include <algorithm>
@@ -275,26 +274,26 @@ public:
     }
 };
 
-plugins::RawRegistry make_registry()
+plugins::Registry make_registry()
 {
-    plugins::RawRegistry raw_registry;
-    raw_registry.insert_feature_plugin<CombineFeature>();
-    raw_registry.insert_feature_plugin<WrapFeature>();
-    raw_registry.insert_feature_plugin<BoxFeature>();
-    raw_registry.insert_feature_plugin<UnboxFeature>();
-    raw_registry.insert_feature_plugin<SumFeature>();
-    raw_registry.insert_feature_plugin<TinyFeature>();
-    raw_registry.insert_feature_plugin<SmallFeature>();
-    raw_registry.insert_feature_plugin<LargeFeature>();
-    raw_registry.insert_feature_plugin<LeftFeature>();
-    raw_registry.insert_feature_plugin<RightFeature>();
-    raw_registry.insert_feature_plugin<MeasureFeature>();
-    raw_registry.insert_feature_plugin<TotalFeature>();
-    raw_registry.insert_conversion<Tiny, Small>();
-    raw_registry.insert_conversion<Small, Large>();
-    raw_registry.insert_conversion<Left, Right>();
-    raw_registry.insert_conversion<Right, Left>();
-    return raw_registry;
+    plugins::Registry registry;
+    registry.insert_feature_plugin<CombineFeature>();
+    registry.insert_feature_plugin<WrapFeature>();
+    registry.insert_feature_plugin<BoxFeature>();
+    registry.insert_feature_plugin<UnboxFeature>();
+    registry.insert_feature_plugin<SumFeature>();
+    registry.insert_feature_plugin<TinyFeature>();
+    registry.insert_feature_plugin<SmallFeature>();
+    registry.insert_feature_plugin<LargeFeature>();
+    registry.insert_feature_plugin<LeftFeature>();
+    registry.insert_feature_plugin<RightFeature>();
+    registry.insert_feature_plugin<MeasureFeature>();
+    registry.insert_feature_plugin<TotalFeature>();
+    registry.insert_conversion<Tiny, Small>();
+    registry.insert_conversion<Small, Large>();
+    registry.insert_conversion<Left, Right>();
+    registry.insert_conversion<Right, Left>();
+    return registry;
 }
 
 int evaluate(const std::string& expression)
@@ -611,10 +610,11 @@ TEST(ConversionTests, test_conversion_error_is_reported_with_trace)
 
 TEST(ConversionTests, test_invalid_conversions_are_registry_errors)
 {
-    const auto expect_error = [](const plugins::RawRegistry& raw_registry,
+    const auto expect_error = [](const auto& insert,
                                  const std::string& expected) {
         try {
-            raw_registry.construct_registry();
+            plugins::Registry registry;
+            insert(registry);
             ADD_FAILURE() << "Expected a registry error.";
         } catch (const std::runtime_error& e) {
             EXPECT_NE(std::string(e.what()).find(expected), std::string::npos)
@@ -622,17 +622,23 @@ TEST(ConversionTests, test_invalid_conversions_are_registry_errors)
         }
     };
 
-    plugins::RawRegistry same_type;
-    same_type.insert_conversion<Small, Small>();
-    expect_error(same_type, "converts into the same type");
+    expect_error(
+        [](plugins::Registry& registry) {
+            registry.insert_conversion<Small, Small>();
+        },
+        "converts into the same type");
 
-    plugins::RawRegistry list_type;
-    list_type.insert_conversion<int, std::vector<int>>();
-    expect_error(list_type, "is not between basic, feature and enum types");
+    expect_error(
+        [](plugins::Registry& registry) {
+            registry.insert_conversion<int, std::vector<int>>();
+        },
+        "is not between basic, feature and enum types");
 
-    plugins::RawRegistry other_function;
-    other_function.insert_conversion<int, double>();
-    expect_error(other_function, "Multiple conversions are defined");
+    expect_error(
+        [](plugins::Registry& registry) {
+            registry.insert_conversion<int, double>();
+        },
+        "Multiple conversions are defined");
 }
 
 namespace {
@@ -662,35 +668,31 @@ public:
     }
 };
 
-plugins::RawRegistry make_namespace_registry()
+plugins::Registry make_namespace_registry()
 {
-    plugins::RawRegistry raw_registry;
-    raw_registry.insert_feature_plugin<CombineFeature>();
-    raw_registry.insert_feature_plugin<ValueFeature<1, "value">>();
-    raw_registry.insert_feature_plugin<ValueFeature<2, "value">>("a");
-    raw_registry.insert_feature_plugin<ValueFeature<3, "value">>("a", "b");
-    raw_registry.insert_feature_plugin<ValueFeature<4, "value">>("c");
-    raw_registry.insert_feature_plugin<ValueFeature<5, "only">>("a");
-    raw_registry.insert_feature_plugin<ValueFeature<0, "wrap", "value()">>(
+    plugins::Registry registry;
+    registry.insert_feature_plugin<CombineFeature>();
+    registry.insert_feature_plugin<ValueFeature<1, "value">>();
+    registry.insert_feature_plugin<ValueFeature<2, "value">>("a");
+    registry.insert_feature_plugin<ValueFeature<3, "value">>("a", "b");
+    registry.insert_feature_plugin<ValueFeature<4, "value">>("c");
+    registry.insert_feature_plugin<ValueFeature<5, "only">>("a");
+    registry.insert_feature_plugin<ValueFeature<0, "wrap", "value()">>(
         "a",
         "b");
-    raw_registry.insert_feature_plugin<ValueFeature<0, "shift", "value()">>(
+    registry.insert_feature_plugin<ValueFeature<0, "shift", "value()">>("a");
+    registry.insert_feature_plugin<ValueFeature<0, "top", "only()">>("a");
+    registry.insert_feature_plugin<ValueFeature<0, "global", "value()">>();
+    registry.insert_feature_plugin<ValueFeature<6, "g">>("e");
+    registry.insert_feature_plugin<ValueFeature<11, "twin">>("a");
+    registry.insert_feature_plugin<ValueFeature<12, "twin">>("c");
+    registry.insert_feature_plugin<ValueFeature<7, "h">>("a", "e");
+    registry.insert_feature_plugin<ValueFeature<0, "outer_e", "::e::g()">>("a");
+    registry.insert_feature_plugin<ValueFeature<0, "inner_e", "e::h()">>("a");
+    registry.insert_feature_plugin<ValueFeature<0, "hidden_e", "e::g()">>("a");
+    registry.insert_feature_plugin<ValueFeature<0, "nested", "b::value()">>(
         "a");
-    raw_registry.insert_feature_plugin<ValueFeature<0, "top", "only()">>("a");
-    raw_registry.insert_feature_plugin<ValueFeature<0, "global", "value()">>();
-    raw_registry.insert_feature_plugin<ValueFeature<6, "g">>("e");
-    raw_registry.insert_feature_plugin<ValueFeature<11, "twin">>("a");
-    raw_registry.insert_feature_plugin<ValueFeature<12, "twin">>("c");
-    raw_registry.insert_feature_plugin<ValueFeature<7, "h">>("a", "e");
-    raw_registry.insert_feature_plugin<ValueFeature<0, "outer_e", "::e::g()">>(
-        "a");
-    raw_registry.insert_feature_plugin<ValueFeature<0, "inner_e", "e::h()">>(
-        "a");
-    raw_registry.insert_feature_plugin<ValueFeature<0, "hidden_e", "e::g()">>(
-        "a");
-    raw_registry.insert_feature_plugin<ValueFeature<0, "nested", "b::value()">>(
-        "a");
-    return raw_registry;
+    return registry;
 }
 
 int evaluate_with_namespaces(const std::string& expression)
@@ -726,12 +728,13 @@ std::string get_namespace_error(const std::string& expression)
     return "";
 }
 
-void expect_registry_error(
-    const plugins::RawRegistry& raw_registry,
-    const std::string& expected)
+// Expects that the insertions into a registry throw a registry error.
+template <typename F>
+void expect_registry_error(const F& insert, const std::string& expected)
 {
     try {
-        raw_registry.construct_registry();
+        plugins::Registry registry;
+        insert(registry);
         ADD_FAILURE() << "Expected a registry error.";
     } catch (const std::runtime_error& e) {
         EXPECT_NE(std::string(e.what()).find(expected), std::string::npos)
@@ -943,47 +946,50 @@ TEST(NamespaceTests, test_undeclared_names)
 
 TEST(NamespaceTests, test_invalid_namespaces_are_registry_errors)
 {
-    plugins::RawRegistry invalid_name;
-    invalid_name.insert_feature_plugin<ValueFeature<1, "value">>("a::b");
     expect_registry_error(
-        invalid_name,
+        [](plugins::Registry& registry) {
+            registry.insert_feature_plugin<ValueFeature<1, "value">>("a::b");
+        },
         "The namespace component 'a::b' of the feature 'value' is not an "
         "identifier or is a keyword.");
 
-    plugins::RawRegistry empty_component;
-    empty_component.insert_feature_plugin<ValueFeature<1, "value">>("a", "");
     expect_registry_error(
-        empty_component,
+        [](plugins::Registry& registry) {
+            registry.insert_feature_plugin<ValueFeature<1, "value">>("a", "");
+        },
         "The namespace component '' of the feature 'value'");
 
     // A keyword could not be named in an expression.
-    plugins::RawRegistry keyword;
-    keyword.insert_feature_plugin<ValueFeature<1, "value">>("a", "let");
     expect_registry_error(
-        keyword,
+        [](plugins::Registry& registry) {
+            registry.insert_feature_plugin<ValueFeature<1, "value">>(
+                "a",
+                "let");
+        },
         "The namespace component 'let' of the feature 'value' is not an "
         "identifier or is a keyword.");
 
     // Identifiers that merely start with a keyword are fine.
-    plugins::RawRegistry starts_with_keyword;
-    starts_with_keyword.insert_feature_plugin<ValueFeature<1, "value">>(
-        "letter",
-        "index");
-    EXPECT_NO_THROW(starts_with_keyword.construct_registry());
+    plugins::Registry starts_with_keyword;
+    // The template arguments are parenthesized for the macro.
+    EXPECT_NO_THROW(
+        (starts_with_keyword.insert_feature_plugin<ValueFeature<1, "value">>(
+            "letter",
+            "index")));
 
-    plugins::RawRegistry feature_name;
-    feature_name.insert_feature_plugin<ValueFeature<1, "a">>();
-    feature_name.insert_feature_plugin<ValueFeature<2, "value">>("a", "b");
     expect_registry_error(
-        feature_name,
+        [](plugins::Registry& registry) {
+            registry.insert_feature_plugin<ValueFeature<1, "a">>();
+            registry.insert_feature_plugin<ValueFeature<2, "value">>("a", "b");
+        },
         "The namespace 'a' has the same name as a feature.");
 
-    plugins::RawRegistry duplicate;
-    duplicate.insert_feature_plugin<ValueFeature<1, "value">>("a");
-    duplicate.insert_feature_plugin<ValueFeature<2, "value">>("a");
     expect_registry_error(
-        duplicate,
-        "Features are defined for the key 'a::value'");
+        [](plugins::Registry& registry) {
+            registry.insert_feature_plugin<ValueFeature<1, "value">>("a");
+            registry.insert_feature_plugin<ValueFeature<2, "value">>("a");
+        },
+        "Multiple features are defined for the key 'a::value'.");
 }
 
 namespace {
@@ -1033,26 +1039,26 @@ public:
     }
 };
 
-plugins::RawRegistry make_enum_registry()
+plugins::Registry make_enum_registry()
 {
-    plugins::RawRegistry raw_registry;
-    raw_registry.insert_enum_information<Mode>(
+    plugins::Registry registry;
+    registry.insert_enum_information<Mode>(
         {"Mode"},
         {{"fast", ""}, {"slow", ""}});
-    raw_registry.insert_enum_information<Level>(
+    registry.insert_enum_information<Level>(
         {"cfg", "Level"},
         {{"low", ""}, {"high", ""}, {"slow", ""}});
-    raw_registry.insert_enum_information<Flag>(
+    registry.insert_enum_information<Flag>(
         {"pure", "Flag"},
         {{"off", ""}, {"on", ""}});
-    raw_registry.insert_feature_plugin<IndexFeature<Mode, "mode_index">>();
-    raw_registry.insert_feature_plugin<IndexFeature<Level, "level_index">>();
-    raw_registry.insert_feature_plugin<IndexFeature<Flag, "flag_index">>();
-    raw_registry.insert_feature_plugin<LevelDefaultFeature>("cfg");
-    raw_registry.insert_feature_plugin<TotalModesFeature>();
-    raw_registry.insert_feature_plugin<ValueFeature<9, "fast">>();
-    raw_registry.insert_feature_plugin<CombineFeature>();
-    return raw_registry;
+    registry.insert_feature_plugin<IndexFeature<Mode, "mode_index">>();
+    registry.insert_feature_plugin<IndexFeature<Level, "level_index">>();
+    registry.insert_feature_plugin<IndexFeature<Flag, "flag_index">>();
+    registry.insert_feature_plugin<LevelDefaultFeature>("cfg");
+    registry.insert_feature_plugin<TotalModesFeature>();
+    registry.insert_feature_plugin<ValueFeature<9, "fast">>();
+    registry.insert_feature_plugin<CombineFeature>();
+    return registry;
 }
 
 int evaluate_with_enums(const std::string& expression)
@@ -1207,58 +1213,64 @@ TEST(EnumTests, test_enums_declare_namespaces)
 
 TEST(EnumTests, test_invalid_enums_are_registry_errors)
 {
-    plugins::RawRegistry no_name;
-    no_name.insert_enum_information<Mode>({}, {{"fast", ""}});
-    expect_registry_error(no_name, "has no name.");
-
-    plugins::RawRegistry keyword_name;
-    keyword_name.insert_enum_information<Mode>({"let", "Mode"}, {{"fast", ""}});
     expect_registry_error(
-        keyword_name,
+        [](plugins::Registry& registry) {
+            registry.insert_enum_information<Mode>({}, {{"fast", ""}});
+        },
+        "has no name.");
+
+    expect_registry_error(
+        [](plugins::Registry& registry) {
+            registry.insert_enum_information<Mode>(
+                {"let", "Mode"},
+                {{"fast", ""}});
+        },
         "The name component 'let' of the enum 'let::Mode' is not an "
         "identifier or is a keyword.");
 
-    plugins::RawRegistry keyword_value;
-    keyword_value.insert_enum_information<Mode>({"Mode"}, {{"if", ""}});
     expect_registry_error(
-        keyword_value,
+        [](plugins::Registry& registry) {
+            registry.insert_enum_information<Mode>({"Mode"}, {{"if", ""}});
+        },
         "The value 'if' of the enum 'Mode' is not an identifier or is a "
         "keyword.");
 
-    plugins::RawRegistry duplicate_value;
-    duplicate_value.insert_enum_information<Mode>(
-        {"Mode"},
-        {{"fast", ""}, {"fast", ""}});
     expect_registry_error(
-        duplicate_value,
+        [](plugins::Registry& registry) {
+            registry.insert_enum_information<Mode>(
+                {"Mode"},
+                {{"fast", ""}, {"fast", ""}});
+        },
         "The value 'fast' of the enum 'Mode' is defined multiple times.");
 
-    plugins::RawRegistry same_name;
-    same_name.insert_enum_information<Mode>({"E"}, {{"fast", ""}});
-    same_name.insert_enum_information<Flag>({"E"}, {{"on", ""}});
-    expect_registry_error(same_name, "Multiple enums are named 'E'.");
-
-    plugins::RawRegistry feature_name;
-    feature_name.insert_feature_plugin<CombineFeature>();
-    feature_name.insert_enum_information<Mode>({"combine"}, {{"fast", ""}});
     expect_registry_error(
-        feature_name,
+        [](plugins::Registry& registry) {
+            registry.insert_enum_information<Mode>({"E"}, {{"fast", ""}});
+            registry.insert_enum_information<Flag>({"E"}, {{"on", ""}});
+        },
+        "Multiple enums are named 'E'.");
+
+    expect_registry_error(
+        [](plugins::Registry& registry) {
+            registry.insert_feature_plugin<CombineFeature>();
+            registry.insert_enum_information<Mode>({"combine"}, {{"fast", ""}});
+        },
         "The enum 'combine' has the same name as a feature.");
 
-    plugins::RawRegistry namespace_feature;
-    namespace_feature.insert_feature_plugin<CombineFeature>();
-    namespace_feature.insert_enum_information<Mode>(
-        {"combine", "Mode"},
-        {{"fast", ""}});
     expect_registry_error(
-        namespace_feature,
+        [](plugins::Registry& registry) {
+            registry.insert_feature_plugin<CombineFeature>();
+            registry.insert_enum_information<Mode>(
+                {"combine", "Mode"},
+                {{"fast", ""}});
+        },
         "The namespace 'combine' has the same name as a feature.");
 
-    plugins::RawRegistry namespace_enum;
-    namespace_enum.insert_enum_information<Mode>({"Mode"}, {{"fast", ""}});
-    namespace_enum.insert_feature_plugin<ValueFeature<1, "value">>("Mode");
     expect_registry_error(
-        namespace_enum,
+        [](plugins::Registry& registry) {
+            registry.insert_enum_information<Mode>({"Mode"}, {{"fast", ""}});
+            registry.insert_feature_plugin<ValueFeature<1, "value">>("Mode");
+        },
         "The namespace 'Mode' has the same name as an enum.");
 }
 
@@ -1506,20 +1518,20 @@ public:
     }
 };
 
-plugins::RawRegistry make_lambda_registry()
+plugins::Registry make_lambda_registry()
 {
-    plugins::RawRegistry raw_registry;
-    raw_registry.insert_type_information<Token>("Token");
-    raw_registry.insert_type_information<SpecialToken>("SpecialToken");
-    raw_registry.insert_conversion<
+    plugins::Registry registry;
+    registry.insert_type_information<Token>("Token");
+    registry.insert_type_information<SpecialToken>("SpecialToken");
+    registry.insert_conversion<
         std::shared_ptr<SpecialToken>,
         std::shared_ptr<Token>>();
-    raw_registry.insert_feature_plugin<CombineFeature>();
-    raw_registry.insert_feature_plugin<TokenFeature>();
-    raw_registry.insert_feature_plugin<SpecialTokenFeature>();
-    raw_registry.insert_feature_plugin<TokenValueFeature>();
-    raw_registry.insert_feature_plugin<TokenUsesFeature>();
-    return raw_registry;
+    registry.insert_feature_plugin<CombineFeature>();
+    registry.insert_feature_plugin<TokenFeature>();
+    registry.insert_feature_plugin<SpecialTokenFeature>();
+    registry.insert_feature_plugin<TokenValueFeature>();
+    registry.insert_feature_plugin<TokenUsesFeature>();
+    return registry;
 }
 
 int evaluate_lambdas(const std::string& expression)
@@ -1719,14 +1731,14 @@ public:
     }
 };
 
-plugins::RawRegistry make_suffix_registry()
+plugins::Registry make_suffix_registry()
 {
-    plugins::RawRegistry raw_registry;
-    plugins::add_number_suffixes(raw_registry);
-    raw_registry.insert_literal_suffix_plugin<MillisecondsSuffix>("units");
-    raw_registry.insert_literal_suffix_plugin<SecondsSuffix>("units");
-    raw_registry.insert_feature_plugin<CombineFeature>();
-    return raw_registry;
+    plugins::Registry registry;
+    plugins::add_number_suffixes(registry);
+    registry.insert_literal_suffix_plugin<MillisecondsSuffix>("units");
+    registry.insert_literal_suffix_plugin<SecondsSuffix>("units");
+    registry.insert_feature_plugin<CombineFeature>();
+    return registry;
 }
 
 int evaluate_with_suffixes(const std::string& expression)
@@ -1858,34 +1870,34 @@ public:
 
 TEST(LiteralSuffixTests, test_invalid_suffixes_are_registry_errors)
 {
-    plugins::RawRegistry no_underscore;
-    no_underscore.insert_literal_suffix_plugin<NoUnderscoreSuffix>();
     expect_registry_error(
-        no_underscore,
+        [](plugins::Registry& registry) {
+            registry.insert_literal_suffix_plugin<NoUnderscoreSuffix>();
+        },
         "The literal suffix 'ms' does not start with '_' or is not an "
         "identifier.");
 
-    plugins::RawRegistry two_parameters;
-    two_parameters.insert_literal_suffix_plugin<TwoParameterSuffix>();
     expect_registry_error(
-        two_parameters,
+        [](plugins::Registry& registry) {
+            registry.insert_literal_suffix_plugin<TwoParameterSuffix>();
+        },
         "The literal suffix '_two' must have exactly one parameter, of type "
         "int or double.");
 
-    plugins::RawRegistry string_parameter;
-    string_parameter.insert_literal_suffix_plugin<StringSuffix>();
     expect_registry_error(
-        string_parameter,
+        [](plugins::Registry& registry) {
+            registry.insert_literal_suffix_plugin<StringSuffix>();
+        },
         "The literal suffix '_len' must have exactly one parameter, of type "
         "int or double.");
 
-    plugins::RawRegistry duplicate;
-    duplicate.insert_literal_suffix_plugin<MillisecondsSuffix>("units");
-    duplicate.insert_literal_suffix_plugin<MillisecondsSuffix>("units");
     expect_registry_error(
-        duplicate,
-        "2 literal suffixes with a parameter of type int are defined for the "
-        "key 'units::_ms'.");
+        [](plugins::Registry& registry) {
+            registry.insert_literal_suffix_plugin<MillisecondsSuffix>("units");
+            registry.insert_literal_suffix_plugin<MillisecondsSuffix>("units");
+        },
+        "Multiple literal suffixes with a parameter of type int are defined "
+        "for the key 'units::_ms'.");
 }
 
 namespace {
@@ -1905,12 +1917,12 @@ public:
 
 double evaluate_durations(const std::string& expression)
 {
-    plugins::RawRegistry raw_registry;
-    plugins::add_time_suffixes(raw_registry);
-    raw_registry.insert_feature_plugin<WaitFeature>();
+    plugins::Registry registry;
+    plugins::add_time_suffixes(registry);
+    registry.insert_feature_plugin<WaitFeature>();
 
     const auto parsed = parser::tokenize_and_parse(expression);
-    const auto decorated = semantics::decorate(*parsed, raw_registry);
+    const auto decorated = semantics::decorate(*parsed, registry);
     const bytecode::Program program = bytecode::compile(*decorated);
     return bytecode::execute<double>(program);
 }
@@ -2020,12 +2032,12 @@ public:
 
 int evaluate_overloads(const std::string& expression)
 {
-    plugins::RawRegistry raw_registry;
-    raw_registry.insert_literal_suffix_plugin<MillisecondsSuffix>();
-    raw_registry.insert_literal_suffix_plugin<FloatMillisecondsSuffix>();
+    plugins::Registry registry;
+    registry.insert_literal_suffix_plugin<MillisecondsSuffix>();
+    registry.insert_literal_suffix_plugin<FloatMillisecondsSuffix>();
 
     const auto parsed = parser::tokenize_and_parse(expression);
-    const auto decorated = semantics::decorate(*parsed, raw_registry);
+    const auto decorated = semantics::decorate(*parsed, registry);
     const bytecode::Program program = bytecode::compile(*decorated);
     return bytecode::execute<int>(program);
 }
@@ -2042,13 +2054,15 @@ TEST(LiteralSuffixTests, test_overloads_by_literal)
 
 TEST(LiteralSuffixTests, test_duplicate_float_overloads_are_registry_errors)
 {
-    plugins::RawRegistry duplicate;
-    duplicate.insert_literal_suffix_plugin<FloatMillisecondsSuffix>("units");
-    duplicate.insert_literal_suffix_plugin<FloatMillisecondsSuffix>("units");
     expect_registry_error(
-        duplicate,
-        "2 literal suffixes with a parameter of type double are defined for "
-        "the key 'units::_ms'.");
+        [](plugins::Registry& registry) {
+            registry.insert_literal_suffix_plugin<FloatMillisecondsSuffix>(
+                "units");
+            registry.insert_literal_suffix_plugin<FloatMillisecondsSuffix>(
+                "units");
+        },
+        "Multiple literal suffixes with a parameter of type double are "
+        "defined for the key 'units::_ms'.");
 }
 
 namespace {
@@ -2098,14 +2112,14 @@ public:
     }
 };
 
-plugins::RawRegistry make_byte_registry()
+plugins::Registry make_byte_registry()
 {
-    plugins::RawRegistry raw_registry;
-    downward::cli::utils::add_byte_literal_suffixes(raw_registry);
-    raw_registry.insert_feature_plugin<BytesFeature>();
-    raw_registry.insert_feature_plugin<FloatBytesFeature>();
-    raw_registry.insert_feature_plugin<KilobytesFeature>();
-    return raw_registry;
+    plugins::Registry registry;
+    downward::cli::utils::add_byte_literal_suffixes(registry);
+    registry.insert_feature_plugin<BytesFeature>();
+    registry.insert_feature_plugin<FloatBytesFeature>();
+    registry.insert_feature_plugin<KilobytesFeature>();
+    return registry;
 }
 
 double evaluate_bytes(const std::string& expression)

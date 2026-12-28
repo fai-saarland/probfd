@@ -1,6 +1,6 @@
 #include "downward_cli/utils/verbosity_enum.h"
 
-#include "language/plugins/raw_registry.h"
+#include "language/plugins/registry.h"
 
 #include "downward/utils/logging.h"
 
@@ -12,9 +12,9 @@ using downward::utils::Verbosity;
 
 namespace downward::cli::utils {
 
-void add_verbosity_enum(plugins::RawRegistry& raw_registry)
+void add_verbosity_enum(plugins::Registry& registry)
 {
-    raw_registry.insert_enum_information<Verbosity>(
+    registry.insert_enum_information<Verbosity>(
         {"downward", "utils", "Verbosity"},
         {{"silent", "only the most basic output"},
          {"normal", "relevant information to monitor progress"},

@@ -2,7 +2,7 @@
 
 #include "language/bindings/argument.h"
 #include "language/bindings/feature.h"
-#include "language/plugins/raw_registry.h"
+#include "language/plugins/registry.h"
 
 #include "probfd_cli/naming_conventions.h"
 
@@ -122,11 +122,9 @@ public:
 
 namespace probfd::cli::solvers {
 
-void add_aostar_solver_features(RawRegistry& raw_registry)
+void add_aostar_solver_features(Registry& registry)
 {
-    raw_registry.insert_feature_plugins<AOStarSolverFeature>(
-        "probfd",
-        "solvers");
+    registry.insert_feature_plugins<AOStarSolverFeature>("probfd", "solvers");
 }
 
 } // namespace probfd::cli::solvers

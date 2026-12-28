@@ -1,7 +1,7 @@
 #include "probfd_cli/cartesian_abstractions/split_selector.h"
 
 #include "language/bindings/feature.h"
-#include "language/plugins/raw_registry.h"
+#include "language/plugins/registry.h"
 
 #include "downward_cli/utils/rng_options.h"
 
@@ -130,33 +130,33 @@ public:
 
 namespace probfd::cli::cartesian_abstractions {
 
-void add_split_selector_features(RawRegistry& raw_registry)
+void add_split_selector_features(Registry& registry)
 {
-    auto& category = raw_registry.insert_type_information<SplitSelectorFactory>(
+    auto& category = registry.insert_type_information<SplitSelectorFactory>(
         "SplitSelectorFactory");
     category.document_synopsis(
         "Factory for split selection algorithms used in the "
         "cartesian abstraction refinement loop");
 
-    raw_registry.insert_feature_plugin<SplitSelectorRandomFactoryFeature>(
+    registry.insert_feature_plugin<SplitSelectorRandomFactoryFeature>(
         "probfd",
         "cartesian_abstractions");
-    raw_registry.insert_feature_plugin<SplitSelectorMinUnwantedFactoryFeature>(
+    registry.insert_feature_plugin<SplitSelectorMinUnwantedFactoryFeature>(
         "probfd",
         "cartesian_abstractions");
-    raw_registry.insert_feature_plugin<SplitSelectorMaxUnwantedFactoryFeature>(
+    registry.insert_feature_plugin<SplitSelectorMaxUnwantedFactoryFeature>(
         "probfd",
         "cartesian_abstractions");
-    raw_registry.insert_feature_plugin<SplitSelectorMinRefinedFactoryFeature>(
+    registry.insert_feature_plugin<SplitSelectorMinRefinedFactoryFeature>(
         "probfd",
         "cartesian_abstractions");
-    raw_registry.insert_feature_plugin<SplitSelectorMaxRefinedFactoryFeature>(
+    registry.insert_feature_plugin<SplitSelectorMaxRefinedFactoryFeature>(
         "probfd",
         "cartesian_abstractions");
-    raw_registry.insert_feature_plugin<SplitSelectorMinHAddFactoryFeature>(
+    registry.insert_feature_plugin<SplitSelectorMinHAddFactoryFeature>(
         "probfd",
         "cartesian_abstractions");
-    raw_registry.insert_feature_plugin<SplitSelectorMaxHAddFactoryFeature>(
+    registry.insert_feature_plugin<SplitSelectorMaxHAddFactoryFeature>(
         "probfd",
         "cartesian_abstractions");
 }

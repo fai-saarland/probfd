@@ -2,13 +2,12 @@
 #define DOWNWARD_CLI_PRUNING_LIMITED_PRUNING_FEATURE_H
 
 namespace language::plugins {
-class RawRegistry;
+class Registry;
 }
 
 namespace downward::cli::pruning {
 
-void add_limited_pruning_feature(
-    language::plugins::RawRegistry& raw_registry);
+void add_limited_pruning_feature(language::plugins::Registry& registry);
 
 }
 

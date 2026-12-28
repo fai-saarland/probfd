@@ -1,30 +1,9 @@
 #ifndef LANGUAGE_BINDINGS_PLUGIN_H
 #define LANGUAGE_BINDINGS_PLUGIN_H
 
-#include <memory>
 #include <string>
 
 namespace language::bindings {
-class Feature;
-
-class Plugin {
-protected:
-    Plugin() = default;
-
-public:
-    virtual ~Plugin() = default;
-
-    virtual std::shared_ptr<Feature> create_feature() const = 0;
-};
-
-template <typename T>
-class FeaturePlugin : public Plugin {
-public:
-    std::shared_ptr<Feature> create_feature() const override
-    {
-        return std::make_shared<T>();
-    }
-};
 
 class SubcategoryPlugin {
     std::string subcategory_name;

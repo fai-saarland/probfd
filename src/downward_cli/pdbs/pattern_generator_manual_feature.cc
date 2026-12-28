@@ -4,7 +4,7 @@
 
 #include "language/bindings/argument.h"
 #include "language/bindings/feature.h"
-#include "language/plugins/raw_registry.h"
+#include "language/plugins/registry.h"
 
 #include "downward/pdbs/pattern_generator_manual.h"
 
@@ -44,9 +44,9 @@ public:
 
 namespace downward::cli::pdbs {
 
-void add_pattern_generator_manual_feature(RawRegistry& raw_registry)
+void add_pattern_generator_manual_feature(Registry& registry)
 {
-    raw_registry.insert_feature_plugin<PatternGeneratorManualFeature>(
+    registry.insert_feature_plugin<PatternGeneratorManualFeature>(
         "downward",
         "pdbs");
 }

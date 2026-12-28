@@ -2,7 +2,7 @@
 
 #include "language/bindings/argument.h"
 #include "language/bindings/feature.h"
-#include "language/plugins/raw_registry.h"
+#include "language/plugins/registry.h"
 
 #include "probfd/solver_interface.h"
 
@@ -287,12 +287,12 @@ public:
 
 namespace probfd::cli::solvers {
 
-void add_bisimulation_value_iteration_features(RawRegistry& raw_registry)
+void add_bisimulation_value_iteration_features(Registry& registry)
 {
-    raw_registry.insert_feature_plugin<BisimulationVISolverFeature>(
+    registry.insert_feature_plugin<BisimulationVISolverFeature>(
         "probfd",
         "solvers");
-    raw_registry.insert_feature_plugin<BisimulationIISolverFeature>(
+    registry.insert_feature_plugin<BisimulationIISolverFeature>(
         "probfd",
         "solvers");
 }

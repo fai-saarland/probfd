@@ -16,7 +16,6 @@ namespace language::bindings {
 class TypeInformation;
 class EnumInformation;
 class Feature;
-class Plugin;
 class SubcategoryPlugin;
 } // namespace language::bindings
 
@@ -46,7 +45,9 @@ struct LiteralSuffix {
 using LiteralSuffixes = std::map<NamePath, LiteralSuffix>;
 // Maps the qualified names of the enums to them.
 using Enums = std::map<NamePath, const semantics::EnumType*>;
-using SubcategoryPlugins =
-    std::unordered_map<std::string, const bindings::SubcategoryPlugin*>;
+// Maps the names of the subcategories to their plugins.
+using SubcategoryPlugins = std::unordered_map<
+    std::string,
+    std::unique_ptr<const bindings::SubcategoryPlugin>>;
 } // namespace language::plugins
 #endif

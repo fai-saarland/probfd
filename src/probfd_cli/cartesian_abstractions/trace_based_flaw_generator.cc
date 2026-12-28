@@ -1,7 +1,7 @@
 #include "probfd_cli/cartesian_abstractions/trace_based_flaw_generator.h"
 
 #include "language/bindings/feature.h"
-#include "language/plugins/raw_registry.h"
+#include "language/plugins/registry.h"
 
 #include "probfd/cartesian_abstractions/trace_based_flaw_generator.h"
 
@@ -29,9 +29,9 @@ public:
 
 namespace probfd::cli::cartesian_abstractions {
 
-void add_astar_flaw_generator_feature(RawRegistry& raw_registry)
+void add_astar_flaw_generator_feature(Registry& registry)
 {
-    raw_registry.insert_feature_plugin<AStarFlawGeneratorFactoryFeature>(
+    registry.insert_feature_plugin<AStarFlawGeneratorFactoryFeature>(
         "probfd",
         "cartesian_abstractions");
 }

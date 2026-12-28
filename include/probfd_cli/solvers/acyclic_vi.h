@@ -2,13 +2,12 @@
 #define PROBFD_CLI_SOLVERS_ACYCLIC_VI_H
 
 namespace language::plugins {
-class RawRegistry;
+class Registry;
 }
 
 namespace probfd::cli::solvers {
 
-void add_acyclic_value_iteration_feature(
-    language::plugins::RawRegistry& raw_registry);
+void add_acyclic_value_iteration_feature(language::plugins::Registry& registry);
 
 }
 

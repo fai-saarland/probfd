@@ -2,7 +2,7 @@
 
 #include "language/bindings/argument.h"
 #include "language/bindings/feature.h"
-#include "language/plugins/raw_registry.h"
+#include "language/plugins/registry.h"
 
 #include "probfd/heuristics/dead_end_pruning_heuristic.h"
 
@@ -39,9 +39,9 @@ public:
 
 namespace probfd::cli::heuristics {
 
-void add_dead_end_pruning_heuristic_feature(RawRegistry& raw_registry)
+void add_dead_end_pruning_heuristic_feature(Registry& registry)
 {
-    raw_registry.insert_feature_plugin<DeadEndPruningHeuristicFactoryFeature>(
+    registry.insert_feature_plugin<DeadEndPruningHeuristicFactoryFeature>(
         "probfd",
         "heuristics");
 }

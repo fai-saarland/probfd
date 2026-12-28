@@ -2,7 +2,7 @@
 
 #include "language/bindings/argument.h"
 #include "language/bindings/feature.h"
-#include "language/plugins/raw_registry.h"
+#include "language/plugins/registry.h"
 
 #include "downward_cli/merge_and_shrink/merge_strategy_options.h"
 
@@ -72,13 +72,13 @@ public:
 
 namespace downward::cli::merge_and_shrink {
 
-void add_merge_strategy_factory_sccs_feature(RawRegistry& raw_registry)
+void add_merge_strategy_factory_sccs_feature(Registry& registry)
 {
-    raw_registry.insert_feature_plugin<MergeStrategyFactorySCCsFeature>(
+    registry.insert_feature_plugin<MergeStrategyFactorySCCsFeature>(
         "downward",
         "merge_and_shrink");
 
-    raw_registry.insert_enum_information<OrderOfSCCs>(
+    registry.insert_enum_information<OrderOfSCCs>(
         {"downward", "merge_and_shrink", "OrderOfSCCs"},
         {{"topological",
           "according to the topological ordering of the directed graph "

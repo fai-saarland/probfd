@@ -3,7 +3,7 @@
 
 #include "language/bindings/argument.h"
 #include "language/bindings/feature.h"
-#include "language/plugins/raw_registry.h"
+#include "language/plugins/registry.h"
 
 #include "downward/pdbs/pattern_collection_generator_systematic.h"
 
@@ -67,13 +67,11 @@ public:
 
 namespace downward::cli::pdbs {
 
-void add_pattern_collection_generator_systematic_feature(
-    RawRegistry& raw_registry)
+void add_pattern_collection_generator_systematic_feature(Registry& registry)
 {
-    raw_registry
-        .insert_feature_plugin<PatternCollectionGeneratorSystematicFeature>(
-            "downward",
-            "pdbs");
+    registry.insert_feature_plugin<PatternCollectionGeneratorSystematicFeature>(
+        "downward",
+        "pdbs");
 }
 
 } // namespace downward::cli::pdbs

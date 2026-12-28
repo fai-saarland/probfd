@@ -2,7 +2,7 @@
 
 #include "language/bindings/argument.h"
 #include "language/bindings/feature.h"
-#include "language/plugins/raw_registry.h"
+#include "language/plugins/registry.h"
 
 #include "downward_cli/open_lists/open_list_options.h"
 
@@ -110,13 +110,13 @@ public:
 
 namespace downward::cli::open_lists {
 
-void add_epsilon_greedy_open_list_features(RawRegistry& raw_registry)
+void add_epsilon_greedy_open_list_features(Registry& registry)
 {
-    raw_registry.insert_feature_plugin<
+    registry.insert_feature_plugin<
         EpsilonGreedyOpenListFeature<downward::StateOpenListEntry>>(
         "downward",
         "open_lists");
-    raw_registry.insert_feature_plugin<
+    registry.insert_feature_plugin<
         EpsilonGreedyOpenListFeature<downward::EdgeOpenListEntry>>(
         "downward",
         "open_lists");

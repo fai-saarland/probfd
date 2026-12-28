@@ -2,7 +2,7 @@
 
 #include "language/bindings/argument.h"
 #include "language/bindings/feature.h"
-#include "language/plugins/raw_registry.h"
+#include "language/plugins/registry.h"
 
 #include "probfd/caching_task_state_space.h"
 #include "probfd/task_state_space.h"
@@ -109,11 +109,11 @@ public:
 
 namespace probfd::cli {
 
-void add_task_state_space_factory_features(RawRegistry& raw_registry)
+void add_task_state_space_factory_features(Registry& registry)
 {
-    raw_registry.insert_feature_plugin<DefaultTaskStateSpaceFactoryFeature>(
+    registry.insert_feature_plugin<DefaultTaskStateSpaceFactoryFeature>(
         "probfd");
-    raw_registry.insert_feature_plugin<CachingTaskStateSpaceFactoryFeature>(
+    registry.insert_feature_plugin<CachingTaskStateSpaceFactoryFeature>(
         "probfd");
 }
 

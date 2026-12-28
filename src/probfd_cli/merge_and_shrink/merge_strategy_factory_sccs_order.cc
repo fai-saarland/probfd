@@ -2,7 +2,7 @@
 
 #include "probfd/merge_and_shrink/merge_strategy_factory_sccs_order.h"
 
-#include "language/plugins/raw_registry.h"
+#include "language/plugins/registry.h"
 
 using namespace std;
 using namespace downward;
@@ -13,9 +13,9 @@ using namespace language::plugins;
 
 namespace probfd::cli::merge_and_shrink {
 
-void add_merge_strategy_factory_sccs_order(RawRegistry& raw_registry)
+void add_merge_strategy_factory_sccs_order(Registry& registry)
 {
-    raw_registry.insert_enum_information<OrderOfSCCs>(
+    registry.insert_enum_information<OrderOfSCCs>(
         {"probfd", "merge_and_shrink", "OrderOfSCCs"},
         {{"topological",
           "according to the topological ordering of the directed graph "

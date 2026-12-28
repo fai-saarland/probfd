@@ -2,7 +2,7 @@
 
 #include "language/bindings/argument.h"
 #include "language/bindings/feature.h"
-#include "language/plugins/raw_registry.h"
+#include "language/plugins/registry.h"
 
 #include "downward_cli/utils/rng_options.h"
 
@@ -91,19 +91,19 @@ public:
 
 namespace downward::cli::merge_and_shrink {
 
-void add_label_reduction_features(RawRegistry& raw_registry)
+void add_label_reduction_features(Registry& registry)
 {
     auto& category =
-        raw_registry.insert_type_information<LabelReduction>("LabelReduction");
+        registry.insert_type_information<LabelReduction>("LabelReduction");
     category.document_synopsis(
         "This page describes the current single 'option' for "
         "label reduction.");
 
-    raw_registry.insert_feature_plugin<LabelReductionFeature>(
+    registry.insert_feature_plugin<LabelReductionFeature>(
         "downward",
         "merge_and_shrink");
 
-    raw_registry.insert_enum_information<LabelReductionMethod>(
+    registry.insert_enum_information<LabelReductionMethod>(
         {"downward", "merge_and_shrink", "LabelReductionMethod"},
         {{"two_transition_systems",
           "compute the 'combinable relation' only for the two transition "
@@ -115,7 +115,7 @@ void add_label_reduction_features(RawRegistry& raw_registry)
           "keep computing the 'combinable relation' for labels iteratively "
           "for all transition systems until no more labels can be reduced"}});
 
-    raw_registry.insert_enum_information<LabelReductionSystemOrder>(
+    registry.insert_enum_information<LabelReductionSystemOrder>(
         {"downward", "merge_and_shrink", "LabelReductionSystemOrder"},
         {{"regular",
           "transition systems are considered in the order given in the planner "

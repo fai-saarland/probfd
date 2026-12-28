@@ -12,7 +12,7 @@
 
 #include "downward/utils/logging.h"
 
-#include "language/plugins/raw_registry.h"
+#include "language/plugins/registry.h"
 
 #include <memory>
 #include <string>
@@ -211,13 +211,11 @@ public:
 
 namespace probfd::cli::solvers {
 
-void add_lrtdp_features(RawRegistry& raw_registry)
+void add_lrtdp_features(Registry& registry)
 {
-    raw_registry.insert_feature_plugins<LRTDPSolverFeature>(
-        "probfd",
-        "solvers");
+    registry.insert_feature_plugins<LRTDPSolverFeature>("probfd", "solvers");
 
-    raw_registry.insert_enum_information<TrialTerminationCondition>(
+    registry.insert_enum_information<TrialTerminationCondition>(
         {"probfd", "algorithms", "lrtdp", "TrialTerminationCondition"},
         {{"terminal", "Stop trials at terminal states"},
          {"consistent", "Stop trials at epsilon consistent states"},
