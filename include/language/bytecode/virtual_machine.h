@@ -4,11 +4,8 @@
 #include "language/bytecode/program.h"
 
 #include <cstddef>
-#include <format>
 #include <memory>
 #include <new>
-#include <stdexcept>
-#include <typeinfo>
 #include <utility>
 
 namespace language::bytecode {
@@ -24,23 +21,11 @@ void execute(const Program& program, void* result);
 
 /**
  * @brief Executes a program that constructs a value of type T and returns the
- * value.
- *
- * Throws std::invalid_argument if the program constructs a value of another
- * type.
+ * value. The type checker ensures the type, so it is not checked again.
  */
 template <typename T>
 T execute(const Program& program)
 {
-    // There are only one operations for each type, so the program constructs
-    // a T exactly if its result has the operations of T.
-    if (program.result.operations != &plugins::get_value_operations<T>()) {
-        throw std::invalid_argument(
-            std::format(
-                "The program does not construct a value of type {}.",
-                typeid(T).name()));
-    }
-
     alignas(T) std::byte storage[sizeof(T)];
     execute(program, storage);
 

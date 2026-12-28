@@ -321,16 +321,6 @@ TEST(BytecodeTests, test_values_are_destroyed_after_error)
     EXPECT_EQ(value.use_count(), 2);
 }
 
-TEST(BytecodeTests, test_wrong_result_type_throws)
-{
-    Emitter emitter;
-    emitter.emit_constant(1);
-
-    EXPECT_THROW(
-        execute<double>(emitter.release_program()),
-        std::invalid_argument);
-}
-
 TEST(BytecodeTests, test_instructions_share_traces)
 {
     Emitter emitter;
