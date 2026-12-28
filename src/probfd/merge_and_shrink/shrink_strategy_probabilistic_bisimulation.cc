@@ -5,6 +5,7 @@
 #include "probfd/merge_and_shrink/transition_system.h"
 
 #include "probfd/pmf.h"
+#include "probfd/value_type.h"
 
 #include "downward/utils/collections.h"
 #include "downward/utils/exceptions.h"
@@ -13,6 +14,7 @@
 
 #include <algorithm>
 #include <cassert>
+#include <compare>
 #include <iostream>
 #include <ranges>
 
@@ -52,14 +54,126 @@ struct Signature {
         , state(state_)
     {
     }
-
-    /*
-     * Two successor signatures of two states compare equal according to
-     * SuccessorSignature::operator== iff both states are bisimilar in the
-     * current iteration.
-     */
-    friend auto operator<=>(const Signature&, const Signature&) = default;
 };
+
+/*
+  Two successor signatures are considered equal if they only differ in
+  probabilities that are at most this far apart, since probabilities that are
+  summed in a different order may differ slightly.
+*/
+constexpr value_t PROBABILITY_TOLERANCE = 10e-3;
+
+/*
+  Compares the label groups and the successor groups of two successor
+  signatures, but not the probabilities.
+*/
+std::strong_ordering compare_successors(
+    const SuccessorSignature& left,
+    const SuccessorSignature& right)
+{
+    auto left_it = left.begin();
+    auto right_it = right.begin();
+
+    for (; left_it != left.end() && right_it != right.end();
+         ++left_it, ++right_it) {
+        const auto& [left_label_group, left_pmf] = *left_it;
+        const auto& [right_label_group, right_pmf] = *right_it;
+
+        if (const auto order = left_label_group <=> right_label_group;
+            order != 0) {
+            return order;
+        }
+
+        if (const auto order = std::lexicographical_compare_three_way(
+                left_pmf.begin(),
+                left_pmf.end(),
+                right_pmf.begin(),
+                right_pmf.end(),
+                [](const auto& l, const auto& r) { return l.item <=> r.item; });
+            order != 0) {
+            return order;
+        }
+    }
+
+    return (left_it != left.end()) <=> (right_it != right.end());
+}
+
+/*
+  Compares the probabilities of two successor signatures with the same label
+  groups and successor groups.
+*/
+std::strong_ordering compare_probabilities(
+    const SuccessorSignature& left,
+    const SuccessorSignature& right)
+{
+    for (const auto& [left_entry, right_entry] : std::views::zip(left, right)) {
+        if (const auto order = std::lexicographical_compare_three_way(
+                left_entry.second.begin(),
+                left_entry.second.end(),
+                right_entry.second.begin(),
+                right_entry.second.end(),
+                [](const auto& l, const auto& r) {
+                    return std::strong_order(l.probability, r.probability);
+                });
+            order != 0) {
+            return order;
+        }
+    }
+
+    return std::strong_ordering::equal;
+}
+
+/*
+  Orders the signatures by group, then by the label groups and the successor
+  groups, then by the probabilities, and finally by the state. The states of a
+  group thus form a contiguous subsequence, in which signatures that only differ
+  in their probabilities are adjacent.
+*/
+bool signature_less(const Signature& left, const Signature& right)
+{
+    if (left.group != right.group) return left.group < right.group;
+
+    const SuccessorSignature& left_succ = left.succ_signature;
+    const SuccessorSignature& right_succ = right.succ_signature;
+
+    if (const auto order = compare_successors(left_succ, right_succ);
+        order != 0) {
+        return order < 0;
+    }
+
+    if (const auto order = compare_probabilities(left_succ, right_succ);
+        order != 0) {
+        return order < 0;
+    }
+
+    return left.state < right.state;
+}
+
+/*
+  Two states are bisimilar in the current iteration if their successor
+  signatures have the same label groups and successor groups and their
+  probabilities differ by at most PROBABILITY_TOLERANCE.
+*/
+bool are_successors_equivalent(
+    const SuccessorSignature& left,
+    const SuccessorSignature& right)
+{
+    if (compare_successors(left, right) != 0) return false;
+
+    for (const auto& [left_entry, right_entry] : std::views::zip(left, right)) {
+        for (const auto& [l, r] :
+             std::views::zip(left_entry.second, right_entry.second)) {
+            if (!is_approx_equal(
+                    l.probability,
+                    r.probability,
+                    PROBABILITY_TOLERANCE)) {
+                return false;
+            }
+        }
+    }
+
+    return true;
+}
 
 } // namespace
 
@@ -156,11 +270,11 @@ static void compute_signatures(
         ++label_group_counter;
     }
 
-    // Step 3: Canonicalize the representation. Signature::operator< defines a
+    // Step 3: Canonicalize the representation. signature_less defines a
     // total order such that states that currently fall into the same group
     // form contiguous subsequences.
 
-    ranges::sort(signatures);
+    ranges::sort(signatures, signature_less);
 }
 
 StateEquivalenceRelation
@@ -205,7 +319,9 @@ ShrinkStrategyProbabilisticBisimulation::compute_equivalence_relation(
                 if (prev_sig.group != curr_sig.group) break; // end of group
 
                 // If successor sigs differ, split the group
-                if (prev_sig.succ_signature != curr_sig.succ_signature) {
+                if (!are_successors_equivalent(
+                        prev_sig.succ_signature,
+                        curr_sig.succ_signature)) {
                     ++num_new_groups;
                 }
             }
@@ -232,7 +348,9 @@ ShrinkStrategyProbabilisticBisimulation::compute_equivalence_relation(
 
                 assert(prev_sig.group == curr_sig.group);
 
-                if (prev_sig.succ_signature != curr_sig.succ_signature) {
+                if (!are_successors_equivalent(
+                        prev_sig.succ_signature,
+                        curr_sig.succ_signature)) {
                     state_to_group[curr_sig.state] = num_groups;
                     assert(num_groups <= target_size);
                     if (++num_groups == target_size) break;
