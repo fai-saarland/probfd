@@ -38,9 +38,9 @@ public:
 
     void collect_variable_uses(VariableUses& uses) const override;
 
-    void print(std::ostream& out, std::size_t indent) const override;
+    void print_inline(std::ostream& out, std::size_t indent) const override;
 
-    void print_as_operand(std::ostream& out) const override;
+    void print_as_operand(std::ostream& out, std::size_t indent) const override;
 
     void remove_variable_usages() override;
 
@@ -74,7 +74,7 @@ public:
 
     void collect_variable_uses(VariableUses& uses) const override;
 
-    void print(std::ostream& out, std::size_t indent) const override;
+    void print_inline(std::ostream& out, std::size_t indent) const override;
 
     void remove_variable_usages() override;
 
@@ -100,7 +100,7 @@ public:
 
     void collect_variable_uses(VariableUses& uses) const override;
 
-    void print(std::ostream& out, std::size_t indent) const override;
+    void print_inline(std::ostream& out, std::size_t indent) const override;
 
     void remove_variable_usages() override;
 
@@ -120,7 +120,7 @@ public:
 
     void emit(bytecode::Emitter& emitter) const override;
 
-    void print(std::ostream& out, std::size_t indent) const override;
+    void print_inline(std::ostream& out, std::size_t indent) const override;
 };
 
 /*
@@ -144,9 +144,9 @@ public:
 
     void collect_variable_uses(VariableUses& uses) const override;
 
-    void print(std::ostream& out, std::size_t indent) const override;
+    void print_inline(std::ostream& out, std::size_t indent) const override;
 
-    void print_as_operand(std::ostream& out) const override;
+    void print_as_operand(std::ostream& out, std::size_t indent) const override;
 
     void remove_variable_usages() override;
 
@@ -166,7 +166,7 @@ public:
 
     void collect_variable_uses(VariableUses& uses) const override;
 
-    void print(std::ostream& out, std::size_t indent) const override;
+    void print_inline(std::ostream& out, std::size_t indent) const override;
 
     const std::vector<std::unique_ptr<DecoratedExpression>>&
     get_elements() const
@@ -193,9 +193,9 @@ public:
 
     void collect_variable_uses(VariableUses& uses) const override;
 
-    void print(std::ostream& out, std::size_t indent) const override;
+    void print_inline(std::ostream& out, std::size_t indent) const override;
 
-    void print_as_operand(std::ostream& out) const override;
+    void print_as_operand(std::ostream& out, std::size_t indent) const override;
 
     void remove_variable_usages() override;
 
@@ -221,9 +221,9 @@ public:
 
     void collect_variable_uses(VariableUses& uses) const override;
 
-    void print(std::ostream& out, std::size_t indent) const override;
+    void print_inline(std::ostream& out, std::size_t indent) const override;
 
-    void print_as_operand(std::ostream& out) const override;
+    void print_as_operand(std::ostream& out, std::size_t indent) const override;
 
     void remove_variable_usages() override;
 
@@ -245,7 +245,7 @@ public:
 
     void collect_variable_uses(VariableUses& uses) const override;
 
-    void print(std::ostream& out, std::size_t indent) const override;
+    void print_inline(std::ostream& out, std::size_t indent) const override;
 
     void remove_variable_usages() override;
 
@@ -260,7 +260,7 @@ public:
 
     void emit(bytecode::Emitter& emitter) const override;
 
-    void print(std::ostream& out, std::size_t indent) const override;
+    void print_inline(std::ostream& out, std::size_t indent) const override;
 };
 
 /*
@@ -275,7 +275,7 @@ public:
 
     void emit(bytecode::Emitter& emitter) const override;
 
-    void print(std::ostream& out, std::size_t indent) const override;
+    void print_inline(std::ostream& out, std::size_t indent) const override;
 };
 
 /*
@@ -290,7 +290,7 @@ public:
 
     void emit(bytecode::Emitter& emitter) const override;
 
-    void print(std::ostream& out, std::size_t indent) const override;
+    void print_inline(std::ostream& out, std::size_t indent) const override;
 };
 
 /*
@@ -305,7 +305,7 @@ public:
 
     void emit(bytecode::Emitter& emitter) const override;
 
-    void print(std::ostream& out, std::size_t indent) const override;
+    void print_inline(std::ostream& out, std::size_t indent) const override;
 };
 
 // An enumerator, as in E::value.
@@ -318,7 +318,7 @@ public:
 
     void emit(bytecode::Emitter& emitter) const override;
 
-    void print(std::ostream& out, std::size_t indent) const override;
+    void print_inline(std::ostream& out, std::size_t indent) const override;
 };
 
 /*
@@ -343,7 +343,7 @@ public:
 
     void collect_variable_uses(VariableUses& uses) const override;
 
-    void print(std::ostream& out, std::size_t indent) const override;
+    void print_inline(std::ostream& out, std::size_t indent) const override;
 
     void remove_variable_usages() override;
 
@@ -367,7 +367,7 @@ public:
 
     void collect_variable_uses(VariableUses& uses) const override;
 
-    void print(std::ostream& out, std::size_t indent) const override;
+    void print_inline(std::ostream& out, std::size_t indent) const override;
 
     void remove_variable_usages() override;
 
@@ -397,7 +397,7 @@ public:
 
     void emit(bytecode::Emitter& emitter) const override;
 
-    void print(std::ostream& out, std::size_t indent) const override;
+    void print_inline(std::ostream& out, std::size_t indent) const override;
 };
 
 /*
@@ -423,9 +423,9 @@ public:
 
     void emit(bytecode::Emitter& emitter) const override;
 
-    void print(std::ostream& out, std::size_t indent) const override;
+    void print_inline(std::ostream& out, std::size_t indent) const override;
 
-    void print_as_operand(std::ostream& out) const override;
+    void print_as_operand(std::ostream& out, std::size_t indent) const override;
 
     void remove_variable_usages() override;
 
@@ -452,7 +452,7 @@ public:
 
     void collect_variable_uses(VariableUses& uses) const override;
 
-    void print(std::ostream& out, std::size_t indent) const override;
+    void print_inline(std::ostream& out, std::size_t indent) const override;
 
     void remove_variable_usages() override;
 

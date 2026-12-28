@@ -19,15 +19,20 @@ namespace language::ast {
   spaces. All other expressions are printed on one line. Parentheses are
   printed where they are written.
 
-  The printing starts with the indentation given to the constructor. The
-  subexpressions are printed without an indentation, except for the body of a
-  let-expression and the callee of an indirect call.
+  The printing starts with the indentation given to the constructor. A
+  subexpression within a line is printed without an indentation of its own,
+  but the lines of a let-expression in it are indented relative to the line on
+  which the let-expression starts.
 */
 class AstPrettyPrinter : public VoidExpressionVisitor {
     std::ostream& out;
 
-    // The indentation of the expression that is visited.
+    // The indentation of the line of the expression that is visited.
     std::size_t indent;
+
+    // Whether the line of the expression that is visited is already indented,
+    // because the expression is printed within the line.
+    bool line_is_indented = false;
 
 public:
     explicit AstPrettyPrinter(std::ostream& out, std::size_t indent = 0);
@@ -64,10 +69,17 @@ public:
     void visit_convert(const ConvertExpression& expression) override;
 
 private:
-    // Prints the expression with the given indentation.
+    // Prints the expression on a new line with the given indentation.
     void print(const Expression& expression, std::size_t nested_indent);
 
-    // Prints the indentation of the expression that is visited.
+    // Prints the expression within a line with the given indentation.
+    void print_inline(const Expression& expression, std::size_t nested_indent);
+
+    // Prints the expression within the line of the expression that is visited.
+    void print_inline(const Expression& expression);
+
+    // Prints the indentation of the expression that is visited, unless the
+    // line is already indented.
     void print_indent();
 
     // Prints the arguments of the call in parentheses.

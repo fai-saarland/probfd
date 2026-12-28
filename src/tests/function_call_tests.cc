@@ -703,13 +703,14 @@ int evaluate_with_namespaces(const std::string& expression)
 }
 
 // Prints the decorated expression, with the features of the namespace registry.
-std::string print_with_namespaces(const std::string& expression)
+std::string
+print_with_namespaces(const std::string& expression, std::size_t indent = 0)
 {
     const auto parsed = parser::tokenize_and_parse(expression);
     const auto decorated =
         semantics::decorate(*parsed, make_namespace_registry());
     std::ostringstream out;
-    decorated->print(out, 0);
+    decorated->print(out, indent);
     return out.str();
 }
 
@@ -870,6 +871,25 @@ TEST(PrintTests, test_let_and_lambda_are_parenthesized_only_as_operands)
     EXPECT_EQ(
         print_with_namespaces("combine(if true then 1 else 2)"),
         "combine(a=if true then 1 else 2, b=2)");
+}
+
+TEST(PrintTests, test_let_within_a_line_is_indented_like_the_line)
+{
+    EXPECT_EQ(
+        print_with_namespaces("combine(let x := 1 in x)", 4),
+        "    combine(a=let\n"
+        "        x := 1\n"
+        "    in\n"
+        "        x, b=2)");
+    EXPECT_EQ(
+        print_with_namespaces("let y := (let x := 1 in x) in y", 2),
+        "  let\n"
+        "      y := let\n"
+        "          x := 1\n"
+        "      in\n"
+        "          x\n"
+        "  in\n"
+        "      y");
 }
 
 TEST(NamespaceTests, test_qualifier_is_looked_up_as_namespace)

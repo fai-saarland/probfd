@@ -46,16 +46,25 @@ public:
 
       The operands of the operators are printed with print_as_operand, so
       that no precedences are needed to read the expression.
+
+      The expression is printed with the given indentation. The lines that a
+      let-expression adds, also one within a line, are indented relative to
+      the line on which it starts.
     */
-    virtual void print(std::ostream& out, std::size_t indent) const = 0;
+    void print(std::ostream& out, std::size_t indent) const;
 
     /*
-      Prints the expression as the operand of an operator. An operator
-      expression is enclosed in parentheses, and so is a let-, if- or
-      lambda-expression, which extends as far to the right as possible.
-      Other expressions are printed as by print.
+      Prints the expression on a line that already has its indentation, which
+      is indent, without indenting it again.
     */
-    virtual void print_as_operand(std::ostream& out) const;
+    virtual void print_inline(std::ostream& out, std::size_t indent) const = 0;
+
+    /*
+      Prints the expression as the operand of an operator, like print_inline.
+      An operator expression is enclosed in parentheses, and so is a let-, if-
+      or lambda-expression, which extends as far to the right as possible.
+    */
+    virtual void print_as_operand(std::ostream& out, std::size_t indent) const;
 
     virtual void remove_variable_usages()
     {

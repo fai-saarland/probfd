@@ -115,3 +115,25 @@ TEST(AstPrettyPrinterTests, test_nested_let)
         "        b");
     EXPECT_EQ(pretty_print(printed), printed);
 }
+
+TEST(AstPrettyPrinterTests, test_let_within_a_line_is_indented_like_the_line)
+{
+    const std::string in_using =
+        pretty_print("using namespace a in let x := 1 in x", 4);
+    EXPECT_EQ(
+        in_using,
+        "    using namespace a in let\n"
+        "        x := 1\n"
+        "    in\n"
+        "        x");
+    EXPECT_EQ(pretty_print(in_using, 4), in_using);
+
+    const std::string in_argument = pretty_print("f(let x := 1 in x)", 2);
+    EXPECT_EQ(
+        in_argument,
+        "  f(let\n"
+        "      x := 1\n"
+        "  in\n"
+        "      x)");
+    EXPECT_EQ(pretty_print(in_argument, 2), in_argument);
+}

@@ -2,6 +2,7 @@
 
 #include "register_definitions.h"
 
+#include "language/ast/ast_pretty_printer.h"
 #include "language/ast/expressions.h"
 #include "language/semantics/declaration.h"
 #include "language/semantics/decorated_expressions.h"
@@ -112,10 +113,6 @@ static std::unique_ptr<Expression> insert_definitions(
 static shared_ptr<TaskSolverFactory>
 construct_solver(const DecoratedExpression& decorated)
 {
-    std::cout << "Constructing solver from feature expression:\n";
-    decorated.print(std::cout, 4);
-    std::println(std::cout);
-
     const language::bytecode::Program program =
         language::bytecode::compile(decorated);
 
@@ -145,11 +142,17 @@ static auto construct_solver(const argparse::ArgumentParser& parser)
 
     // Make the features and enums of the namespace probfd available without
     // qualifiers, also in the definitions.
-    if (parser.get("--using-namespace-probfd") == "true") {
+    if (parser.get<bool>("--using-namespace-probfd")) {
         parsed = std::make_unique<UsingExpression>(
             vector<vector<string>>{{"probfd"}},
             std::move(parsed));
     }
+
+    // Print the expression with the definitions and the using-expression.
+    std::println(std::cout, "Constructing solver from feature expression:");
+    AstPrettyPrinter(std::cout, 4)(*parsed);
+    // End the line and separate the outputs by an empty line.
+    std::print(std::cout, "\n\n");
 
     // Register internal pre-definitions
     RawRegistry raw_registry;
@@ -158,6 +161,10 @@ static auto construct_solver(const argparse::ArgumentParser& parser)
     // Type check
     std::unique_ptr<DecoratedExpression> decorated =
         decorate(*parsed, raw_registry);
+
+    // std::println(std::cout, "Decorated expression AST:");
+    // decorated->print(std::cout, 4);
+    // std::print(std::cout, "\n\n");
 
     // Remove unused definitions if enabled
     if (parser.get<bool>("--ignore-unused-definitions")) {
@@ -170,7 +177,14 @@ static auto construct_solver(const argparse::ArgumentParser& parser)
                 "Removed unused variables from feature expression: {}",
                 defs | views::transform(&VariableDefinition::identifier));
         }
+
+        std::println(std::cout, "Optimized decorated expression AST:");
+    } else {
+        std::println(std::cout, "Decorated expression AST:");
     }
+
+    decorated->print(std::cout, 4);
+    std::print(std::cout, "\n\n");
 
     // Construct solver factory.
     const auto solver_factory = construct_solver(*decorated);
@@ -361,8 +375,8 @@ void add_search_subcommand(argparse::ArgumentParser& arg_parser)
             "...', so that the features and enums in the namespace probfd can "
             "be named without the qualifier 'probfd::'.")
         .metavar("BOOL")
-        .choices("true", "false")
-        .default_value(std::string("true"));
+        .flag()
+        .default_value(true);
 
     search_parser.add_argument("--ignore-unused-definitions")
         .help(
