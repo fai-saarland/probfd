@@ -32,11 +32,12 @@ void execute(const Program& program, void* result);
 template <typename T>
 T execute(const Program& program)
 {
-    if (program.result.operations->type != typeid(T)) {
+    // There are only one operations for each type, so the program constructs
+    // a T exactly if its result has the operations of T.
+    if (program.result.operations != &plugins::get_value_operations<T>()) {
         throw std::invalid_argument(
             std::format(
-                "The program constructs a value of type {}, not of type {}.",
-                program.result.operations->type.name(),
+                "The program does not construct a value of type {}.",
                 typeid(T).name()));
     }
 
