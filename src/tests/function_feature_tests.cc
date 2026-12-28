@@ -3,7 +3,6 @@
 #include "language/bindings/argument.h"
 #include "language/bindings/feature.h"
 #include "language/bindings/feature_documentation.h"
-#include "language/plugins/value_operations.h"
 #include "language/semantics/type_registry.h"
 
 #include <memory>
@@ -128,10 +127,10 @@ namespace {
 template <typename T>
 ArgumentValue argument(T& value)
 {
-    return {&value, &get_value_operations<T>()};
+    return {.value = &value};
 }
 
-constexpr ArgumentValue NO_VALUE{nullptr, nullptr};
+constexpr ArgumentValue NO_VALUE{.value = nullptr};
 
 // Calls the VM function of the feature, which constructs an int.
 int call_vm_function(
@@ -178,19 +177,6 @@ TEST(FunctionFeatureTests, test_missing_required_value_throws)
             feature,
             {argument(a), argument(b), argument(c), NO_VALUE}),
         std::out_of_range);
-}
-
-TEST(FunctionFeatureTests, test_wrong_value_type_throws)
-{
-    EncodeFeature feature;
-    int a = 1, c = 3, d = 4;
-    bool b = true;
-
-    EXPECT_THROW(
-        call_vm_function(
-            feature,
-            {argument(a), argument(b), argument(c), argument(d)}),
-        std::invalid_argument);
 }
 
 TEST(TypeRegistryTests, test_undocumented_types_are_feature_types)

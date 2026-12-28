@@ -86,12 +86,15 @@ public:
   TypeInformation documents it.
 */
 class FeatureType : public Type {
+    std::type_index type;
     const plugins::ValueOperations& operations;
     std::string type_name;
     std::string synopsis;
 
 public:
-    explicit FeatureType(const plugins::ValueOperations& operations);
+    FeatureType(
+        std::type_index type,
+        const plugins::ValueOperations& operations);
 
     bool operator==(const Type& other) const override;
 
@@ -160,13 +163,14 @@ public:
   the C++ type until then.
 */
 class EnumType : public Type {
+    std::type_index type;
     const plugins::ValueOperations& operations;
     std::vector<std::string> name_path;
     std::vector<std::string> values;
     plugins::EnumInfo documented_values;
 
 public:
-    explicit EnumType(const plugins::ValueOperations& operations);
+    EnumType(std::type_index type, const plugins::ValueOperations& operations);
 
     bool operator==(const Type& other) const override;
 

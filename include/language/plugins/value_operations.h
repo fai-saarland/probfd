@@ -5,8 +5,6 @@
 #include <memory>
 #include <new>
 #include <type_traits>
-#include <typeindex>
-#include <typeinfo>
 #include <utility>
 #include <vector>
 
@@ -20,7 +18,6 @@ struct ListOperations;
   a pointer, so that values of any type can be stored in a byte buffer.
 */
 struct ValueOperations {
-    std::type_index type;
     std::size_t size;
     std::size_t alignment;
 
@@ -127,7 +124,6 @@ template <typename T>
 ValueOperations make_value_operations()
 {
     ValueOperations operations{
-        .type = typeid(T),
         .size = sizeof(T),
         .alignment = alignof(T),
         .move_construct =

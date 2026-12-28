@@ -5,16 +5,14 @@
 #include <string>
 
 namespace language::plugins {
-struct ValueOperations;
 
 /*
-  An argument of a VM function: a pointer to its value together with the
-  operations of the type of the value. The value is nullptr if no value is
-  passed for an optional argument.
+  An argument of a VM function: a pointer to its value, which has the declared
+  type of the parameter, as the type checker ensures. The value is nullptr if
+  no value is passed for an optional argument.
 */
 struct ArgumentValue {
     void* value;
-    const ValueOperations* operations;
 };
 
 /*

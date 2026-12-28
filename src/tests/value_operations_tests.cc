@@ -74,7 +74,6 @@ public:
 TEST(ValueOperationsTests, test_size_and_alignment)
 {
     const ValueOperations& operations = get_value_operations<Aligned>();
-    EXPECT_EQ(operations.type, typeid(Aligned));
     EXPECT_EQ(operations.size, sizeof(Aligned));
     EXPECT_EQ(operations.alignment, 64u);
 }
@@ -114,7 +113,7 @@ TEST(ValueOperationsTests, test_list_operations)
     using List = std::vector<std::unique_ptr<int>>;
     const ValueOperations& operations =
         get_value_operations<std::unique_ptr<int>>().list_type();
-    ASSERT_EQ(operations.type, typeid(List));
+    ASSERT_EQ(&operations, &get_value_operations<List>());
     ASSERT_NE(operations.list, nullptr);
     const ListOperations& list = *operations.list;
     EXPECT_EQ(list.element, &get_value_operations<std::unique_ptr<int>>());
@@ -161,7 +160,7 @@ TEST(ValueOperationsTests, test_list_nesting_is_limited)
 {
     const ValueOperations& nested =
         get_value_operations<int>().list_type().list_type();
-    EXPECT_EQ(nested.type, typeid(std::vector<std::vector<int>>));
+    EXPECT_EQ(&nested, &get_value_operations<std::vector<std::vector<int>>>());
     EXPECT_EQ(nested.list_type, nullptr);
 }
 

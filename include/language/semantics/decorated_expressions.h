@@ -1,6 +1,7 @@
 #ifndef LANGUAGE_SEMANTICS_DECORATED_EXPRESSIONS_H
 #define LANGUAGE_SEMANTICS_DECORATED_EXPRESSIONS_H
 
+#include "language/bytecode/program.h"
 #include "language/semantics/conversion.h"
 #include "language/semantics/decorated_expression.h"
 #include "language/semantics/type_registry.h"
@@ -182,11 +183,13 @@ public:
 // The sign '+' or '-' applied to an int or a double.
 class DecoratedUnaryExpression : public DecoratedExpression {
     TokenType op;
+    bytecode::NumberType type;
     std::unique_ptr<DecoratedExpression> operand;
 
 public:
     DecoratedUnaryExpression(
         TokenType op,
+        bytecode::NumberType type,
         std::unique_ptr<DecoratedExpression> operand);
 
     void emit(bytecode::Emitter& emitter) const override;
@@ -208,12 +211,14 @@ public:
 */
 class DecoratedBinaryExpression : public DecoratedExpression {
     TokenType op;
+    bytecode::NumberType type;
     std::unique_ptr<DecoratedExpression> left;
     std::unique_ptr<DecoratedExpression> right;
 
 public:
     DecoratedBinaryExpression(
         TokenType op,
+        bytecode::NumberType type,
         std::unique_ptr<DecoratedExpression> left,
         std::unique_ptr<DecoratedExpression> right);
 

@@ -108,17 +108,21 @@ void Emitter::emit_make_list(
     state.operands.push_back(list);
 }
 
-void Emitter::emit_negate()
+void Emitter::emit_negate(NumberType type)
 {
     assert(!state.operands.empty());
-    emit(Negate{state.operands.back()});
+    emit(Negate{.type = type, .value = state.operands.back()});
 }
 
-void Emitter::emit_arithmetic(ArithmeticOperator op)
+void Emitter::emit_arithmetic(ArithmeticOperator op, NumberType type)
 {
     assert(state.operands.size() >= 2);
     const Slot right = pop();
-    emit(Arithmetic{op, state.operands.back(), right});
+    emit(
+        Arithmetic{.op = op,
+                   .type = type,
+                   .left = state.operands.back(),
+                   .right = right});
     free(right);
 }
 

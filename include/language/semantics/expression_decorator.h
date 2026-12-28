@@ -13,6 +13,7 @@ class Expression;
 
 namespace language::semantics {
 class DecoratedExpression;
+class Type;
 
 /*
   Checks the types of the expression and of its subexpressions, and resolves
@@ -22,6 +23,15 @@ class DecoratedExpression;
 */
 std::unique_ptr<DecoratedExpression>
 decorate(const ast::Expression& expression, const plugins::Registry& registry);
+
+/*
+  Decorates the expression like decorate, and also reports an error if the
+  expression does not have the given type.
+*/
+std::unique_ptr<DecoratedExpression> decorate(
+    const ast::Expression& expression,
+    const plugins::Registry& registry,
+    const Type& result_type);
 
 } // namespace language::semantics
 

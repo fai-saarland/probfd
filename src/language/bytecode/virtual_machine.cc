@@ -300,7 +300,7 @@ private:
     std::size_t execute(std::size_t instruction, const Negate& negate)
     {
         void* value = at(negate.value.offset);
-        if (negate.value.operations->type == typeid(int)) {
+        if (negate.type == NumberType::INT) {
             // The largest and the smallest int represent infinity and
             // -infinity, so negating one gives the other.
             int& number = *static_cast<int*>(value);
@@ -312,7 +312,6 @@ private:
                 number = -number;
             }
         } else {
-            assert(negate.value.operations->type == typeid(double));
             double& number = *static_cast<double*>(value);
             number = -number;
         }
@@ -323,14 +322,13 @@ private:
     {
         void* left = at(arithmetic.left.offset);
         const void* right = at(arithmetic.right.offset);
-        if (arithmetic.left.operations->type == typeid(int)) {
+        if (arithmetic.type == NumberType::INT) {
             int& result = *static_cast<int*>(left);
             const int other = *static_cast<const int*>(right);
             report_errors(get_trace(instruction), [&] {
                 result = apply(arithmetic.op, result, other);
             });
         } else {
-            assert(arithmetic.left.operations->type == typeid(double));
             double& result = *static_cast<double*>(left);
             result = apply(
                 arithmetic.op,
@@ -371,11 +369,11 @@ private:
     {
         std::vector<plugins::ArgumentValue> arguments(
             call.num_parameters,
-            {nullptr, nullptr});
+            {.value = nullptr});
         for (std::size_t i = 0; i != call.arguments.size(); ++i) {
             const Slot& argument = call.arguments[i];
-            arguments[call.argument_positions[i]] = {at(argument.offset),
-                                                     argument.operations};
+            arguments[call.argument_positions[i]] = {.value =
+                                                         at(argument.offset)};
         }
 
         // The trace of the instruction ends with the block of the feature.
@@ -399,7 +397,7 @@ private:
         std::vector<plugins::ArgumentValue> arguments;
         arguments.reserve(call.arguments.size());
         for (const Slot& argument : call.arguments) {
-            arguments.push_back({at(argument.offset), argument.operations});
+            arguments.push_back({.value = at(argument.offset)});
         }
 
         // The feature is only known now, so its block is added to the trace

@@ -3,6 +3,7 @@
 #include "language/ast/expression.h"
 #include "language/semantics/decorated_expression.h"
 #include "language/semantics/expression_decorator.h"
+#include "language/semantics/type_registry.h"
 
 #include "language/bytecode/emitter.h"
 #include "language/bytecode/program.h"
@@ -318,6 +319,27 @@ std::string get_error(const std::string& expression)
 }
 
 } // namespace
+
+TEST(FunctionCallTests, test_result_type_is_checked)
+{
+    const auto parsed = parser::tokenize_and_parse("combine(1)");
+    semantics::TypeRegistry& types = *semantics::TypeRegistry::instance();
+
+    EXPECT_NO_THROW(
+        semantics::decorate(*parsed, make_registry(), types.get_type<int>()));
+
+    try {
+        semantics::decorate(*parsed, make_registry(), types.get_type<double>());
+        ADD_FAILURE() << "Expected a ContextError";
+    } catch (const ContextError& e) {
+        EXPECT_NE(
+            std::string(e.what()).find(
+                "The expression has the type 'int', but must have the type "
+                "'double'."),
+            std::string::npos)
+            << e.what();
+    }
+}
 
 TEST(FunctionCallTests, test_direct_call_of_feature_injects_defaults)
 {

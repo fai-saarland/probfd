@@ -7,11 +7,13 @@ using namespace language::plugins;
 namespace language::bindings {
 
 EnumInformation::EnumInformation(
+    type_index type,
     const ValueOperations& operations,
     const string& class_name,
     initializer_list<string> name_path,
     initializer_list<pair<string, string>> enum_values)
-    : operations(operations)
+    : type(type)
+    , operations(operations)
     , class_name(class_name)
     , name_path(name_path)
     , enum_info(enum_values)
@@ -20,7 +22,7 @@ EnumInformation::EnumInformation(
 
 type_index EnumInformation::get_type() const
 {
-    return operations.type;
+    return type;
 }
 
 const ValueOperations& EnumInformation::get_value_operations() const

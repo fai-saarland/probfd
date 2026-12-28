@@ -546,8 +546,10 @@ void DecoratedListExpression::print_inline(
 
 DecoratedUnaryExpression::DecoratedUnaryExpression(
     TokenType op,
+    bytecode::NumberType type,
     std::unique_ptr<DecoratedExpression> operand)
     : op(op)
+    , type(type)
     , operand(std::move(operand))
 {
 }
@@ -580,7 +582,7 @@ void DecoratedUnaryExpression::emit(bytecode::Emitter& emitter) const
         // The operand is an int or a double, which the unary plus leaves
         // unchanged.
         break;
-    case TokenType::MINUS: emitter.emit_negate(); break;
+    case TokenType::MINUS: emitter.emit_negate(type); break;
     default: emitter.error("Unknown unary expression operand: {}", op);
     }
 }
@@ -602,9 +604,11 @@ void DecoratedUnaryExpression::print_as_operand(
 
 DecoratedBinaryExpression::DecoratedBinaryExpression(
     TokenType op,
+    bytecode::NumberType type,
     std::unique_ptr<DecoratedExpression> left,
     std::unique_ptr<DecoratedExpression> right)
     : op(op)
+    , type(type)
     , left(std::move(left))
     , right(std::move(right))
 {
@@ -658,7 +662,7 @@ void DecoratedBinaryExpression::emit(bytecode::Emitter& emitter) const
     default: emitter.error("Unknown binary operator: {}", op);
     }
 
-    emitter.emit_arithmetic(arithmetic);
+    emitter.emit_arithmetic(arithmetic, type);
 }
 
 void DecoratedBinaryExpression::print_inline(
