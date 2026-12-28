@@ -19,7 +19,6 @@ create_library(
     language/bindings/feature_documentation
     language/bindings/plugin
     language/bindings/type_information
-    language/plugins/doc_printer
     language/plugins/literal_suffixes
     language/plugins/raw_registry
     language/plugins/registry
