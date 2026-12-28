@@ -187,7 +187,6 @@ TEST(TypeValueOperationsTests, test_types_have_operations_of_representation)
     EXPECT_EQ(
         TypeRegistry::EMPTY_LIST_TYPE.get_value_operations(),
         &get_value_operations<EmptyList>());
-    EXPECT_EQ(TypeRegistry::NO_TYPE.get_value_operations(), nullptr);
 
     const FunctionType& function_type = registry.create_function_type(
         {&registry.get_type<int>()},

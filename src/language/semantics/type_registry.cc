@@ -19,7 +19,6 @@ using namespace language::plugins;
 namespace language::semantics {
 
 EmptyListType TypeRegistry::EMPTY_LIST_TYPE;
-BasicType TypeRegistry::NO_TYPE = BasicType(typeid(void), "<no type>", nullptr);
 
 TypeRegistry::TypeRegistry()
 {
@@ -142,9 +141,7 @@ const LambdaType& TypeRegistry::create_lambda_type(
 
 const Type& TypeRegistry::find_type(type_index type) const
 {
-    if (!registered_types.contains(type)) {
-        return NO_TYPE;
-    }
+    assert(registered_types.contains(type));
     return *registered_types.at(type);
 }
 
@@ -170,8 +167,8 @@ TypeRegistry::find_conversion(const Type& from_type, const Type& to_type) const
 
 bool TypeRegistry::can_define_conversion(const Type& type)
 {
-    return (type.is_basic_type() && type != NO_TYPE) ||
-           type.is_feature_type() || type.is_enum_type();
+    return type.is_basic_type() || type.is_feature_type() ||
+           type.is_enum_type();
 }
 
 Type& TypeRegistry::get_or_create_enum_type(const ValueOperations& operations)

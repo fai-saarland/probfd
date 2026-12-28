@@ -92,7 +92,6 @@ class TypeRegistry {
         conversions;
 
 public:
-    static BasicType NO_TYPE;
     static EmptyListType EMPTY_LIST_TYPE;
 
     TypeRegistry();
@@ -127,14 +126,14 @@ public:
 
     /*
       Returns the type of the C++ type T. The only supported arithmetic types
-      are bool, int and double, and NO_TYPE is returned for the others. All
-      other types are created when they are first requested: an enum type for
+      are bool, int and double, which is checked at compile time. All other
+      types are created when they are first requested: an enum type for
       an enum, a feature type for any other C++ type.
     */
     template <typename T>
     const Type& get_type();
 
-    // The registered type of the C++ type, or NO_TYPE if there is none.
+    // The registered type of the C++ type, which must be registered.
     const Type& find_type(std::type_index type) const;
 
     /*
@@ -179,6 +178,10 @@ const Type& TypeRegistry::TypeOf<T>::value(TypeRegistry& registry)
         return registry.get_or_create_enum_type(
             plugins::get_value_operations<T>());
     } else if constexpr (std::is_arithmetic_v<T>) {
+        static_assert(
+            std::is_same_v<T, bool> || std::is_same_v<T, int> ||
+                std::is_same_v<T, double>,
+            "The supported arithmetic types are bool, int and double.");
         return registry.find_type(typeid(T));
     } else {
         return registry.get_or_create_feature_type(

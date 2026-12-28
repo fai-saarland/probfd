@@ -212,24 +212,8 @@ void Registry::add_feature(
             feature_key);
     }
 
-    // The supported arithmetic types are bool, int and double.
-    if (feature->get_type() == TypeRegistry::NO_TYPE) {
-        registry_error(
-            "Unsupported type of feature '{}'. The supported arithmetic types "
-            "are bool, int and double.",
-            feature_key);
-    }
-
     unordered_set<string> parameters;
     for (const ArgumentInfo& arg_info : feature->get_arguments()) {
-        if (arg_info.type == TypeRegistry::NO_TYPE) {
-            registry_error(
-                "Unsupported type of parameter '{}' of feature '{}'. The "
-                "supported arithmetic types are bool, int and double.",
-                arg_info.key,
-                feature_key);
-        }
-
         if (!parameters.insert(arg_info.key).second) {
             registry_error(
                 "The parameter '{}' in '{}' is defined multiple times.",
@@ -278,10 +262,6 @@ void Registry::add_literal_suffix(
             "The literal suffix '{}' must have exactly one parameter, of type "
             "int or double.",
             key);
-    }
-
-    if (suffix->get_type() == TypeRegistry::NO_TYPE) {
-        registry_error("Unsupported type of literal suffix '{}'.", key);
     }
 
     add_namespace(namespace_path, "literal suffix", key);

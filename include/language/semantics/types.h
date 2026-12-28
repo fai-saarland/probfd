@@ -50,8 +50,8 @@ public:
 
     /*
       The operations on the C++ values that represent the values of this type,
-      or nullptr if the type has no values, like NO_TYPE, or if its values
-      cannot be represented, like lists that are nested too deeply.
+      or nullptr if its values cannot be represented, like lists that are
+      nested too deeply.
     */
     virtual const plugins::ValueOperations* get_value_operations() const = 0;
 };

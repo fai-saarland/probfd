@@ -222,13 +222,6 @@ TEST(TypeRegistryTests, test_undefined_enums_are_enum_types)
     EXPECT_EQ(&registry.get_type<UndefinedEnum>(), &type);
 }
 
-TEST(TypeRegistryTests, test_unsupported_arithmetic_types_have_no_type)
-{
-    EXPECT_EQ(
-        TypeRegistry::instance()->get_type<float>(),
-        TypeRegistry::NO_TYPE);
-}
-
 TEST(TypeRegistryTests, test_lists_do_not_convert_into_empty_list_type)
 {
     TypeRegistry& registry = *TypeRegistry::instance();
