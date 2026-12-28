@@ -5,8 +5,8 @@
 #include "language/context.h"
 
 #include "language/plugins/function_value.h"
-#include "language/plugins/types.h"
 #include "language/plugins/value_operations.h"
+#include "language/semantics/types.h"
 
 #include <algorithm>
 #include <cassert>
@@ -344,20 +344,26 @@ private:
     std::size_t execute(std::size_t instruction, const Convert& convert)
     {
         // A converting constructor may report an error by an exception.
-        const std::vector<std::string> trace = get_trace(instruction);
-        context.set_trace(trace);
-        report_errors(trace, [&] {
-            plugins::convert(
+        report_errors(get_trace(instruction), [&] {
+            convert.conversion.apply(
                 at(convert.from.offset),
-                *convert.from_type,
-                at(convert.to.offset),
-                *convert.to_type,
-                context);
+                at(convert.to.offset));
         });
-        context.clear_trace();
 
         constructed(convert.to);
         destroy(convert.from);
+        return instruction + 1;
+    }
+
+    std::size_t execute(std::size_t instruction, const CallConversion& call)
+    {
+        // A converting constructor may report an error by an exception.
+        report_errors(get_trace(instruction), [&] {
+            call.function(at(call.from.offset), at(call.to.offset));
+        });
+
+        constructed(call.to);
+        destroy(call.from);
         return instruction + 1;
     }
 

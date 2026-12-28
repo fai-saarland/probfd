@@ -1,6 +1,7 @@
 #include "probfd_cli/solvers/ta_depth_first_heuristic_search.h"
 
-#include "language/plugins/plugin.h"
+#include "language/bindings/argument.h"
+#include "language/bindings/feature.h"
 #include "language/plugins/raw_registry.h"
 
 #include "probfd_cli/naming_conventions.h"
@@ -28,6 +29,7 @@ using namespace probfd::cli;
 using namespace probfd::cli::solvers;
 
 using namespace language;
+using namespace language::bindings;
 using namespace language::plugins;
 
 namespace {
@@ -104,11 +106,22 @@ constexpr auto create_trap_aware_dfhs_solver =
        bool cutoff_inconsistent,
        bool labeling,
        bool reexpand_traps,
-       MDPSolverNoAlgorithmArgs mdp_solver_no_algorithm_args,
-       MDPHeuristicSearchBaseArgs<false, true> mdp_heuristic_search_base_args) {
-        return make_shared_from_arg_tuples<MDPSolver>(
-            make_shared_from_arg_tuples<TrapAwareDFHSSolver>(
-                std::move(mdp_heuristic_search_base_args),
+       std::shared_ptr<TaskStateSpaceFactory> state_space,
+       std::shared_ptr<TaskHeuristicFactory> heuristic,
+       std::optional<value_t> report_epsilon,
+       bool report_enabled,
+       std::string policy_file,
+       bool discard_policy,
+       bool print_fact_names,
+       downward::utils::Verbosity verbosity,
+       value_t convergence_epsilon,
+       bool dual_bounds,
+       std::shared_ptr<PolicyPickerType<false, true>> policy) {
+        return std::make_shared<MDPSolver>(
+            std::make_shared<TrapAwareDFHSSolver>(
+                convergence_epsilon,
+                dual_bounds,
+                std::move(policy),
                 std::move(open_list),
                 fwup,
                 bwup,
@@ -116,7 +129,14 @@ constexpr auto create_trap_aware_dfhs_solver =
                 cutoff_inconsistent,
                 labeling,
                 reexpand_traps),
-            std::move(mdp_solver_no_algorithm_args));
+            std::move(state_space),
+            std::move(heuristic),
+            report_epsilon,
+            report_enabled,
+            std::move(policy_file),
+            discard_policy,
+            print_fact_names,
+            verbosity);
     };
 
 class TrapAwareDFHSSolverFeature
@@ -169,11 +189,22 @@ public:
 constexpr auto create_trap_aware_ilao_solver =
     [](std::shared_ptr<QOpenList> open_list,
        bool reexpand_traps,
-       MDPSolverNoAlgorithmArgs mdp_solver_no_algorithm_args,
-       MDPHeuristicSearchBaseArgs<false, true> mdp_heuristic_search_base_args) {
-        return make_shared_from_arg_tuples<MDPSolver>(
-            make_shared_from_arg_tuples<TrapAwareDFHSSolver>(
-                std::move(mdp_heuristic_search_base_args),
+       std::shared_ptr<TaskStateSpaceFactory> state_space,
+       std::shared_ptr<TaskHeuristicFactory> heuristic,
+       std::optional<value_t> report_epsilon,
+       bool report_enabled,
+       std::string policy_file,
+       bool discard_policy,
+       bool print_fact_names,
+       downward::utils::Verbosity verbosity,
+       value_t convergence_epsilon,
+       bool dual_bounds,
+       std::shared_ptr<PolicyPickerType<false, true>> policy) {
+        return std::make_shared<MDPSolver>(
+            std::make_shared<TrapAwareDFHSSolver>(
+                convergence_epsilon,
+                dual_bounds,
+                std::move(policy),
                 std::move(open_list),
                 false,
                 BacktrackingUpdateType::SINGLE,
@@ -181,7 +212,14 @@ constexpr auto create_trap_aware_ilao_solver =
                 false,
                 false,
                 reexpand_traps),
-            std::move(mdp_solver_no_algorithm_args));
+            std::move(state_space),
+            std::move(heuristic),
+            report_epsilon,
+            report_enabled,
+            std::move(policy_file),
+            discard_policy,
+            print_fact_names,
+            verbosity);
     };
 
 class TrapAwareILAOSolverFeature
@@ -213,11 +251,22 @@ public:
 constexpr auto create_trap_aware_lilao_solver =
     [](std::shared_ptr<QOpenList> open_list,
        bool reexpand_traps,
-       MDPSolverNoAlgorithmArgs mdp_solver_no_algorithm_args,
-       MDPHeuristicSearchBaseArgs<false, true> mdp_heuristic_search_base_args) {
-        return make_shared_from_arg_tuples<MDPSolver>(
-            make_shared_from_arg_tuples<TrapAwareDFHSSolver>(
-                std::move(mdp_heuristic_search_base_args),
+       std::shared_ptr<TaskStateSpaceFactory> state_space,
+       std::shared_ptr<TaskHeuristicFactory> heuristic,
+       std::optional<value_t> report_epsilon,
+       bool report_enabled,
+       std::string policy_file,
+       bool discard_policy,
+       bool print_fact_names,
+       downward::utils::Verbosity verbosity,
+       value_t convergence_epsilon,
+       bool dual_bounds,
+       std::shared_ptr<PolicyPickerType<false, true>> policy) {
+        return std::make_shared<MDPSolver>(
+            std::make_shared<TrapAwareDFHSSolver>(
+                convergence_epsilon,
+                dual_bounds,
+                std::move(policy),
                 std::move(open_list),
                 false,
                 BacktrackingUpdateType::SINGLE,
@@ -225,7 +274,14 @@ constexpr auto create_trap_aware_lilao_solver =
                 false,
                 true,
                 reexpand_traps),
-            std::move(mdp_solver_no_algorithm_args));
+            std::move(state_space),
+            std::move(heuristic),
+            report_epsilon,
+            report_enabled,
+            std::move(policy_file),
+            discard_policy,
+            print_fact_names,
+            verbosity);
     };
 
 class TrapAwareLILAOSolverFeature
@@ -258,11 +314,22 @@ public:
 constexpr auto create_trap_aware_hdp_solver =
     [](std::shared_ptr<QOpenList> open_list,
        bool reexpand_traps,
-       MDPSolverNoAlgorithmArgs mdp_solver_no_algorithm_args,
-       MDPHeuristicSearchBaseArgs<false, true> mdp_heuristic_search_base_args) {
-        return make_shared_from_arg_tuples<MDPSolver>(
-            make_shared_from_arg_tuples<TrapAwareDFHSSolver>(
-                std::move(mdp_heuristic_search_base_args),
+       std::shared_ptr<TaskStateSpaceFactory> state_space,
+       std::shared_ptr<TaskHeuristicFactory> heuristic,
+       std::optional<value_t> report_epsilon,
+       bool report_enabled,
+       std::string policy_file,
+       bool discard_policy,
+       bool print_fact_names,
+       downward::utils::Verbosity verbosity,
+       value_t convergence_epsilon,
+       bool dual_bounds,
+       std::shared_ptr<PolicyPickerType<false, true>> policy) {
+        return std::make_shared<MDPSolver>(
+            std::make_shared<TrapAwareDFHSSolver>(
+                convergence_epsilon,
+                dual_bounds,
+                std::move(policy),
                 std::move(open_list),
                 true,
                 BacktrackingUpdateType::ON_DEMAND,
@@ -270,7 +337,14 @@ constexpr auto create_trap_aware_hdp_solver =
                 true,
                 false,
                 reexpand_traps),
-            std::move(mdp_solver_no_algorithm_args));
+            std::move(state_space),
+            std::move(heuristic),
+            report_epsilon,
+            report_enabled,
+            std::move(policy_file),
+            discard_policy,
+            print_fact_names,
+            verbosity);
     };
 
 class TrapAwareHDPSolverFeature

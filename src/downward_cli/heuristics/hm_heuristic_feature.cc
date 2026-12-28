@@ -1,6 +1,7 @@
 #include "downward_cli/heuristics/hm_heuristic_feature.h"
 
-#include "language/plugins/plugin.h"
+#include "language/bindings/argument.h"
+#include "language/bindings/feature.h"
 #include "language/plugins/raw_registry.h"
 
 #include "downward_cli/heuristics/heuristic_options.h"
@@ -19,6 +20,7 @@ using namespace downward::hm_heuristic;
 using namespace downward::utils;
 
 using namespace language;
+using namespace language::bindings;
 using namespace language::plugins;
 
 using downward::cli::get_heuristic_arguments;
@@ -64,7 +66,13 @@ public:
 class HMHeuristicFeature
     : public SharedFunctionFeature<
           TaskDependentFactory<Evaluator>,
-          make_shared_from_arg_tuples<HMHeuristicFactory, int, HeuristicArgs>> {
+          construct_shared<
+              HMHeuristicFactory,
+              int,
+              std::shared_ptr<downward::TaskTransformation>,
+              bool,
+              std::string,
+              downward::utils::Verbosity>> {
 public:
     HMHeuristicFeature()
         : FunctionFeature(

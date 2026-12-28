@@ -1,18 +1,16 @@
-#include "language/plugins/types.h"
+#include "language/semantics/types.h"
 
-#include "language/context.h"
 #include "language/keywords.h"
 #include "language/plugins/function_value.h"
-#include "language/plugins/plugin.h"
 #include "language/plugins/registry.h"
 #include "language/plugins/value_operations.h"
+#include "language/semantics/type_registry.h"
 
 #include <algorithm>
 #include <chrono>
 #include <cstdlib>
 #include <format>
 #include <memory>
-#include <new>
 #include <ranges>
 #include <regex>
 #include <sstream>
@@ -25,7 +23,9 @@
 
 using namespace std;
 
-namespace language::plugins {
+using namespace language::plugins;
+
+namespace language::semantics {
 
 namespace {
 // The name of the C++ type as written in the source code.
@@ -441,122 +441,4 @@ const Type& LambdaType::get_result_type() const
     return result_type;
 }
 
-namespace {
-/*
-  Aligned storage for one value. The value in it is destroyed together with the
-  storage once it is marked as constructed.
-*/
-class TemporaryValue {
-    const ValueOperations& operations;
-    void* data;
-    bool constructed = false;
-
-public:
-    explicit TemporaryValue(const ValueOperations& operations)
-        : operations(operations)
-        , data(
-              ::operator new(
-                  operations.size,
-                  align_val_t(operations.alignment)))
-    {
-    }
-
-    ~TemporaryValue()
-    {
-        if (constructed) {
-            operations.destroy(data);
-        }
-        ::operator delete(data, align_val_t(operations.alignment));
-    }
-
-    TemporaryValue(const TemporaryValue&) = delete;
-    TemporaryValue& operator=(const TemporaryValue&) = delete;
-
-    void* get() const
-    {
-        return data;
-    }
-
-    void mark_constructed()
-    {
-        constructed = true;
-    }
-};
-
-// Converts the elements of the list from one by one into the list to.
-void convert_list(
-    void* from,
-    const ListType& from_type,
-    void* to,
-    const ListType& to_type,
-    Context& context)
-{
-    const ListOperations& from_list = *from_type.get_value_operations()->list;
-    const ValueOperations& to_operations = *to_type.get_value_operations();
-    const ListOperations& to_list = *to_operations.list;
-
-    const size_t size = from_list.size(from);
-    to_list.construct_empty(to, size);
-
-    try {
-        for (size_t i = 0; i != size; ++i) {
-            TemporaryValue element(*from_list.element);
-            from_list.move_element(from, i, element.get());
-            element.mark_constructed();
-
-            TemporaryValue converted(*to_list.element);
-            convert(
-                element.get(),
-                from_type.get_nested_type(),
-                converted.get(),
-                to_type.get_nested_type(),
-                context);
-            converted.mark_constructed();
-
-            to_list.append(to, converted.get());
-        }
-    } catch (...) {
-        to_operations.destroy(to);
-        throw;
-    }
-}
-} // namespace
-
-void convert(
-    void* from,
-    const Type& from_type,
-    void* to,
-    const Type& to_type,
-    Context& context)
-{
-    if (from_type == to_type) {
-        from_type.get_value_operations()->move_construct(to, from);
-        return;
-    }
-
-    if (const ConversionFunction conversion =
-            TypeRegistry::instance()->find_conversion(from_type, to_type)) {
-        conversion(from, to);
-        return;
-    }
-
-    if (from_type.is_list_type() && to_type.is_list_type() &&
-        !to_type.is_empty_list_type()) {
-        if (from_type.is_empty_list_type()) {
-            to_type.get_value_operations()->list->construct_empty(to, 0);
-            return;
-        }
-
-        const auto& from_list_type = static_cast<const ListType&>(from_type);
-        const auto& to_list_type = static_cast<const ListType&>(to_type);
-        if (from_list_type.get_nested_type().can_convert_into(
-                to_list_type.get_nested_type())) {
-            convert_list(from, from_list_type, to, to_list_type, context);
-            return;
-        }
-    }
-
-    context.error("Cannot convert {} to {}.", from_type.name(), to_type.name());
-}
-
-} // namespace language::plugins
+} // namespace language::semantics

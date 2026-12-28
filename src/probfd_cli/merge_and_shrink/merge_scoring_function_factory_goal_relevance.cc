@@ -1,6 +1,6 @@
 #include "probfd_cli/merge_and_shrink/merge_scoring_function_factory_goal_relevance.h"
 
-#include "language/plugins/plugin.h"
+#include "language/bindings/feature.h"
 #include "language/plugins/raw_registry.h"
 
 #include "probfd/merge_and_shrink/merge_scoring_function_factory_goal_relevance.h"
@@ -12,14 +12,14 @@ using namespace downward;
 using namespace probfd::merge_and_shrink;
 
 using namespace language;
+using namespace language::bindings;
 using namespace language::plugins;
 
 namespace {
 class MergeScoringFunctionGoalRelevanceFeature
     : public SharedFunctionFeature<
           MergeScoringFunctionFactory,
-          make_shared_from_arg_tuples<
-              MergeScoringFunctionFactoryGoalRelevance>> {
+          construct_shared<MergeScoringFunctionFactoryGoalRelevance>> {
 public:
     MergeScoringFunctionGoalRelevanceFeature()
         : FunctionFeature("goal_relevance")

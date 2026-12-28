@@ -1,6 +1,6 @@
 #include "probfd_cli/cost_partitioning/pattern_collection_sorter_size.h"
 
-#include "language/plugins/plugin.h"
+#include "language/bindings/feature.h"
 #include "language/plugins/raw_registry.h"
 
 #include "probfd/cost_partitioning/pattern_collection_sorter_size_factory.h"
@@ -12,6 +12,7 @@ using namespace probfd;
 using namespace probfd::cost_partitioning;
 
 using namespace language;
+using namespace language::bindings;
 using namespace language::plugins;
 
 namespace {

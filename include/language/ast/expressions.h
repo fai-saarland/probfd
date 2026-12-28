@@ -306,6 +306,29 @@ private:
 };
 
 /*
+  The explicit conversion 'convert<T>(value)' of the value into the type T. It
+  allows the conversions that are also applied implicitly, and it does nothing
+  if the value already has the type T.
+*/
+class ConvertExpression : public Expression {
+    QualifiedName type;
+    std::unique_ptr<Expression> value;
+
+public:
+    ConvertExpression(QualifiedName type, std::unique_ptr<Expression> value);
+
+    // The name of the type into which the value is converted.
+    const QualifiedName& get_type() const;
+
+    const Expression& get_value() const;
+
+private:
+    void do_accept(ExpressionVisitor& visitor, void* result) const override;
+
+    void do_accept(VoidExpressionVisitor& visitor) const override;
+};
+
+/*
   The conditional expression 'if condition then x else y'. Only the branch
   that the condition selects is evaluated.
 */

@@ -1,6 +1,6 @@
 #include "downward_cli/heuristics/ff_heuristic_feature.h"
 
-#include "language/plugins/plugin.h"
+#include "language/bindings/feature.h"
 #include "language/plugins/raw_registry.h"
 
 #include "downward_cli/heuristics/heuristic_options.h"
@@ -18,6 +18,7 @@ using namespace downward::ff_heuristic;
 using namespace downward::utils;
 
 using namespace language;
+using namespace language::bindings;
 using namespace language::plugins;
 
 using downward::cli::get_heuristic_arguments;
@@ -58,7 +59,12 @@ public:
 class FFHeuristicFeature
     : public SharedFunctionFeature<
           TaskDependentFactory<Evaluator>,
-          make_shared_from_arg_tuples<FFHeuristicFactory, HeuristicArgs>> {
+          construct_shared<
+              FFHeuristicFactory,
+              std::shared_ptr<downward::TaskTransformation>,
+              bool,
+              std::string,
+              downward::utils::Verbosity>> {
 public:
     FFHeuristicFeature()
         : FunctionFeature("ff_heuristic", get_heuristic_arguments("ff"))

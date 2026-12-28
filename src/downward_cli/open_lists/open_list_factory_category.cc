@@ -1,6 +1,5 @@
 #include "downward_cli/open_lists/open_list_factory_category.h"
 
-#include "language/plugins/plugin.h"
 #include "language/plugins/raw_registry.h"
 
 #include "downward/open_list.h"

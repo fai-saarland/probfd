@@ -1,6 +1,7 @@
 #include "downward_cli/heuristics/landmark_cost_partitioning_heuristic_feature.h"
 
-#include "language/plugins/plugin.h"
+#include "language/bindings/argument.h"
+#include "language/bindings/feature.h"
 #include "language/plugins/raw_registry.h"
 
 #include "downward_cli/landmarks/landmark_heuristic_options.h"
@@ -19,6 +20,7 @@ using namespace downward;
 using namespace downward::landmarks;
 
 using namespace language;
+using namespace language::bindings;
 using namespace language::plugins;
 
 using downward::cli::landmarks::document_landmark_heuristic_notes;
@@ -97,12 +99,20 @@ public:
 class LandmarkCostPartitioningHeuristicFeature
     : public SharedFunctionFeature<
           TaskDependentFactory<Evaluator>,
-          make_shared_from_arg_tuples<
+          construct_shared<
               LandmarkCostPartitioningHeuristicFactory,
-              LandmarkHeuristicArgs,
+              std::shared_ptr<downward::landmarks::LandmarkFactory>,
+              bool,
+              bool,
+              bool,
+              bool,
+              std::shared_ptr<downward::TaskTransformation>,
+              bool,
+              std::string,
+              downward::utils::Verbosity,
               CostPartitioningMethod,
               bool,
-              LPSolverArgs>> {
+              downward::lp::LPSolverType>> {
 public:
     LandmarkCostPartitioningHeuristicFeature()
         : FunctionFeature(

@@ -1,6 +1,7 @@
 #include "downward_cli/heuristics/diverse_potential_heuristics_feature.h"
 
-#include "language/plugins/plugin.h"
+#include "language/bindings/argument.h"
+#include "language/bindings/feature.h"
 #include "language/plugins/raw_registry.h"
 
 #include "downward_cli/potentials/potential_options.h"
@@ -25,6 +26,7 @@ using namespace downward::utils;
 using namespace downward::potentials;
 
 using namespace language;
+using namespace language::bindings;
 using namespace language::plugins;
 
 using namespace downward::cli::potentials;
@@ -98,7 +100,7 @@ public:
 class DiversePotentialMaxHeuristicFeature
     : public SharedFunctionFeature<
           TaskDependentFactory<Evaluator>,
-          make_shared_from_arg_tuples<
+          construct_shared<
               DiversePotentialMaxHeuristicFactory,
               int,
               int,
@@ -108,7 +110,7 @@ class DiversePotentialMaxHeuristicFeature
               bool,
               string,
               Verbosity,
-              RNGArgs>> {
+              std::shared_ptr<downward::utils::RandomNumberGenerator>>> {
 public:
     DiversePotentialMaxHeuristicFeature()
         : FunctionFeature(

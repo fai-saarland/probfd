@@ -1,5 +1,5 @@
-#ifndef LANGUAGE_PLUGINS_TYPES_H
-#define LANGUAGE_PLUGINS_TYPES_H
+#ifndef LANGUAGE_SEMANTICS_TYPES_H
+#define LANGUAGE_SEMANTICS_TYPES_H
 
 #include "language/plugins/registry_types.h"
 
@@ -7,12 +7,11 @@
 #include <typeindex>
 #include <vector>
 
-namespace language {
-class Context;
-}
-
 namespace language::plugins {
 struct ValueOperations;
+} // namespace language::plugins
+
+namespace language::semantics {
 
 // The value of the empty list, whose type converts into every list type.
 struct EmptyList {};
@@ -54,19 +53,19 @@ public:
       or nullptr if the type has no values, like NO_TYPE, or if its values
       cannot be represented, like lists that are nested too deeply.
     */
-    virtual const ValueOperations* get_value_operations() const = 0;
+    virtual const plugins::ValueOperations* get_value_operations() const = 0;
 };
 
 class BasicType : public Type {
     std::type_index type;
     std::string class_name;
-    const ValueOperations* operations;
+    const plugins::ValueOperations* operations;
 
 public:
     BasicType(
         std::type_index type,
         const std::string& class_name,
-        const ValueOperations* operations);
+        const plugins::ValueOperations* operations);
 
     bool operator==(const Type& other) const override;
 
@@ -76,7 +75,7 @@ public:
 
     size_t get_hash() const override;
 
-    const ValueOperations* get_value_operations() const override;
+    const plugins::ValueOperations* get_value_operations() const override;
 
     const std::type_index& get_basic_type_index() const;
 };
@@ -87,12 +86,12 @@ public:
   TypeInformation documents it.
 */
 class FeatureType : public Type {
-    const ValueOperations& operations;
+    const plugins::ValueOperations& operations;
     std::string type_name;
     std::string synopsis;
 
 public:
-    explicit FeatureType(const ValueOperations& operations);
+    explicit FeatureType(const plugins::ValueOperations& operations);
 
     bool operator==(const Type& other) const override;
 
@@ -104,7 +103,7 @@ public:
 
     size_t get_hash() const override;
 
-    const ValueOperations* get_value_operations() const override;
+    const plugins::ValueOperations* get_value_operations() const override;
 
     std::string get_synopsis() const;
 };
@@ -115,7 +114,7 @@ public:
 */
 class ListType : public Type {
     const Type& nested_type;
-    const ValueOperations* operations;
+    const plugins::ValueOperations* operations;
 
 public:
     explicit ListType(const Type& nested_type);
@@ -130,7 +129,7 @@ public:
 
     size_t get_hash() const override;
 
-    const ValueOperations* get_value_operations() const override;
+    const plugins::ValueOperations* get_value_operations() const override;
 
     const Type& get_nested_type() const;
 };
@@ -149,7 +148,7 @@ public:
 
     size_t get_hash() const override;
 
-    const ValueOperations* get_value_operations() const override;
+    const plugins::ValueOperations* get_value_operations() const override;
 };
 
 /*
@@ -159,13 +158,13 @@ public:
   the C++ type until then.
 */
 class EnumType : public Type {
-    const ValueOperations& operations;
+    const plugins::ValueOperations& operations;
     std::vector<std::string> name_path;
     std::vector<std::string> values;
-    EnumInfo documented_values;
+    plugins::EnumInfo documented_values;
 
 public:
-    explicit EnumType(const ValueOperations& operations);
+    explicit EnumType(const plugins::ValueOperations& operations);
 
     bool operator==(const Type& other) const override;
 
@@ -173,7 +172,7 @@ public:
     // namespace to the name.
     void define_name(const std::vector<std::string>& name_path);
 
-    void define_values(const EnumInfo& documented_values);
+    void define_values(const plugins::EnumInfo& documented_values);
 
     const std::vector<std::string>& get_name_path() const;
 
@@ -183,9 +182,9 @@ public:
 
     size_t get_hash() const override;
 
-    const ValueOperations* get_value_operations() const override;
+    const plugins::ValueOperations* get_value_operations() const override;
 
-    const EnumInfo& get_documented_enum_values() const;
+    const plugins::EnumInfo& get_documented_enum_values() const;
 
     // The index of the enumerator, or -1 if the enum has no such enumerator.
     int find_enum_index(const std::string& value) const;
@@ -214,7 +213,7 @@ public:
 
     size_t get_hash() const override;
 
-    const ValueOperations* get_value_operations() const override;
+    const plugins::ValueOperations* get_value_operations() const override;
 
     const std::vector<const Type*>& get_parameter_types() const;
 
@@ -243,25 +242,13 @@ public:
 
     size_t get_hash() const override;
 
-    const ValueOperations* get_value_operations() const override;
+    const plugins::ValueOperations* get_value_operations() const override;
 
     const std::vector<const Type*>& get_parameter_types() const;
 
     const Type& get_result_type() const;
 };
 
-/*
-  Constructs the value of type to_type in the storage to that the value from of
-  type from_type converts into. The value is moved out of from, but not
-  destroyed.
-*/
-extern void convert(
-    void* from,
-    const Type& from_type,
-    void* to,
-    const Type& to_type,
-    Context& context);
-
-} // namespace language::plugins
+} // namespace language::semantics
 
 #endif

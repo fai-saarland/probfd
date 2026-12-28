@@ -1,7 +1,8 @@
 #include "downward_cli/search_algorithms/eager_wastar_feature.h"
 #include "downward_cli/search_algorithms/eager_search_options.h"
 
-#include "language/plugins/plugin.h"
+#include "language/bindings/argument.h"
+#include "language/bindings/feature.h"
 #include "language/plugins/raw_registry.h"
 
 #include "downward/search_algorithms/eager_search.h"
@@ -17,6 +18,7 @@ using namespace downward::eager_search;
 using namespace downward::cli::eager_search;
 
 using namespace language;
+using namespace language::bindings;
 using namespace language::plugins;
 
 namespace {
@@ -103,14 +105,19 @@ public:
 class EagerWAstarSearchFeature
     : public SharedFunctionFeature<
           TaskDependentFactory<SearchAlgorithm>,
-          make_shared_from_arg_tuples<
+          construct_shared<
               EagerWAstarSearchFactory,
               std::vector<shared_ptr<TaskDependentFactory<Evaluator>>>,
               std::vector<shared_ptr<TaskDependentFactory<Evaluator>>>,
               bool,
               int,
               int,
-              EagerSearchArgs>> {
+              std::shared_ptr<downward::PruningMethod>,
+              downward::OperatorCost,
+              int,
+              downward::utils::FSeconds,
+              std::string,
+              downward::utils::Verbosity>> {
 public:
     EagerWAstarSearchFeature()
         : FunctionFeature(

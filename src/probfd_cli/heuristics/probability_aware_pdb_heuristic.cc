@@ -1,6 +1,7 @@
 #include "probfd_cli/heuristics/probability_aware_pdb_heuristic.h"
 
-#include "language/plugins/plugin.h"
+#include "language/bindings/argument.h"
+#include "language/bindings/feature.h"
 #include "language/plugins/raw_registry.h"
 
 #include "probfd_cli/heuristics/task_dependent_heuristic_options.h"
@@ -17,17 +18,18 @@ using namespace probfd::heuristics;
 using namespace probfd::cli::heuristics;
 
 using namespace language;
+using namespace language::bindings;
 using namespace language::plugins;
 
 namespace {
 class ProbabilityAwarePDBHeuristicFactoryFeature
     : public SharedFunctionFeature<
           TaskHeuristicFactory,
-          make_shared_from_arg_tuples<
+          construct_shared<
               ProbabilityAwarePDBHeuristicFactory,
               std::shared_ptr<PatternCollectionGenerator>,
               utils::FSeconds,
-              downward::cli::utils::LogArgs>> {
+              downward::utils::Verbosity>> {
 public:
     ProbabilityAwarePDBHeuristicFactoryFeature()
         : FunctionFeature(

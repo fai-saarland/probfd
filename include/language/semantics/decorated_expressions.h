@@ -1,7 +1,9 @@
-#ifndef LANGUAGE_AST_DECORATED_EXPRESSIONS_H
-#define LANGUAGE_AST_DECORATED_EXPRESSIONS_H
+#ifndef LANGUAGE_SEMANTICS_DECORATED_EXPRESSIONS_H
+#define LANGUAGE_SEMANTICS_DECORATED_EXPRESSIONS_H
 
-#include "language/ast/decorated_expression.h"
+#include "language/semantics/conversion.h"
+#include "language/semantics/decorated_expression.h"
+#include "language/semantics/type_registry.h"
 
 #include "language/token.h"
 
@@ -10,18 +12,15 @@
 #include <string>
 #include <vector>
 
-namespace language::plugins {
+namespace language::bindings {
 class Feature;
+} // namespace language::bindings
+
+namespace language::semantics {
 class EnumType;
 class LambdaType;
 class Type;
-} // namespace language::plugins
-
-namespace language::ast {
 struct Declaration;
-}
-
-namespace language::ast {
 
 class DecoratedLetExpression : public DecoratedExpression {
     std::list<VariableDefinition> decorated_variable_definitions;
@@ -39,46 +38,43 @@ public:
 
     void collect_variable_uses(VariableUses& uses) const override;
 
-    void print(std::ostream& out, std::size_t indent, bool print_default_args)
-        const override;
+    void print_inline(std::ostream& out, std::size_t indent) const override;
 
-    int get_precedence() const override;
+    void print_as_operand(std::ostream& out, std::size_t indent) const override;
 
     void remove_variable_usages() override;
 
     DecoratedExpression* compress() override;
 };
 
+/*
+  The value of an argument of a call, which is the value that is given for it
+  or its default value.
+*/
 struct FunctionArgument {
     std::unique_ptr<DecoratedExpression> value;
-    bool is_default;
 
-    FunctionArgument(
-        std::unique_ptr<DecoratedExpression> value,
-        bool is_default);
+    explicit FunctionArgument(std::unique_ptr<DecoratedExpression> value);
 
     DecoratedExpression& get_value();
 
     const DecoratedExpression& get_value() const;
-
-    bool is_default_argument() const;
 };
 
 class DecoratedFunctionCallExpression : public DecoratedExpression {
-    std::shared_ptr<const plugins::Feature> feature;
+    std::shared_ptr<const bindings::Feature> feature;
     std::vector<std::pair<std::string, FunctionArgument>> arguments;
 
 public:
     DecoratedFunctionCallExpression(
-        const std::shared_ptr<const plugins::Feature>& feature,
+        const std::shared_ptr<const bindings::Feature>& feature,
         std::vector<std::pair<std::string, FunctionArgument>>&& arguments);
 
     void emit(bytecode::Emitter& emitter) const override;
 
     void collect_variable_uses(VariableUses& uses) const override;
 
-    void print(std::ostream& out, std::size_t indent, bool print_default_args)
-        const override;
+    void print_inline(std::ostream& out, std::size_t indent) const override;
 
     void remove_variable_usages() override;
 
@@ -92,20 +88,19 @@ public:
 class DecoratedIndirectFunctionCallExpression : public DecoratedExpression {
     std::unique_ptr<DecoratedExpression> callee;
     std::vector<std::unique_ptr<DecoratedExpression>> arguments;
-    const plugins::Type& result_type;
+    const Type& result_type;
 
 public:
     DecoratedIndirectFunctionCallExpression(
         std::unique_ptr<DecoratedExpression> callee,
         std::vector<std::unique_ptr<DecoratedExpression>>&& arguments,
-        const plugins::Type& result_type);
+        const Type& result_type);
 
     void emit(bytecode::Emitter& emitter) const override;
 
     void collect_variable_uses(VariableUses& uses) const override;
 
-    void print(std::ostream& out, std::size_t indent, bool print_default_args)
-        const override;
+    void print_inline(std::ostream& out, std::size_t indent) const override;
 
     void remove_variable_usages() override;
 
@@ -117,16 +112,15 @@ public:
   constructs the feature.
 */
 class DecoratedFeatureExpression : public DecoratedExpression {
-    std::shared_ptr<const plugins::Feature> feature;
+    std::shared_ptr<const bindings::Feature> feature;
 
 public:
     explicit DecoratedFeatureExpression(
-        std::shared_ptr<const plugins::Feature> feature);
+        std::shared_ptr<const bindings::Feature> feature);
 
     void emit(bytecode::Emitter& emitter) const override;
 
-    void print(std::ostream& out, std::size_t indent, bool print_default_args)
-        const override;
+    void print_inline(std::ostream& out, std::size_t indent) const override;
 };
 
 /*
@@ -137,23 +131,22 @@ class DecoratedConditionalExpression : public DecoratedExpression {
     std::unique_ptr<DecoratedExpression> condition;
     std::unique_ptr<DecoratedExpression> then_branch;
     std::unique_ptr<DecoratedExpression> else_branch;
-    const plugins::Type& type;
+    const Type& type;
 
 public:
     DecoratedConditionalExpression(
         std::unique_ptr<DecoratedExpression> condition,
         std::unique_ptr<DecoratedExpression> then_branch,
         std::unique_ptr<DecoratedExpression> else_branch,
-        const plugins::Type& type);
+        const Type& type);
 
     void emit(bytecode::Emitter& emitter) const override;
 
     void collect_variable_uses(VariableUses& uses) const override;
 
-    void print(std::ostream& out, std::size_t indent, bool print_default_args)
-        const override;
+    void print_inline(std::ostream& out, std::size_t indent) const override;
 
-    int get_precedence() const override;
+    void print_as_operand(std::ostream& out, std::size_t indent) const override;
 
     void remove_variable_usages() override;
 
@@ -162,19 +155,18 @@ public:
 
 class DecoratedListExpression : public DecoratedExpression {
     std::vector<std::unique_ptr<DecoratedExpression>> elements;
-    const plugins::Type& type;
+    const Type& type;
 
 public:
     DecoratedListExpression(
         std::vector<std::unique_ptr<DecoratedExpression>>&& elements,
-        const plugins::Type& type);
+        const Type& type);
 
     void emit(bytecode::Emitter& emitter) const override;
 
     void collect_variable_uses(VariableUses& uses) const override;
 
-    void print(std::ostream& out, std::size_t indent, bool print_default_args)
-        const override;
+    void print_inline(std::ostream& out, std::size_t indent) const override;
 
     const std::vector<std::unique_ptr<DecoratedExpression>>&
     get_elements() const
@@ -187,23 +179,23 @@ public:
     DecoratedExpression* compress() override;
 };
 
+// The sign '+' or '-' applied to an int or a double.
 class DecoratedUnaryExpression : public DecoratedExpression {
-    Token token;
+    TokenType op;
     std::unique_ptr<DecoratedExpression> operand;
 
 public:
-    explicit DecoratedUnaryExpression(
-        Token token,
+    DecoratedUnaryExpression(
+        TokenType op,
         std::unique_ptr<DecoratedExpression> operand);
 
     void emit(bytecode::Emitter& emitter) const override;
 
     void collect_variable_uses(VariableUses& uses) const override;
 
-    void print(std::ostream& out, std::size_t indent, bool print_default_args)
-        const override;
+    void print_inline(std::ostream& out, std::size_t indent) const override;
 
-    int get_precedence() const override;
+    void print_as_operand(std::ostream& out, std::size_t indent) const override;
 
     void remove_variable_usages() override;
 
@@ -215,13 +207,13 @@ public:
   doubles. The result has their type.
 */
 class DecoratedBinaryExpression : public DecoratedExpression {
-    Token token;
+    TokenType op;
     std::unique_ptr<DecoratedExpression> left;
     std::unique_ptr<DecoratedExpression> right;
 
 public:
     DecoratedBinaryExpression(
-        Token token,
+        TokenType op,
         std::unique_ptr<DecoratedExpression> left,
         std::unique_ptr<DecoratedExpression> right);
 
@@ -229,10 +221,9 @@ public:
 
     void collect_variable_uses(VariableUses& uses) const override;
 
-    void print(std::ostream& out, std::size_t indent, bool print_default_args)
-        const override;
+    void print_inline(std::ostream& out, std::size_t indent) const override;
 
-    int get_precedence() const override;
+    void print_as_operand(std::ostream& out, std::size_t indent) const override;
 
     void remove_variable_usages() override;
 
@@ -254,8 +245,7 @@ public:
 
     void collect_variable_uses(VariableUses& uses) const override;
 
-    void print(std::ostream& out, std::size_t indent, bool print_default_args)
-        const override;
+    void print_inline(std::ostream& out, std::size_t indent) const override;
 
     void remove_variable_usages() override;
 
@@ -270,10 +260,13 @@ public:
 
     void emit(bytecode::Emitter& emitter) const override;
 
-    void print(std::ostream& out, std::size_t indent, bool print_default_args)
-        const override;
+    void print_inline(std::ostream& out, std::size_t indent) const override;
 };
 
+/*
+  A string literal. It holds the string without the quotation marks and the
+  escapes, and prints it as a literal again.
+*/
 class DecoratedStringLiteralExpression : public DecoratedExpression {
     std::string value;
 
@@ -282,67 +275,75 @@ public:
 
     void emit(bytecode::Emitter& emitter) const override;
 
-    void print(std::ostream& out, std::size_t indent, bool print_default_args)
-        const override;
+    void print_inline(std::ostream& out, std::size_t indent) const override;
 };
 
+/*
+  An int literal. The largest int represents infinity and is printed as
+  'infinity'. The digits are printed without separators.
+*/
 class DecoratedIntLiteralExpression : public DecoratedExpression {
-    std::string value;
+    int value;
 
 public:
-    explicit DecoratedIntLiteralExpression(std::string value);
+    explicit DecoratedIntLiteralExpression(int value);
 
     void emit(bytecode::Emitter& emitter) const override;
 
-    void print(std::ostream& out, std::size_t indent, bool print_default_args)
-        const override;
+    void print_inline(std::ostream& out, std::size_t indent) const override;
 };
 
+/*
+  A float literal. It is printed in the shortest form that is read as the same
+  double, with a point or an exponent, and as 'infinity' if it is infinite.
+*/
 class DecoratedFloatLiteralExpression : public DecoratedExpression {
-    std::string value;
+    double value;
 
 public:
-    explicit DecoratedFloatLiteralExpression(std::string value);
+    explicit DecoratedFloatLiteralExpression(double value);
 
     void emit(bytecode::Emitter& emitter) const override;
 
-    void print(std::ostream& out, std::size_t indent, bool print_default_args)
-        const override;
+    void print_inline(std::ostream& out, std::size_t indent) const override;
 };
 
 // An enumerator, as in E::value.
 class DecoratedEnumValueExpression : public DecoratedExpression {
-    const plugins::EnumType& type;
+    const EnumType& type;
     int index;
 
 public:
-    DecoratedEnumValueExpression(const plugins::EnumType& type, int index);
+    DecoratedEnumValueExpression(const EnumType& type, int index);
 
     void emit(bytecode::Emitter& emitter) const override;
 
-    void print(std::ostream& out, std::size_t indent, bool print_default_args)
-        const override;
+    void print_inline(std::ostream& out, std::size_t indent) const override;
 };
 
-class DecoratedConvertExpression : public DecoratedExpression {
+/*
+  The implicit conversion of a value of a basic, feature or enum type by the
+  conversion function that is registered for the two types. It is printed as
+  convert<To>(value), which cannot be written in an expression.
+*/
+class DecoratedConversionCallExpression : public DecoratedExpression {
     std::unique_ptr<DecoratedExpression> value;
-    const plugins::Type& from_type;
-    const plugins::Type& to_type;
+    const Type& from_type;
+    const Type& to_type;
+    ConversionFunction function;
 
 public:
-    DecoratedConvertExpression(
+    DecoratedConversionCallExpression(
         std::unique_ptr<DecoratedExpression> value,
-        const plugins::Type& from_type,
-        const plugins::Type& to_type);
+        const Type& from_type,
+        const Type& to_type,
+        ConversionFunction function);
 
     void emit(bytecode::Emitter& emitter) const override;
 
     void collect_variable_uses(VariableUses& uses) const override;
 
-    void print(std::ostream& out, std::size_t indent, bool print_default_args)
-        const override;
-
-    int get_precedence() const override;
+    void print_inline(std::ostream& out, std::size_t indent) const override;
 
     void remove_variable_usages() override;
 
@@ -350,22 +351,53 @@ public:
 };
 
 /*
+  The implicit conversion of a list, whose elements are converted one by one,
+  or of the empty list. It is printed like a conversion call.
+*/
+class DecoratedListConversionExpression : public DecoratedExpression {
+    std::unique_ptr<DecoratedExpression> value;
+    Conversion conversion;
+
+public:
+    DecoratedListConversionExpression(
+        std::unique_ptr<DecoratedExpression> value,
+        Conversion conversion);
+
+    void emit(bytecode::Emitter& emitter) const override;
+
+    void collect_variable_uses(VariableUses& uses) const override;
+
+    void print_inline(std::ostream& out, std::size_t indent) const override;
+
+    void remove_variable_usages() override;
+
+    DecoratedExpression* compress() override;
+};
+
+/*
+  The expression that converts the value by the conversion: the call of the
+  conversion function, or the conversion of a list.
+*/
+std::unique_ptr<DecoratedExpression> make_conversion_expression(
+    std::unique_ptr<DecoratedExpression> value,
+    const Conversion& conversion);
+
+/*
   A number with a literal suffix, as in 10_k. The literal suffix is applied to
   the number like a feature to its argument.
 */
 class DecoratedLiteralSuffixExpression : public DecoratedExpression {
-    std::shared_ptr<const plugins::Feature> suffix;
+    std::shared_ptr<const bindings::Feature> suffix;
     std::unique_ptr<DecoratedExpression> literal;
 
 public:
     DecoratedLiteralSuffixExpression(
-        std::shared_ptr<const plugins::Feature> suffix,
+        std::shared_ptr<const bindings::Feature> suffix,
         std::unique_ptr<DecoratedExpression> literal);
 
     void emit(bytecode::Emitter& emitter) const override;
 
-    void print(std::ostream& out, std::size_t indent, bool print_default_args)
-        const override;
+    void print_inline(std::ostream& out, std::size_t indent) const override;
 };
 
 /*
@@ -373,17 +405,17 @@ public:
   use.
 */
 class DecoratedLambdaExpression : public DecoratedExpression {
-    const plugins::LambdaType& type;
+    const LambdaType& type;
     std::list<VariableDefinition> parameters;
     std::unique_ptr<DecoratedExpression> body;
 
 public:
     DecoratedLambdaExpression(
-        const plugins::LambdaType& type,
+        const LambdaType& type,
         std::list<VariableDefinition> parameters,
         std::unique_ptr<DecoratedExpression> body);
 
-    const plugins::LambdaType& get_type() const;
+    const LambdaType& get_type() const;
 
     const std::list<VariableDefinition>& get_parameters() const;
 
@@ -391,10 +423,9 @@ public:
 
     void emit(bytecode::Emitter& emitter) const override;
 
-    void print(std::ostream& out, std::size_t indent, bool print_default_args)
-        const override;
+    void print_inline(std::ostream& out, std::size_t indent) const override;
 
-    int get_precedence() const override;
+    void print_as_operand(std::ostream& out, std::size_t indent) const override;
 
     void remove_variable_usages() override;
 
@@ -421,13 +452,12 @@ public:
 
     void collect_variable_uses(VariableUses& uses) const override;
 
-    void print(std::ostream& out, std::size_t indent, bool print_default_args)
-        const override;
+    void print_inline(std::ostream& out, std::size_t indent) const override;
 
     void remove_variable_usages() override;
 
     DecoratedExpression* compress() override;
 };
 
-} // namespace language::ast
+} // namespace language::semantics
 #endif

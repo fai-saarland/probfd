@@ -8,7 +8,7 @@
 
 #include "downward/utils/math.h"
 
-#include "language/plugins/plugin.h"
+#include "language/bindings/argument.h"
 
 #include <string>
 
@@ -17,7 +17,7 @@ using namespace downward;
 using namespace probfd::merge_and_shrink;
 
 using namespace language;
-using namespace language::plugins;
+using namespace language::bindings;
 
 namespace probfd::cli::merge_and_shrink {
 

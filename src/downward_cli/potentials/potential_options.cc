@@ -3,7 +3,8 @@
 #include "downward_cli/heuristics/heuristic_options.h"
 
 #include "downward_cli/lp/lp_solver_options.h"
-#include "language/plugins/plugin.h"
+#include "language/bindings/argument.h"
+#include "language/bindings/feature.h"
 
 #include "downward/utils/markup.h"
 
@@ -27,11 +28,11 @@ string get_admissible_potentials_reference()
                "2015");
 }
 
-plugins::ArgumentGroup<std::tuple_size_v<AdmissiblePotentialArgs>>
+bindings::ArgumentGroup<std::tuple_size_v<AdmissiblePotentialArgs>>
 get_admissible_potentials_arguments(const string& description)
 {
-    return plugins::join_arguments(
-        plugins::Argument(
+    return bindings::join_arguments(
+        bindings::Argument(
             "max_potential",
             "Bound potentials by this number. Using the bound {{{infinity}}} "
             "disables the bounds. In some domains this makes the computation "
@@ -47,7 +48,7 @@ get_admissible_potentials_arguments(const string& description)
         get_heuristic_arguments(description));
 }
 
-void document_admissible_potentials_notes(plugins::Feature& feature)
+void document_admissible_potentials_notes(bindings::Feature& feature)
 {
     feature.document_language_support("action costs", "supported");
     feature.document_language_support("conditional effects", "not supported");

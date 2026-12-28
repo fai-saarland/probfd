@@ -1,6 +1,6 @@
 #include "probfd_cli/heuristics/merge_and_shrink_heuristic.h"
 
-#include "language/plugins/plugin.h"
+#include "language/bindings/feature.h"
 #include "language/plugins/raw_registry.h"
 
 #include "probfd_cli/heuristics/task_dependent_heuristic_options.h"
@@ -38,6 +38,7 @@ using namespace probfd::cli::heuristics;
 using namespace probfd::cli::merge_and_shrink;
 
 using namespace language;
+using namespace language::bindings;
 using namespace language::plugins;
 
 namespace {
@@ -266,17 +267,21 @@ constexpr auto create_merge_and_shrink_heuristic =
        shared_ptr<ShrinkStrategy> shrink_strategy,
        shared_ptr<PruneStrategy> prune_strategy,
        optional<shared_ptr<LabelReductionFactory>> label_reduction,
-       TransitionSystemSizeLimitArgs size_limit_args,
+       int max_states,
+       int max_states_before_merge,
+       int threshold_before_merge,
        downward::utils::FSeconds main_loop_max_time,
-       downward::cli::utils::LogArgs log_args) {
-        return make_shared_from_arg_tuples<MergeAndShrinkHeuristicFactory>(
+       downward::utils::Verbosity verbosity) {
+        return std::make_shared<MergeAndShrinkHeuristicFactory>(
             std::move(merge_strategy),
             std::move(shrink_strategy),
             std::move(prune_strategy),
             label_reduction.value_or(nullptr),
-            std::move(size_limit_args),
+            max_states,
+            max_states_before_merge,
+            threshold_before_merge,
             main_loop_max_time,
-            std::move(log_args));
+            verbosity);
     };
 
 class MergeAndShrinkHeuristicFactoryFeature final

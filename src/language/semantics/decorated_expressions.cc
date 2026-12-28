@@ -1,26 +1,27 @@
-#include "language/ast/decorated_expressions.h"
+#include "language/semantics/decorated_expressions.h"
 
-#include "language/ast/declaration.h"
+#include "language/semantics/declaration.h"
 
 #include "language/bytecode/emitter.h"
 
 #include "language/context.h"
-#include "language/precedence.h"
 
+#include "language/bindings/feature.h"
+#include "language/bindings/feature_documentation.h"
 #include "language/plugins/function_value.h"
-#include "language/plugins/plugin.h"
-#include "language/plugins/types.h"
+#include "language/semantics/types.h"
 
 #include <algorithm>
 #include <cassert>
-#include <functional>
+#include <cmath>
+#include <format>
 #include <iostream>
 #include <limits>
 #include <ranges>
 
 using namespace std;
 
-namespace language::ast {
+namespace language::semantics {
 
 std::vector<VariableDefinition> DecoratedExpression::prune_unused_definitions()
 {
@@ -40,32 +41,36 @@ compress(std::unique_ptr<DecoratedExpression> expr)
     return expr;
 }
 
-int DecoratedExpression::get_precedence() const
+void DecoratedExpression::print(std::ostream& out, std::size_t indent) const
 {
-    return Precedence::CALL;
+    std::print(out, "{:{}}", "", indent);
+    print_inline(out, indent);
+}
+
+void DecoratedExpression::print_as_operand(
+    std::ostream& out,
+    std::size_t indent) const
+{
+    print_inline(out, indent);
 }
 
 namespace {
 
-// Prints the operand of an operator, in parentheses if parenthesized is true.
-void print_operand(
+// Prints the expression in parentheses on a line with the indentation.
+void print_parenthesized(
     std::ostream& out,
-    const DecoratedExpression& operand,
-    bool parenthesized,
-    bool print_default_args)
+    const DecoratedExpression& expr,
+    std::size_t indent)
 {
-    if (parenthesized) out.put('(');
-    operand.print(out, 0, print_default_args);
-    if (parenthesized) out.put(')');
+    std::print(out, "(");
+    expr.print_inline(out, indent);
+    std::print(out, ")");
 }
 
 } // namespace
 
-FunctionArgument::FunctionArgument(
-    std::unique_ptr<DecoratedExpression> value,
-    bool is_default)
+FunctionArgument::FunctionArgument(std::unique_ptr<DecoratedExpression> value)
     : value(std::move(value))
-    , is_default(is_default)
 {
 }
 
@@ -77,11 +82,6 @@ DecoratedExpression& FunctionArgument::get_value()
 const DecoratedExpression& FunctionArgument::get_value() const
 {
     return *value;
-}
-
-bool FunctionArgument::is_default_argument() const
-{
-    return is_default;
 }
 
 DecoratedLetExpression::DecoratedLetExpression(
@@ -128,12 +128,6 @@ void DecoratedLetExpression::remove_variable_usages()
     }
 }
 
-int DecoratedLetExpression::get_precedence() const
-{
-    // It extends as far to the right as possible.
-    return Precedence::LOWEST;
-}
-
 DecoratedExpression* DecoratedLetExpression::compress()
 {
     auto* p = nested_value->compress();
@@ -176,19 +170,17 @@ void DecoratedLetExpression::emit(bytecode::Emitter& emitter) const
     }
 }
 
-void DecoratedLetExpression::print(
-    std::ostream& out,
-    std::size_t indent,
-    bool print_default_args) const
+void DecoratedLetExpression::print_inline(std::ostream& out, std::size_t indent)
+    const
 {
-    std::println(out, "{:>{}}", "let", indent + 3);
+    std::println(out, "let");
 
     if (!decorated_variable_definitions.empty()) {
         {
             const auto& declaration = decorated_variable_definitions.front();
             std::print(out, "{:{}}", "", indent + 4);
             std::print(out, "{} := ", declaration.identifier);
-            declaration.variable_expression->print(out, 0, print_default_args);
+            declaration.variable_expression->print_inline(out, indent + 4);
         }
 
         for (const auto& declaration :
@@ -196,18 +188,25 @@ void DecoratedLetExpression::print(
             std::println(out, ",");
             std::print(out, "{:{}}", "", indent + 4);
             std::print(out, "{} := ", declaration.identifier);
-            declaration.variable_expression->print(out, 0, print_default_args);
+            declaration.variable_expression->print_inline(out, indent + 4);
         }
     }
 
     std::println(out);
-    std::println(out, "{:>{}}", "in", indent + 2);
+    std::println(out, "{:{}}in", "", indent);
 
-    nested_value->print(out, indent + 4, print_default_args);
+    nested_value->print(out, indent + 4);
+}
+
+void DecoratedLetExpression::print_as_operand(
+    std::ostream& out,
+    std::size_t indent) const
+{
+    print_parenthesized(out, *this, indent);
 }
 
 DecoratedFunctionCallExpression::DecoratedFunctionCallExpression(
-    const shared_ptr<const plugins::Feature>& feature,
+    const shared_ptr<const bindings::Feature>& feature,
     vector<std::pair<std::string, FunctionArgument>>&& arguments)
     : feature(feature)
     , arguments(std::move(arguments))
@@ -248,14 +247,16 @@ void DecoratedFunctionCallExpression::emit(bytecode::Emitter& emitter) const
         "Constructing feature '{}'",
         feature->get_qualified_name());
 
-    const std::vector<plugins::ArgumentInfo>& argument_infos =
+    const std::vector<bindings::ArgumentInfo>& argument_infos =
         feature->get_arguments();
     std::vector<std::size_t> argument_positions;
     argument_positions.reserve(arguments.size());
     for (const auto& [key, arg] : arguments) {
         TraceBlock _(emitter, "Constructing argument '{}'", key);
-        const auto it =
-            std::ranges::find(argument_infos, key, &plugins::ArgumentInfo::key);
+        const auto it = std::ranges::find(
+            argument_infos,
+            key,
+            &bindings::ArgumentInfo::key);
         assert(it != argument_infos.end());
         argument_positions.push_back(it - argument_infos.begin());
         arg.get_value().emit(emitter);
@@ -264,34 +265,24 @@ void DecoratedFunctionCallExpression::emit(bytecode::Emitter& emitter) const
     emitter.emit_call(feature, std::move(argument_positions));
 }
 
-void DecoratedFunctionCallExpression::print(
+void DecoratedFunctionCallExpression::print_inline(
     std::ostream& out,
-    std::size_t indent,
-    bool print_default_args) const
+    std::size_t indent) const
 {
-    std::print(
-        out,
-        "{:>{}}(",
-        feature->get_qualified_name(),
-        indent + feature->get_qualified_name().size());
+    std::print(out, "{}(", feature->get_qualified_name());
 
-    auto filter =
-        print_default_args
-            ? static_cast<std::function<bool(
-                  const std::pair<std::string, FunctionArgument>&)>>(
-                  [](const auto&) { return true; })
-            : [](const auto& arg) { return !arg.second.is_default_argument(); };
-
-    if (auto args = arguments | std::views::filter(filter); !args.empty()) {
+    // The default values of the arguments that are not given are printed
+    // like the given arguments.
+    if (!arguments.empty()) {
         {
-            const auto& [key, arg] = args.front();
+            const auto& [key, arg] = arguments.front();
             std::print(out, "{}=", key);
-            arg.get_value().print(out, 0, print_default_args);
+            arg.get_value().print_inline(out, indent);
         }
 
-        for (const auto& [key, arg] : args | std::views::drop(1)) {
+        for (const auto& [key, arg] : arguments | std::views::drop(1)) {
             std::print(out, ", {}=", key);
-            arg.get_value().print(out, 0, print_default_args);
+            arg.get_value().print_inline(out, indent);
         }
     }
 
@@ -302,7 +293,7 @@ DecoratedIndirectFunctionCallExpression::
     DecoratedIndirectFunctionCallExpression(
         std::unique_ptr<DecoratedExpression> callee,
         vector<std::unique_ptr<DecoratedExpression>>&& arguments,
-        const plugins::Type& result_type)
+        const Type& result_type)
     : callee(std::move(callee))
     , arguments(std::move(arguments))
     , result_type(result_type)
@@ -359,20 +350,19 @@ void DecoratedIndirectFunctionCallExpression::emit(
     emitter.emit_call_indirect(arguments.size(), result_type);
 }
 
-void DecoratedIndirectFunctionCallExpression::print(
+void DecoratedIndirectFunctionCallExpression::print_inline(
     std::ostream& out,
-    std::size_t indent,
-    bool print_default_args) const
+    std::size_t indent) const
 {
-    callee->print(out, indent, print_default_args);
+    callee->print_inline(out, indent);
     std::print(out, "(");
 
     if (!arguments.empty()) {
-        arguments.front()->print(out, 0, print_default_args);
+        arguments.front()->print_inline(out, indent);
 
         for (const auto& argument : arguments | std::views::drop(1)) {
             std::print(out, ", ");
-            argument->print(out, 0, print_default_args);
+            argument->print_inline(out, indent);
         }
     }
 
@@ -380,7 +370,7 @@ void DecoratedIndirectFunctionCallExpression::print(
 }
 
 DecoratedFeatureExpression::DecoratedFeatureExpression(
-    std::shared_ptr<const plugins::Feature> feature)
+    std::shared_ptr<const bindings::Feature> feature)
     : feature(std::move(feature))
 {
 }
@@ -396,23 +386,17 @@ void DecoratedFeatureExpression::emit(bytecode::Emitter& emitter) const
                                feature->get_qualified_name()});
 }
 
-void DecoratedFeatureExpression::print(
-    std::ostream& out,
-    std::size_t indent,
-    bool) const
+void DecoratedFeatureExpression::print_inline(std::ostream& out, std::size_t)
+    const
 {
-    std::print(
-        out,
-        "{:>{}}",
-        feature->get_qualified_name(),
-        indent + feature->get_qualified_name().size());
+    std::print(out, "{}", feature->get_qualified_name());
 }
 
 DecoratedConditionalExpression::DecoratedConditionalExpression(
     std::unique_ptr<DecoratedExpression> condition,
     std::unique_ptr<DecoratedExpression> then_branch,
     std::unique_ptr<DecoratedExpression> else_branch,
-    const plugins::Type& type)
+    const Type& type)
     : condition(std::move(condition))
     , then_branch(std::move(then_branch))
     , else_branch(std::move(else_branch))
@@ -433,12 +417,6 @@ void DecoratedConditionalExpression::remove_variable_usages()
     condition->remove_variable_usages();
     then_branch->remove_variable_usages();
     else_branch->remove_variable_usages();
-}
-
-int DecoratedConditionalExpression::get_precedence() const
-{
-    // It extends as far to the right as possible.
-    return Precedence::LOWEST;
 }
 
 DecoratedExpression* DecoratedConditionalExpression::compress()
@@ -480,22 +458,28 @@ void DecoratedConditionalExpression::emit(bytecode::Emitter& emitter) const
         });
 }
 
-void DecoratedConditionalExpression::print(
+void DecoratedConditionalExpression::print_inline(
     std::ostream& out,
-    std::size_t indent,
-    bool print_default_args) const
+    std::size_t indent) const
 {
-    std::print(out, "{:>{}}", "if ", indent + 3);
-    condition->print(out, 0, print_default_args);
+    std::print(out, "if ");
+    condition->print_inline(out, indent);
     std::print(out, " then ");
-    then_branch->print(out, 0, print_default_args);
+    then_branch->print_inline(out, indent);
     std::print(out, " else ");
-    else_branch->print(out, 0, print_default_args);
+    else_branch->print_inline(out, indent);
+}
+
+void DecoratedConditionalExpression::print_as_operand(
+    std::ostream& out,
+    std::size_t indent) const
+{
+    print_parenthesized(out, *this, indent);
 }
 
 DecoratedListExpression::DecoratedListExpression(
     vector<std::unique_ptr<DecoratedExpression>>&& elements,
-    const plugins::Type& type)
+    const Type& type)
     : elements(std::move(elements))
     , type(type)
 {
@@ -539,22 +523,21 @@ void DecoratedListExpression::emit(bytecode::Emitter& emitter) const
     emitter.emit_make_list(elements.size(), type);
 }
 
-void DecoratedListExpression::print(
+void DecoratedListExpression::print_inline(
     std::ostream& out,
-    std::size_t indent,
-    bool print_default_args) const
+    std::size_t indent) const
 {
-    std::print(out, "{:>{}}", "[", indent + 1);
+    std::print(out, "[");
 
     if (!elements.empty()) {
         {
             const auto& el = elements.front();
-            el->print(out, 0, print_default_args);
+            el->print_inline(out, indent);
         }
 
         for (const auto& el : elements | std::views::drop(1)) {
             std::print(out, ", ");
-            el->print(out, 0, print_default_args);
+            el->print_inline(out, indent);
         }
     }
 
@@ -562,9 +545,9 @@ void DecoratedListExpression::print(
 }
 
 DecoratedUnaryExpression::DecoratedUnaryExpression(
-    Token token,
+    TokenType op,
     std::unique_ptr<DecoratedExpression> operand)
-    : token(std::move(token))
+    : op(op)
     , operand(std::move(operand))
 {
 }
@@ -592,42 +575,36 @@ void DecoratedUnaryExpression::emit(bytecode::Emitter& emitter) const
 {
     operand->emit(emitter);
 
-    switch (token.type) {
+    switch (op) {
     case TokenType::PLUS:
         // The operand is an int or a double, which the unary plus leaves
         // unchanged.
         break;
     case TokenType::MINUS: emitter.emit_negate(); break;
-    default: emitter.error("Unknown unary expression operand: {}", token);
+    default: emitter.error("Unknown unary expression operand: {}", op);
     }
 }
 
-void DecoratedUnaryExpression::print(
+void DecoratedUnaryExpression::print_inline(
     std::ostream& out,
-    std::size_t indent,
-    bool print_default_args) const
+    std::size_t indent) const
 {
-    for (std::size_t i = 0; i != indent; ++i) {
-        out.put(' ');
-    }
-    std::print(out, "{}", token.content);
-    print_operand(
-        out,
-        *operand,
-        operand->get_precedence() < Precedence::PREFIX,
-        print_default_args);
+    std::print(out, "{}", token_type_name(op));
+    operand->print_as_operand(out, indent);
 }
 
-int DecoratedUnaryExpression::get_precedence() const
+void DecoratedUnaryExpression::print_as_operand(
+    std::ostream& out,
+    std::size_t indent) const
 {
-    return Precedence::PREFIX;
+    print_parenthesized(out, *this, indent);
 }
 
 DecoratedBinaryExpression::DecoratedBinaryExpression(
-    Token token,
+    TokenType op,
     std::unique_ptr<DecoratedExpression> left,
     std::unique_ptr<DecoratedExpression> right)
-    : token(std::move(token))
+    : op(op)
     , left(std::move(left))
     , right(std::move(right))
 {
@@ -658,56 +635,46 @@ DecoratedExpression* DecoratedBinaryExpression::compress()
 
 void DecoratedBinaryExpression::emit(bytecode::Emitter& emitter) const
 {
-    TraceBlock _(emitter, "Applying operator '{}'", token.content);
+    TraceBlock _(emitter, "Applying operator '{}'", op);
 
     left->emit(emitter);
     right->emit(emitter);
 
-    bytecode::ArithmeticOperator op = bytecode::ArithmeticOperator::ADD;
-    switch (token.type) {
-    case TokenType::PLUS: op = bytecode::ArithmeticOperator::ADD; break;
-    case TokenType::MINUS: op = bytecode::ArithmeticOperator::SUBTRACT; break;
-    case TokenType::STAR: op = bytecode::ArithmeticOperator::MULTIPLY; break;
-    case TokenType::SLASH: op = bytecode::ArithmeticOperator::DIVIDE; break;
-    case TokenType::PERCENT:
-        op = bytecode::ArithmeticOperator::REMAINDER;
+    bytecode::ArithmeticOperator arithmetic = bytecode::ArithmeticOperator::ADD;
+    switch (op) {
+    case TokenType::PLUS: arithmetic = bytecode::ArithmeticOperator::ADD; break;
+    case TokenType::MINUS:
+        arithmetic = bytecode::ArithmeticOperator::SUBTRACT;
         break;
-    default: emitter.error("Unknown binary operator: {}", token);
+    case TokenType::STAR:
+        arithmetic = bytecode::ArithmeticOperator::MULTIPLY;
+        break;
+    case TokenType::SLASH:
+        arithmetic = bytecode::ArithmeticOperator::DIVIDE;
+        break;
+    case TokenType::PERCENT:
+        arithmetic = bytecode::ArithmeticOperator::REMAINDER;
+        break;
+    default: emitter.error("Unknown binary operator: {}", op);
     }
 
-    emitter.emit_arithmetic(op);
+    emitter.emit_arithmetic(arithmetic);
 }
 
-void DecoratedBinaryExpression::print(
+void DecoratedBinaryExpression::print_inline(
     std::ostream& out,
-    std::size_t indent,
-    bool print_default_args) const
+    std::size_t indent) const
 {
-    for (std::size_t i = 0; i != indent; ++i) {
-        out.put(' ');
-    }
-
-    // The operators are left-associative, so a right operand with the same
-    // precedence is parenthesized, as in 1 - (2 - 3).
-    const int precedence = get_precedence();
-    print_operand(
-        out,
-        *left,
-        left->get_precedence() < precedence,
-        print_default_args);
-    std::print(out, " {} ", token.content);
-    print_operand(
-        out,
-        *right,
-        right->get_precedence() <= precedence,
-        print_default_args);
+    left->print_as_operand(out, indent);
+    std::print(out, " {} ", token_type_name(op));
+    right->print_as_operand(out, indent);
 }
 
-int DecoratedBinaryExpression::get_precedence() const
+void DecoratedBinaryExpression::print_as_operand(
+    std::ostream& out,
+    std::size_t indent) const
 {
-    return token.type == TokenType::PLUS || token.type == TokenType::MINUS
-               ? Precedence::SUM
-               : Precedence::PRODUCT;
+    print_parenthesized(out, *this, indent);
 }
 
 DecoratedLocalIdentifierExpression::DecoratedLocalIdentifierExpression(
@@ -740,16 +707,11 @@ void DecoratedLocalIdentifierExpression::emit(bytecode::Emitter& emitter) const
     emitter.emit_load_local(*declaration);
 }
 
-void DecoratedLocalIdentifierExpression::print(
+void DecoratedLocalIdentifierExpression::print_inline(
     std::ostream& out,
-    std::size_t indent,
-    bool) const
+    std::size_t) const
 {
-    std::print(
-        out,
-        "{:>{}}",
-        declaration->identifier,
-        indent + declaration->identifier.size());
+    std::print(out, "{}", declaration->identifier);
 }
 
 DecoratedBoolLiteralExpression::DecoratedBoolLiteralExpression(bool value)
@@ -763,12 +725,10 @@ void DecoratedBoolLiteralExpression::emit(bytecode::Emitter& emitter) const
     emitter.emit_constant(value);
 }
 
-void DecoratedBoolLiteralExpression::print(
+void DecoratedBoolLiteralExpression::print_inline(
     std::ostream& out,
-    std::size_t indent,
-    bool) const
+    std::size_t) const
 {
-    std::print(out, "{}", std::string(indent, ' '));
     std::print(out, "{}", value);
 }
 
@@ -779,142 +739,75 @@ DecoratedStringLiteralExpression::DecoratedStringLiteralExpression(string value)
 
 void DecoratedStringLiteralExpression::emit(bytecode::Emitter& emitter) const
 {
-    TraceBlock _(emitter, "Constructing string value from '{}'", value);
-    if (!(value.starts_with('"') && value.ends_with('"'))) {
-        emitter.error(
-            "String literal value is not enclosed in quotation marks"
-            " (this should have been caught before constructing this "
-            "Expression).");
-    }
-    /*
-      We are not doing any further syntax checking. Escaped symbols other than
-      \n will just ignore the escaping \ (e.g., \t is treated as t, not as a
-      tab). Strings ending in \ will not produce an error but should be excluded
-      by the previous steps.
-    */
-    string result;
-    result.reserve(value.length() - 2);
-    bool escaped = false;
-    for (const char c : value.substr(1, value.size() - 2)) {
-        if (escaped) {
-            escaped = false;
-            if (c == 'n') {
-                result += '\n';
-            } else {
-                result += c;
-            }
-        } else if (c == '\\') {
-            escaped = true;
-        } else {
-            result += c;
+    emitter.emit_constant(value);
+}
+
+void DecoratedStringLiteralExpression::print_inline(
+    std::ostream& out,
+    std::size_t) const
+{
+    // The escapes are the ones that the lexer reads.
+    std::print(out, "\"");
+    for (const char c : value) {
+        switch (c) {
+        case '\\': std::print(out, "\\\\"); break;
+        case '"': std::print(out, "\\\""); break;
+        case '\n': std::print(out, "\\n"); break;
+        default: std::print(out, "{}", c);
         }
     }
-    emitter.emit_constant(std::move(result));
+    std::print(out, "\"");
 }
 
-void DecoratedStringLiteralExpression::print(
-    std::ostream& out,
-    std::size_t indent,
-    bool) const
-{
-    std::print(out, "{:>{}}", value, indent + value.size());
-}
-
-DecoratedIntLiteralExpression::DecoratedIntLiteralExpression(string value)
-    : value(std::move(value))
+DecoratedIntLiteralExpression::DecoratedIntLiteralExpression(int value)
+    : value(value)
 {
 }
 
 void DecoratedIntLiteralExpression::emit(bytecode::Emitter& emitter) const
 {
-    TraceBlock _(emitter, "Constructing int value from '{}'", value);
-    if (value.empty()) {
-        emitter.error(
-            "Empty value in int constant '{}'"
-            " (this should have been caught before constructing this "
-            "Expression).",
-            value);
-    }
-
-    if (value == "infinity") {
-        emitter.emit_constant(numeric_limits<int>::max());
-        return;
-    }
-
-    // The separators of the digits have no meaning.
-    string digits = value;
-    std::erase(digits, '\'');
-
-    istringstream stream(digits);
-    int x;
-    stream >> noskipws >> x;
-    if (stream.fail() || !stream.eof()) {
-        emitter.error(
-            "Could not parse int constant '{}'"
-            " (this should have been caught before constructing this "
-            "Expression).",
-            value);
-    }
-
-    // Reserve highest value for "infinity".
-    if (x == numeric_limits<int>::max()) {
-        emitter.error(
-            "Absolute value of integer constant too large: '{}'",
-            value);
-    }
-    emitter.emit_constant(x);
+    emitter.emit_constant(value);
 }
 
-void DecoratedIntLiteralExpression::print(
-    std::ostream& out,
-    std::size_t indent,
-    bool) const
+void DecoratedIntLiteralExpression::print_inline(std::ostream& out, std::size_t)
+    const
 {
-    std::print(out, "{}", std::string(indent, ' '));
-    std::print(out, "{}", value);
+    if (value == numeric_limits<int>::max()) {
+        std::print(out, "infinity");
+    } else {
+        std::print(out, "{}", value);
+    }
 }
 
-DecoratedFloatLiteralExpression::DecoratedFloatLiteralExpression(string value)
-    : value(std::move(value))
+DecoratedFloatLiteralExpression::DecoratedFloatLiteralExpression(double value)
+    : value(value)
 {
 }
 
 void DecoratedFloatLiteralExpression::emit(bytecode::Emitter& emitter) const
 {
-    TraceBlock _(emitter, "Constructing float value from '{}'", value);
-    if (value == "infinity") {
-        emitter.emit_constant(numeric_limits<double>::infinity());
+    emitter.emit_constant(value);
+}
+
+void DecoratedFloatLiteralExpression::print_inline(
+    std::ostream& out,
+    std::size_t) const
+{
+    if (std::isinf(value)) {
+        std::print(out, "infinity");
         return;
     }
 
-    // The separators of the digits have no meaning.
-    string digits = value;
-    std::erase(digits, '\'');
-
-    istringstream stream(digits);
-    double x;
-    stream >> noskipws >> x;
-    if (stream.fail() || !stream.eof()) {
-        emitter.error(
-            "Could not parse double constant '{}"
-            " (this should have been caught before constructing this "
-            "Expression).",
-            value);
+    // Without a point or an exponent, the number would be read as an int.
+    string text = std::format("{}", value);
+    if (!text.contains('.') && !text.contains('e')) {
+        text += ".0";
     }
-    emitter.emit_constant(x);
-}
-
-void DecoratedFloatLiteralExpression::print(
-    std::ostream& out,
-    std::size_t indent,
-    bool) const
-{
-    std::print(out, "{}", std::string(indent, ' '));
-    std::print(out, "{}", value);
+    std::print(out, "{}", text);
 }
 
 DecoratedEnumValueExpression::DecoratedEnumValueExpression(
-    const plugins::EnumType& type,
+    const EnumType& type,
     int index)
     : type(type)
     , index(index)
@@ -927,55 +820,64 @@ void DecoratedEnumValueExpression::emit(bytecode::Emitter& emitter) const
         bytecode::Constant(*type.get_value_operations(), index));
 }
 
-void DecoratedEnumValueExpression::print(
-    std::ostream& out,
-    std::size_t indent,
-    bool) const
+void DecoratedEnumValueExpression::print_inline(std::ostream& out, std::size_t)
+    const
 {
     std::print(
         out,
-        "{}{}::{}",
-        std::string(indent, ' '),
+        "{}::{}",
         type.name(),
         type.get_documented_enum_values()[index].first);
 }
 
-DecoratedConvertExpression::DecoratedConvertExpression(
+namespace {
+
+// Prints the conversion of the value as convert<To>(value).
+void print_conversion(
+    std::ostream& out,
+    std::size_t indent,
+    const Type& to_type,
+    const DecoratedExpression& value)
+{
+    std::print(out, "convert<{}>(", to_type.name());
+    value.print_inline(out, indent);
+    std::print(out, ")");
+}
+
+} // namespace
+
+DecoratedConversionCallExpression::DecoratedConversionCallExpression(
     std::unique_ptr<DecoratedExpression> value,
-    const plugins::Type& from_type,
-    const plugins::Type& to_type)
+    const Type& from_type,
+    const Type& to_type,
+    ConversionFunction function)
     : value(std::move(value))
     , from_type(from_type)
     , to_type(to_type)
+    , function(function)
 {
 }
 
-void DecoratedConvertExpression::collect_variable_uses(VariableUses& uses) const
+void DecoratedConversionCallExpression::collect_variable_uses(
+    VariableUses& uses) const
 {
     value->collect_variable_uses(uses);
 }
 
-void DecoratedConvertExpression::remove_variable_usages()
+void DecoratedConversionCallExpression::remove_variable_usages()
 {
     value->remove_variable_usages();
 }
 
-int DecoratedConvertExpression::get_precedence() const
+DecoratedExpression* DecoratedConversionCallExpression::compress()
 {
-    // The conversion is not printed.
-    return value->get_precedence();
-}
-
-DecoratedExpression* DecoratedConvertExpression::compress()
-{
-    auto* p = value->compress();
-    if (p != value.get()) {
+    if (auto* p = value->compress(); p != value.get()) {
         value.reset(p);
     }
     return this;
 }
 
-void DecoratedConvertExpression::emit(bytecode::Emitter& emitter) const
+void DecoratedConversionCallExpression::emit(bytecode::Emitter& emitter) const
 {
     TraceBlock _(emitter, "Constructing value that requires conversion");
     {
@@ -991,20 +893,93 @@ void DecoratedConvertExpression::emit(bytecode::Emitter& emitter) const
             "Converting constructed value from '{}' to '{}'",
             from_type.name(),
             to_type.name());
-        emitter.emit_convert(from_type, to_type);
+        emitter.emit_call_conversion(function, to_type);
     }
 }
 
-void DecoratedConvertExpression::print(
+void DecoratedConversionCallExpression::print_inline(
     std::ostream& out,
-    std::size_t indent,
-    bool print_default_args) const
+    std::size_t indent) const
 {
-    value->print(out, indent, print_default_args);
+    print_conversion(out, indent, to_type, *value);
+}
+
+DecoratedListConversionExpression::DecoratedListConversionExpression(
+    std::unique_ptr<DecoratedExpression> value,
+    Conversion conversion)
+    : value(std::move(value))
+    , conversion(std::move(conversion))
+{
+}
+
+void DecoratedListConversionExpression::collect_variable_uses(
+    VariableUses& uses) const
+{
+    value->collect_variable_uses(uses);
+}
+
+void DecoratedListConversionExpression::remove_variable_usages()
+{
+    value->remove_variable_usages();
+}
+
+DecoratedExpression* DecoratedListConversionExpression::compress()
+{
+    if (auto* p = value->compress(); p != value.get()) {
+        value.reset(p);
+    }
+    return this;
+}
+
+void DecoratedListConversionExpression::emit(bytecode::Emitter& emitter) const
+{
+    const Type& from_type = conversion.get_from_type();
+    const Type& to_type = conversion.get_to_type();
+
+    TraceBlock _(emitter, "Constructing list that requires conversion");
+    {
+        TraceBlock _(
+            emitter,
+            "Constructing value of type '{}'",
+            from_type.name());
+        value->emit(emitter);
+    }
+    {
+        TraceBlock _(
+            emitter,
+            "Converting constructed value from '{}' to '{}'",
+            from_type.name(),
+            to_type.name());
+        emitter.emit_convert(conversion);
+    }
+}
+
+void DecoratedListConversionExpression::print_inline(
+    std::ostream& out,
+    std::size_t indent) const
+{
+    print_conversion(out, indent, conversion.get_to_type(), *value);
+}
+
+std::unique_ptr<DecoratedExpression> make_conversion_expression(
+    std::unique_ptr<DecoratedExpression> value,
+    const Conversion& conversion)
+{
+    if (const ConversionFunction function = conversion.get_function()) {
+        return std::make_unique<DecoratedConversionCallExpression>(
+            std::move(value),
+            conversion.get_from_type(),
+            conversion.get_to_type(),
+            function);
+    }
+
+    return std::make_unique<DecoratedListConversionExpression>(
+        std::move(value),
+        conversion);
 }
 
 DecoratedLiteralSuffixExpression::DecoratedLiteralSuffixExpression(
-    std::shared_ptr<const plugins::Feature> suffix,
+    std::shared_ptr<const bindings::Feature> suffix,
     std::unique_ptr<DecoratedExpression> literal)
     : suffix(std::move(suffix))
     , literal(std::move(literal))
@@ -1021,17 +996,16 @@ void DecoratedLiteralSuffixExpression::emit(bytecode::Emitter& emitter) const
     emitter.emit_call(suffix, {0});
 }
 
-void DecoratedLiteralSuffixExpression::print(
+void DecoratedLiteralSuffixExpression::print_inline(
     std::ostream& out,
-    std::size_t indent,
-    bool print_default_args) const
+    std::size_t indent) const
 {
-    literal->print(out, indent, print_default_args);
+    literal->print_inline(out, indent);
     std::print(out, "{}", suffix->get_key());
 }
 
 DecoratedLambdaExpression::DecoratedLambdaExpression(
-    const plugins::LambdaType& type,
+    const LambdaType& type,
     std::list<VariableDefinition> parameters,
     std::unique_ptr<DecoratedExpression> body)
     : type(type)
@@ -1040,7 +1014,7 @@ DecoratedLambdaExpression::DecoratedLambdaExpression(
 {
 }
 
-const plugins::LambdaType& DecoratedLambdaExpression::get_type() const
+const LambdaType& DecoratedLambdaExpression::get_type() const
 {
     return type;
 }
@@ -1073,12 +1047,11 @@ void DecoratedLambdaExpression::emit(bytecode::Emitter& emitter) const
     });
 }
 
-void DecoratedLambdaExpression::print(
+void DecoratedLambdaExpression::print_inline(
     std::ostream& out,
-    std::size_t indent,
-    bool print_default_args) const
+    std::size_t indent) const
 {
-    std::print(out, "{:{}}fun(", "", indent);
+    std::print(out, "fun(");
     bool first = true;
     for (const VariableDefinition& parameter : parameters) {
         if (!first) std::print(out, ", ");
@@ -1090,18 +1063,19 @@ void DecoratedLambdaExpression::print(
             parameter.type->name());
     }
     std::print(out, ") -> {}: ", type.get_result_type().name());
-    body->print(out, 0, print_default_args);
+    body->print_inline(out, indent);
+}
+
+void DecoratedLambdaExpression::print_as_operand(
+    std::ostream& out,
+    std::size_t indent) const
+{
+    print_parenthesized(out, *this, indent);
 }
 
 void DecoratedLambdaExpression::remove_variable_usages()
 {
     body->remove_variable_usages();
-}
-
-int DecoratedLambdaExpression::get_precedence() const
-{
-    // It extends as far to the right as possible.
-    return Precedence::LOWEST;
 }
 
 DecoratedExpression* DecoratedLambdaExpression::compress()
@@ -1149,20 +1123,19 @@ void DecoratedLambdaCallExpression::collect_variable_uses(
     }
 }
 
-void DecoratedLambdaCallExpression::print(
+void DecoratedLambdaCallExpression::print_inline(
     std::ostream& out,
-    std::size_t indent,
-    bool print_default_args) const
+    std::size_t indent) const
 {
-    callee->print(out, indent, print_default_args);
+    callee->print_inline(out, indent);
     std::print(out, "(");
 
     if (!arguments.empty()) {
-        arguments.front()->print(out, 0, print_default_args);
+        arguments.front()->print_inline(out, indent);
 
         for (const auto& argument : arguments | std::views::drop(1)) {
             std::print(out, ", ");
-            argument->print(out, 0, print_default_args);
+            argument->print_inline(out, indent);
         }
     }
 
@@ -1192,4 +1165,4 @@ DecoratedExpression* DecoratedLambdaCallExpression::compress()
     return this;
 }
 
-} // namespace language::ast
+} // namespace language::semantics

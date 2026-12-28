@@ -1,6 +1,6 @@
 #include "downward_cli/merge_and_shrink/shrink_random_feature.h"
 
-#include "language/plugins/plugin.h"
+#include "language/bindings/feature.h"
 #include "language/plugins/raw_registry.h"
 
 #include "downward_cli/merge_and_shrink/shrink_bucket_based_options.h"
@@ -12,6 +12,7 @@ using namespace downward::merge_and_shrink;
 using namespace downward::utils;
 
 using namespace language;
+using namespace language::bindings;
 using namespace language::plugins;
 
 using downward::cli::merge_and_shrink::get_shrink_bucket_arguments;
@@ -21,7 +22,9 @@ namespace {
 class ShrinkRandomFeature
     : public SharedFunctionFeature<
           ShrinkStrategy,
-          make_shared_from_arg_tuples<ShrinkRandom, ShrinkBucketArgs>> {
+          construct_shared<
+              ShrinkRandom,
+              std::shared_ptr<downward::utils::RandomNumberGenerator>>> {
 public:
     ShrinkRandomFeature()
         : FunctionFeature("shrink_random", get_shrink_bucket_arguments())

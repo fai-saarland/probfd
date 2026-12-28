@@ -1,7 +1,7 @@
 #ifndef DOWNWARD_PLUGINS_PDBS_PATTERN_COLLECTION_GENERATOR_HILLCLIMBING_H
 #define DOWNWARD_PLUGINS_PDBS_PATTERN_COLLECTION_GENERATOR_HILLCLIMBING_H
 
-#include "language/plugins/argument.h"
+#include "language/bindings/argument.h"
 
 #include "downward/utils/timer.h"
 
@@ -10,15 +10,15 @@
 namespace downward::utils {
 enum class Verbosity;
 class RandomNumberGenerator;
-}
+} // namespace downward::utils
 
-namespace language::plugins {
+namespace language::bindings {
 class Feature;
-} // namespace language::plugins
+} // namespace language::bindings
 
 namespace downward::cli::pdbs {
 
-extern void document_hillclimbing_notes(language::plugins::Feature& feature);
+extern void document_hillclimbing_notes(language::bindings::Feature& feature);
 
 using HillclimbingArgs = std::tuple<
     int,
@@ -28,7 +28,7 @@ using HillclimbingArgs = std::tuple<
     utils::FSeconds,
     std::shared_ptr<downward::utils::RandomNumberGenerator>>;
 
-extern language::plugins::ArgumentGroup<std::tuple_size_v<HillclimbingArgs>>
+extern language::bindings::ArgumentGroup<std::tuple_size_v<HillclimbingArgs>>
 get_hillclimbing_arguments();
 
 } // namespace downward::cli::pdbs

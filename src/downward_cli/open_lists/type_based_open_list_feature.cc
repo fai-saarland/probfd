@@ -1,6 +1,7 @@
 #include "downward_cli/open_lists/type_based_open_list_feature.h"
 
-#include "language/plugins/plugin.h"
+#include "language/bindings/argument.h"
+#include "language/bindings/feature.h"
 #include "language/plugins/raw_registry.h"
 
 #include "downward_cli/open_lists/open_list_options.h"
@@ -16,6 +17,7 @@ using namespace downward::utils;
 using namespace downward::type_based_open_list;
 
 using namespace language;
+using namespace language::bindings;
 using namespace language::plugins;
 
 using downward::cli::get_open_list_arguments;
@@ -28,10 +30,10 @@ template <typename T>
 class TypeBasedOpenListFeature
     : public SharedFunctionFeature<
           downward::TaskDependentFactory<downward::OpenList<T>>,
-          make_shared_from_arg_tuples<
+          construct_shared<
               TypeBasedOpenListFactory<T>,
               std::vector<shared_ptr<downward::Evaluator>>,
-              RNGArgs>> {
+              std::shared_ptr<downward::utils::RandomNumberGenerator>>> {
 public:
     TypeBasedOpenListFeature()
         requires(std::same_as<T, downward::StateOpenListEntry>)

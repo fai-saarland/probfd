@@ -1,9 +1,9 @@
 #include "probfd_cli/pdbs/cegar/cegar_options.h"
 
-#include "language/plugins/plugin.h"
+#include "language/bindings/argument.h"
 
 using namespace language;
-using namespace language::plugins;
+using namespace language::bindings;
 
 namespace probfd::cli::pdbs {
 

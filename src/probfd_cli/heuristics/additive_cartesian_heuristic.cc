@@ -1,6 +1,7 @@
 #include "probfd_cli/heuristics/additive_cartesian_heuristic.h"
 
-#include "language/plugins/plugin.h"
+#include "language/bindings/argument.h"
+#include "language/bindings/feature.h"
 #include "language/plugins/raw_registry.h"
 
 #include "probfd_cli/heuristics/task_dependent_heuristic_options.h"
@@ -17,13 +18,14 @@ using namespace probfd::heuristics;
 using namespace probfd::cli::heuristics;
 
 using namespace language;
+using namespace language::bindings;
 using namespace language::plugins;
 
 namespace {
 class AdditiveCartesianHeuristicFactoryFeature
     : public SharedFunctionFeature<
           TaskHeuristicFactory,
-          make_shared_from_arg_tuples<
+          construct_shared<
               AdditiveCartesianHeuristicFactory,
               std::vector<std::shared_ptr<SubtaskGenerator>>,
               std::shared_ptr<FlawGeneratorFactory>,
@@ -32,7 +34,7 @@ class AdditiveCartesianHeuristicFactoryFeature
               int,
               utils::FSeconds,
               bool,
-              downward::cli::utils::LogArgs>> {
+              downward::utils::Verbosity>> {
 public:
     AdditiveCartesianHeuristicFactoryFeature()
         : FunctionFeature(

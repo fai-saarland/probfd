@@ -1,7 +1,8 @@
 #include "downward_cli/search_algorithms/astar_feature.h"
 #include "downward_cli/search_algorithms/eager_search_options.h"
 
-#include "language/plugins/plugin.h"
+#include "language/bindings/argument.h"
+#include "language/bindings/feature.h"
 #include "language/plugins/raw_registry.h"
 
 #include "downward/search_algorithms/eager_search.h"
@@ -17,6 +18,7 @@ using namespace downward::eager_search;
 using namespace downward::cli::eager_search;
 
 using namespace language;
+using namespace language::bindings;
 using namespace language::plugins;
 
 namespace {
@@ -85,11 +87,21 @@ constexpr auto create_a_star_search =
     [](shared_ptr<TaskDependentFactory<Evaluator>> eval,
        std::optional<shared_ptr<TaskDependentFactory<Evaluator>>>
            lazy_evaluator,
-       EagerSearchArgs eager_search_args) {
-        return make_shared_from_arg_tuples<AStarFactory>(
+       shared_ptr<PruningMethod> pruning,
+       OperatorCost cost_type,
+       int bound,
+       downward::utils::FSeconds max_time,
+       string description,
+       downward::utils::Verbosity verbosity) {
+        return std::make_shared<AStarFactory>(
             std::move(eval),
             lazy_evaluator.value_or(nullptr),
-            std::move(eager_search_args));
+            std::move(pruning),
+            cost_type,
+            bound,
+            max_time,
+            std::move(description),
+            verbosity);
     };
 
 class AStarSearchFeature

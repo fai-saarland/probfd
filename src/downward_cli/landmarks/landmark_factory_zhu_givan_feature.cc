@@ -1,6 +1,6 @@
 #include "downward_cli/landmarks/landmark_factory_zhu_givan_feature.h"
 
-#include "language/plugins/plugin.h"
+#include "language/bindings/feature.h"
 #include "language/plugins/raw_registry.h"
 
 #include "downward_cli/landmarks/landmark_factory_options.h"
@@ -12,6 +12,7 @@ using namespace downward::landmarks;
 using namespace downward::utils;
 
 using namespace language;
+using namespace language::bindings;
 using namespace language::plugins;
 
 using downward::cli::landmarks::get_use_orders_argument;
@@ -23,9 +24,9 @@ namespace {
 class LandmarkFactoryZhuGivanFeature
     : public SharedFunctionFeature<
           LandmarkFactory,
-          make_shared_from_arg_tuples<
+          construct_shared<
               LandmarkFactoryZhuGivan,
-              LandmarkFactoryArgs,
+              downward::utils::Verbosity,
               bool>> {
 public:
     LandmarkFactoryZhuGivanFeature()

@@ -1,6 +1,7 @@
 #include "probfd_cli/merge_and_shrink/merge_selector_factory_score_based_filtering.h"
 
-#include "language/plugins/plugin.h"
+#include "language/bindings/argument.h"
+#include "language/bindings/feature.h"
 #include "language/plugins/raw_registry.h"
 
 #include "probfd/merge_and_shrink/merge_selector_factory_score_based_filtering.h"
@@ -12,13 +13,14 @@ using namespace downward;
 using namespace probfd::merge_and_shrink;
 
 using namespace language;
+using namespace language::bindings;
 using namespace language::plugins;
 
 namespace {
 class MergeSelectorScoreBasedFilteringFeature
     : public SharedFunctionFeature<
           MergeSelectorFactory,
-          make_shared_from_arg_tuples<
+          construct_shared<
               MergeSelectorFactoryScoreBasedFiltering,
               std::vector<std::shared_ptr<MergeScoringFunctionFactory>>>> {
 public:

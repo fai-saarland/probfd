@@ -1,6 +1,6 @@
 #include "probfd_cli/pdbs/pattern_collection_generator_multiple_options.h"
 
-#include "language/plugins/plugin.h"
+#include "language/bindings/argument.h"
 
 #include "downward_cli/utils/rng_options.h"
 
@@ -12,7 +12,7 @@ using namespace std;
 using namespace downward;
 
 using namespace language;
-using namespace language::plugins;
+using namespace language::bindings;
 
 using downward::cli::utils::get_rng_arguments;
 

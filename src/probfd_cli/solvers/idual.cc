@@ -1,6 +1,7 @@
 #include "probfd_cli/solvers/idual.h"
 
-#include "language/plugins/plugin.h"
+#include "language/bindings/argument.h"
+#include "language/bindings/feature.h"
 #include "language/plugins/raw_registry.h"
 
 #include "downward_cli/lp/lp_solver_options.h"
@@ -28,6 +29,7 @@ using namespace probfd::solvers;
 using namespace probfd::cli::solvers;
 
 using namespace language;
+using namespace language::bindings;
 using namespace language::plugins;
 
 using downward::cli::lp::document_lp_solver_notes;
@@ -62,14 +64,26 @@ public:
 };
 
 constexpr auto create_i_dual_solver =
-    [](LPSolverArgs lp_solver_args,
+    [](downward::lp::LPSolverType lpsolver,
        double fp_epsilon,
-       MDPSolverNoAlgorithmArgs mdp_solver_no_algorithm_args) {
-        return make_shared_from_arg_tuples<MDPSolver>(
-            make_shared_from_arg_tuples<IDualSolver>(
-                std::move(lp_solver_args),
-                fp_epsilon),
-            std::move(mdp_solver_no_algorithm_args));
+       std::shared_ptr<TaskStateSpaceFactory> state_space,
+       std::shared_ptr<TaskHeuristicFactory> heuristic,
+       std::optional<value_t> report_epsilon,
+       bool report_enabled,
+       std::string policy_file,
+       bool discard_policy,
+       bool print_fact_names,
+       downward::utils::Verbosity verbosity) {
+        return std::make_shared<MDPSolver>(
+            std::make_shared<IDualSolver>(lpsolver, fp_epsilon),
+            std::move(state_space),
+            std::move(heuristic),
+            report_epsilon,
+            report_enabled,
+            std::move(policy_file),
+            discard_policy,
+            print_fact_names,
+            verbosity);
     };
 
 class IDualSolverFeature

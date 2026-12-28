@@ -1,6 +1,6 @@
 #include "downward_cli/heuristics/ipdbs_heuristic_feature.h"
 
-#include "language/plugins/plugin.h"
+#include "language/bindings/feature.h"
 #include "language/plugins/raw_registry.h"
 
 #include "downward_cli/heuristics/heuristic_options.h"
@@ -26,6 +26,7 @@ using namespace downward::utils;
 using namespace downward::pdbs;
 
 using namespace language;
+using namespace language::bindings;
 using namespace language::plugins;
 
 using namespace downward::cli::pdbs;
@@ -136,16 +137,19 @@ public:
 class IPDBFeature
     : public SharedFunctionFeature<
           TaskDependentFactory<Evaluator>,
-          make_shared_from_arg_tuples<
+          construct_shared<
               IPDBsHeuristicFactory,
               int,
               int,
               int,
               int,
               FSeconds,
-              cli::utils::RNGArgs,
+              std::shared_ptr<downward::utils::RandomNumberGenerator>,
               FSeconds,
-              HeuristicArgs>> {
+              std::shared_ptr<downward::TaskTransformation>,
+              bool,
+              std::string,
+              downward::utils::Verbosity>> {
 public:
     IPDBFeature()
         : FunctionFeature(

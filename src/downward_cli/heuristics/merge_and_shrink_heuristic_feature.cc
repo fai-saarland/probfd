@@ -1,6 +1,6 @@
 #include "downward_cli/heuristics/merge_and_shrink_heuristic_feature.h"
 
-#include "language/plugins/plugin.h"
+#include "language/bindings/feature.h"
 #include "language/plugins/raw_registry.h"
 
 #include "downward_cli/merge_and_shrink/merge_and_shrink_algorithm_options.h"
@@ -22,6 +22,7 @@ using namespace downward;
 using namespace downward::utils;
 
 using namespace language;
+using namespace language::bindings;
 using namespace language::plugins;
 
 using downward::cli::get_heuristic_arguments;
@@ -129,18 +130,28 @@ constexpr auto create_merge_and_shrink_heuristic =
        optional<shared_ptr<LabelReduction>> label_reduction,
        bool prune_unreachable_states,
        bool prune_irrelevant_states,
-       TransitionSystemSizeLimitArgs size_limit_args,
+       int max_states,
+       int max_states_before_merge,
+       int threshold_before_merge,
        utils::FSeconds main_loop_max_time,
-       HeuristicArgs heuristic_args) {
-        return make_shared_from_arg_tuples<MergeAndShrinkHeuristicFactory>(
+       std::shared_ptr<TaskTransformation> transform,
+       bool cache_estimates,
+       std::string description,
+       utils::Verbosity verbosity) {
+        return std::make_shared<MergeAndShrinkHeuristicFactory>(
             std::move(merge_strategy),
             std::move(shrink_strategy),
             label_reduction.value_or(nullptr),
             prune_unreachable_states,
             prune_irrelevant_states,
-            std::move(size_limit_args),
+            max_states,
+            max_states_before_merge,
+            threshold_before_merge,
             main_loop_max_time,
-            std::move(heuristic_args));
+            std::move(transform),
+            cache_estimates,
+            std::move(description),
+            verbosity);
     };
 
 class MergeAndShrinkHeuristicFeature

@@ -1,6 +1,7 @@
 #include "probfd_cli/pdbs/pattern_collection_generator_hillclimbing.h"
 
-#include "language/plugins/plugin.h"
+#include "language/bindings/argument.h"
+#include "language/bindings/feature.h"
 #include "language/plugins/raw_registry.h"
 
 #include "downward_cli/utils/rng_options.h"
@@ -18,6 +19,7 @@ using namespace probfd::cli::pdbs;
 using namespace probfd::pdbs;
 
 using namespace language;
+using namespace language::bindings;
 using namespace language::plugins;
 
 using downward::cli::utils::get_rng_arguments;
@@ -27,9 +29,9 @@ namespace {
 class PatternCollectionGeneratorHillclimbingFeature
     : public SharedFunctionFeature<
           PatternCollectionGenerator,
-          make_shared_from_arg_tuples<
+          construct_shared<
               PatternCollectionGeneratorHillclimbing,
-              PatternCollectionGeneratorArgs,
+              downward::utils::Verbosity,
               std::shared_ptr<PatternCollectionGenerator>,
               std::shared_ptr<SubCollectionFinderFactory>,
               int,
@@ -38,7 +40,7 @@ class PatternCollectionGeneratorHillclimbingFeature
               int,
               int,
               utils::FSeconds,
-              RNGArgs>> {
+              std::shared_ptr<downward::utils::RandomNumberGenerator>>> {
 public:
     PatternCollectionGeneratorHillclimbingFeature()
         : FunctionFeature(

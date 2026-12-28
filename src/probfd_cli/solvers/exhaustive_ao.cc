@@ -1,6 +1,7 @@
 #include "probfd_cli/solvers/exhaustive_ao.h"
 
-#include "language/plugins/plugin.h"
+#include "language/bindings/argument.h"
+#include "language/bindings/feature.h"
 
 #include "probfd_cli/naming_conventions.h"
 
@@ -25,6 +26,7 @@ using namespace probfd::cli;
 using namespace probfd::cli::solvers;
 
 using namespace language;
+using namespace language::bindings;
 using namespace language::plugins;
 
 namespace {
@@ -67,13 +69,31 @@ public:
 template <bool Bisimulation>
 constexpr auto create_exhaustive_ao_solver =
     [](std::shared_ptr<OpenList<ActionType<Bisimulation, false>>> open_list,
-       MDPSolverNoAlgorithmArgs mdp_solver_no_algorithm_args,
-       MDPHeuristicSearchArgs<Bisimulation, false> mdp_heuristic_search_args) {
-        return make_shared_from_arg_tuples<MDPSolver>(
-            make_shared_from_arg_tuples<ExhaustiveAOSolver<Bisimulation>>(
-                std::move(mdp_heuristic_search_args),
+       std::shared_ptr<TaskStateSpaceFactory> state_space,
+       std::shared_ptr<TaskHeuristicFactory> heuristic,
+       std::optional<value_t> report_epsilon,
+       bool report_enabled,
+       std::string policy_file,
+       bool discard_policy,
+       bool print_fact_names,
+       downward::utils::Verbosity verbosity,
+       value_t convergence_epsilon,
+       bool dual_bounds,
+       std::shared_ptr<PolicyPickerType<Bisimulation, false>> policy) {
+        return std::make_shared<MDPSolver>(
+            std::make_shared<ExhaustiveAOSolver<Bisimulation>>(
+                convergence_epsilon,
+                dual_bounds,
+                std::move(policy),
                 std::move(open_list)),
-            std::move(mdp_solver_no_algorithm_args));
+            std::move(state_space),
+            std::move(heuristic),
+            report_epsilon,
+            report_enabled,
+            std::move(policy_file),
+            discard_policy,
+            print_fact_names,
+            verbosity);
     };
 
 template <bool Bisimulation>

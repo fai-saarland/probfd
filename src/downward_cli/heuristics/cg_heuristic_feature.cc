@@ -1,6 +1,7 @@
 #include "downward_cli/heuristics/cg_heuristic_feature.h"
 
-#include "language/plugins/plugin.h"
+#include "language/bindings/argument.h"
+#include "language/bindings/feature.h"
 #include "language/plugins/raw_registry.h"
 
 #include "downward_cli/heuristics/heuristic_options.h"
@@ -19,6 +20,7 @@ using namespace downward::cg_heuristic;
 using namespace downward::utils;
 
 using namespace language;
+using namespace language::bindings;
 using namespace language::plugins;
 
 using downward::cli::get_heuristic_arguments;
@@ -64,7 +66,13 @@ public:
 class CGHeuristicFeature
     : public SharedFunctionFeature<
           TaskDependentFactory<Evaluator>,
-          make_shared_from_arg_tuples<CGHeuristicFactory, int, HeuristicArgs>> {
+          construct_shared<
+              CGHeuristicFactory,
+              int,
+              std::shared_ptr<downward::TaskTransformation>,
+              bool,
+              std::string,
+              downward::utils::Verbosity>> {
 public:
     CGHeuristicFeature()
         : FunctionFeature(

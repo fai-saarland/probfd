@@ -1,7 +1,8 @@
 #include "downward_cli/search_algorithms/lazy_feature.h"
 #include "downward_cli/search_algorithms/search_algorithm_options.h"
 
-#include "language/plugins/plugin.h"
+#include "language/bindings/argument.h"
+#include "language/bindings/feature.h"
 #include "language/plugins/raw_registry.h"
 
 #include "downward/search_algorithms/lazy_search.h"
@@ -15,6 +16,7 @@ using namespace downward;
 using namespace downward::lazy_search;
 
 using namespace language;
+using namespace language::bindings;
 using namespace language::plugins;
 
 using downward::cli::document_successors_order_notes;
@@ -92,13 +94,19 @@ public:
 class LazySearchFeature
     : public SharedFunctionFeature<
           TaskDependentFactory<SearchAlgorithm>,
-          make_shared_from_arg_tuples<
+          construct_shared<
               LazySearchFactory,
               shared_ptr<TaskDependentFactory<EdgeOpenList>>,
               bool,
               std::vector<shared_ptr<TaskDependentFactory<Evaluator>>>,
-              SuccessorsOrderArgs,
-              SearchAlgorithmArgs>> {
+              bool,
+              bool,
+              std::shared_ptr<downward::utils::RandomNumberGenerator>,
+              downward::OperatorCost,
+              int,
+              downward::utils::FSeconds,
+              std::string,
+              downward::utils::Verbosity>> {
 public:
     LazySearchFeature()
         : FunctionFeature(

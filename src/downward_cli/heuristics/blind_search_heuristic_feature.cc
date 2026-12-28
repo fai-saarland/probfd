@@ -1,6 +1,6 @@
 #include "downward_cli/heuristics/blind_search_heuristic_feature.h"
 
-#include "language/plugins/plugin.h"
+#include "language/bindings/feature.h"
 #include "language/plugins/raw_registry.h"
 
 #include "downward_cli/heuristics/heuristic_options.h"
@@ -18,6 +18,7 @@ using namespace downward::utils;
 using namespace downward::blind_search_heuristic;
 
 using namespace language;
+using namespace language::bindings;
 using namespace language::plugins;
 
 using downward::cli::get_heuristic_arguments;
@@ -58,9 +59,12 @@ public:
 class BlindSearchHeuristicFeature
     : public SharedFunctionFeature<
           TaskDependentFactory<Evaluator>,
-          make_shared_from_arg_tuples<
+          construct_shared<
               BlindSearchHeuristicFactory,
-              HeuristicArgs>> {
+              std::shared_ptr<downward::TaskTransformation>,
+              bool,
+              std::string,
+              downward::utils::Verbosity>> {
 public:
     BlindSearchHeuristicFeature()
         : FunctionFeature("blind_heuristic", get_heuristic_arguments("blind"))

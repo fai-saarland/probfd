@@ -1,6 +1,7 @@
 #include "probfd_cli/cartesian_abstractions/subtask_generators.h"
 
-#include "language/plugins/plugin.h"
+#include "language/bindings/argument.h"
+#include "language/bindings/feature.h"
 #include "language/plugins/raw_registry.h"
 
 #include "downward_cli/utils/rng_options.h"
@@ -13,6 +14,7 @@ using namespace utils;
 using namespace downward::cli;
 
 using namespace language;
+using namespace language::bindings;
 using namespace language::plugins;
 
 using namespace probfd::cartesian_abstractions;
@@ -24,7 +26,7 @@ namespace {
 class TaskDuplicatorFeature
     : public SharedFunctionFeature<
           SubtaskGenerator,
-          make_shared_from_arg_tuples<TaskDuplicator, int>> {
+          construct_shared<TaskDuplicator, int>> {
 public:
     TaskDuplicatorFeature()
         : FunctionFeature(
@@ -37,7 +39,10 @@ public:
 class GoalDecompositionFeature
     : public SharedFunctionFeature<
           SubtaskGenerator,
-          make_shared_from_arg_tuples<GoalDecomposition, FactOrder, RNGArgs>> {
+          construct_shared<
+              GoalDecomposition,
+              FactOrder,
+              std::shared_ptr<downward::utils::RandomNumberGenerator>>> {
 public:
     GoalDecompositionFeature()
         : FunctionFeature(
@@ -54,11 +59,11 @@ public:
 class LandmarkDecompositionFeature
     : public SharedFunctionFeature<
           SubtaskGenerator,
-          make_shared_from_arg_tuples<
+          construct_shared<
               LandmarkDecomposition,
               std::shared_ptr<TaskDependentFactory<MutexInformation>>,
               FactOrder,
-              RNGArgs,
+              std::shared_ptr<downward::utils::RandomNumberGenerator>,
               bool>> {
 public:
     LandmarkDecompositionFeature()

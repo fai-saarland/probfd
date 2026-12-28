@@ -2,7 +2,7 @@
 
 #include "downward_cli/pruning/pruning_method_options.h"
 
-#include "language/plugins/plugin.h"
+#include "language/bindings/feature.h"
 #include "language/plugins/raw_registry.h"
 
 #include "downward/pruning/stubborn_sets_simple.h"
@@ -17,13 +17,14 @@ using namespace downward::stubborn_sets_simple;
 using namespace downward::cli;
 
 using namespace language;
+using namespace language::bindings;
 using namespace language::plugins;
 
 namespace {
 class StubbornSetsSimpleFeature
     : public SharedFunctionFeature<
           downward::PruningMethod,
-          make_shared_from_arg_tuples<StubbornSetsSimple, PruningArgs>> {
+          construct_shared<StubbornSetsSimple, downward::utils::Verbosity>> {
 public:
     StubbornSetsSimpleFeature()
         : FunctionFeature("stubborn_sets_simple", get_pruning_arguments())

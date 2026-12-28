@@ -1,13 +1,14 @@
 #include "downward_cli/operator_cost_options.h"
 
-#include "language/plugins/plugin.h"
+#include "language/bindings/argument.h"
+#include "language/bindings/enum_information.h"
 
 #include "downward/operator_cost.h"
 
 using namespace std;
 
 using namespace language;
-using namespace language::plugins;
+using namespace language::bindings;
 
 namespace downward::cli {
 

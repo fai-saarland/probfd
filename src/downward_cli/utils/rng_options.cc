@@ -3,10 +3,12 @@
 #include "downward/utils/rng.h"
 #include "downward/utils/rng_options.h"
 
-#include "language/plugins/plugin.h"
+#include "language/bindings/argument.h"
+#include "language/bindings/feature.h"
 
 using namespace std;
 
+using namespace language::bindings;
 using namespace language;
 
 namespace downward::cli::utils {
@@ -14,16 +16,15 @@ namespace downward::cli::utils {
 namespace {
 
 class SeededRNGFeature
-    : public plugins::SharedFunctionFeature<
+    : public bindings::SharedFunctionFeature<
           downward::utils::RandomNumberGenerator,
-          plugins::make_shared_from_arg_tuples<
-              downward::utils::RandomNumberGenerator,
-              int>> {
+          bindings::
+              construct_shared<downward::utils::RandomNumberGenerator, int>> {
 public:
     SeededRNGFeature()
         : FunctionFeature(
               "seeded_rng",
-              plugins::Argument(
+              bindings::Argument(
                   "random_seed",
                   "the random seed with which the rng is initialized"))
     {
@@ -31,7 +32,7 @@ public:
 };
 
 class DefaultRNGFeature
-    : public plugins::SharedFunctionFeature<
+    : public bindings::SharedFunctionFeature<
           downward::utils::RandomNumberGenerator,
           downward::utils::get_default_rng> {
 public:
@@ -43,10 +44,10 @@ public:
 
 } // namespace
 
-plugins::ArgumentGroup<std::tuple_size_v<RNGArgs>> get_rng_arguments()
+bindings::ArgumentGroup<std::tuple_size_v<RNGArgs>> get_rng_arguments()
 {
-    return plugins::join_arguments(
-        plugins::Argument(
+    return bindings::join_arguments(
+        bindings::Argument(
             "rng",
             "A random number generator.",
             "downward::utils::default_rng()"));

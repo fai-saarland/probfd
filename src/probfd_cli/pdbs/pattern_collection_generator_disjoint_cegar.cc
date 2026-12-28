@@ -1,6 +1,7 @@
 #include "probfd_cli/pdbs/pattern_collection_generator_disjoint_cegar.h"
 
-#include "language/plugins/plugin.h"
+#include "language/bindings/argument.h"
+#include "language/bindings/feature.h"
 #include "language/plugins/raw_registry.h"
 
 #include "downward_cli/utils/logging_options.h"
@@ -23,6 +24,7 @@ using namespace probfd::pdbs;
 using namespace probfd::pdbs::cegar;
 
 using namespace language;
+using namespace language::bindings;
 using namespace language::plugins;
 
 using downward::cli::utils::get_log_arguments;
@@ -71,9 +73,9 @@ ArgumentGroup<7> get_pattern_collection_generator_cegar_arguments()
 class PatternCollectionGeneratorDisjointCEGARFeature
     : public SharedFunctionFeature<
           PatternCollectionGenerator,
-          make_shared_from_arg_tuples<
+          construct_shared<
               PatternCollectionGeneratorDisjointCegar,
-              PatternCollectionGeneratorArgs,
+              downward::utils::Verbosity,
               value_t,
               bool,
               int,
@@ -81,8 +83,8 @@ class PatternCollectionGeneratorDisjointCEGARFeature
               utils::FSeconds,
               std::shared_ptr<SubCollectionFinderFactory>,
               std::shared_ptr<FlawFindingStrategy>,
-              CEGARArgs,
-              RNGArgs>> {
+              bool,
+              std::shared_ptr<downward::utils::RandomNumberGenerator>>> {
 public:
     PatternCollectionGeneratorDisjointCEGARFeature()
         : FunctionFeature(

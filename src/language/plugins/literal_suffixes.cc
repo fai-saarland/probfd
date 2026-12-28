@@ -1,12 +1,15 @@
 #include "language/plugins/literal_suffixes.h"
 
-#include "language/plugins/plugin.h"
+#include "language/bindings/argument.h"
+#include "language/bindings/feature.h"
 #include "language/plugins/raw_registry.h"
 
 #include <format>
 #include <limits>
 #include <stdexcept>
 #include <string_view>
+
+using namespace language::bindings;
 
 namespace language::plugins {
 

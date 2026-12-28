@@ -1,6 +1,7 @@
 #include "probfd_cli/pdbs/cegar/pucs_flaw_finder.h"
 
-#include "language/plugins/plugin.h"
+#include "language/bindings/argument.h"
+#include "language/bindings/feature.h"
 #include "language/plugins/raw_registry.h"
 
 #include "probfd/pdbs/cegar/pucs_flaw_finder.h"
@@ -11,13 +12,14 @@ using namespace utils;
 using namespace probfd::pdbs::cegar;
 
 using namespace language;
+using namespace language::bindings;
 using namespace language::plugins;
 
 namespace {
 class PUCSFlawFinderFeature
     : public SharedFunctionFeature<
           FlawFindingStrategy,
-          make_shared_from_arg_tuples<PUCSFlawFinder, int>> {
+          construct_shared<PUCSFlawFinder, int>> {
 public:
     PUCSFlawFinderFeature()
         : FunctionFeature(

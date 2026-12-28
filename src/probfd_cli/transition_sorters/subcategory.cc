@@ -1,6 +1,7 @@
 #include "probfd_cli/transition_sorters/subcategory.h"
 
-#include "language/plugins/plugin.h"
+#include "language/bindings/argument.h"
+#include "language/bindings/feature.h"
 #include "language/plugins/raw_registry.h"
 
 #include "probfd/transition_sorters/vdiff_sorter.h"
@@ -11,6 +12,7 @@ using namespace probfd;
 using namespace probfd::transition_sorters;
 
 using namespace language;
+using namespace language::bindings;
 using namespace language::plugins;
 
 namespace {

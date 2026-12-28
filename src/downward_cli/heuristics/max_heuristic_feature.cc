@@ -1,6 +1,6 @@
 #include "downward_cli/heuristics/max_heuristic_feature.h"
 
-#include "language/plugins/plugin.h"
+#include "language/bindings/feature.h"
 #include "language/plugins/raw_registry.h"
 
 #include "downward_cli/heuristics/heuristic_options.h"
@@ -16,6 +16,7 @@ using namespace downward::max_heuristic;
 using namespace downward::utils;
 
 using namespace language;
+using namespace language::bindings;
 using namespace language::plugins;
 
 using downward::cli::get_heuristic_arguments;
@@ -56,7 +57,12 @@ public:
 class HSPMaxHeuristicFeature
     : public SharedFunctionFeature<
           TaskDependentFactory<Evaluator>,
-          make_shared_from_arg_tuples<HMaxHeuristicFactory, HeuristicArgs>> {
+          construct_shared<
+              HMaxHeuristicFactory,
+              std::shared_ptr<downward::TaskTransformation>,
+              bool,
+              std::string,
+              downward::utils::Verbosity>> {
 public:
     HSPMaxHeuristicFeature()
         : FunctionFeature("hmax", get_heuristic_arguments("hmax"))

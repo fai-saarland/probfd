@@ -1,6 +1,5 @@
 #include "probfd_cli/task_heuristic_factory_category.h"
 
-#include "language/plugins/plugin.h"
 #include "language/plugins/raw_registry.h"
 
 #include "probfd/task_heuristic_factory.h"

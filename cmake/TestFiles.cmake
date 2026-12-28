@@ -35,6 +35,18 @@ create_library(
 )
 
 create_library(
+    NAME ast_pretty_printer_tests
+    HELP "Enables AST pretty printer tests"
+    SOURCES
+        tests/ast_pretty_printer_tests
+    DEPENDS
+        GTest::gtest
+        parser
+        plugins
+    TARGET probfd_tests
+)
+
+create_library(
     NAME parser_tests
     HELP "Enables parser tests"
     SOURCES

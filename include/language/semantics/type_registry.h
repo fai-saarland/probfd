@@ -1,8 +1,8 @@
-#ifndef LANGUAGE_PLUGINS_TYPE_REGISTRY_H
-#define LANGUAGE_PLUGINS_TYPE_REGISTRY_H
+#ifndef LANGUAGE_SEMANTICS_TYPE_REGISTRY_H
+#define LANGUAGE_SEMANTICS_TYPE_REGISTRY_H
 
-#include "language/plugins/types.h"
 #include "language/plugins/value_operations.h"
+#include "language/semantics/types.h"
 
 #include <cstddef>
 #include <functional>
@@ -13,11 +13,12 @@
 #include <utility>
 #include <vector>
 
-namespace language::plugins {
+namespace language::bindings {
+class EnumInformation;
 class TypeInformation;
-}
+} // namespace language::bindings
 
-namespace language::plugins {
+namespace language::semantics {
 
 /*
   An implicit conversion from one type into another, like a converting
@@ -101,13 +102,14 @@ public:
       type if it does not exist yet.
     */
     const FeatureType&
-    document_feature_type(const TypeInformation& information);
+    document_feature_type(const bindings::TypeInformation& information);
 
     /*
       Defines the values of the enum type that the information describes.
       Creates the type if it does not exist yet.
     */
-    const EnumType& define_enum_type(const EnumInformation& information);
+    const EnumType&
+    define_enum_type(const bindings::EnumInformation& information);
 
     const ListType& create_list_type(const Type& element_type);
 
@@ -164,20 +166,23 @@ private:
     template <typename T>
     void insert_basic_type();
 
-    Type& get_or_create_enum_type(const ValueOperations& operations);
+    Type& get_or_create_enum_type(const plugins::ValueOperations& operations);
 
-    Type& get_or_create_feature_type(const ValueOperations& operations);
+    Type&
+    get_or_create_feature_type(const plugins::ValueOperations& operations);
 };
 
 template <typename T>
 const Type& TypeRegistry::TypeOf<T>::value(TypeRegistry& registry)
 {
     if constexpr (std::is_enum_v<T>) {
-        return registry.get_or_create_enum_type(get_value_operations<T>());
+        return registry.get_or_create_enum_type(
+            plugins::get_value_operations<T>());
     } else if constexpr (std::is_arithmetic_v<T>) {
         return registry.find_type(typeid(T));
     } else {
-        return registry.get_or_create_feature_type(get_value_operations<T>());
+        return registry.get_or_create_feature_type(
+            plugins::get_value_operations<T>());
     }
 }
 
@@ -193,6 +198,6 @@ const Type& TypeRegistry::get_type()
     return TypeOf<T>::value(*this);
 }
 
-} // namespace language::plugins
+} // namespace language::semantics
 
 #endif

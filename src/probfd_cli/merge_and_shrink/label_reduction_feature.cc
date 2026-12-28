@@ -7,7 +7,8 @@
 #include "downward/utils/markup.h"
 #include "downward/utils/rng.h"
 
-#include "language/plugins/plugin.h"
+#include "language/bindings/argument.h"
+#include "language/bindings/feature.h"
 #include "language/plugins/raw_registry.h"
 
 #include "downward_cli/utils/rng_options.h"
@@ -18,6 +19,7 @@ using namespace std;
 using namespace downward;
 
 using namespace language;
+using namespace language::bindings;
 using namespace language::plugins;
 
 using utils::ExitCode;
@@ -112,13 +114,13 @@ public:
 class LabelReductionFeature
     : public SharedFunctionFeature<
           LabelReductionFactory,
-          make_shared_from_arg_tuples<
+          construct_shared<
               DefaultLabelReductionFactory,
               bool,
               bool,
               LabelReductionMethod,
               LabelReductionSystemOrder,
-              downward::cli::utils::RNGArgs>> {
+              std::shared_ptr<downward::utils::RandomNumberGenerator>>> {
 public:
     LabelReductionFeature()
         : FunctionFeature(

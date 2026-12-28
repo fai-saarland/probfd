@@ -1,8 +1,8 @@
 #include <gtest/gtest.h>
 
-#include "language/ast/decorated_expression.h"
 #include "language/ast/expression.h"
-#include "language/ast/expression_decorator.h"
+#include "language/semantics/decorated_expression.h"
+#include "language/semantics/expression_decorator.h"
 
 #include "language/bytecode/emitter.h"
 #include "language/bytecode/program.h"
@@ -16,9 +16,9 @@
 
 #include "downward/utils/byte_units.h"
 
-#include "language/plugins/argument.h"
+#include "language/bindings/argument.h"
+#include "language/bindings/feature.h"
 #include "language/plugins/literal_suffixes.h"
-#include "language/plugins/plugin.h"
 #include "language/plugins/raw_registry.h"
 #include "language/plugins/registry.h"
 
@@ -33,6 +33,7 @@
 #include <string>
 #include <vector>
 
+using namespace language::bindings;
 using namespace language;
 
 namespace {
@@ -45,13 +46,13 @@ constexpr auto combine = [](int a, int b) {
 };
 
 // combine(a, b=2) returns a * 10 + b.
-class CombineFeature : public plugins::FunctionFeature<int, combine> {
+class CombineFeature : public bindings::FunctionFeature<int, combine> {
 public:
     CombineFeature()
         : FunctionFeature(
               "combine",
-              plugins::Argument("a"),
-              plugins::Argument("b", "", "2"))
+              bindings::Argument("a"),
+              bindings::Argument("b", "", "2"))
     {
     }
 };
@@ -59,10 +60,10 @@ public:
 constexpr auto wrap = [](int x) { return x; };
 
 // wrap(x=combine(1)) returns x. Its default value calls a feature.
-class WrapFeature : public plugins::FunctionFeature<int, wrap> {
+class WrapFeature : public bindings::FunctionFeature<int, wrap> {
 public:
     WrapFeature()
-        : FunctionFeature("wrap", plugins::Argument("x", "", "combine(1)"))
+        : FunctionFeature("wrap", bindings::Argument("x", "", "combine(1)"))
     {
     }
 };
@@ -91,10 +92,10 @@ struct Box {
 constexpr auto box = [](int value) { return std::make_unique<Box>(value); };
 
 // box(value) returns the box of the value.
-class BoxFeature : public plugins::FunctionFeature<std::unique_ptr<Box>, box> {
+class BoxFeature : public bindings::FunctionFeature<std::unique_ptr<Box>, box> {
 public:
     BoxFeature()
-        : FunctionFeature("box", plugins::Argument("value"))
+        : FunctionFeature("box", bindings::Argument("value"))
     {
     }
 };
@@ -102,10 +103,10 @@ public:
 constexpr auto unbox = [](std::unique_ptr<Box> box) { return box->value; };
 
 // unbox(box) returns the value of the box.
-class UnboxFeature : public plugins::FunctionFeature<int, unbox> {
+class UnboxFeature : public bindings::FunctionFeature<int, unbox> {
 public:
     UnboxFeature()
-        : FunctionFeature("unbox", plugins::Argument("box"))
+        : FunctionFeature("unbox", bindings::Argument("box"))
     {
     }
 };
@@ -119,10 +120,10 @@ constexpr auto sum = [](std::vector<std::unique_ptr<Box>> boxes) {
 };
 
 // sum(boxes) returns the sum of the values of the boxes.
-class SumFeature : public plugins::FunctionFeature<int, sum> {
+class SumFeature : public bindings::FunctionFeature<int, sum> {
 public:
     SumFeature()
-        : FunctionFeature("sum", plugins::Argument("boxes"))
+        : FunctionFeature("sum", bindings::Argument("boxes"))
     {
     }
 };
@@ -198,10 +199,10 @@ Left::Left(const Right& right)
 
 template <typename T>
 class MakeFeature
-    : public plugins::FunctionFeature<T, [](int value) { return T(value); }> {
+    : public bindings::FunctionFeature<T, [](int value) { return T(value); }> {
 public:
     explicit MakeFeature(const std::string& key)
-        : MakeFeature::FunctionFeature(key, plugins::Argument("value"))
+        : MakeFeature::FunctionFeature(key, bindings::Argument("value"))
     {
     }
 };
@@ -249,10 +250,10 @@ public:
 constexpr auto measure = [](Large large) { return large.value; };
 
 // measure(large) returns the value of the large.
-class MeasureFeature : public plugins::FunctionFeature<int, measure> {
+class MeasureFeature : public bindings::FunctionFeature<int, measure> {
 public:
     MeasureFeature()
-        : FunctionFeature("measure", plugins::Argument("large"))
+        : FunctionFeature("measure", bindings::Argument("large"))
     {
     }
 };
@@ -266,10 +267,10 @@ constexpr auto total = [](std::vector<Large> larges) {
 };
 
 // total(larges) returns the sum of the values of the larges.
-class TotalFeature : public plugins::FunctionFeature<int, total> {
+class TotalFeature : public bindings::FunctionFeature<int, total> {
 public:
     TotalFeature()
-        : FunctionFeature("total", plugins::Argument("larges"))
+        : FunctionFeature("total", bindings::Argument("larges"))
     {
     }
 };
@@ -299,7 +300,7 @@ plugins::RawRegistry make_registry()
 int evaluate(const std::string& expression)
 {
     const auto parsed = parser::tokenize_and_parse(expression);
-    const auto decorated = ast::decorate(*parsed, make_registry());
+    const auto decorated = semantics::decorate(*parsed, make_registry());
     const bytecode::Program program = bytecode::compile(*decorated);
     return bytecode::execute<int>(program);
 }
@@ -651,12 +652,12 @@ constexpr auto value_of = [](int x) { return N * 10 + x; };
 
 // A feature that returns N * 10 + x, with the given default value for x.
 template <int N, FixedString key, FixedString default_value = "0">
-class ValueFeature : public plugins::FunctionFeature<int, value_of<N>> {
+class ValueFeature : public bindings::FunctionFeature<int, value_of<N>> {
 public:
     ValueFeature()
         : ValueFeature::FunctionFeature(
               key.chars,
-              plugins::Argument("x", "", default_value.chars))
+              bindings::Argument("x", "", default_value.chars))
     {
     }
 };
@@ -695,9 +696,22 @@ plugins::RawRegistry make_namespace_registry()
 int evaluate_with_namespaces(const std::string& expression)
 {
     const auto parsed = parser::tokenize_and_parse(expression);
-    const auto decorated = ast::decorate(*parsed, make_namespace_registry());
+    const auto decorated =
+        semantics::decorate(*parsed, make_namespace_registry());
     const bytecode::Program program = bytecode::compile(*decorated);
     return bytecode::execute<int>(program);
+}
+
+// Prints the decorated expression, with the features of the namespace registry.
+std::string
+print_with_namespaces(const std::string& expression, std::size_t indent = 0)
+{
+    const auto parsed = parser::tokenize_and_parse(expression);
+    const auto decorated =
+        semantics::decorate(*parsed, make_namespace_registry());
+    std::ostringstream out;
+    decorated->print(out, indent);
+    return out.str();
 }
 
 std::string get_namespace_error(const std::string& expression)
@@ -832,6 +846,52 @@ TEST(NamespaceTests, test_default_values_are_looked_up_in_namespace)
     EXPECT_EQ(evaluate_with_namespaces("let value := 7 in a::shift()"), 20);
 }
 
+TEST(NamespaceTests, test_printed_default_values)
+{
+    // The default values are printed as arguments, with qualified names.
+    EXPECT_EQ(print_with_namespaces("a::shift()"), "a::shift(x=a::value(x=0))");
+    EXPECT_EQ(print_with_namespaces("a::top()"), "a::top(x=a::only(x=0))");
+    EXPECT_EQ(
+        print_with_namespaces("using namespace a in shift(3)"),
+        "a::shift(x=3)");
+    EXPECT_EQ(print_with_namespaces("combine(1)"), "combine(a=1, b=2)");
+}
+
+TEST(PrintTests, test_let_and_lambda_are_parenthesized_only_as_operands)
+{
+    EXPECT_EQ(
+        print_with_namespaces("let f := fun(x : int): -x in f(1)"),
+        "let\n    f := fun(x : int) -> int: -x\nin\n    f(1)");
+    EXPECT_EQ(
+        print_with_namespaces("let x := 1 in x + 2"),
+        "let\n    x := 1\nin\n    x + 2");
+    EXPECT_EQ(
+        print_with_namespaces("1 + (let x := 2 in x)"),
+        "1 + (let\n    x := 2\nin\n    x)");
+    EXPECT_EQ(
+        print_with_namespaces("combine(if true then 1 else 2)"),
+        "combine(a=if true then 1 else 2, b=2)");
+}
+
+TEST(PrintTests, test_let_within_a_line_is_indented_like_the_line)
+{
+    EXPECT_EQ(
+        print_with_namespaces("combine(let x := 1 in x)", 4),
+        "    combine(a=let\n"
+        "        x := 1\n"
+        "    in\n"
+        "        x, b=2)");
+    EXPECT_EQ(
+        print_with_namespaces("let y := (let x := 1 in x) in y", 2),
+        "  let\n"
+        "      y := let\n"
+        "          x := 1\n"
+        "      in\n"
+        "          x\n"
+        "  in\n"
+        "      y");
+}
+
 TEST(NamespaceTests, test_qualifier_is_looked_up_as_namespace)
 {
     // In a, the namespace e is a::e, which hides ::e.
@@ -937,22 +997,22 @@ constexpr auto index_of = [](E value) { return static_cast<int>(value); };
 
 // A feature that returns the index of its enum argument.
 template <typename E, FixedString key>
-class IndexFeature : public plugins::FunctionFeature<int, index_of<E>> {
+class IndexFeature : public bindings::FunctionFeature<int, index_of<E>> {
 public:
     IndexFeature()
-        : IndexFeature::FunctionFeature(key.chars, plugins::Argument("value"))
+        : IndexFeature::FunctionFeature(key.chars, bindings::Argument("value"))
     {
     }
 };
 
 // level_default(value=Level::high) in the namespace cfg.
 class LevelDefaultFeature
-    : public plugins::FunctionFeature<int, index_of<Level>> {
+    : public bindings::FunctionFeature<int, index_of<Level>> {
 public:
     LevelDefaultFeature()
         : FunctionFeature(
               "level_default",
-              plugins::Argument("value", "", "Level::high"))
+              bindings::Argument("value", "", "Level::high"))
     {
     }
 };
@@ -965,10 +1025,10 @@ constexpr auto total_modes = [](std::vector<Mode> modes) {
     return result;
 };
 
-class TotalModesFeature : public plugins::FunctionFeature<int, total_modes> {
+class TotalModesFeature : public bindings::FunctionFeature<int, total_modes> {
 public:
     TotalModesFeature()
-        : FunctionFeature("total_modes", plugins::Argument("modes"))
+        : FunctionFeature("total_modes", bindings::Argument("modes"))
     {
     }
 };
@@ -998,7 +1058,7 @@ plugins::RawRegistry make_enum_registry()
 int evaluate_with_enums(const std::string& expression)
 {
     const auto parsed = parser::tokenize_and_parse(expression);
-    const auto decorated = ast::decorate(*parsed, make_enum_registry());
+    const auto decorated = semantics::decorate(*parsed, make_enum_registry());
     const bytecode::Program program = bytecode::compile(*decorated);
     return bytecode::execute<int>(program);
 }
@@ -1208,7 +1268,7 @@ namespace {
 void decorate_with_enums(const std::string& expression)
 {
     const auto parsed = parser::tokenize_and_parse(expression);
-    ast::decorate(*parsed, make_enum_registry());
+    semantics::decorate(*parsed, make_enum_registry());
 }
 
 // The message of the ContextError thrown by the decoration.
@@ -1398,10 +1458,10 @@ constexpr auto make_token = [](int value) {
 };
 
 class TokenFeature
-    : public plugins::FunctionFeature<std::shared_ptr<Token>, make_token> {
+    : public bindings::FunctionFeature<std::shared_ptr<Token>, make_token> {
 public:
     TokenFeature()
-        : FunctionFeature("token", plugins::Argument("value"))
+        : FunctionFeature("token", bindings::Argument("value"))
     {
     }
 };
@@ -1411,11 +1471,11 @@ constexpr auto make_special_token = [](int value) {
 };
 
 class SpecialTokenFeature
-    : public plugins::
+    : public bindings::
           FunctionFeature<std::shared_ptr<SpecialToken>, make_special_token> {
 public:
     SpecialTokenFeature()
-        : FunctionFeature("special", plugins::Argument("value"))
+        : FunctionFeature("special", bindings::Argument("value"))
     {
     }
 };
@@ -1424,10 +1484,10 @@ constexpr auto token_value = [](std::shared_ptr<Token> token) {
     return token->value;
 };
 
-class TokenValueFeature : public plugins::FunctionFeature<int, token_value> {
+class TokenValueFeature : public bindings::FunctionFeature<int, token_value> {
 public:
     TokenValueFeature()
-        : FunctionFeature("value", plugins::Argument("token"))
+        : FunctionFeature("value", bindings::Argument("token"))
     {
     }
 };
@@ -1438,10 +1498,10 @@ constexpr auto token_uses = [](std::shared_ptr<Token> token) {
     return static_cast<int>(token.use_count());
 };
 
-class TokenUsesFeature : public plugins::FunctionFeature<int, token_uses> {
+class TokenUsesFeature : public bindings::FunctionFeature<int, token_uses> {
 public:
     TokenUsesFeature()
-        : FunctionFeature("uses", plugins::Argument("token"))
+        : FunctionFeature("uses", bindings::Argument("token"))
     {
     }
 };
@@ -1465,7 +1525,7 @@ plugins::RawRegistry make_lambda_registry()
 int evaluate_lambdas(const std::string& expression)
 {
     const auto parsed = parser::tokenize_and_parse(expression);
-    const auto decorated = ast::decorate(*parsed, make_lambda_registry());
+    const auto decorated = semantics::decorate(*parsed, make_lambda_registry());
     const bytecode::Program program = bytecode::compile(*decorated);
     return bytecode::execute<int>(program);
 }
@@ -1638,10 +1698,10 @@ namespace {
 constexpr auto milliseconds = [](int value) { return value; };
 
 // _ms(value) returns the number of milliseconds.
-class MillisecondsSuffix : public plugins::FunctionFeature<int, milliseconds> {
+class MillisecondsSuffix : public bindings::FunctionFeature<int, milliseconds> {
 public:
     MillisecondsSuffix()
-        : FunctionFeature("_ms", plugins::Argument("value"))
+        : FunctionFeature("_ms", bindings::Argument("value"))
     {
     }
 };
@@ -1651,10 +1711,10 @@ constexpr auto seconds = [](double value) {
 };
 
 // _s(value) returns the number of milliseconds of the seconds.
-class SecondsSuffix : public plugins::FunctionFeature<int, seconds> {
+class SecondsSuffix : public bindings::FunctionFeature<int, seconds> {
 public:
     SecondsSuffix()
-        : FunctionFeature("_s", plugins::Argument("value"))
+        : FunctionFeature("_s", bindings::Argument("value"))
     {
     }
 };
@@ -1672,7 +1732,7 @@ plugins::RawRegistry make_suffix_registry()
 int evaluate_with_suffixes(const std::string& expression)
 {
     const auto parsed = parser::tokenize_and_parse(expression);
-    const auto decorated = ast::decorate(*parsed, make_suffix_registry());
+    const auto decorated = semantics::decorate(*parsed, make_suffix_registry());
     const bytecode::Program program = bytecode::compile(*decorated);
     return bytecode::execute<int>(program);
 }
@@ -1693,9 +1753,9 @@ void expect_suffix_error(
 std::string print_with_suffixes(const std::string& expression)
 {
     const auto parsed = parser::tokenize_and_parse(expression);
-    const auto decorated = ast::decorate(*parsed, make_suffix_registry());
+    const auto decorated = semantics::decorate(*parsed, make_suffix_registry());
     std::ostringstream out;
-    decorated->print(out, 0, false);
+    decorated->print(out, 0);
     return out.str();
 }
 
@@ -1755,20 +1815,21 @@ TEST(LiteralSuffixTests, test_suffix_with_double_parameter)
 TEST(LiteralSuffixTests, test_printed_suffixes)
 {
     EXPECT_EQ(print_with_suffixes("10_k"), "10_k");
-    EXPECT_EQ(print_with_suffixes("using namespace units in 2_s"), "2_s");
+    // The suffix _s only takes a double, so the int is read as a double.
+    EXPECT_EQ(print_with_suffixes("using namespace units in 2_s"), "2.0_s");
 }
 
 namespace {
 
 constexpr auto add = [](int a, int b) { return a + b; };
 
-class TwoParameterSuffix : public plugins::FunctionFeature<int, add> {
+class TwoParameterSuffix : public bindings::FunctionFeature<int, add> {
 public:
     TwoParameterSuffix()
         : FunctionFeature(
               "_two",
-              plugins::Argument("a"),
-              plugins::Argument("b"))
+              bindings::Argument("a"),
+              bindings::Argument("b"))
     {
     }
 };
@@ -1777,18 +1838,18 @@ constexpr auto length = [](std::string value) {
     return static_cast<int>(value.size());
 };
 
-class StringSuffix : public plugins::FunctionFeature<int, length> {
+class StringSuffix : public bindings::FunctionFeature<int, length> {
 public:
     StringSuffix()
-        : FunctionFeature("_len", plugins::Argument("value"))
+        : FunctionFeature("_len", bindings::Argument("value"))
     {
     }
 };
 
-class NoUnderscoreSuffix : public plugins::FunctionFeature<int, milliseconds> {
+class NoUnderscoreSuffix : public bindings::FunctionFeature<int, milliseconds> {
 public:
     NoUnderscoreSuffix()
-        : FunctionFeature("ms", plugins::Argument("value"))
+        : FunctionFeature("ms", bindings::Argument("value"))
     {
     }
 };
@@ -1834,10 +1895,10 @@ constexpr auto duration_seconds = [](std::chrono::duration<double> duration) {
 };
 
 // wait(duration) returns the duration in seconds, as a time limit reads it.
-class WaitFeature : public plugins::FunctionFeature<double, duration_seconds> {
+class WaitFeature : public bindings::FunctionFeature<double, duration_seconds> {
 public:
     WaitFeature()
-        : FunctionFeature("wait", plugins::Argument("duration"))
+        : FunctionFeature("wait", bindings::Argument("duration"))
     {
     }
 };
@@ -1849,7 +1910,7 @@ double evaluate_durations(const std::string& expression)
     raw_registry.insert_feature_plugin<WaitFeature>();
 
     const auto parsed = parser::tokenize_and_parse(expression);
-    const auto decorated = ast::decorate(*parsed, raw_registry);
+    const auto decorated = semantics::decorate(*parsed, raw_registry);
     const bytecode::Program program = bytecode::compile(*decorated);
     return bytecode::execute<double>(program);
 }
@@ -1906,10 +1967,39 @@ TEST(LiteralSuffixTests, test_digit_separators_have_no_meaning)
         "Absolute value of integer constant too large: '2'147'483'647'");
 }
 
-TEST(LiteralSuffixTests, test_digit_separators_are_printed)
+TEST(LiteralSuffixTests, test_digit_separators_are_not_printed)
 {
-    EXPECT_EQ(print_with_suffixes("1'000"), "1'000");
-    EXPECT_EQ(print_with_suffixes("1'0_k"), "1'0_k");
+    EXPECT_EQ(print_with_suffixes("1'000"), "1000");
+    EXPECT_EQ(print_with_suffixes("1'0_k"), "10_k");
+}
+
+TEST(PrintTests, test_literals_are_printed_by_their_values)
+{
+    EXPECT_EQ(print_with_suffixes("infinity"), "infinity");
+    EXPECT_EQ(print_with_suffixes("-infinity"), "-infinity");
+    EXPECT_EQ(print_with_suffixes("2.50"), "2.5");
+    EXPECT_EQ(print_with_suffixes("1."), "1.0");
+    EXPECT_EQ(print_with_suffixes(".5"), "0.5");
+    EXPECT_EQ(print_with_suffixes("1e3"), "1000.0");
+    EXPECT_EQ(print_with_suffixes("1e20"), "1e+20");
+    EXPECT_EQ(print_with_suffixes("1.5e-7"), "1.5e-07");
+    EXPECT_EQ(
+        print_with_suffixes("convert<double>(infinity)"),
+        "convert<double>(infinity)");
+    EXPECT_EQ(print_with_suffixes(R"("a\"b\\c\nd")"), R"("a\"b\\c\nd")");
+}
+
+TEST(PrintTests, test_printed_literals_are_read_back)
+{
+    for (const std::string expression :
+         {"1.5e-7", "1e20", "0.1 + 0.2", "2.0_s", R"("a\"b\\c\nd")"}) {
+        const std::string printed = print_with_suffixes(
+            std::format("using namespace units in {}", expression));
+        EXPECT_EQ(
+            print_with_suffixes(
+                std::format("using namespace units in {}", printed)),
+            printed);
+    }
 }
 
 namespace {
@@ -1920,10 +2010,10 @@ constexpr auto milliseconds_of_seconds = [](double value) {
 
 // _ms(value) for floats returns the value multiplied by 1000.
 class FloatMillisecondsSuffix
-    : public plugins::FunctionFeature<int, milliseconds_of_seconds> {
+    : public bindings::FunctionFeature<int, milliseconds_of_seconds> {
 public:
     FloatMillisecondsSuffix()
-        : FunctionFeature("_ms", plugins::Argument("value"))
+        : FunctionFeature("_ms", bindings::Argument("value"))
     {
     }
 };
@@ -1935,7 +2025,7 @@ int evaluate_overloads(const std::string& expression)
     raw_registry.insert_literal_suffix_plugin<FloatMillisecondsSuffix>();
 
     const auto parsed = parser::tokenize_and_parse(expression);
-    const auto decorated = ast::decorate(*parsed, raw_registry);
+    const auto decorated = semantics::decorate(*parsed, raw_registry);
     const bytecode::Program program = bytecode::compile(*decorated);
     return bytecode::execute<int>(program);
 }
@@ -1972,10 +2062,10 @@ constexpr auto count_bytes = [](Bytes size) {
 };
 
 // bytes(size) returns the number of bytes of the size.
-class BytesFeature : public plugins::FunctionFeature<double, count_bytes> {
+class BytesFeature : public bindings::FunctionFeature<double, count_bytes> {
 public:
     BytesFeature()
-        : FunctionFeature("bytes", plugins::Argument("size"))
+        : FunctionFeature("bytes", bindings::Argument("size"))
     {
     }
 };
@@ -1986,10 +2076,10 @@ constexpr auto count_float_bytes = [](FBytes size) {
 
 // float_bytes(size) returns the number of bytes of the size.
 class FloatBytesFeature
-    : public plugins::FunctionFeature<double, count_float_bytes> {
+    : public bindings::FunctionFeature<double, count_float_bytes> {
 public:
     FloatBytesFeature()
-        : FunctionFeature("float_bytes", plugins::Argument("size"))
+        : FunctionFeature("float_bytes", bindings::Argument("size"))
     {
     }
 };
@@ -2000,10 +2090,10 @@ constexpr auto count_kilobytes = [](Kilobytes size) {
 
 // kilobytes(size) returns the number of kilobytes of the size.
 class KilobytesFeature
-    : public plugins::FunctionFeature<double, count_kilobytes> {
+    : public bindings::FunctionFeature<double, count_kilobytes> {
 public:
     KilobytesFeature()
-        : FunctionFeature("kilobytes", plugins::Argument("size"))
+        : FunctionFeature("kilobytes", bindings::Argument("size"))
     {
     }
 };
@@ -2024,7 +2114,7 @@ double evaluate_bytes(const std::string& expression)
         std::format(
             "using namespace downward::byte_literals in {}",
             expression));
-    const auto decorated = ast::decorate(*parsed, make_byte_registry());
+    const auto decorated = semantics::decorate(*parsed, make_byte_registry());
     const bytecode::Program program = bytecode::compile(*decorated);
     return bytecode::execute<double>(program);
 }
@@ -2175,18 +2265,57 @@ TEST(ArithmeticTests, test_int_errors)
         "ints.");
 }
 
-TEST(ArithmeticTests, test_printing_keeps_the_structure)
+TEST(ArithmeticTests, test_printing_parenthesizes_the_operands)
 {
-    EXPECT_EQ(print_with_suffixes("1+2*3"), "1 + 2 * 3");
+    EXPECT_EQ(print_with_suffixes("1+2*3"), "1 + (2 * 3)");
     EXPECT_EQ(print_with_suffixes("(1 + 2) * 3"), "(1 + 2) * 3");
-    EXPECT_EQ(print_with_suffixes("(1 - 2) - 3"), "1 - 2 - 3");
+    EXPECT_EQ(print_with_suffixes("(1 - 2) - 3"), "(1 - 2) - 3");
     EXPECT_EQ(print_with_suffixes("1 - (2 - 3)"), "1 - (2 - 3)");
     EXPECT_EQ(print_with_suffixes("-(1 + 2)"), "-(1 + 2)");
-    EXPECT_EQ(print_with_suffixes("-1 * 2"), "-1 * 2");
-    EXPECT_EQ(print_with_suffixes("1 + 2.5"), "1 + 2.5");
+    EXPECT_EQ(print_with_suffixes("-1 * 2"), "(-1) * 2");
+    EXPECT_EQ(print_with_suffixes("1 + 2.5"), "convert<double>(1) + 2.5");
     EXPECT_EQ(
         print_with_suffixes("(if true then 1 else 2) + 3"),
         "(if true then 1 else 2) + 3");
+}
+
+TEST(PrintTests, test_implicit_conversions_are_printed)
+{
+    EXPECT_EQ(print_with_suffixes("[1, 2.5]"), "[convert<double>(1), 2.5]");
+    EXPECT_EQ(
+        print_with_suffixes("if true then [1] else [2.5]"),
+        "if true then convert<list of double>([1]) else [2.5]");
+    EXPECT_EQ(
+        print_with_suffixes("if true then [] else [1]"),
+        "if true then convert<list of int>([]) else [1]");
+}
+
+TEST(ConvertTests, test_explicit_conversion)
+{
+    const auto parsed = parser::tokenize_and_parse("convert<double>(3) / 2");
+    const auto decorated = semantics::decorate(*parsed, make_suffix_registry());
+    EXPECT_EQ(bytecode::execute<double>(bytecode::compile(*decorated)), 1.5);
+}
+
+TEST(ConvertTests, test_conversion_into_the_same_type_does_nothing)
+{
+    EXPECT_EQ(evaluate_with_suffixes("convert<int>(1) + 2"), 3);
+    EXPECT_EQ(print_with_suffixes("convert<int>(1) + 2"), "1 + 2");
+}
+
+TEST(ConvertTests, test_printed_conversion_is_read_back)
+{
+    const std::string printed = print_with_suffixes("1 + 2.5");
+    EXPECT_EQ(print_with_suffixes(printed), printed);
+}
+
+TEST(ConvertTests, test_invalid_conversions)
+{
+    expect_suffix_error(
+        "convert<bool>(1)",
+        "Cannot convert from type 'int' to type 'bool'");
+    expect_suffix_error("convert<int>(2.5)", "Cannot convert from type");
+    expect_suffix_error("convert<unknown>(1)", "unknown");
 }
 
 TEST(ArithmeticTests, test_negated_infinity)

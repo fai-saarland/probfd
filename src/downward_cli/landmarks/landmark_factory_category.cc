@@ -1,6 +1,5 @@
 #include "downward_cli/landmarks/landmark_factory_category.h"
 
-#include "language/plugins/plugin.h"
 #include "language/plugins/raw_registry.h"
 
 #include "downward/landmarks/landmark_factory.h"

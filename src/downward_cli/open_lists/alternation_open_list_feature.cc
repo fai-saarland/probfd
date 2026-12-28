@@ -1,6 +1,7 @@
 #include "downward_cli/open_lists/alternation_open_list_feature.h"
 
-#include "language/plugins/plugin.h"
+#include "language/bindings/argument.h"
+#include "language/bindings/feature.h"
 #include "language/plugins/raw_registry.h"
 
 #include "downward/open_lists/alternation_open_list.h"
@@ -10,6 +11,7 @@ using namespace downward::utils;
 using namespace downward::alternation_open_list;
 
 using namespace language;
+using namespace language::bindings;
 using namespace language::plugins;
 
 namespace {
@@ -17,7 +19,7 @@ template <typename T>
 class AlternationOpenListFeature
     : public SharedFunctionFeature<
           downward::TaskDependentFactory<downward::OpenList<T>>,
-          make_shared_from_arg_tuples<
+          construct_shared<
               AlternationOpenListFactory<T>,
               std::vector<shared_ptr<
                   downward::TaskDependentFactory<downward::OpenList<T>>>>,

@@ -1,6 +1,5 @@
 #include "probfd_cli/merge_and_shrink/shrink_strategy_category.h"
 
-#include "language/plugins/plugin.h"
 #include "language/plugins/raw_registry.h"
 
 #include "probfd/merge_and_shrink/shrink_strategy.h"

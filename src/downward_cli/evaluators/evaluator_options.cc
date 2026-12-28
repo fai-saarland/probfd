@@ -2,14 +2,14 @@
 
 #include "downward_cli/utils/logging_options.h"
 
-#include "language/plugins/plugin.h"
+#include "language/bindings/argument.h"
 
 #include "downward/utils/logging.h"
 
 using namespace std;
 
 using namespace language;
-using namespace language::plugins;
+using namespace language::bindings;
 
 namespace downward::cli {
 

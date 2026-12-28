@@ -1,9 +1,10 @@
 #include "language/plugins/raw_registry.h"
 
-#include "language/plugins/plugin.h"
+#include "language/bindings/feature.h"
+#include "language/bindings/feature_documentation.h"
 #include "language/plugins/registry.h"
-#include "language/plugins/type_registry.h"
-#include "language/plugins/types.h"
+#include "language/semantics/type_registry.h"
+#include "language/semantics/types.h"
 
 #include "language/keywords.h"
 
@@ -18,6 +19,9 @@
 #include <vector>
 
 using namespace std;
+
+using namespace language::bindings;
+using namespace language::semantics;
 
 namespace language::plugins {
 

@@ -1,6 +1,7 @@
 #include "downward_cli/landmarks/landmark_factory_reasonable_orders_hps_feature.h"
 
-#include "language/plugins/plugin.h"
+#include "language/bindings/argument.h"
+#include "language/bindings/feature.h"
 #include "language/plugins/raw_registry.h"
 
 #include "downward_cli/landmarks/landmark_factory_options.h"
@@ -18,6 +19,7 @@ using namespace downward::landmarks;
 using namespace downward::utils;
 
 using namespace language;
+using namespace language::bindings;
 using namespace language::plugins;
 
 using downward::cli::landmarks::get_landmark_factory_arguments;
@@ -27,9 +29,9 @@ namespace {
 class LandmarkFactoryReasonableOrdersHPSFeature
     : public SharedFunctionFeature<
           LandmarkFactory,
-          make_shared_from_arg_tuples<
+          construct_shared<
               LandmarkFactoryReasonableOrdersHPS,
-              LandmarkFactoryArgs,
+              downward::utils::Verbosity,
               shared_ptr<LandmarkFactory>,
               std::shared_ptr<TaskDependentFactory<MutexInformation>>>> {
 public:

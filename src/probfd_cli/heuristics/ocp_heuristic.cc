@@ -1,6 +1,7 @@
 #include "probfd_cli/heuristics/ocp_heuristic.h"
 
-#include "language/plugins/plugin.h"
+#include "language/bindings/argument.h"
+#include "language/bindings/feature.h"
 #include "language/plugins/raw_registry.h"
 
 #include "downward_cli/lp/lp_solver_options.h"
@@ -16,6 +17,7 @@ using namespace probfd::heuristics;
 using namespace probfd::cli::heuristics;
 
 using namespace language;
+using namespace language::bindings;
 using namespace language::plugins;
 
 namespace {
@@ -23,9 +25,9 @@ namespace {
 class OptimalCostPartitioningHeuristicFactoryFeature
     : public SharedFunctionFeature<
           TaskHeuristicFactory,
-          make_shared_from_arg_tuples<
+          construct_shared<
               OCPHeuristicFactory,
-              downward::cli::lp::LPSolverArgs,
+              downward::lp::LPSolverType,
               std::shared_ptr<PatternCollectionGenerator>>> {
 public:
     OptimalCostPartitioningHeuristicFactoryFeature()

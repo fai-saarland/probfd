@@ -4,7 +4,7 @@
 #include "downward_cli/pdbs/pattern_collection_generator_hillclimbing_options.h"
 #include "downward_cli/pdbs/pattern_generator_options.h"
 
-#include "language/plugins/plugin.h"
+#include "language/bindings/feature.h"
 #include "language/plugins/raw_registry.h"
 
 #include "downward_cli/heuristics/heuristic_options.h"
@@ -21,6 +21,7 @@ using namespace downward::pdbs;
 using namespace downward::cli::pdbs;
 
 using namespace language;
+using namespace language::bindings;
 using namespace language::plugins;
 
 using downward::cli::pdbs::GeneratorArgs;
@@ -62,10 +63,15 @@ std::string paper_references()
 class PatternCollectionGeneratorHillclimbingFeature
     : public SharedFunctionFeature<
           PatternCollectionGenerator,
-          make_shared_from_arg_tuples<
+          construct_shared<
               PatternCollectionGeneratorHillclimbing,
-              GeneratorArgs,
-              HillclimbingArgs>> {
+              downward::utils::Verbosity,
+              int,
+              int,
+              int,
+              int,
+              downward::utils::FSeconds,
+              std::shared_ptr<downward::utils::RandomNumberGenerator>>> {
 public:
     PatternCollectionGeneratorHillclimbingFeature()
         : FunctionFeature(

@@ -1,6 +1,6 @@
 #include "downward_cli/operator_counting/lm_cut_constraints_feature.h"
 
-#include "language/plugins/plugin.h"
+#include "language/bindings/feature.h"
 #include "language/plugins/raw_registry.h"
 
 #include "downward/operator_counting/lm_cut_constraints.h"
@@ -12,13 +12,14 @@ using namespace downward::utils;
 using namespace downward::operator_counting;
 
 using namespace language;
+using namespace language::bindings;
 using namespace language::plugins;
 
 namespace {
 class LMCutConstraintsFeature
     : public SharedFunctionFeature<
           ConstraintGenerator,
-          make_shared_from_arg_tuples<LMCutConstraints>> {
+          construct_shared<LMCutConstraints>> {
 public:
     LMCutConstraintsFeature()
         : FunctionFeature("lmcut_constraints")

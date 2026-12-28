@@ -1,6 +1,7 @@
 #include "downward_cli/pdbs/random_pattern_options.h"
 
-#include "language/plugins/plugin.h"
+#include "language/bindings/argument.h"
+#include "language/bindings/feature.h"
 
 using namespace std;
 
@@ -8,7 +9,7 @@ using namespace language;
 
 namespace downward::cli::pdbs {
 
-void document_random_pattern_implementation_notes(plugins::Feature& feature)
+void document_random_pattern_implementation_notes(bindings::Feature& feature)
 {
     feature.document_note(
         "Short description of the random pattern algorithm",
@@ -35,11 +36,11 @@ void document_random_pattern_implementation_notes(plugins::Feature& feature)
         true);
 }
 
-plugins::ArgumentGroup<std::tuple_size_v<RandomPatternBidirectionalArgs>>
+bindings::ArgumentGroup<std::tuple_size_v<RandomPatternBidirectionalArgs>>
 get_random_pattern_bidirectional_argument()
 {
-    return plugins::join_arguments(
-        plugins::Argument(
+    return bindings::join_arguments(
+        bindings::Argument(
             "bidirectional",
             "this option decides if the causal graph is considered to be "
             "directed or undirected selecting predecessors of already selected "

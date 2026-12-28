@@ -1,6 +1,7 @@
 #include "downward_cli/evaluators/const_evaluator_feature.h"
 
-#include "language/plugins/plugin.h"
+#include "language/bindings/argument.h"
+#include "language/bindings/feature.h"
 #include "language/plugins/raw_registry.h"
 
 #include "downward_cli/evaluators/evaluator_options.h"
@@ -18,6 +19,7 @@ using namespace downward::utils;
 using namespace downward::const_evaluator;
 
 using namespace language;
+using namespace language::bindings;
 using namespace language::plugins;
 
 using downward::cli::EvaluatorArgs;
@@ -50,10 +52,11 @@ public:
 class ConstEvaluatorFeature
     : public SharedFunctionFeature<
           TaskDependentFactory<Evaluator>,
-          make_shared_from_arg_tuples<
+          construct_shared<
               ConstEvaluatorFactory,
               int,
-              EvaluatorArgs>> {
+              std::string,
+              downward::utils::Verbosity>> {
 public:
     ConstEvaluatorFeature()
         : FunctionFeature(

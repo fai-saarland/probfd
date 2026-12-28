@@ -1,6 +1,7 @@
 #include "probfd_cli/cartesian_abstractions/adaptive_flaw_generator.h"
 
-#include "language/plugins/plugin.h"
+#include "language/bindings/argument.h"
+#include "language/bindings/feature.h"
 #include "language/plugins/raw_registry.h"
 
 #include "probfd/cartesian_abstractions/adaptive_flaw_generator.h"
@@ -9,6 +10,7 @@ using namespace downward;
 using namespace utils;
 
 using namespace language;
+using namespace language::bindings;
 using namespace language::plugins;
 
 using namespace probfd::cartesian_abstractions;
@@ -17,7 +19,7 @@ namespace {
 class AdaptiveFlawGeneratorFactoryFeature
     : public SharedFunctionFeature<
           FlawGeneratorFactory,
-          make_shared_from_arg_tuples<
+          construct_shared<
               AdaptiveFlawGeneratorFactory,
               std::vector<std::shared_ptr<FlawGeneratorFactory>>>> {
 public:

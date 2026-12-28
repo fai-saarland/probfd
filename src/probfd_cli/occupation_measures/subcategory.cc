@@ -1,6 +1,7 @@
 #include "probfd_cli/occupation_measures/subcategory.h"
 
-#include "language/plugins/plugin.h"
+#include "language/bindings/argument.h"
+#include "language/bindings/feature.h"
 #include "language/plugins/raw_registry.h"
 
 #include "downward_cli/utils/logging_options.h"
@@ -33,19 +34,19 @@ using namespace probfd::pdbs;
 using namespace probfd::occupation_measures;
 
 using namespace language;
+using namespace language::bindings;
 using namespace language::plugins;
 
 using downward::cli::utils::get_log_arguments;
 
 using downward::cli::lp::document_lp_solver_notes;
 using downward::cli::lp::get_lp_solver_argument;
-using downward::cli::lp::LPSolverArgs;
 
 namespace {
 constexpr auto create_hroc_factory = [](downward::utils::Verbosity,
-                                        LPSolverArgs lp_solver_args) {
-    return make_shared_from_arg_tuples<OccupationMeasureHeuristicFactory>(
-        std::move(lp_solver_args),
+                                        downward::lp::LPSolverType lpsolver) {
+    return std::make_shared<OccupationMeasureHeuristicFactory>(
+        lpsolver,
         std::make_shared<ROCConstraintGeneratorFactory>());
 };
 
@@ -79,9 +80,9 @@ public:
 };
 
 constexpr auto create_hpom_factory = [](downward::utils::Verbosity,
-                                        LPSolverArgs lp_solver_args) {
-    return make_shared_from_arg_tuples<OccupationMeasureHeuristicFactory>(
-        std::move(lp_solver_args),
+                                        downward::lp::LPSolverType lpsolver) {
+    return std::make_shared<OccupationMeasureHeuristicFactory>(
+        lpsolver,
         std::make_shared<POMConstraintGeneratorFactory>());
 };
 
@@ -117,10 +118,10 @@ public:
 };
 
 constexpr auto create_hohpom_factory = [](downward::utils::Verbosity,
-                                          LPSolverArgs lp_solver_args,
+                                          downward::lp::LPSolverType lpsolver,
                                           int projection_size) {
-    return make_shared_from_arg_tuples<OccupationMeasureHeuristicFactory>(
-        std::move(lp_solver_args),
+    return std::make_shared<OccupationMeasureHeuristicFactory>(
+        lpsolver,
         std::make_shared<HigherOrderPOMConstraintGeneratorFactory>(
             projection_size));
 };
@@ -165,10 +166,10 @@ public:
 
 constexpr auto create_hpho_factory =
     [](downward::utils::Verbosity,
-       LPSolverArgs lp_solver_args,
+       downward::lp::LPSolverType lpsolver,
        std::shared_ptr<PatternCollectionGenerator> patterns) {
-        return make_shared_from_arg_tuples<OccupationMeasureHeuristicFactory>(
-            std::move(lp_solver_args),
+        return std::make_shared<OccupationMeasureHeuristicFactory>(
+            lpsolver,
             std::make_shared<PHOConstraintGeneratorFactory>(
                 std::move(patterns),
                 false));
@@ -203,10 +204,10 @@ public:
 
 constexpr auto create_hspho_factory =
     [](downward::utils::Verbosity,
-       LPSolverArgs lp_solver_args,
+       downward::lp::LPSolverType lpsolver,
        std::shared_ptr<PatternCollectionGenerator> patterns) {
-        return make_shared_from_arg_tuples<OccupationMeasureHeuristicFactory>(
-            std::move(lp_solver_args),
+        return std::make_shared<OccupationMeasureHeuristicFactory>(
+            lpsolver,
             std::make_shared<PHOConstraintGeneratorFactory>(
                 std::move(patterns),
                 true));
@@ -241,10 +242,10 @@ public:
 
 constexpr auto create_hocm_factory =
     [](downward::utils::Verbosity,
-       LPSolverArgs lp_solver_args,
+       downward::lp::LPSolverType lpsolver,
        std::shared_ptr<ConstraintGeneratorFactory> constraints) {
-        return make_shared_from_arg_tuples<OccupationMeasureHeuristicFactory>(
-            std::move(lp_solver_args),
+        return std::make_shared<OccupationMeasureHeuristicFactory>(
+            lpsolver,
             std::move(constraints));
     };
 
@@ -267,7 +268,7 @@ public:
 class POMConstraintsFeature
     : public SharedFunctionFeature<
           ConstraintGeneratorFactory,
-          make_shared_from_arg_tuples<POMConstraintGeneratorFactory>> {
+          construct_shared<POMConstraintGeneratorFactory>> {
 public:
     POMConstraintsFeature()
         : FunctionFeature("pom_constraints")
@@ -279,7 +280,7 @@ public:
 class ROCConstraintsFeature
     : public SharedFunctionFeature<
           ConstraintGeneratorFactory,
-          make_shared_from_arg_tuples<ROCConstraintGeneratorFactory>> {
+          construct_shared<ROCConstraintGeneratorFactory>> {
 public:
     ROCConstraintsFeature()
         : FunctionFeature("roc_constraints")
@@ -343,7 +344,7 @@ public:
 class UnionConstraintsFeature
     : public SharedFunctionFeature<
           ConstraintGeneratorFactory,
-          make_shared_from_arg_tuples<
+          construct_shared<
               UnionConstraintGeneratorFactory,
               std::vector<std::shared_ptr<ConstraintGeneratorFactory>>>> {
 public:

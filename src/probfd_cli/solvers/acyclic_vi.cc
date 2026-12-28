@@ -1,6 +1,6 @@
 #include "probfd_cli/solvers/acyclic_vi.h"
 
-#include "language/plugins/plugin.h"
+#include "language/bindings/feature.h"
 #include "language/plugins/raw_registry.h"
 
 #include "probfd_cli/solvers/mdp_solver_options.h"
@@ -27,6 +27,7 @@ using namespace probfd::algorithms::acyclic_vi;
 using namespace probfd::cli::solvers;
 
 using namespace language;
+using namespace language::bindings;
 using namespace language::plugins;
 
 namespace {
@@ -99,10 +100,24 @@ public:
 };
 
 constexpr auto create_acyclic_vi_solver =
-    [](MDPSolverNoAlgorithmArgs mdp_solver_no_algorithm_args) {
-        return make_shared_from_arg_tuples<MDPSolver>(
+    [](std::shared_ptr<TaskStateSpaceFactory> state_space,
+       std::shared_ptr<TaskHeuristicFactory> heuristic,
+       std::optional<value_t> report_epsilon,
+       bool report_enabled,
+       std::string policy_file,
+       bool discard_policy,
+       bool print_fact_names,
+       downward::utils::Verbosity verbosity) {
+        return std::make_shared<MDPSolver>(
             std::make_shared<AcyclicVISolver>(),
-            std::move(mdp_solver_no_algorithm_args));
+            std::move(state_space),
+            std::move(heuristic),
+            report_epsilon,
+            report_enabled,
+            std::move(policy_file),
+            discard_policy,
+            print_fact_names,
+            verbosity);
     };
 
 class AcyclicVISolverFeature

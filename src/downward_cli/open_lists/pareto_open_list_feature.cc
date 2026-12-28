@@ -1,6 +1,7 @@
 #include "downward_cli/open_lists/pareto_open_list_feature.h"
 
-#include "language/plugins/plugin.h"
+#include "language/bindings/argument.h"
+#include "language/bindings/feature.h"
 #include "language/plugins/raw_registry.h"
 
 #include "downward_cli/open_lists/open_list_options.h"
@@ -18,6 +19,7 @@ using namespace downward::utils;
 using namespace downward::pareto_open_list;
 
 using namespace language;
+using namespace language::bindings;
 using namespace language::plugins;
 
 using downward::cli::get_open_list_arguments;
@@ -31,13 +33,13 @@ template <typename T>
 class ParetoOpenListFeature
     : public SharedFunctionFeature<
           downward::TaskDependentFactory<downward::OpenList<T>>,
-          make_shared_from_arg_tuples<
+          construct_shared<
               ParetoOpenListFactory<T>,
               std::vector<shared_ptr<
                   downward::TaskDependentFactory<downward::Evaluator>>>,
               bool,
-              RNGArgs,
-              OpenListArgs>> {
+              std::shared_ptr<downward::utils::RandomNumberGenerator>,
+              bool>> {
 public:
     ParetoOpenListFeature()
         requires(std::same_as<T, downward::StateOpenListEntry>)

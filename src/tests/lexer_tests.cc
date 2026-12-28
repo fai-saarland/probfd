@@ -112,12 +112,24 @@ TEST(LexerTests, test_punctuation)
 TEST(LexerTests, test_keywords)
 {
     EXPECT_EQ(
-        lex("let in true false fun"),
+        lex("let in true false fun convert"),
         (Tokens{{LET, "let"},
                 {IN, "in"},
                 {TRUE, "true"},
                 {FALSE, "false"},
-                {FUNCTIONAL, "fun"}}));
+                {FUNCTIONAL, "fun"},
+                {CONVERT, "convert"}}));
+}
+
+TEST(LexerTests, test_angle_brackets)
+{
+    // '>' is read on its own, except in '->'.
+    EXPECT_EQ(
+        lex("<a>->"),
+        (Tokens{{LESS, "<"},
+                {IDENTIFIER, "a"},
+                {GREATER, ">"},
+                {ARROW, "->"}}));
 }
 
 TEST(LexerTests, test_colons)
@@ -148,9 +160,8 @@ TEST(LexerTests, test_arrows)
     EXPECT_EQ(
         lex("->-1"),
         (Tokens{{ARROW, "->"}, {MINUS, "-"}, {INTEGER, "1"}}));
-    // A '>' is no token by itself.
-    EXPECT_TRUE(lex_error("- >").has_value());
-    EXPECT_TRUE(lex_error(">").has_value());
+    // An arrow is not split by whitespace.
+    EXPECT_EQ(lex("- >"), (Tokens{{MINUS, "-"}, {GREATER, ">"}}));
 }
 
 TEST(LexerTests, test_lambda)

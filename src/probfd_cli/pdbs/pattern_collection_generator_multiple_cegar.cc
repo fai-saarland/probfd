@@ -1,6 +1,7 @@
 #include "probfd_cli/pdbs/pattern_collection_generator_multiple_cegar.h"
 
-#include "language/plugins/plugin.h"
+#include "language/bindings/argument.h"
+#include "language/bindings/feature.h"
 #include "language/plugins/raw_registry.h"
 
 #include "probfd_cli/pdbs/cegar/cegar_options.h"
@@ -17,18 +18,28 @@ using namespace probfd::pdbs;
 using namespace probfd::pdbs::cegar;
 
 using namespace language;
+using namespace language::bindings;
 using namespace language::plugins;
 
 namespace {
 class PatternCollectionGeneratorMultipleCegarFeature
     : public SharedFunctionFeature<
           PatternCollectionGenerator,
-          make_shared_from_arg_tuples<
+          construct_shared<
               PatternCollectionGeneratorMultipleCegar,
-              PatternCollectionGeneratorMultipleArgs,
+              downward::utils::Verbosity,
+              int,
+              int,
+              downward::utils::FSeconds,
+              downward::utils::FSeconds,
+              downward::utils::FSeconds,
+              double,
+              bool,
+              bool,
+              std::shared_ptr<downward::utils::RandomNumberGenerator>,
               probfd::value_t,
               std::shared_ptr<cegar::FlawFindingStrategy>,
-              CEGARArgs>> {
+              bool>> {
 public:
     PatternCollectionGeneratorMultipleCegarFeature()
         : FunctionFeature(

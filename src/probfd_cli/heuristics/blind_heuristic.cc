@@ -1,6 +1,6 @@
 #include "probfd_cli/heuristics/blind_heuristic.h"
 
-#include "language/plugins/plugin.h"
+#include "language/bindings/feature.h"
 #include "language/plugins/raw_registry.h"
 
 #include "probfd/heuristics/blind_heuristic.h"
@@ -12,13 +12,14 @@ using namespace probfd;
 using namespace probfd::heuristics;
 
 using namespace language;
+using namespace language::bindings;
 using namespace language::plugins;
 
 namespace {
 class BlindHeuristicFactoryFeature
     : public SharedFunctionFeature<
           TaskHeuristicFactory,
-          make_shared_from_arg_tuples<BlindHeuristicFactory>> {
+          construct_shared<BlindHeuristicFactory>> {
 public:
     BlindHeuristicFactoryFeature()
         : FunctionFeature("blind_heuristic")

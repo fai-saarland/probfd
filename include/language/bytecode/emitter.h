@@ -3,7 +3,7 @@
 
 #include "language/bytecode/program.h"
 
-#include "language/ast/decorated_expression.h"
+#include "language/semantics/decorated_expression.h"
 
 #include "language/context.h"
 
@@ -17,15 +17,18 @@
 #include <utility>
 #include <vector>
 
-namespace language::ast {
+namespace language::semantics {
 class DecoratedLambdaExpression;
 struct VariableDefinition;
-} // namespace language::ast
+} // namespace language::semantics
 
-namespace language::plugins {
+namespace language::bindings {
 class Feature;
+} // namespace language::bindings
+
+namespace language::semantics {
 class Type;
-} // namespace language::plugins
+} // namespace language::semantics
 
 namespace language::bytecode {
 
@@ -80,7 +83,7 @@ class Emitter : public Context {
         // The values that are pushed and not consumed yet.
         std::vector<Slot> operands;
 
-        std::unordered_map<const ast::VariableDefinition*, LocalVariable>
+        std::unordered_map<const semantics::VariableDefinition*, LocalVariable>
             locals;
     };
 
@@ -91,7 +94,9 @@ class Emitter : public Context {
     // The stack frame of the code that is emitted.
     Frame frame;
 
-    std::unordered_map<const ast::DecoratedLambdaExpression*, LambdaFunction>
+    std::unordered_map<
+        const semantics::DecoratedLambdaExpression*,
+        LambdaFunction>
         lambdas;
 
     /*
@@ -117,18 +122,18 @@ public:
     /// Turns the value on top of the stack into the value of the variable,
     /// which is used the given number of times.
     void define_local(
-        const ast::VariableDefinition& definition,
+        const semantics::VariableDefinition& definition,
         std::size_t num_uses);
 
     /// Emits the use of the variable, which moves the value of the variable if
     /// it is the last use and copies it otherwise.
-    void emit_load_local(const ast::VariableDefinition& definition);
+    void emit_load_local(const semantics::VariableDefinition& definition);
 
     /// Emits the destruction of the value of the variable at the end of its
     /// scope.
-    void emit_end_local(const ast::VariableDefinition& definition);
+    void emit_end_local(const semantics::VariableDefinition& definition);
 
-    void emit_make_list(std::size_t num_elements, const plugins::Type& type);
+    void emit_make_list(std::size_t num_elements, const semantics::Type& type);
 
     // Negates the int or the double on top of the stack.
     void emit_negate();
@@ -137,18 +142,24 @@ public:
     // which are replaced by the result.
     void emit_arithmetic(ArithmeticOperator op);
 
-    void
-    emit_convert(const plugins::Type& from_type, const plugins::Type& to_type);
+    // Converts the value on top of the stack by the conversion.
+    void emit_convert(const semantics::Conversion& conversion);
+
+    // Converts the value on top of the stack into a value of the type by the
+    // conversion function.
+    void emit_call_conversion(
+        semantics::ConversionFunction function,
+        const semantics::Type& to_type);
 
     void emit_call(
-        std::shared_ptr<const plugins::Feature> feature,
+        std::shared_ptr<const bindings::Feature> feature,
         std::vector<std::size_t> argument_positions);
 
     /// Emits the call of a function value, which is pushed before its
     /// arguments.
     void emit_call_indirect(
         std::size_t num_arguments,
-        const plugins::Type& result_type);
+        const semantics::Type& result_type);
 
     /**
      * @brief Emits a conditional with the value of the given type, whose
@@ -166,21 +177,21 @@ public:
      * emit_body and pushes the result of the lambda.
      */
     void emit_lambda(
-        const ast::DecoratedLambdaExpression& lambda,
-        const std::vector<const ast::VariableDefinition*>& parameters,
-        const ast::VariableUses& uses,
+        const semantics::DecoratedLambdaExpression& lambda,
+        const std::vector<const semantics::VariableDefinition*>& parameters,
+        const semantics::VariableUses& uses,
         const std::function<void()>& emit_body);
 
     /// Emits the call of the emitted lambda, which is pushed before the
     /// arguments for its parameters.
     void emit_call_lambda(
-        const ast::DecoratedLambdaExpression& lambda,
+        const semantics::DecoratedLambdaExpression& lambda,
         std::size_t num_arguments);
 
     void emit_conditional(
-        const plugins::Type& type,
-        const ast::VariableUses& then_uses,
-        const ast::VariableUses& else_uses,
+        const semantics::Type& type,
+        const semantics::VariableUses& then_uses,
+        const semantics::VariableUses& else_uses,
         const std::function<void()>& emit_then,
         const std::function<void()>& emit_else);
 
@@ -188,7 +199,7 @@ public:
 
 private:
     const plugins::ValueOperations&
-    get_value_operations(const plugins::Type& type) const;
+    get_value_operations(const semantics::Type& type) const;
 
     Slot allocate(const plugins::ValueOperations& operations);
 
@@ -206,7 +217,7 @@ private:
 };
 
 /// Compiles a decorated expression into a program that constructs its value.
-Program compile(const ast::DecoratedExpression& expression);
+Program compile(const semantics::DecoratedExpression& expression);
 
 } // namespace language::bytecode
 

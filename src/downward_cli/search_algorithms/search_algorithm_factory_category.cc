@@ -1,6 +1,5 @@
 #include "downward_cli/search_algorithms/search_algorithm_factory_category.h"
 
-#include "language/plugins/plugin.h"
 #include "language/plugins/raw_registry.h"
 
 #include "downward/search_algorithm.h"

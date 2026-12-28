@@ -364,6 +364,35 @@ void LambdaExpression::do_accept(VoidExpressionVisitor& visitor) const
     visitor.visit_lambda(*this);
 }
 
+ConvertExpression::ConvertExpression(
+    QualifiedName type,
+    std::unique_ptr<Expression> value)
+    : type(std::move(type))
+    , value(std::move(value))
+{
+}
+
+const QualifiedName& ConvertExpression::get_type() const
+{
+    return type;
+}
+
+const Expression& ConvertExpression::get_value() const
+{
+    return *value;
+}
+
+void ConvertExpression::do_accept(ExpressionVisitor& visitor, void* result)
+    const
+{
+    visitor.visit(*this, result);
+}
+
+void ConvertExpression::do_accept(VoidExpressionVisitor& visitor) const
+{
+    visitor.visit_convert(*this);
+}
+
 ConditionalExpression::ConditionalExpression(
     std::unique_ptr<Expression> condition,
     std::unique_ptr<Expression> then_branch,

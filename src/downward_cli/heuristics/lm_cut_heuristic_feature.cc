@@ -1,6 +1,6 @@
 #include "downward_cli/heuristics/lm_cut_heuristic_feature.h"
 
-#include "language/plugins/plugin.h"
+#include "language/bindings/feature.h"
 #include "language/plugins/raw_registry.h"
 
 #include "downward_cli/heuristics/heuristic_options.h"
@@ -18,6 +18,7 @@ using namespace downward::lm_cut_heuristic;
 using namespace downward::utils;
 
 using namespace language;
+using namespace language::bindings;
 using namespace language::plugins;
 
 using downward::cli::get_heuristic_arguments;
@@ -58,7 +59,12 @@ public:
 class LandmarkCutHeuristicFeature
     : public SharedFunctionFeature<
           TaskDependentFactory<Evaluator>,
-          make_shared_from_arg_tuples<LMCutHeuristicFactory, HeuristicArgs>> {
+          construct_shared<
+              LMCutHeuristicFactory,
+              std::shared_ptr<downward::TaskTransformation>,
+              bool,
+              std::string,
+              downward::utils::Verbosity>> {
 public:
     LandmarkCutHeuristicFeature()
         : FunctionFeature("lmcut_heuristic", get_heuristic_arguments("lmcut"))

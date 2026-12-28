@@ -1,6 +1,7 @@
 #include "downward_cli/pdbs/pattern_collection_generator_combo_feature.h"
 
-#include "language/plugins/plugin.h"
+#include "language/bindings/argument.h"
+#include "language/bindings/feature.h"
 #include "language/plugins/raw_registry.h"
 
 #include "downward_cli/pdbs/pattern_generator_options.h"
@@ -12,6 +13,7 @@ using namespace downward::utils;
 using namespace downward::pdbs;
 
 using namespace language;
+using namespace language::bindings;
 using namespace language::plugins;
 
 using downward::cli::pdbs::GeneratorArgs;
@@ -21,9 +23,9 @@ namespace {
 class PatternCollectionGeneratorComboFeature
     : public SharedFunctionFeature<
           PatternCollectionGenerator,
-          make_shared_from_arg_tuples<
+          construct_shared<
               PatternCollectionGeneratorCombo,
-              GeneratorArgs,
+              downward::utils::Verbosity,
               int>> {
 public:
     PatternCollectionGeneratorComboFeature()

@@ -1,6 +1,6 @@
 #include "probfd_cli/pdbs/fully_additive_finder_factory.h"
 
-#include "language/plugins/plugin.h"
+#include "language/bindings/feature.h"
 #include "language/plugins/raw_registry.h"
 
 #include "probfd/pdbs/fully_additive_finder_factory.h"
@@ -11,13 +11,14 @@ using namespace language;
 
 using namespace probfd::pdbs;
 
+using namespace language::bindings;
 using namespace language::plugins;
 
 namespace {
 class FullyAdditiveFinderFactoryFeature
     : public SharedFunctionFeature<
           SubCollectionFinderFactory,
-          make_shared_from_arg_tuples<FullyAdditiveFinderFactory>> {
+          construct_shared<FullyAdditiveFinderFactory>> {
 public:
     FullyAdditiveFinderFactoryFeature()
         : FunctionFeature("fully_additive_factory")

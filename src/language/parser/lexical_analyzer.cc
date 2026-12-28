@@ -210,6 +210,8 @@ private:
         case '*': ++pos; return TokenType::STAR;
         case '/': ++pos; return TokenType::SLASH;
         case '%': ++pos; return TokenType::PERCENT;
+        case '<': ++pos; return TokenType::LESS;
+        case '>': ++pos; return TokenType::GREATER;
         case '-':
             if (char_is(pos + 1, '>')) {
                 pos += 2;

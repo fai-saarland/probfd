@@ -1,7 +1,8 @@
 #include "downward_cli/search_algorithms/eager_feature.h"
 #include "downward_cli/search_algorithms/eager_search_options.h"
 
-#include "language/plugins/plugin.h"
+#include "language/bindings/argument.h"
+#include "language/bindings/feature.h"
 #include "language/plugins/raw_registry.h"
 
 #include "downward/search_algorithms/eager_search.h"
@@ -17,6 +18,7 @@ using namespace downward::eager_search;
 using namespace downward::cli::eager_search;
 
 using namespace language;
+using namespace language::bindings;
 using namespace language::plugins;
 
 namespace {
@@ -89,13 +91,23 @@ constexpr auto create_eager_search =
        bool reopen_closed,
        std::optional<shared_ptr<TaskDependentFactory<Evaluator>>> f_eval,
        std::vector<shared_ptr<TaskDependentFactory<Evaluator>>> preferred,
-       EagerSearchArgs eager_search_args) {
-        return make_shared_from_arg_tuples<EagerSearchFactory>(
+       shared_ptr<PruningMethod> pruning,
+       OperatorCost cost_type,
+       int bound,
+       downward::utils::FSeconds max_time,
+       string description,
+       downward::utils::Verbosity verbosity) {
+        return std::make_shared<EagerSearchFactory>(
             std::move(open),
             reopen_closed,
             f_eval.value_or(nullptr),
             std::move(preferred),
-            std::move(eager_search_args));
+            std::move(pruning),
+            cost_type,
+            bound,
+            max_time,
+            std::move(description),
+            verbosity);
     };
 
 class EagerSearchFeature

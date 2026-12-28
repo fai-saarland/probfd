@@ -1,6 +1,7 @@
 #include "probfd_cli/merge_and_shrink/merge_strategy_factory_precomputed.h"
 
-#include "language/plugins/plugin.h"
+#include "language/bindings/argument.h"
+#include "language/bindings/feature.h"
 #include "language/plugins/raw_registry.h"
 
 #include "probfd/merge_and_shrink/merge_strategy_factory_precomputed.h"
@@ -16,6 +17,7 @@ using namespace downward;
 using namespace probfd::merge_and_shrink;
 
 using namespace language;
+using namespace language::bindings;
 using namespace language::plugins;
 
 using namespace probfd::cli::merge_and_shrink;
@@ -24,9 +26,9 @@ namespace {
 class MergeStrategyFactoryPrecomputedFeature
     : public SharedFunctionFeature<
           MergeStrategyFactory,
-          make_shared_from_arg_tuples<
+          construct_shared<
               MergeStrategyFactoryPrecomputed,
-              MergeStrategyArgs,
+              downward::utils::Verbosity,
               shared_ptr<MergeTreeFactory>>> {
 public:
     MergeStrategyFactoryPrecomputedFeature()

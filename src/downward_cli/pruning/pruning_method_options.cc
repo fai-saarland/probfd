@@ -2,7 +2,8 @@
 
 #include "downward_cli/utils/logging_options.h"
 
-#include "language/plugins/plugin.h"
+#include "language/bindings/argument.h"
+#include "language/bindings/feature.h"
 
 #include "downward/utils/logging.h"
 
@@ -12,12 +13,12 @@ using namespace language;
 
 namespace downward::cli {
 
-plugins::ArgumentGroup<std::tuple_size_v<PruningArgs>> get_pruning_arguments()
+bindings::ArgumentGroup<std::tuple_size_v<PruningArgs>> get_pruning_arguments()
 {
-    return plugins::join_arguments(utils::get_log_arguments());
+    return bindings::join_arguments(utils::get_log_arguments());
 }
 
-void document_pruning_notes(plugins::Feature& feature)
+void document_pruning_notes(bindings::Feature& feature)
 {
     feature.document_note(
         "Note on verbosity parameter",

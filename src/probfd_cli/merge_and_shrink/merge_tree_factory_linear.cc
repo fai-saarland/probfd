@@ -1,6 +1,7 @@
 #include "probfd_cli/merge_and_shrink/merge_tree_factory_linear.h"
 
-#include "language/plugins/plugin.h"
+#include "language/bindings/argument.h"
+#include "language/bindings/feature.h"
 #include "language/plugins/raw_registry.h"
 
 #include "probfd_cli/merge_and_shrink/merge_tree_factory_options.h"
@@ -25,6 +26,7 @@ using namespace probfd::merge_and_shrink;
 using namespace probfd::cli::merge_and_shrink;
 
 using namespace language;
+using namespace language::bindings;
 using namespace language::plugins;
 
 using downward::cli::utils::get_rng_arguments;
@@ -34,9 +36,9 @@ namespace {
 class MergeTreeFactoryLinearFeature
     : public SharedFunctionFeature<
           MergeTreeFactory,
-          make_shared_from_arg_tuples<
+          construct_shared<
               MergeTreeFactoryLinear,
-              MergeTreeFactoryArgs,
+              std::shared_ptr<downward::merge_and_shrink::MergeUpdateStrategy>,
               shared_ptr<TaskVariableOrderFactory>>> {
 public:
     MergeTreeFactoryLinearFeature()

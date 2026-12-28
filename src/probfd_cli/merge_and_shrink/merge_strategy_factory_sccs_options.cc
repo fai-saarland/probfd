@@ -1,6 +1,6 @@
 #include "probfd_cli/merge_and_shrink/merge_strategy_factory_sccs_options.h"
 
-#include "language/plugins/plugin.h"
+#include "language/bindings/argument.h"
 
 #include "probfd/merge_and_shrink/merge_strategy_factory_sccs_order.h"
 
@@ -12,7 +12,7 @@ using namespace downward;
 using namespace probfd::merge_and_shrink;
 
 using namespace language;
-using namespace language::plugins;
+using namespace language::bindings;
 
 namespace probfd::cli::merge_and_shrink {
 

@@ -9,6 +9,10 @@
 #include <typeindex>
 #include <unordered_set>
 
+namespace language::bindings {
+class Feature;
+} // namespace language::bindings
+
 namespace language::plugins {
 
 template <typename Derived>
@@ -37,8 +41,6 @@ class MissingSubCategoryError : public RegistryError<std::runtime_error> {
 public:
     using RegistryError::RegistryError;
 };
-
-class Feature;
 
 class Registry {
     /*
@@ -82,22 +84,25 @@ public:
         Enums&& enums);
 
     bool has_enum(const NamePath& name) const;
-    const EnumType& get_enum(const NamePath& name) const;
+    const semantics::EnumType& get_enum(const NamePath& name) const;
     const Enums& get_enums() const;
 
     bool has_feature(const NamePath& name) const;
-    std::shared_ptr<const Feature> get_feature(const NamePath& name) const;
-    const SubcategoryPlugin&
+    std::shared_ptr<const bindings::Feature>
+    get_feature(const NamePath& name) const;
+    const bindings::SubcategoryPlugin&
     get_subcategory_plugin(const std::string& subcategory) const;
 
     const FeatureTypes& get_feature_types() const;
-    std::vector<const SubcategoryPlugin*> get_subcategory_plugins() const;
-    std::vector<std::shared_ptr<const Feature>> get_features() const;
+    std::vector<const bindings::SubcategoryPlugin*>
+    get_subcategory_plugins() const;
+    std::vector<std::shared_ptr<const bindings::Feature>> get_features() const;
 
     bool has_literal_suffix(const NamePath& name) const;
     const LiteralSuffix& get_literal_suffix(const NamePath& name) const;
     // The overloads of all literal suffixes.
-    std::vector<std::shared_ptr<const Feature>> get_literal_suffixes() const;
+    std::vector<std::shared_ptr<const bindings::Feature>>
+    get_literal_suffixes() const;
 };
 } // namespace language::plugins
 

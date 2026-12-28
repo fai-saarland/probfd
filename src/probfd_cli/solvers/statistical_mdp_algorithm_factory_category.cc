@@ -1,6 +1,5 @@
 #include "probfd_cli/solvers/statistical_mdp_algorithm_factory_category.h"
 
-#include "language/plugins/plugin.h"
 #include "language/plugins/raw_registry.h"
 
 #include "probfd/solvers/statistical_mdp_algorithm.h"

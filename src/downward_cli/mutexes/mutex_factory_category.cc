@@ -1,6 +1,5 @@
 #include "downward_cli/mutexes/mutex_factory_category.h"
 
-#include "language/plugins/plugin.h"
 #include "language/plugins/raw_registry.h"
 
 #include "downward/mutex_information.h"

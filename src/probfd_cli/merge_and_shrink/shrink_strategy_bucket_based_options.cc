@@ -13,7 +13,7 @@
 using namespace std;
 
 using namespace language;
-using namespace language::plugins;
+using namespace language::bindings;
 
 namespace probfd::cli::merge_and_shrink {
 

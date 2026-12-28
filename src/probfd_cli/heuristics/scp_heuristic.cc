@@ -1,6 +1,7 @@
 #include "probfd_cli/heuristics/scp_heuristic.h"
 
-#include "language/plugins/plugin.h"
+#include "language/bindings/argument.h"
+#include "language/bindings/feature.h"
 #include "language/plugins/raw_registry.h"
 
 #include "downward_cli/utils/rng_options.h"
@@ -20,6 +21,7 @@ using namespace probfd::heuristics;
 using namespace probfd::cli::heuristics;
 
 using namespace language;
+using namespace language::bindings;
 using namespace language::plugins;
 
 using downward::cli::utils::get_rng_arguments;
@@ -28,11 +30,10 @@ namespace {
 class SCPHeuristicFactoryFeature
     : public SharedFunctionFeature<
           TaskHeuristicFactory,
-          make_shared_from_arg_tuples<
+          construct_shared<
               SCPHeuristicFactory,
               std::shared_ptr<PatternCollectionGenerator>,
-              std::shared_ptr<PatternCollectionSorterFactory>,
-              TaskDependentHeuristicArgs>> {
+              std::shared_ptr<PatternCollectionSorterFactory>>> {
 public:
     SCPHeuristicFactoryFeature()
         : FunctionFeature(

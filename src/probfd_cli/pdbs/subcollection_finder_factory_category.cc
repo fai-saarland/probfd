@@ -1,6 +1,5 @@
 #include "probfd_cli/pdbs/subcollection_finder_factory_category.h"
 
-#include "language/plugins/plugin.h"
 #include "language/plugins/raw_registry.h"
 
 #include "probfd/pdbs/subcollection_finder_factory.h"

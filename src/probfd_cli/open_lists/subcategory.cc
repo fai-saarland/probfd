@@ -1,6 +1,7 @@
 #include "probfd_cli/open_lists/subcategory.h"
 
-#include "language/plugins/plugin.h"
+#include "language/bindings/feature.h"
+#include "language/bindings/type_information.h"
 #include "language/plugins/raw_registry.h"
 
 #include "probfd_cli/naming_conventions.h"
@@ -25,6 +26,7 @@ using namespace probfd::algorithms;
 using namespace probfd::open_lists;
 
 using namespace language;
+using namespace language::bindings;
 using namespace language::plugins;
 
 namespace {
@@ -53,7 +55,7 @@ template <bool Fret>
 class FifoOpenListFeature
     : public SharedFunctionFeature<
           OpenList<Fret>,
-          make_shared_from_arg_tuples<Wrapped<FifoOpenList, Fret>>> {
+          construct_shared<Wrapped<FifoOpenList, Fret>>> {
 public:
     FifoOpenListFeature()
         : FifoOpenListFeature::FunctionFeature(
@@ -66,7 +68,7 @@ template <bool Fret>
 class LifoOpenListFeature
     : public SharedFunctionFeature<
           OpenList<Fret>,
-          make_shared_from_arg_tuples<Wrapped<LifoOpenList, Fret>>> {
+          construct_shared<Wrapped<LifoOpenList, Fret>>> {
 public:
     LifoOpenListFeature()
         : LifoOpenListFeature::FunctionFeature(

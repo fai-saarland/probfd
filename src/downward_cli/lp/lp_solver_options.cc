@@ -1,6 +1,7 @@
 #include "downward_cli/lp/lp_solver_options.h"
 
-#include "language/plugins/plugin.h"
+#include "language/bindings/argument.h"
+#include "language/bindings/feature.h"
 
 #include "downward/lp/lp_solver.h"
 
@@ -12,16 +13,17 @@ using namespace language;
 
 namespace downward::cli::lp {
 
-plugins::ArgumentGroup<std::tuple_size_v<LPSolverArgs>> get_lp_solver_argument()
+bindings::ArgumentGroup<std::tuple_size_v<LPSolverArgs>>
+get_lp_solver_argument()
 {
-    return plugins::join_arguments(
-        plugins::Argument(
+    return bindings::join_arguments(
+        bindings::Argument(
             "lpsolver",
             "external solver that should be used to solve linear programs",
             "downward::lp::LPSolverType::cplex"));
 }
 
-void document_lp_solver_notes(plugins::Feature& feature)
+void document_lp_solver_notes(bindings::Feature& feature)
 {
     feature.document_note(
         "Note",

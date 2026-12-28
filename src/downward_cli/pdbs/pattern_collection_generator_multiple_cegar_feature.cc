@@ -3,7 +3,7 @@
 #include "downward_cli/pdbs/pattern_collection_generator_multiple_options.h"
 #include "downward_cli/pdbs/utils.h"
 
-#include "language/plugins/plugin.h"
+#include "language/bindings/feature.h"
 #include "language/plugins/raw_registry.h"
 
 #include "downward/pdbs/pattern_collection_generator_multiple_cegar.h"
@@ -17,16 +17,25 @@ using namespace downward::pdbs;
 using namespace downward::cli::pdbs;
 
 using namespace language;
+using namespace language::bindings;
 using namespace language::plugins;
 
 namespace {
 class PatternCollectionGeneratorMultipleCegarFeature
     : public SharedFunctionFeature<
           PatternCollectionGenerator,
-          make_shared_from_arg_tuples<
+          construct_shared<
               PatternCollectionGeneratorMultipleCegar,
-              PatternCollectionGeneratorMultipleArgs,
-              CEGARWildcardArgs>> {
+              downward::utils::Verbosity,
+              int,
+              int,
+              downward::utils::FSeconds,
+              downward::utils::FSeconds,
+              downward::utils::FSeconds,
+              double,
+              bool,
+              std::shared_ptr<downward::utils::RandomNumberGenerator>,
+              bool>> {
 public:
     PatternCollectionGeneratorMultipleCegarFeature()
         : FunctionFeature(

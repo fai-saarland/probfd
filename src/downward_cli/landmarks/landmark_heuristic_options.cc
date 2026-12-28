@@ -2,7 +2,8 @@
 
 #include "downward_cli/heuristics/heuristic_options.h"
 
-#include "language/plugins/plugin.h"
+#include "language/bindings/argument.h"
+#include "language/bindings/feature.h"
 
 #include "downward/landmarks/landmark_factory.h"
 
@@ -15,32 +16,32 @@ using namespace language;
 
 namespace downward::cli::landmarks {
 
-plugins::ArgumentGroup<std::tuple_size_v<LandmarkHeuristicArgs>>
+bindings::ArgumentGroup<std::tuple_size_v<LandmarkHeuristicArgs>>
 get_landmark_heuristic_arguments(const string& description)
 {
-    return plugins::join_arguments(
-        plugins::Argument(
+    return bindings::join_arguments(
+        bindings::Argument(
             "lm_factory",
             "the set of landmarks to use for this heuristic. "
             "The set of landmarks can be specified here, "
             "or predefined (see LandmarkFactory)."),
-        plugins::Argument(
+        bindings::Argument(
             "pref",
             "enable preferred operators (see note below)",
             "false"),
-        plugins::Argument("prog_goal", "Use goal progression.", "true"),
-        plugins::Argument(
+        bindings::Argument("prog_goal", "Use goal progression.", "true"),
+        bindings::Argument(
             "prog_gn",
             "Use greedy-necessary ordering progression.",
             "true"),
-        plugins::Argument(
+        bindings::Argument(
             "prog_r",
             "Use reasonable ordering progression.",
             "true"),
         get_heuristic_arguments(description));
 }
 
-void document_landmark_heuristic_notes(plugins::Feature& feature)
+void document_landmark_heuristic_notes(bindings::Feature& feature)
 {
     feature.document_synopsis(
         "Landmark progression is implemented according to the following "

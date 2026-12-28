@@ -1,6 +1,5 @@
 #include "downward_cli/cartesian_abstractions/subtask_generators_category.h"
 
-#include "language/plugins/plugin.h"
 #include "language/plugins/raw_registry.h"
 
 #include "downward/cartesian_abstractions/subtask_generators.h"

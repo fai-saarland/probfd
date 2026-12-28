@@ -1,6 +1,6 @@
 #include "downward_cli/evaluators/pref_evaluator_feature.h"
 
-#include "language/plugins/plugin.h"
+#include "language/bindings/feature.h"
 #include "language/plugins/raw_registry.h"
 
 #include "downward_cli/evaluators/evaluator_options.h"
@@ -17,6 +17,7 @@ using namespace downward::pref_evaluator;
 using namespace downward::utils;
 
 using namespace language;
+using namespace language::bindings;
 using namespace language::plugins;
 
 using downward::cli::EvaluatorArgs;
@@ -44,7 +45,10 @@ public:
 class PrefEvaluatorFeature
     : public SharedFunctionFeature<
           TaskDependentFactory<Evaluator>,
-          make_shared_from_arg_tuples<PrefEvaluatorFactory, EvaluatorArgs>> {
+          construct_shared<
+              PrefEvaluatorFactory,
+              std::string,
+              downward::utils::Verbosity>> {
 public:
     PrefEvaluatorFeature()
         : FunctionFeature("pref", get_evaluator_arguments("pref"))

@@ -1,10 +1,10 @@
 #include <gtest/gtest.h>
 
+#include "language/bindings/enum_information.h"
 #include "language/plugins/function_value.h"
-#include "language/plugins/plugin.h"
-#include "language/plugins/type_registry.h"
-#include "language/plugins/types.h"
 #include "language/plugins/value_operations.h"
+#include "language/semantics/type_registry.h"
+#include "language/semantics/types.h"
 
 #include <memory>
 #include <new>
@@ -12,7 +12,9 @@
 #include <typeinfo>
 #include <vector>
 
+using namespace language::bindings;
 using namespace language::plugins;
+using namespace language::semantics;
 
 namespace {
 

@@ -1,7 +1,7 @@
 #ifndef CLI_POTENTIALS_POTENTIAL_OPTIONS_H
 #define CLI_POTENTIALS_POTENTIAL_OPTIONS_H
 
-#include "language/plugins/argument.h"
+#include "language/bindings/argument.h"
 
 #include "downward/lp/lp_solver.h"
 
@@ -18,16 +18,16 @@ namespace downward::utils {
 enum class Verbosity;
 }
 
-namespace language::plugins {
+namespace language::bindings {
 class Feature;
-} // namespace language::plugins
+} // namespace language::bindings
 
 namespace downward::cli::potentials {
 
 std::string get_admissible_potentials_reference();
 
 extern void
-document_admissible_potentials_notes(language::plugins::Feature& feature);
+document_admissible_potentials_notes(language::bindings::Feature& feature);
 
 using AdmissiblePotentialArgs = std::tuple<
     double,
@@ -37,7 +37,7 @@ using AdmissiblePotentialArgs = std::tuple<
     std::string,
     utils::Verbosity>;
 
-extern language::plugins::ArgumentGroup<
+extern language::bindings::ArgumentGroup<
     std::tuple_size_v<AdmissiblePotentialArgs>>
 get_admissible_potentials_arguments(const std::string& description);
 

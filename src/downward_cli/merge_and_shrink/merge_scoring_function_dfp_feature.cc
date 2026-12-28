@@ -1,6 +1,6 @@
 #include "downward_cli/merge_and_shrink/merge_scoring_function_dfp_feature.h"
 
-#include "language/plugins/plugin.h"
+#include "language/bindings/feature.h"
 #include "language/plugins/raw_registry.h"
 
 #include "downward/merge_and_shrink/merge_scoring_function_dfp.h"
@@ -12,13 +12,14 @@ using namespace downward::merge_and_shrink;
 using namespace downward::utils;
 
 using namespace language;
+using namespace language::bindings;
 using namespace language::plugins;
 
 namespace {
 class MergeScoringFunctionDFPFeature
     : public SharedFunctionFeature<
           MergeScoringFunction,
-          make_shared_from_arg_tuples<MergeScoringFunctionDFP>> {
+          construct_shared<MergeScoringFunctionDFP>> {
 public:
     MergeScoringFunctionDFPFeature()
         : FunctionFeature("dfp")

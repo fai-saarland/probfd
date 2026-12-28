@@ -1,6 +1,7 @@
 #include "downward_cli/merge_and_shrink/merge_scoring_function_total_order_feature.h"
 
-#include "language/plugins/plugin.h"
+#include "language/bindings/argument.h"
+#include "language/bindings/feature.h"
 #include "language/plugins/raw_registry.h"
 
 #include "downward_cli/utils/rng_options.h"
@@ -15,6 +16,7 @@ using namespace downward::utils;
 using namespace downward::merge_and_shrink;
 
 using namespace language;
+using namespace language::bindings;
 using namespace language::plugins;
 
 using downward::cli::utils::get_rng_arguments;
@@ -24,12 +26,12 @@ namespace {
 class MergeScoringFunctionTotalOrderFeature
     : public SharedFunctionFeature<
           MergeScoringFunction,
-          make_shared_from_arg_tuples<
+          construct_shared<
               MergeScoringFunctionTotalOrder,
               AtomicTSOrder,
               ProductTSOrder,
               bool,
-              RNGArgs>> {
+              std::shared_ptr<downward::utils::RandomNumberGenerator>>> {
 public:
     MergeScoringFunctionTotalOrderFeature()
         : FunctionFeature(

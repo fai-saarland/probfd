@@ -3,9 +3,9 @@
 #include "language/ast/expressions.h"
 
 #include "language/parser/lexical_analyzer.h"
+#include "language/parser/precedence.h"
 
 #include "language/context.h"
-#include "language/precedence.h"
 #include "language/token.h"
 #include "language/token_stream.h"
 
@@ -480,6 +480,34 @@ parse_lambda(TokenStream& tokens, SyntaxAnalyzerContext& context)
         std::move(body));
 }
 
+// Parses the explicit conversion 'convert<T>(value)'.
+std::unique_ptr<Expression>
+parse_convert(TokenStream& tokens, SyntaxAnalyzerContext& context)
+{
+    TraceBlock _(context, "Parsing Convert");
+    tokens.pop(context);
+
+    QualifiedName type;
+    {
+        TraceBlock _(context, "Parsing target type");
+        tokens.pop(context, TokenType::LESS);
+        type = parse_type_name(tokens, context);
+        tokens.pop(context, TokenType::GREATER);
+    }
+
+    std::unique_ptr<Expression> value;
+    {
+        TraceBlock _(context, "Parsing converted value");
+        tokens.pop(context, TokenType::OPENING_PARENTHESIS);
+        value = parse_expression(tokens, context);
+        tokens.pop(context, TokenType::CLOSING_PARENTHESIS);
+    }
+
+    return std::make_unique<ConvertExpression>(
+        std::move(type),
+        std::move(value));
+}
+
 std::unique_ptr<Expression>
 prefix_parselet(TokenStream& tokens, SyntaxAnalyzerContext& context)
 {
@@ -572,6 +600,7 @@ map<TokenType, PrefixParselet> prefix_parselets{
     {TokenType::IF, parse_conditional},
     {TokenType::USING, parse_using},
     {TokenType::FUNCTIONAL, parse_lambda},
+    {TokenType::CONVERT, parse_convert},
     {TokenType::SCOPE_RESOLUTION, absolute_name_parselet},
     {TokenType::TRUE, parse_literal},
     {TokenType::FALSE, parse_literal},

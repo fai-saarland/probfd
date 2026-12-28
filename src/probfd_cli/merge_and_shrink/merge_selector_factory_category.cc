@@ -1,6 +1,5 @@
 #include "probfd_cli/merge_and_shrink/merge_selector_factory_category.h"
 
-#include "language/plugins/plugin.h"
 #include "language/plugins/raw_registry.h"
 
 #include "probfd/merge_and_shrink/merge_selector_factory.h"

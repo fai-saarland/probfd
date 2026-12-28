@@ -1,17 +1,17 @@
-#ifndef LANGUAGE_PLUGINS_PLUGIN_INFO_H
-#define LANGUAGE_PLUGINS_PLUGIN_INFO_H
+#ifndef LANGUAGE_BINDINGS_FEATURE_DOCUMENTATION_H
+#define LANGUAGE_BINDINGS_FEATURE_DOCUMENTATION_H
 
-#include "language/plugins/types.h"
+#include "language/semantics/types.h"
 
 #include <string>
 #include <typeindex>
 #include <vector>
 
-namespace language::plugins {
+namespace language::bindings {
 struct ArgumentInfo {
     std::string key;
     std::string help;
-    const Type& type;
+    const semantics::Type& type;
     std::string default_value;
 
     static const std::string NO_DEFAULT;
@@ -19,7 +19,7 @@ struct ArgumentInfo {
     ArgumentInfo(
         const std::string& key,
         const std::string& help,
-        const Type& type,
+        const semantics::Type& type,
         const std::string& default_value);
 
     bool is_optional() const;
@@ -52,6 +52,6 @@ struct LanguageSupportInfo {
         const std::string& feature,
         const std::string& description);
 };
-} // namespace language::plugins
+} // namespace language::bindings
 
 #endif

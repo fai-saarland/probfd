@@ -1,10 +1,10 @@
 #include <gtest/gtest.h>
 
-#include "language/plugins/argument.h"
-#include "language/plugins/plugin.h"
-#include "language/plugins/plugin_info.h"
-#include "language/plugins/type_registry.h"
+#include "language/bindings/argument.h"
+#include "language/bindings/feature.h"
+#include "language/bindings/feature_documentation.h"
 #include "language/plugins/value_operations.h"
+#include "language/semantics/type_registry.h"
 
 #include <memory>
 #include <optional>
@@ -13,7 +13,9 @@
 #include <tuple>
 #include <vector>
 
+using namespace language::bindings;
 using namespace language::plugins;
+using namespace language::semantics;
 
 namespace {
 
@@ -40,31 +42,32 @@ using EncodeParameters =
     std::tuple<std::tuple<int, int>, std::optional<int>, int>;
 
 // A declaration may declare several whole parameters.
-static_assert(detail::declares_whole_parameters<
+static_assert(language::bindings::detail::declares_whole_parameters<
               EncodeParameters,
               ArgumentGroup<2>,
               Argument,
               Argument>());
-static_assert(detail::declares_whole_parameters<
+static_assert(language::bindings::detail::declares_whole_parameters<
               EncodeParameters,
               ArgumentGroup<3>,
               Argument>());
-static_assert(
-    detail::declares_whole_parameters<EncodeParameters, ArgumentGroup<4>>());
+static_assert(language::bindings::detail::declares_whole_parameters<
+              EncodeParameters,
+              ArgumentGroup<4>>());
 
 // A tuple parameter must not be split between declarations.
-static_assert(!detail::declares_whole_parameters<
+static_assert(!language::bindings::detail::declares_whole_parameters<
               EncodeParameters,
               Argument,
               ArgumentGroup<2>,
               Argument>());
-static_assert(!detail::declares_whole_parameters<
+static_assert(!language::bindings::detail::declares_whole_parameters<
               EncodeParameters,
               Argument,
               ArgumentGroup<3>>());
 
 // An empty tuple parameter reads no arguments.
-static_assert(detail::declares_whole_parameters<
+static_assert(language::bindings::detail::declares_whole_parameters<
               std::tuple<std::tuple<>, int>,
               Argument,
               ArgumentGroup<0>>());

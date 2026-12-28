@@ -1,6 +1,5 @@
 #include "downward_cli/evaluators/evaluator_category.h"
 
-#include "language/plugins/plugin.h"
 #include "language/plugins/raw_registry.h"
 
 #include "downward/evaluator.h"
