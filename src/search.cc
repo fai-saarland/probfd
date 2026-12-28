@@ -381,10 +381,7 @@ void add_search_subcommand(argparse::ArgumentParser& arg_parser)
     search_parser.add_argument("--ignore-unused-definitions")
         .help(
             "If specified, unused definitions in let expressions of the search "
-            "string are ignored and the corresponding component will not be "
-            "constructed. By default, all expressions are evaluated, so "
-            "even features ultimately not used by the solver factory are "
-            "constructed.")
+            "string are optimized out. Set by default.")
         .flag()
         .default_value(true);
 
