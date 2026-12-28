@@ -25,12 +25,14 @@
 #include <cassert>
 #include <deque>
 #include <format>
+#include <limits>
 #include <list>
 #include <map>
 #include <memory>
 #include <optional>
 #include <ranges>
 #include <set>
+#include <sstream>
 #include <string>
 #include <unordered_map>
 #include <utility>
@@ -666,6 +668,78 @@ std::unique_ptr<DecoratedExpression> convert_into(
     return make_conversion_expression(std::move(value), *conversion);
 }
 
+/*
+  The value of the int literal. The digit separators have no meaning, and
+  'infinity' is the largest int, which no other int literal may have.
+*/
+int parse_int_literal(const string& text, const Context& context)
+{
+    if (text == "infinity") {
+        return numeric_limits<int>::max();
+    }
+
+    string digits = text;
+    std::erase(digits, '\'');
+
+    istringstream stream(digits);
+    int value;
+    stream >> noskipws >> value;
+    if (stream.fail() || !stream.eof()) {
+        context.error("Could not parse int constant '{}'.", text);
+    }
+
+    if (value == numeric_limits<int>::max()) {
+        context.error(
+            "Absolute value of integer constant too large: '{}'",
+            text);
+    }
+    return value;
+}
+
+// The value of the float literal, or of an int literal that is read as a
+// double. 'infinity' is the double infinity.
+double parse_float_literal(const string& text, const Context& context)
+{
+    if (text == "infinity") {
+        return numeric_limits<double>::infinity();
+    }
+
+    string digits = text;
+    std::erase(digits, '\'');
+
+    istringstream stream(digits);
+    double value;
+    stream >> noskipws >> value;
+    if (stream.fail() || !stream.eof()) {
+        context.error("Could not parse double constant '{}'.", text);
+    }
+    return value;
+}
+
+/*
+  The string of the string literal, without the quotation marks. The lexer
+  only accepts the escapes '\\', '\"' and '\n'.
+*/
+string parse_string_literal(const string& text)
+{
+    assert(text.size() >= 2 && text.starts_with('"') && text.ends_with('"'));
+
+    string result;
+    result.reserve(text.size() - 2);
+    bool escaped = false;
+    for (const char c : text.substr(1, text.size() - 2)) {
+        if (escaped) {
+            escaped = false;
+            result += c == 'n' ? '\n' : c;
+        } else if (c == '\\') {
+            escaped = true;
+        } else {
+            result += c;
+        }
+    }
+    return result;
+}
+
 const Type* get_common_element_type(const std::vector<const Type*>& types)
 {
     const Type* common_element_type = nullptr;
@@ -1271,12 +1345,12 @@ TypedDecoratedExpressionPtr ExpressionDecorator::decorate_literal_suffix(
     std::unique_ptr<DecoratedExpression> literal;
     if (value.type == TokenType::INTEGER && integer_overload) {
         feature = integer_overload;
-        literal =
-            std::make_unique<DecoratedIntLiteralExpression>(value.content);
+        literal = std::make_unique<DecoratedIntLiteralExpression>(
+            parse_int_literal(value.content, context));
     } else if (float_overload) {
         feature = float_overload;
-        literal =
-            std::make_unique<DecoratedFloatLiteralExpression>(value.content);
+        literal = std::make_unique<DecoratedFloatLiteralExpression>(
+            parse_float_literal(value.content, context));
     } else {
         context.error(
             "The literal suffix '{}' takes an int, so it cannot be applied to "
@@ -1315,15 +1389,15 @@ ExpressionDecorator::visit_literal(const LiteralExpression& expression) const
     case TokenType::STRING:
         return {.expression =
                     std::make_unique<DecoratedStringLiteralExpression>(
-                        value.content),
+                        parse_string_literal(value.content)),
                 .type = &TypeRegistry::instance()->get_type<string>()};
     case TokenType::INTEGER:
         return {.expression = std::make_unique<DecoratedIntLiteralExpression>(
-                    value.content),
+                    parse_int_literal(value.content, context)),
                 .type = &TypeRegistry::instance()->get_type<int>()};
     case TokenType::FLOAT:
         return {.expression = std::make_unique<DecoratedFloatLiteralExpression>(
-                    value.content),
+                    parse_float_literal(value.content, context)),
                 .type = &TypeRegistry::instance()->get_type<double>()};
     default:
         throw ContextError(

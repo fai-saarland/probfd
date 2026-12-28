@@ -1795,7 +1795,8 @@ TEST(LiteralSuffixTests, test_suffix_with_double_parameter)
 TEST(LiteralSuffixTests, test_printed_suffixes)
 {
     EXPECT_EQ(print_with_suffixes("10_k"), "10_k");
-    EXPECT_EQ(print_with_suffixes("using namespace units in 2_s"), "2_s");
+    // The suffix _s only takes a double, so the int is read as a double.
+    EXPECT_EQ(print_with_suffixes("using namespace units in 2_s"), "2.0_s");
 }
 
 namespace {
@@ -1946,10 +1947,39 @@ TEST(LiteralSuffixTests, test_digit_separators_have_no_meaning)
         "Absolute value of integer constant too large: '2'147'483'647'");
 }
 
-TEST(LiteralSuffixTests, test_digit_separators_are_printed)
+TEST(LiteralSuffixTests, test_digit_separators_are_not_printed)
 {
-    EXPECT_EQ(print_with_suffixes("1'000"), "1'000");
-    EXPECT_EQ(print_with_suffixes("1'0_k"), "1'0_k");
+    EXPECT_EQ(print_with_suffixes("1'000"), "1000");
+    EXPECT_EQ(print_with_suffixes("1'0_k"), "10_k");
+}
+
+TEST(PrintTests, test_literals_are_printed_by_their_values)
+{
+    EXPECT_EQ(print_with_suffixes("infinity"), "infinity");
+    EXPECT_EQ(print_with_suffixes("-infinity"), "-infinity");
+    EXPECT_EQ(print_with_suffixes("2.50"), "2.5");
+    EXPECT_EQ(print_with_suffixes("1."), "1.0");
+    EXPECT_EQ(print_with_suffixes(".5"), "0.5");
+    EXPECT_EQ(print_with_suffixes("1e3"), "1000.0");
+    EXPECT_EQ(print_with_suffixes("1e20"), "1e+20");
+    EXPECT_EQ(print_with_suffixes("1.5e-7"), "1.5e-07");
+    EXPECT_EQ(
+        print_with_suffixes("convert<double>(infinity)"),
+        "convert<double>(infinity)");
+    EXPECT_EQ(print_with_suffixes(R"("a\"b\\c\nd")"), R"("a\"b\\c\nd")");
+}
+
+TEST(PrintTests, test_printed_literals_are_read_back)
+{
+    for (const std::string expression :
+         {"1.5e-7", "1e20", "0.1 + 0.2", "2.0_s", R"("a\"b\\c\nd")"}) {
+        const std::string printed = print_with_suffixes(
+            std::format("using namespace units in {}", expression));
+        EXPECT_EQ(
+            print_with_suffixes(
+                std::format("using namespace units in {}", printed)),
+            printed);
+    }
 }
 
 namespace {

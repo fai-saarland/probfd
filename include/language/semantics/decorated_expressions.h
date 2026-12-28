@@ -263,6 +263,10 @@ public:
     void print(std::ostream& out, std::size_t indent) const override;
 };
 
+/*
+  A string literal. It holds the string without the quotation marks and the
+  escapes, and prints it as a literal again.
+*/
 class DecoratedStringLiteralExpression : public DecoratedExpression {
     std::string value;
 
@@ -274,22 +278,30 @@ public:
     void print(std::ostream& out, std::size_t indent) const override;
 };
 
+/*
+  An int literal. The largest int represents infinity and is printed as
+  'infinity'. The digits are printed without separators.
+*/
 class DecoratedIntLiteralExpression : public DecoratedExpression {
-    std::string value;
+    int value;
 
 public:
-    explicit DecoratedIntLiteralExpression(std::string value);
+    explicit DecoratedIntLiteralExpression(int value);
 
     void emit(bytecode::Emitter& emitter) const override;
 
     void print(std::ostream& out, std::size_t indent) const override;
 };
 
+/*
+  A float literal. It is printed in the shortest form that is read as the same
+  double, with a point or an exponent, and as 'infinity' if it is infinite.
+*/
 class DecoratedFloatLiteralExpression : public DecoratedExpression {
-    std::string value;
+    double value;
 
 public:
-    explicit DecoratedFloatLiteralExpression(std::string value);
+    explicit DecoratedFloatLiteralExpression(double value);
 
     void emit(bytecode::Emitter& emitter) const override;
 

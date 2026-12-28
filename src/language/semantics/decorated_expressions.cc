@@ -13,6 +13,8 @@
 
 #include <algorithm>
 #include <cassert>
+#include <cmath>
+#include <format>
 #include <iostream>
 #include <limits>
 #include <ranges>
@@ -727,134 +729,71 @@ DecoratedStringLiteralExpression::DecoratedStringLiteralExpression(string value)
 
 void DecoratedStringLiteralExpression::emit(bytecode::Emitter& emitter) const
 {
-    TraceBlock _(emitter, "Constructing string value from '{}'", value);
-    if (!(value.starts_with('"') && value.ends_with('"'))) {
-        emitter.error(
-            "String literal value is not enclosed in quotation marks"
-            " (this should have been caught before constructing this "
-            "Expression).");
-    }
-    /*
-      We are not doing any further syntax checking. Escaped symbols other than
-      \n will just ignore the escaping \ (e.g., \t is treated as t, not as a
-      tab). Strings ending in \ will not produce an error but should be excluded
-      by the previous steps.
-    */
-    string result;
-    result.reserve(value.length() - 2);
-    bool escaped = false;
-    for (const char c : value.substr(1, value.size() - 2)) {
-        if (escaped) {
-            escaped = false;
-            if (c == 'n') {
-                result += '\n';
-            } else {
-                result += c;
-            }
-        } else if (c == '\\') {
-            escaped = true;
-        } else {
-            result += c;
-        }
-    }
-    emitter.emit_constant(std::move(result));
+    emitter.emit_constant(value);
 }
 
 void DecoratedStringLiteralExpression::print(
     std::ostream& out,
     std::size_t indent) const
 {
-    std::print(out, "{:>{}}", value, indent + value.size());
+    // The escapes are the ones that the lexer reads.
+    std::print(out, "{:{}}\"", "", indent);
+    for (const char c : value) {
+        switch (c) {
+        case '\\': std::print(out, "\\\\"); break;
+        case '"': std::print(out, "\\\""); break;
+        case '\n': std::print(out, "\\n"); break;
+        default: std::print(out, "{}", c);
+        }
+    }
+    std::print(out, "\"");
 }
 
-DecoratedIntLiteralExpression::DecoratedIntLiteralExpression(string value)
-    : value(std::move(value))
+DecoratedIntLiteralExpression::DecoratedIntLiteralExpression(int value)
+    : value(value)
 {
 }
 
 void DecoratedIntLiteralExpression::emit(bytecode::Emitter& emitter) const
 {
-    TraceBlock _(emitter, "Constructing int value from '{}'", value);
-    if (value.empty()) {
-        emitter.error(
-            "Empty value in int constant '{}'"
-            " (this should have been caught before constructing this "
-            "Expression).",
-            value);
-    }
-
-    if (value == "infinity") {
-        emitter.emit_constant(numeric_limits<int>::max());
-        return;
-    }
-
-    // The separators of the digits have no meaning.
-    string digits = value;
-    std::erase(digits, '\'');
-
-    istringstream stream(digits);
-    int x;
-    stream >> noskipws >> x;
-    if (stream.fail() || !stream.eof()) {
-        emitter.error(
-            "Could not parse int constant '{}'"
-            " (this should have been caught before constructing this "
-            "Expression).",
-            value);
-    }
-
-    // Reserve highest value for "infinity".
-    if (x == numeric_limits<int>::max()) {
-        emitter.error(
-            "Absolute value of integer constant too large: '{}'",
-            value);
-    }
-    emitter.emit_constant(x);
+    emitter.emit_constant(value);
 }
 
 void DecoratedIntLiteralExpression::print(std::ostream& out, std::size_t indent)
     const
 {
-    std::print(out, "{}", std::string(indent, ' '));
-    std::print(out, "{}", value);
+    if (value == numeric_limits<int>::max()) {
+        std::print(out, "{:{}}infinity", "", indent);
+    } else {
+        std::print(out, "{:{}}{}", "", indent, value);
+    }
 }
 
-DecoratedFloatLiteralExpression::DecoratedFloatLiteralExpression(string value)
-    : value(std::move(value))
+DecoratedFloatLiteralExpression::DecoratedFloatLiteralExpression(double value)
+    : value(value)
 {
 }
 
 void DecoratedFloatLiteralExpression::emit(bytecode::Emitter& emitter) const
 {
-    TraceBlock _(emitter, "Constructing float value from '{}'", value);
-    if (value == "infinity") {
-        emitter.emit_constant(numeric_limits<double>::infinity());
-        return;
-    }
-
-    // The separators of the digits have no meaning.
-    string digits = value;
-    std::erase(digits, '\'');
-
-    istringstream stream(digits);
-    double x;
-    stream >> noskipws >> x;
-    if (stream.fail() || !stream.eof()) {
-        emitter.error(
-            "Could not parse double constant '{}"
-            " (this should have been caught before constructing this "
-            "Expression).",
-            value);
-    }
-    emitter.emit_constant(x);
+    emitter.emit_constant(value);
 }
 
 void DecoratedFloatLiteralExpression::print(
     std::ostream& out,
     std::size_t indent) const
 {
-    std::print(out, "{}", std::string(indent, ' '));
-    std::print(out, "{}", value);
+    if (std::isinf(value)) {
+        std::print(out, "{:{}}infinity", "", indent);
+        return;
+    }
+
+    // Without a point or an exponent, the number would be read as an int.
+    string text = std::format("{}", value);
+    if (!text.contains('.') && !text.contains('e')) {
+        text += ".0";
+    }
+    std::print(out, "{:{}}{}", "", indent, text);
 }
 
 DecoratedEnumValueExpression::DecoratedEnumValueExpression(
