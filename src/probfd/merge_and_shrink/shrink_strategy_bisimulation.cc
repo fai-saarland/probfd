@@ -228,7 +228,7 @@ ShrinkStrategyBisimulation::compute_equivalence_relation(
                 if (prev_sig.succ_signature != curr_sig.succ_signature) {
                     state_to_group[curr_sig.state] = num_groups;
                     assert(num_groups <= target_size);
-                    if (++num_groups == target_size) break;
+                    if (++num_groups == target_size) goto break_outer_loop;
                 }
             }
         }
