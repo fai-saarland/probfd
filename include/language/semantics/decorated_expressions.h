@@ -179,13 +179,14 @@ public:
     DecoratedExpression* compress() override;
 };
 
+// The sign '+' or '-' applied to an int or a double.
 class DecoratedUnaryExpression : public DecoratedExpression {
-    Token token;
+    TokenType op;
     std::unique_ptr<DecoratedExpression> operand;
 
 public:
-    explicit DecoratedUnaryExpression(
-        Token token,
+    DecoratedUnaryExpression(
+        TokenType op,
         std::unique_ptr<DecoratedExpression> operand);
 
     void emit(bytecode::Emitter& emitter) const override;
@@ -206,13 +207,13 @@ public:
   doubles. The result has their type.
 */
 class DecoratedBinaryExpression : public DecoratedExpression {
-    Token token;
+    TokenType op;
     std::unique_ptr<DecoratedExpression> left;
     std::unique_ptr<DecoratedExpression> right;
 
 public:
     DecoratedBinaryExpression(
-        Token token,
+        TokenType op,
         std::unique_ptr<DecoratedExpression> left,
         std::unique_ptr<DecoratedExpression> right);
 

@@ -533,9 +533,9 @@ void DecoratedListExpression::print(std::ostream& out, std::size_t indent) const
 }
 
 DecoratedUnaryExpression::DecoratedUnaryExpression(
-    Token token,
+    TokenType op,
     std::unique_ptr<DecoratedExpression> operand)
-    : token(std::move(token))
+    : op(op)
     , operand(std::move(operand))
 {
 }
@@ -563,20 +563,20 @@ void DecoratedUnaryExpression::emit(bytecode::Emitter& emitter) const
 {
     operand->emit(emitter);
 
-    switch (token.type) {
+    switch (op) {
     case TokenType::PLUS:
         // The operand is an int or a double, which the unary plus leaves
         // unchanged.
         break;
     case TokenType::MINUS: emitter.emit_negate(); break;
-    default: emitter.error("Unknown unary expression operand: {}", token);
+    default: emitter.error("Unknown unary expression operand: {}", op);
     }
 }
 
 void DecoratedUnaryExpression::print(std::ostream& out, std::size_t indent)
     const
 {
-    std::print(out, "{:{}}{}", "", indent, token.content);
+    std::print(out, "{:{}}{}", "", indent, token_type_name(op));
     operand->print_as_operand(out);
 }
 
@@ -586,10 +586,10 @@ void DecoratedUnaryExpression::print_as_operand(std::ostream& out) const
 }
 
 DecoratedBinaryExpression::DecoratedBinaryExpression(
-    Token token,
+    TokenType op,
     std::unique_ptr<DecoratedExpression> left,
     std::unique_ptr<DecoratedExpression> right)
-    : token(std::move(token))
+    : op(op)
     , left(std::move(left))
     , right(std::move(right))
 {
@@ -620,24 +620,30 @@ DecoratedExpression* DecoratedBinaryExpression::compress()
 
 void DecoratedBinaryExpression::emit(bytecode::Emitter& emitter) const
 {
-    TraceBlock _(emitter, "Applying operator '{}'", token.content);
+    TraceBlock _(emitter, "Applying operator '{}'", op);
 
     left->emit(emitter);
     right->emit(emitter);
 
-    bytecode::ArithmeticOperator op = bytecode::ArithmeticOperator::ADD;
-    switch (token.type) {
-    case TokenType::PLUS: op = bytecode::ArithmeticOperator::ADD; break;
-    case TokenType::MINUS: op = bytecode::ArithmeticOperator::SUBTRACT; break;
-    case TokenType::STAR: op = bytecode::ArithmeticOperator::MULTIPLY; break;
-    case TokenType::SLASH: op = bytecode::ArithmeticOperator::DIVIDE; break;
-    case TokenType::PERCENT:
-        op = bytecode::ArithmeticOperator::REMAINDER;
+    bytecode::ArithmeticOperator arithmetic = bytecode::ArithmeticOperator::ADD;
+    switch (op) {
+    case TokenType::PLUS: arithmetic = bytecode::ArithmeticOperator::ADD; break;
+    case TokenType::MINUS:
+        arithmetic = bytecode::ArithmeticOperator::SUBTRACT;
         break;
-    default: emitter.error("Unknown binary operator: {}", token);
+    case TokenType::STAR:
+        arithmetic = bytecode::ArithmeticOperator::MULTIPLY;
+        break;
+    case TokenType::SLASH:
+        arithmetic = bytecode::ArithmeticOperator::DIVIDE;
+        break;
+    case TokenType::PERCENT:
+        arithmetic = bytecode::ArithmeticOperator::REMAINDER;
+        break;
+    default: emitter.error("Unknown binary operator: {}", op);
     }
 
-    emitter.emit_arithmetic(op);
+    emitter.emit_arithmetic(arithmetic);
 }
 
 void DecoratedBinaryExpression::print(std::ostream& out, std::size_t indent)
@@ -645,7 +651,7 @@ void DecoratedBinaryExpression::print(std::ostream& out, std::size_t indent)
 {
     std::print(out, "{:{}}", "", indent);
     left->print_as_operand(out);
-    std::print(out, " {} ", token.content);
+    std::print(out, " {} ", token_type_name(op));
     right->print_as_operand(out);
 }
 

@@ -1359,7 +1359,7 @@ ExpressionDecorator::visit_prefix(const PrefixExpression& expression)
         }
 
         return {.expression = std::make_unique<DecoratedUnaryExpression>(
-                    expr_operator,
+                    expr_operator.type,
                     std::move(decorated_expression)),
                 .type = type};
     }
@@ -1427,7 +1427,7 @@ ExpressionDecorator::visit_binary(const BinaryExpression& expression)
     }
 
     return {.expression = std::make_unique<DecoratedBinaryExpression>(
-                expr_operator,
+                expr_operator.type,
                 std::move(left.expression),
                 std::move(right.expression)),
             .type = type};
