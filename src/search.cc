@@ -51,8 +51,6 @@
 #include <print>
 #include <ranges>
 #include <stdexcept>
-#include <typeindex>
-#include <typeinfo>
 #include <vector>
 
 #include <argparse/argparse.hpp>
@@ -116,13 +114,6 @@ construct_solver(const DecoratedExpression& decorated)
     const language::bytecode::Program program =
         language::bytecode::compile(decorated);
 
-    if (const std::type_index type = program.result.operations->type;
-        type != typeid(shared_ptr<TaskSolverFactory>)) {
-        throw InputError(
-            "Expression is of type {}, not TaskSolverFactory.",
-            type.name());
-    }
-
     return language::bytecode::execute<shared_ptr<TaskSolverFactory>>(program);
 }
 
@@ -158,9 +149,12 @@ static auto construct_solver(const argparse::ArgumentParser& parser)
     Registry registry;
     register_definitions(registry);
 
-    // Type check
-    std::unique_ptr<DecoratedExpression> decorated =
-        decorate(*parsed, registry);
+    // Type check, which also checks that the expression constructs a solver
+    // factory.
+    std::unique_ptr<DecoratedExpression> decorated = decorate(
+        *parsed,
+        registry,
+        TypeRegistry::instance()->get_type<shared_ptr<TaskSolverFactory>>());
 
     // std::println(std::cout, "Decorated expression AST:");
     // decorated->print(std::cout, 4);

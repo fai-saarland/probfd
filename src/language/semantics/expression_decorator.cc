@@ -1730,4 +1730,23 @@ decorate(const Expression& expression, const plugins::Registry& registry)
     return ExpressionDecorator(context)(expression).expression;
 }
 
+std::unique_ptr<DecoratedExpression> decorate(
+    const Expression& expression,
+    const plugins::Registry& registry,
+    const Type& result_type)
+{
+    DecorateContext context(registry);
+    TraceBlock block(context, "Start semantic analysis");
+    auto [decorated, type] = ExpressionDecorator(context)(expression);
+
+    if (*type != result_type) {
+        context.error(
+            "The expression has the type '{}', but must have the type '{}'.",
+            type->name(),
+            result_type.name());
+    }
+
+    return std::move(decorated);
+}
+
 } // namespace language::semantics
