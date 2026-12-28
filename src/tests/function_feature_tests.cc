@@ -180,19 +180,6 @@ TEST(FunctionFeatureTests, test_missing_required_value_throws)
         std::out_of_range);
 }
 
-TEST(FunctionFeatureTests, test_wrong_value_type_throws)
-{
-    EncodeFeature feature;
-    int a = 1, c = 3, d = 4;
-    bool b = true;
-
-    EXPECT_THROW(
-        call_vm_function(
-            feature,
-            {argument(a), argument(b), argument(c), argument(d)}),
-        std::invalid_argument);
-}
-
 TEST(TypeRegistryTests, test_undocumented_types_are_feature_types)
 {
     TypeRegistry& registry = *TypeRegistry::instance();

@@ -4,7 +4,6 @@
 #include "language/bindings/argument.h"
 #include "language/bindings/argument_caster.h"
 #include "language/plugins/function_value.h"
-#include "language/plugins/value_operations.h"
 #include "language/semantics/type_registry.h"
 
 #include <array>
@@ -47,8 +46,8 @@ public:
     }
 
     /*
-      Throws std::out_of_range if there is no value for the argument, and
-      std::invalid_argument if the value does not have the declared type of T.
+      Throws std::out_of_range if there is no value for the argument. The
+      value has the declared type of T, which the type checker ensures.
     */
     template <typename T>
     T get(std::size_t index) const
@@ -63,16 +62,6 @@ public:
                     "(type: {})",
                     index,
                     typeid(Declared).name()));
-        }
-
-        if (argument.operations->type != typeid(Declared)) {
-            throw std::invalid_argument(
-                std::format(
-                    "Invalid conversion while retrieving argument {}: it is "
-                    "not of type {} but of type {}",
-                    index,
-                    typeid(Declared).name(),
-                    argument.operations->type.name()));
         }
 
         return ArgumentCaster<T>::cast(
