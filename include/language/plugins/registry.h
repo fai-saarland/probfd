@@ -90,6 +90,7 @@ public:
     bool has_feature(const NamePath& name) const;
     std::shared_ptr<const bindings::Feature>
     get_feature(const NamePath& name) const;
+    bool has_subcategory_plugin(const std::string& subcategory) const;
     const bindings::SubcategoryPlugin&
     get_subcategory_plugin(const std::string& subcategory) const;
 

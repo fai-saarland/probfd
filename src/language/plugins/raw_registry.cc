@@ -125,9 +125,7 @@ RawRegistry::collect_subcategory_plugins(vector<string>& errors) const
     return subcategory_plugin_map;
 }
 
-Features RawRegistry::collect_features(
-    const SubcategoryPlugins& subcategory_plugins,
-    vector<string>& errors) const
+Features RawRegistry::collect_features(vector<string>& errors) const
 {
     Features features;
     map<NamePath, int> feature_key_occurrences;
@@ -157,20 +155,6 @@ Features RawRegistry::collect_features(
                     "{} Features are defined for the key '{}'.",
                     occurrences,
                     format_qualified_name(name_path)));
-        }
-    }
-
-    // Check that all subcategories used in features are defined
-    for (const auto& feature : features | views::values) {
-        const string feature_key = feature->get_qualified_name();
-        string subcategory = feature->get_subcategory();
-
-        if (!subcategory.empty() &&
-            !subcategory_plugins.contains(subcategory)) {
-            const Type& type = feature->get_type();
-            errors.push_back(
-                "Missing SubcategoryPlugin '" + subcategory + "' for Plugin '" +
-                feature_key + "' of type " + type.name());
         }
     }
 
@@ -466,7 +450,7 @@ Registry RawRegistry::construct_registry() const
     validate_category_names(errors);
     SubcategoryPlugins subcategory_plugins =
         collect_subcategory_plugins(errors);
-    Features features = collect_features(subcategory_plugins, errors);
+    Features features = collect_features(errors);
     LiteralSuffixes literal_suffixes = collect_literal_suffixes(errors);
     Enums enums = collect_enums(features, errors);
     validate_namespaces(features, literal_suffixes, enums, errors);

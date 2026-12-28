@@ -259,6 +259,20 @@ void DocPrinter::print_category(const FeatureType& type, bool recursive) const
         std::ranges::sort(features, {}, &Feature::get_key);
     }
 
+    // The subcategories are only used for the documentation, so they are
+    // checked here, before anything of the category is printed.
+    for (const auto& [subcategory, features] : subcategories) {
+        if (!subcategory.empty() &&
+            !registry.has_subcategory_plugin(subcategory)) {
+            throw MissingSubCategoryError(
+                "Missing SubcategoryPlugin '{}' for the feature '{}' of type "
+                "'{}'.",
+                subcategory,
+                features.front()->get_qualified_name(),
+                type.name());
+        }
+    }
+
     print_category_header(type);
     print_category_synopsis(type.get_synopsis());
     print_category_members(type, subcategories);

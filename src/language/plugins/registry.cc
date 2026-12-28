@@ -53,6 +53,11 @@ shared_ptr<const Feature> Registry::get_feature(const NamePath& name) const
     return features.at(name);
 }
 
+bool Registry::has_subcategory_plugin(const string& subcategory) const
+{
+    return subcategory_plugins.contains(subcategory);
+}
+
 const SubcategoryPlugin&
 Registry::get_subcategory_plugin(const string& subcategory) const
 {

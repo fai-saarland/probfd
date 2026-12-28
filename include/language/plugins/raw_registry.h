@@ -58,9 +58,7 @@ class RawRegistry {
     void validate_category_names(std::vector<std::string>& errors) const;
     SubcategoryPlugins
     collect_subcategory_plugins(std::vector<std::string>& errors) const;
-    Features collect_features(
-        const SubcategoryPlugins& subcategory_plugins,
-        std::vector<std::string>& errors) const;
+    Features collect_features(std::vector<std::string>& errors) const;
     LiteralSuffixes
     collect_literal_suffixes(std::vector<std::string>& errors) const;
     Enums
