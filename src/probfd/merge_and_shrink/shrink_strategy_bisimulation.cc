@@ -137,8 +137,11 @@ static void compute_signatures(
         for (const auto& [src, targets] : local_label_info.get_transitions()) {
             assert(signatures[src].state == src);
 
-            std::vector<int> target_groups(targets.size());
-            for (int target : targets) { target_groups.emplace_back(target); }
+            std::vector<int> target_groups;
+            target_groups.reserve(targets.size());
+            for (const int target : targets) {
+                target_groups.emplace_back(state_to_group[target]);
+            }
             signatures[src].succ_signature.emplace(
                 label_group_counter,
                 target_groups);
@@ -200,7 +203,9 @@ ShrinkStrategyBisimulation::compute_equivalence_relation(
                 }
             }
 
-            if (num_new_groups == 0) { continue; }
+            if (num_new_groups == 0) {
+                continue;
+            }
 
             if (at_limit == AtLimit::RETURN &&
                 num_groups + num_new_groups > target_size) {

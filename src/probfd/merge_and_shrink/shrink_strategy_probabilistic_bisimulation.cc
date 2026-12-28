@@ -145,7 +145,9 @@ static void compute_signatures(
             PMF<int> successor_pmf;
             for (const auto& [target, probability] :
                  zip(targets, probabilities)) {
-                successor_pmf.add_probability(target, probability);
+                successor_pmf.add_probability(
+                    state_to_group[target],
+                    probability);
             }
             signatures[src].succ_signature.emplace(
                 label_group_counter,
@@ -208,7 +210,9 @@ ShrinkStrategyProbabilisticBisimulation::compute_equivalence_relation(
                 }
             }
 
-            if (num_new_groups == 0) { continue; }
+            if (num_new_groups == 0) {
+                continue;
+            }
 
             if (at_limit == AtLimit::RETURN &&
                 num_groups + num_new_groups > target_size) {
