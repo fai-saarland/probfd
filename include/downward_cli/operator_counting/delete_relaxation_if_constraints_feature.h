@@ -2,13 +2,13 @@
 #define DOWNWARD_CLI_OPERATOR_COUNTING_DELETE_RELAXATION_IF_CONSTRAINTS_FEATURE_H
 
 namespace language::plugins {
-class RawRegistry;
+class Registry;
 }
 
 namespace downward::cli::operator_counting {
 
 void add_delete_relaxation_if_constraints_feature(
-    language::plugins::RawRegistry& raw_registry);
+    language::plugins::Registry& registry);
 
 }
 

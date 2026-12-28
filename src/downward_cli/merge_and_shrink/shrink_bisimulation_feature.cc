@@ -2,7 +2,7 @@
 
 #include "language/bindings/argument.h"
 #include "language/bindings/feature.h"
-#include "language/plugins/raw_registry.h"
+#include "language/plugins/registry.h"
 
 #include "downward/merge_and_shrink/shrink_bisimulation.h"
 
@@ -83,13 +83,13 @@ public:
 
 namespace downward::cli::merge_and_shrink {
 
-void add_shrink_bisimulation_feature(RawRegistry& raw_registry)
+void add_shrink_bisimulation_feature(Registry& registry)
 {
-    raw_registry.insert_feature_plugin<ShrinkBisimulationFeature>(
+    registry.insert_feature_plugin<ShrinkBisimulationFeature>(
         "downward",
         "merge_and_shrink");
 
-    raw_registry.insert_enum_information<AtLimit>(
+    registry.insert_enum_information<AtLimit>(
         {"downward", "merge_and_shrink", "AtLimit"},
         {{"return", "stop without refining the equivalence class further"},
          {"use_up",

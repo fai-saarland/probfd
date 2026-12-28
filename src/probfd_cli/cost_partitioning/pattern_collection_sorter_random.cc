@@ -1,7 +1,7 @@
 #include "probfd_cli/cost_partitioning/pattern_collection_sorter_random.h"
 
 #include "language/bindings/feature.h"
-#include "language/plugins/raw_registry.h"
+#include "language/plugins/registry.h"
 
 #include "probfd/cost_partitioning/pattern_collection_sorter_factory.h"
 #include "probfd/cost_partitioning/pattern_collection_sorter_random_factory.h"
@@ -37,12 +37,11 @@ public:
 
 namespace probfd::cli::cost_partitioning {
 
-void add_pattern_collection_sorter_random_feature(RawRegistry& raw_registry)
+void add_pattern_collection_sorter_random_feature(Registry& registry)
 {
-    raw_registry
-        .insert_feature_plugin<PatternCollectionSorterRandomFactoryFeature>(
-            "probfd",
-            "cost_partitioning");
+    registry.insert_feature_plugin<PatternCollectionSorterRandomFactoryFeature>(
+        "probfd",
+        "cost_partitioning");
 }
 
 } // namespace probfd::cli::cost_partitioning

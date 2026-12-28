@@ -1,7 +1,7 @@
 #include "probfd_cli/merge_and_shrink/shrink_strategy_random.h"
 
 #include "language/bindings/feature.h"
-#include "language/plugins/raw_registry.h"
+#include "language/plugins/registry.h"
 
 #include "probfd/merge_and_shrink/shrink_strategy_random.h"
 
@@ -39,9 +39,9 @@ public:
 
 namespace probfd::cli::merge_and_shrink {
 
-void add_shrink_strategy_random_feature(RawRegistry& raw_registry)
+void add_shrink_strategy_random_feature(Registry& registry)
 {
-    raw_registry.insert_feature_plugin<ShrinkRandomFeature>(
+    registry.insert_feature_plugin<ShrinkRandomFeature>(
         "probfd",
         "merge_and_shrink");
 }

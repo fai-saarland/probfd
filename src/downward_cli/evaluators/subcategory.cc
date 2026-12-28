@@ -1,7 +1,7 @@
 #include "downward_cli/evaluators/subcategory.h"
 
 #include "language/bindings/plugin.h"
-#include "language/plugins/raw_registry.h"
+#include "language/plugins/registry.h"
 
 using namespace language::bindings;
 using namespace language::plugins;
@@ -19,9 +19,9 @@ public:
 
 namespace downward::cli::evaluators {
 
-void add_evaluator_subcategory(RawRegistry& raw_registry)
+void add_evaluator_subcategory(Registry& registry)
 {
-    raw_registry.insert_subcategory_plugin<EvaluatorGroupPlugin>();
+    registry.insert_subcategory_plugin<EvaluatorGroupPlugin>();
 }
 
 } // namespace downward::cli::evaluators

@@ -1,6 +1,6 @@
 #include "probfd_cli/merge_and_shrink/shrink_strategy_category.h"
 
-#include "language/plugins/raw_registry.h"
+#include "language/plugins/registry.h"
 
 #include "probfd/merge_and_shrink/shrink_strategy.h"
 
@@ -9,10 +9,10 @@ using namespace probfd::merge_and_shrink;
 
 namespace probfd::cli::merge_and_shrink {
 
-void add_shrink_strategy_category(RawRegistry& raw_registry)
+void add_shrink_strategy_category(Registry& registry)
 {
     auto& category =
-        raw_registry.insert_type_information<ShrinkStrategy>("PShrinkStrategy");
+        registry.insert_type_information<ShrinkStrategy>("PShrinkStrategy");
     category.document_synopsis(
         "This page describes the various shrink strategies supported "
         "by the planner.");

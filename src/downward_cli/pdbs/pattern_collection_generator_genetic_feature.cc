@@ -2,7 +2,7 @@
 
 #include "language/bindings/argument.h"
 #include "language/bindings/feature.h"
-#include "language/plugins/raw_registry.h"
+#include "language/plugins/registry.h"
 
 #include "downward_cli/pdbs/pattern_generator_options.h"
 
@@ -151,12 +151,11 @@ public:
 
 namespace downward::cli::pdbs {
 
-void add_pattern_collection_generator_genetic_feature(RawRegistry& raw_registry)
+void add_pattern_collection_generator_genetic_feature(Registry& registry)
 {
-    raw_registry
-        .insert_feature_plugin<PatternCollectionGeneratorGeneticFeature>(
-            "downward",
-            "pdbs");
+    registry.insert_feature_plugin<PatternCollectionGeneratorGeneticFeature>(
+        "downward",
+        "pdbs");
 }
 
 } // namespace downward::cli::pdbs

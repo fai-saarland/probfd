@@ -4,7 +4,7 @@
 
 #include "language/bindings/argument.h"
 #include "language/bindings/feature.h"
-#include "language/plugins/raw_registry.h"
+#include "language/plugins/registry.h"
 
 #include "downward/pruning/limited_pruning.h"
 
@@ -76,9 +76,9 @@ public:
 
 namespace downward::cli::pruning {
 
-void add_limited_pruning_feature(RawRegistry& raw_registry)
+void add_limited_pruning_feature(Registry& registry)
 {
-    raw_registry.insert_feature_plugin<LimitedPruningFeature>(
+    registry.insert_feature_plugin<LimitedPruningFeature>(
         "downward",
         "pruning");
 }

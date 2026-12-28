@@ -1,6 +1,6 @@
 #include "downward_cli/evaluators/evaluator_category.h"
 
-#include "language/plugins/raw_registry.h"
+#include "language/plugins/registry.h"
 
 #include "downward/evaluator.h"
 #include "downward/task_dependent_factory.h"
@@ -9,10 +9,10 @@ using namespace language;
 
 namespace downward::cli::evaluators {
 
-void add_evaluator_category(plugins::RawRegistry& raw_registry)
+void add_evaluator_category(plugins::Registry& registry)
 {
     auto& category =
-        raw_registry.insert_type_information<TaskDependentFactory<Evaluator>>(
+        registry.insert_type_information<TaskDependentFactory<Evaluator>>(
             "Heuristic");
 
     category.document_synopsis(

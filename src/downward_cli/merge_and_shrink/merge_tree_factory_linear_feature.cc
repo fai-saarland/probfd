@@ -5,7 +5,7 @@
 
 #include "language/bindings/argument.h"
 #include "language/bindings/feature.h"
-#include "language/plugins/raw_registry.h"
+#include "language/plugins/registry.h"
 
 #include "downward/merge_and_shrink/merge_tree_factory_linear.h"
 
@@ -182,38 +182,34 @@ public:
 
 namespace downward::cli::merge_and_shrink {
 
-void add_merge_tree_factory_linear_feature(RawRegistry& raw_registry)
+void add_merge_tree_factory_linear_feature(Registry& registry)
 {
-    raw_registry.insert_feature_plugin<MergeTreeFactoryLinearFeature>(
+    registry.insert_feature_plugin<MergeTreeFactoryLinearFeature>(
         "downward",
         "merge_and_shrink");
 
-    raw_registry.insert_type_information<
+    registry.insert_type_information<
         downward::variable_order::TaskVariableOrderFactory>(
         "TaskVariableOrderFactory");
 
-    raw_registry.insert_feature_plugin<TaskVariableOrderFactoryLevelFeature>(
+    registry.insert_feature_plugin<TaskVariableOrderFactoryLevelFeature>(
         "downward",
         "merge_and_shrink");
-    raw_registry
-        .insert_feature_plugin<TaskVariableOrderFactoryReverseLevelFeature>(
-            "downward",
-            "merge_and_shrink");
-    raw_registry.insert_feature_plugin<TaskVariableOrderFactoryRandomFeature>(
+    registry.insert_feature_plugin<TaskVariableOrderFactoryReverseLevelFeature>(
         "downward",
         "merge_and_shrink");
-    raw_registry
-        .insert_feature_plugin<TaskVariableOrderFactoryCGGoalLevelFeature>(
-            "downward",
-            "merge_and_shrink");
-    raw_registry
-        .insert_feature_plugin<TaskVariableOrderFactoryGoalCGLevelFeature>(
-            "downward",
-            "merge_and_shrink");
-    raw_registry
-        .insert_feature_plugin<TaskVariableOrderFactoryGoalCGRandomFeature>(
-            "downward",
-            "merge_and_shrink");
+    registry.insert_feature_plugin<TaskVariableOrderFactoryRandomFeature>(
+        "downward",
+        "merge_and_shrink");
+    registry.insert_feature_plugin<TaskVariableOrderFactoryCGGoalLevelFeature>(
+        "downward",
+        "merge_and_shrink");
+    registry.insert_feature_plugin<TaskVariableOrderFactoryGoalCGLevelFeature>(
+        "downward",
+        "merge_and_shrink");
+    registry.insert_feature_plugin<TaskVariableOrderFactoryGoalCGRandomFeature>(
+        "downward",
+        "merge_and_shrink");
 }
 
 } // namespace downward::cli::merge_and_shrink

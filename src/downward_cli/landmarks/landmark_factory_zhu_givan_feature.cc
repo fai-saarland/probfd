@@ -1,7 +1,7 @@
 #include "downward_cli/landmarks/landmark_factory_zhu_givan_feature.h"
 
 #include "language/bindings/feature.h"
-#include "language/plugins/raw_registry.h"
+#include "language/plugins/registry.h"
 
 #include "downward_cli/landmarks/landmark_factory_options.h"
 
@@ -50,9 +50,9 @@ public:
 
 namespace downward::cli::landmarks {
 
-void add_landmark_factory_zhu_givan_feature(RawRegistry& raw_registry)
+void add_landmark_factory_zhu_givan_feature(Registry& registry)
 {
-    raw_registry.insert_feature_plugin<LandmarkFactoryZhuGivanFeature>(
+    registry.insert_feature_plugin<LandmarkFactoryZhuGivanFeature>(
         "downward",
         "landmarks");
 }

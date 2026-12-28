@@ -2,7 +2,7 @@
 
 #include "language/bindings/argument.h"
 #include "language/bindings/feature.h"
-#include "language/plugins/raw_registry.h"
+#include "language/plugins/registry.h"
 
 #include "downward_cli/heuristics/heuristic_options.h"
 
@@ -198,13 +198,13 @@ public:
 
 namespace downward::cli::heuristics {
 
-void add_additive_cartesian_heuristic_feature(RawRegistry& raw_registry)
+void add_additive_cartesian_heuristic_feature(Registry& registry)
 {
-    raw_registry.insert_feature_plugin<AdditiveCartesianHeuristicFeature>(
+    registry.insert_feature_plugin<AdditiveCartesianHeuristicFeature>(
         "downward",
         "heuristics");
 
-    raw_registry.insert_enum_information<PickSplit>(
+    registry.insert_enum_information<PickSplit>(
         {"downward", "cartesian_abstractions", "PickSplit"},
         {{"enum_random",
           "select a random variable (among all eligible variables)"},

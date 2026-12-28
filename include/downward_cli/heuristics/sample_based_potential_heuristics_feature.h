@@ -2,13 +2,13 @@
 #define DOWNWARD_HEURISTICS_SAMPLE_BASED_POTENTIAL_HEURISTICS_FEATURE_H
 
 namespace language::plugins {
-class RawRegistry;
+class Registry;
 }
 
 namespace downward::cli::heuristics {
 
 void add_sample_based_potential_heuristics_feature(
-    language::plugins::RawRegistry& raw_registry);
+    language::plugins::Registry& registry);
 
 }
 

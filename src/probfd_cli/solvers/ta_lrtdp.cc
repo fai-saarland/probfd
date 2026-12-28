@@ -2,7 +2,7 @@
 
 #include "language/bindings/argument.h"
 #include "language/bindings/feature.h"
-#include "language/plugins/raw_registry.h"
+#include "language/plugins/registry.h"
 
 #include "probfd_cli/naming_conventions.h"
 
@@ -147,13 +147,13 @@ public:
 
 namespace probfd::cli::solvers {
 
-void add_ta_lrtdp_feature(RawRegistry& raw_registry)
+void add_ta_lrtdp_feature(Registry& registry)
 {
-    raw_registry.insert_feature_plugin<TrapAwareLRTDPSolverFeature>(
+    registry.insert_feature_plugin<TrapAwareLRTDPSolverFeature>(
         "probfd",
         "solvers");
 
-    raw_registry.insert_enum_information<TrialTerminationCondition>(
+    registry.insert_enum_information<TrialTerminationCondition>(
         {"probfd",
          "algorithms",
          "trap_aware_lrtdp",

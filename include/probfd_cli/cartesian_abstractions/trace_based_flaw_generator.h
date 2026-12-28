@@ -2,13 +2,12 @@
 #define PROBFD_CLI_CARTESIAN_ABSTRACTIONS_TRACE_BASED_FLAW_GENERATOR_H
 
 namespace language::plugins {
-class RawRegistry;
+class Registry;
 }
 
 namespace probfd::cli::cartesian_abstractions {
 
-void add_astar_flaw_generator_feature(
-    language::plugins::RawRegistry& raw_registry);
+void add_astar_flaw_generator_feature(language::plugins::Registry& registry);
 
 }
 

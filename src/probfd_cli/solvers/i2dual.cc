@@ -2,7 +2,7 @@
 
 #include "language/bindings/argument.h"
 #include "language/bindings/feature.h"
-#include "language/plugins/raw_registry.h"
+#include "language/plugins/registry.h"
 
 #include "downward_cli/lp/lp_solver_options.h"
 
@@ -124,11 +124,9 @@ public:
 
 namespace probfd::cli::solvers {
 
-void add_i2dual_feature(RawRegistry& raw_registry)
+void add_i2dual_feature(Registry& registry)
 {
-    raw_registry.insert_feature_plugin<I2DualSolverFeature>(
-        "probfd",
-        "solvers");
+    registry.insert_feature_plugin<I2DualSolverFeature>("probfd", "solvers");
 }
 
 } // namespace probfd::cli::solvers

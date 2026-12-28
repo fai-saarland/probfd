@@ -4,7 +4,7 @@
 #include <memory>
 
 namespace language::plugins {
-class RawRegistry;
+class Registry;
 } // namespace language::plugins
 
 namespace language::ast {
@@ -20,9 +20,8 @@ class DecoratedExpression;
   Returns the decorated expression, with conversions inserted where a value
   needs another type. Reports the errors by throwing a ContextError.
 */
-std::unique_ptr<DecoratedExpression> decorate(
-    const ast::Expression& expression,
-    const plugins::RawRegistry& raw_registry);
+std::unique_ptr<DecoratedExpression>
+decorate(const ast::Expression& expression, const plugins::Registry& registry);
 
 } // namespace language::semantics
 

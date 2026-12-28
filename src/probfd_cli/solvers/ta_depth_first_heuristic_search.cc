@@ -2,7 +2,7 @@
 
 #include "language/bindings/argument.h"
 #include "language/bindings/feature.h"
-#include "language/plugins/raw_registry.h"
+#include "language/plugins/registry.h"
 
 #include "probfd_cli/naming_conventions.h"
 
@@ -376,22 +376,22 @@ public:
 
 namespace probfd::cli::solvers {
 
-void add_ta_depth_first_heuristic_search_feature(RawRegistry& raw_registry)
+void add_ta_depth_first_heuristic_search_feature(Registry& registry)
 {
-    raw_registry.insert_feature_plugin<TrapAwareDFHSSolverFeature>(
+    registry.insert_feature_plugin<TrapAwareDFHSSolverFeature>(
         "probfd",
         "solvers");
-    raw_registry.insert_feature_plugin<TrapAwareILAOSolverFeature>(
+    registry.insert_feature_plugin<TrapAwareILAOSolverFeature>(
         "probfd",
         "solvers");
-    raw_registry.insert_feature_plugin<TrapAwareLILAOSolverFeature>(
+    registry.insert_feature_plugin<TrapAwareLILAOSolverFeature>(
         "probfd",
         "solvers");
-    raw_registry.insert_feature_plugin<TrapAwareHDPSolverFeature>(
+    registry.insert_feature_plugin<TrapAwareHDPSolverFeature>(
         "probfd",
         "solvers");
 
-    raw_registry.insert_enum_information<BacktrackingUpdateType>(
+    registry.insert_enum_information<BacktrackingUpdateType>(
         {"probfd", "algorithms", "trap_aware_dfhs", "BacktrackingUpdateType"},
         {{"disabled",
           "No update is performed when backtracking from a state during the "

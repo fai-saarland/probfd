@@ -1,7 +1,7 @@
 #include "probfd_cli/pdbs/max_orthogonal_finder_factory.h"
 
 #include "language/bindings/feature.h"
-#include "language/plugins/raw_registry.h"
+#include "language/plugins/registry.h"
 
 #include "probfd/pdbs/max_orthogonal_finder_factory.h"
 
@@ -40,13 +40,13 @@ public:
 
 namespace probfd::cli::pdbs {
 
-void add_max_orthogonal_finder_factory_feature(RawRegistry& raw_registry)
+void add_max_orthogonal_finder_factory_feature(Registry& registry)
 {
-    raw_registry
+    registry
         .insert_feature_plugin<AdditiveMaxOrthogonalityFinderFactoryFeature>(
             "probfd",
             "pdbs");
-    raw_registry.insert_feature_plugin<
+    registry.insert_feature_plugin<
         MultiplicativeMaxOrthogonalityFinderFactoryFeature>("probfd", "pdbs");
 }
 

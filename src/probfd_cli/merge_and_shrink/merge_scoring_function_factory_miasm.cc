@@ -2,7 +2,7 @@
 
 #include "language/bindings/argument.h"
 #include "language/bindings/feature.h"
-#include "language/plugins/raw_registry.h"
+#include "language/plugins/registry.h"
 
 #include "probfd/merge_and_shrink/merge_scoring_function_factory_miasm.h"
 
@@ -142,9 +142,9 @@ public:
 
 namespace probfd::cli::merge_and_shrink {
 
-void add_merge_scoring_function_miasm_feature(RawRegistry& raw_registry)
+void add_merge_scoring_function_miasm_feature(Registry& registry)
 {
-    raw_registry.insert_feature_plugin<MergeScoringFunctionMIASMFeature>(
+    registry.insert_feature_plugin<MergeScoringFunctionMIASMFeature>(
         "probfd",
         "merge_and_shrink");
 }

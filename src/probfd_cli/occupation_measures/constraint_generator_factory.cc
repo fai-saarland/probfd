@@ -1,6 +1,6 @@
 #include "probfd_cli/occupation_measures/constraint_generator_factory_category.h"
 
-#include "language/plugins/raw_registry.h"
+#include "language/plugins/registry.h"
 
 #include "probfd/occupation_measures/constraint_generator.h"
 
@@ -10,9 +10,9 @@ using namespace language::plugins;
 
 namespace probfd::cli::occupation_measures {
 
-void add_constraint_generator_factory_category(RawRegistry& raw_registry)
+void add_constraint_generator_factory_category(Registry& registry)
 {
-    raw_registry.insert_type_information<ConstraintGeneratorFactory>(
+    registry.insert_type_information<ConstraintGeneratorFactory>(
         "OMConstraintGeneratorFactory");
 }
 

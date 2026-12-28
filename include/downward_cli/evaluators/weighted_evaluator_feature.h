@@ -2,13 +2,12 @@
 #define DOWNWARD_EVALUATORS_WEIGHTED_EVALUATOR_FEATURE_H
 
 namespace language::plugins {
-class RawRegistry;
+class Registry;
 }
 
 namespace downward::cli::evaluators {
 
-void add_weighted_evaluator_feature(
-    language::plugins::RawRegistry& raw_registry);
+void add_weighted_evaluator_feature(language::plugins::Registry& registry);
 
 }
 

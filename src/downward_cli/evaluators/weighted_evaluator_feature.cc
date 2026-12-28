@@ -2,7 +2,7 @@
 
 #include "language/bindings/argument.h"
 #include "language/bindings/feature.h"
-#include "language/plugins/raw_registry.h"
+#include "language/plugins/registry.h"
 
 #include "downward_cli/evaluators/evaluator_options.h"
 
@@ -84,9 +84,9 @@ public:
 
 namespace downward::cli::evaluators {
 
-void add_weighted_evaluator_feature(RawRegistry& raw_registry)
+void add_weighted_evaluator_feature(Registry& registry)
 {
-    raw_registry.insert_feature_plugin<WeightedEvaluatorFeature>(
+    registry.insert_feature_plugin<WeightedEvaluatorFeature>(
         "downward",
         "evaluators");
 }

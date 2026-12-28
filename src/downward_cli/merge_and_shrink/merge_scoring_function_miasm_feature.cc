@@ -2,7 +2,7 @@
 
 #include "language/bindings/argument.h"
 #include "language/bindings/feature.h"
-#include "language/plugins/raw_registry.h"
+#include "language/plugins/registry.h"
 
 #include "downward_cli/merge_and_shrink/merge_and_shrink_algorithm_options.h"
 
@@ -145,9 +145,9 @@ public:
 
 namespace downward::cli::merge_and_shrink {
 
-void add_merge_scoring_function_miasm_feature(RawRegistry& raw_registry)
+void add_merge_scoring_function_miasm_feature(Registry& registry)
 {
-    raw_registry.insert_feature_plugin<MergeScoringFunctionMIASMFeature>(
+    registry.insert_feature_plugin<MergeScoringFunctionMIASMFeature>(
         "downward",
         "merge_and_shrink");
 }

@@ -2,7 +2,7 @@
 
 #include "language/bindings/argument.h"
 #include "language/bindings/feature.h"
-#include "language/plugins/raw_registry.h"
+#include "language/plugins/registry.h"
 
 #include "probfd_cli/pdbs/cegar/cegar_options.h"
 #include "probfd_cli/pdbs/pattern_collection_generator_multiple_options.h"
@@ -61,10 +61,9 @@ public:
 
 namespace probfd::cli::pdbs {
 
-void add_pattern_collection_generator_multiple_cegar_feature(
-    RawRegistry& raw_registry)
+void add_pattern_collection_generator_multiple_cegar_feature(Registry& registry)
 {
-    raw_registry
+    registry
         .insert_feature_plugin<PatternCollectionGeneratorMultipleCegarFeature>(
             "probfd",
             "pdbs");

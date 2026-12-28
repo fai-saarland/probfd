@@ -2,7 +2,7 @@
 
 #include "language/bindings/argument.h"
 #include "language/bindings/feature.h"
-#include "language/plugins/raw_registry.h"
+#include "language/plugins/registry.h"
 
 #include "probfd/cartesian_abstractions/policy_based_flaw_generator.h"
 
@@ -41,9 +41,9 @@ public:
 
 namespace probfd::cli::cartesian_abstractions {
 
-void add_policy_based_flaw_generator_feature(RawRegistry& raw_registry)
+void add_policy_based_flaw_generator_feature(Registry& registry)
 {
-    raw_registry.insert_feature_plugin<ILAOFlawGeneratorFactoryFeature>(
+    registry.insert_feature_plugin<ILAOFlawGeneratorFactoryFeature>(
         "probfd",
         "cartesian_abstractions");
 }

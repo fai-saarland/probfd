@@ -2,7 +2,7 @@
 
 #include "language/bindings/argument.h"
 #include "language/bindings/feature.h"
-#include "language/plugins/raw_registry.h"
+#include "language/plugins/registry.h"
 
 #include "probfd_cli/heuristics/task_dependent_heuristic_options.h"
 
@@ -57,9 +57,9 @@ public:
 
 namespace probfd::cli::heuristics {
 
-void add_cucp_heuristic_feature(RawRegistry& raw_registry)
+void add_cucp_heuristic_feature(Registry& registry)
 {
-    raw_registry.insert_feature_plugin<CUCPHeuristicFactoryFeature>(
+    registry.insert_feature_plugin<CUCPHeuristicFactoryFeature>(
         "probfd",
         "heuristics");
 }

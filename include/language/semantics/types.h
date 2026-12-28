@@ -97,6 +97,8 @@ public:
 
     void document(const std::string& type_name, const std::string& synopsis);
 
+    void document_synopsis(const std::string& synopsis);
+
     bool is_feature_type() const override;
 
     std::string name() const override;

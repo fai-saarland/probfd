@@ -2,13 +2,13 @@
 #define PROBFD_CLI_OCCUPATION_MEASURES_SUBCATEGORY_H
 
 namespace language::plugins {
-class RawRegistry;
+class Registry;
 }
 
 namespace probfd::cli::occupation_measures {
 
 void add_occupation_measure_heuristics_features(
-    language::plugins::RawRegistry& raw_registry);
+    language::plugins::Registry& registry);
 
 }
 

@@ -146,6 +146,11 @@ void FeatureType::document(const string& type_name, const string& synopsis)
     this->synopsis = synopsis;
 }
 
+void FeatureType::document_synopsis(const string& synopsis)
+{
+    this->synopsis = synopsis;
+}
+
 bool FeatureType::is_feature_type() const
 {
     return true;

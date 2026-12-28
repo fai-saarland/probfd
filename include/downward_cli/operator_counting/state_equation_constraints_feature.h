@@ -2,13 +2,13 @@
 #define DOWNWARD_CLI_OPERATOR_COUNTING_STATE_EQUATION_CONSTRAINTS_FEATURE_H
 
 namespace language::plugins {
-class RawRegistry;
+class Registry;
 }
 
 namespace downward::cli::operator_counting {
 
 void add_state_equation_constraints_feature(
-    language::plugins::RawRegistry& raw_registry);
+    language::plugins::Registry& registry);
 
 }
 

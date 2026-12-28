@@ -1,6 +1,6 @@
 #include "downward_cli/mutexes/mutex_factory_category.h"
 
-#include "language/plugins/raw_registry.h"
+#include "language/plugins/registry.h"
 
 #include "downward/mutex_information.h"
 #include "downward/task_dependent_factory.h"
@@ -13,10 +13,10 @@ using namespace language;
 
 namespace downward::cli::mutexes {
 
-void add_mutex_factory_category(plugins::RawRegistry& raw_registry)
+void add_mutex_factory_category(plugins::Registry& registry)
 {
     auto& category =
-        raw_registry
+        registry
             .insert_type_information<TaskDependentFactory<MutexInformation>>(
                 "MutexFactory");
 

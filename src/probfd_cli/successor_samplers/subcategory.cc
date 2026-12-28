@@ -3,7 +3,7 @@
 #include "language/bindings/argument.h"
 #include "language/bindings/feature.h"
 #include "language/bindings/type_information.h"
-#include "language/plugins/raw_registry.h"
+#include "language/plugins/registry.h"
 
 #include "downward_cli/utils/rng_options.h"
 
@@ -159,26 +159,26 @@ public:
 
 namespace probfd::cli::successor_samplers {
 
-void add_successor_sampler_features(RawRegistry& raw_registry)
+void add_successor_sampler_features(Registry& registry)
 {
-    raw_registry
+    registry
         .insert_type_information_variants<SuccessorSamplerTypeInformation>();
-    raw_registry.insert_feature_plugins<ArbitrarySuccessorSamplerFeature>(
+    registry.insert_feature_plugins<ArbitrarySuccessorSamplerFeature>(
         "probfd",
         "successor_samplers");
-    raw_registry.insert_feature_plugins<MostLikelySuccessorSamplerFeature>(
+    registry.insert_feature_plugins<MostLikelySuccessorSamplerFeature>(
         "probfd",
         "successor_samplers");
-    raw_registry.insert_feature_plugins<RandomSuccessorSamplerFeature>(
+    registry.insert_feature_plugins<RandomSuccessorSamplerFeature>(
         "probfd",
         "successor_samplers");
-    raw_registry.insert_feature_plugins<UniformSuccessorSamplerFeature>(
+    registry.insert_feature_plugins<UniformSuccessorSamplerFeature>(
         "probfd",
         "successor_samplers");
-    raw_registry.insert_feature_plugins<VBiasedSuccessorSamplerFeature>(
+    registry.insert_feature_plugins<VBiasedSuccessorSamplerFeature>(
         "probfd",
         "successor_samplers");
-    raw_registry.insert_feature_plugins<VDiffSuccessorSamplerFeature>(
+    registry.insert_feature_plugins<VDiffSuccessorSamplerFeature>(
         "probfd",
         "successor_samplers");
 }

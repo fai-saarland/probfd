@@ -1,7 +1,7 @@
 #include "downward_cli/heuristics/landmark_sum_heuristic_feature.h"
 
 #include "language/bindings/feature.h"
-#include "language/plugins/raw_registry.h"
+#include "language/plugins/registry.h"
 
 #include "downward_cli/landmarks/landmark_heuristic_options.h"
 
@@ -184,9 +184,9 @@ public:
 
 namespace downward::cli::heuristics {
 
-void add_landmark_sum_heuristic_feature(RawRegistry& raw_registry)
+void add_landmark_sum_heuristic_feature(Registry& registry)
 {
-    raw_registry.insert_feature_plugin<LandmarkSumHeuristicFeature>(
+    registry.insert_feature_plugin<LandmarkSumHeuristicFeature>(
         "downward",
         "heuristics");
 }

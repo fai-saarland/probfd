@@ -2,7 +2,7 @@
 
 #include "language/bindings/argument.h"
 #include "language/bindings/feature.h"
-#include "language/plugins/raw_registry.h"
+#include "language/plugins/registry.h"
 
 #include "downward_cli/merge_and_shrink/shrink_bucket_based_options.h"
 
@@ -97,13 +97,13 @@ public:
 
 namespace downward::cli::merge_and_shrink {
 
-void add_shrink_fh_feature(RawRegistry& raw_registry)
+void add_shrink_fh_feature(Registry& registry)
 {
-    raw_registry.insert_feature_plugin<ShrinkFHFeature>(
+    registry.insert_feature_plugin<ShrinkFHFeature>(
         "downward",
         "merge_and_shrink");
 
-    raw_registry.insert_enum_information<ShrinkFH::HighLow>(
+    registry.insert_enum_information<ShrinkFH::HighLow>(
         {"downward", "merge_and_shrink", "ShrinkFH", "HighLow"},
         {{"high", "prefer shrinking states with high value"},
          {"low", "prefer shrinking states with low value"}});

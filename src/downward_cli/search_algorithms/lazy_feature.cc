@@ -3,7 +3,7 @@
 
 #include "language/bindings/argument.h"
 #include "language/bindings/feature.h"
-#include "language/plugins/raw_registry.h"
+#include "language/plugins/registry.h"
 
 #include "downward/search_algorithms/lazy_search.h"
 #include "downward/search_algorithms/search_common.h"
@@ -130,9 +130,9 @@ public:
 
 namespace downward::cli::search_algorithms {
 
-void add_lazy_feature(RawRegistry& raw_registry)
+void add_lazy_feature(Registry& registry)
 {
-    raw_registry.insert_feature_plugin<LazySearchFeature>(
+    registry.insert_feature_plugin<LazySearchFeature>(
         "downward",
         "search_algorithms");
 }

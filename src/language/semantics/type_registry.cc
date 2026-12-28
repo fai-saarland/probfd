@@ -69,7 +69,7 @@ void TypeRegistry::insert_basic_type()
         std::make_unique<BasicType>(type, name, &get_value_operations<T>());
 }
 
-const FeatureType&
+FeatureType&
 TypeRegistry::document_feature_type(const TypeInformation& information)
 {
     Type& type = get_or_create_feature_type(information.get_value_operations());

@@ -1,7 +1,7 @@
 #include "downward_cli/pdbs/subcategory.h"
 
 #include "language/bindings/plugin.h"
-#include "language/plugins/raw_registry.h"
+#include "language/plugins/registry.h"
 
 using namespace language::bindings;
 using namespace language::plugins;
@@ -21,9 +21,9 @@ public:
 
 namespace downward::cli::pdbs {
 
-void add_pdb_heuristic_subcategory(RawRegistry& raw_registry)
+void add_pdb_heuristic_subcategory(Registry& registry)
 {
-    raw_registry.insert_subcategory_plugin<PDBGroupPlugin>();
+    registry.insert_subcategory_plugin<PDBGroupPlugin>();
 }
 
 } // namespace downward::cli::pdbs

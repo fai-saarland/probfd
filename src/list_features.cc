@@ -11,7 +11,6 @@
 #include "language/bindings/feature.h"
 #include "language/bindings/feature_documentation.h"
 #include "language/bindings/plugin.h"
-#include "language/plugins/raw_registry.h"
 #include "language/plugins/registry.h"
 
 #include "downward/utils/system.h"
@@ -769,10 +768,9 @@ static NamePath parse_name_path(const string& name)
 
 static int list_features(argparse::ArgumentParser& parser)
 {
-    RawRegistry raw_registry;
-    register_definitions(raw_registry);
+    Registry registry;
+    register_definitions(registry);
 
-    Registry registry = raw_registry.construct_registry();
     unique_ptr<DocPrinter> doc_printer;
     if (parser.get<bool>("--txt2tags")) {
         doc_printer = std::make_unique<Txt2TagsPrinter>(cout, registry);

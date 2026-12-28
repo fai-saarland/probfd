@@ -1,7 +1,7 @@
 #include "probfd_cli/merge_and_shrink/merge_scoring_function_factory_dfp.h"
 
 #include "language/bindings/feature.h"
-#include "language/plugins/raw_registry.h"
+#include "language/plugins/registry.h"
 
 #include "probfd/merge_and_shrink/merge_scoring_function_factory_dfp.h"
 
@@ -70,9 +70,9 @@ public:
 
 namespace probfd::cli::merge_and_shrink {
 
-void add_merge_scoring_function_dfp_feature(RawRegistry& raw_registry)
+void add_merge_scoring_function_dfp_feature(Registry& registry)
 {
-    raw_registry.insert_feature_plugin<MergeScoringFunctionDFPFeature>(
+    registry.insert_feature_plugin<MergeScoringFunctionDFPFeature>(
         "probfd",
         "merge_and_shrink");
 }

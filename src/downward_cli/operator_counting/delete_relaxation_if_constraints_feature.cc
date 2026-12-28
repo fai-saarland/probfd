@@ -2,7 +2,7 @@
 
 #include "language/bindings/argument.h"
 #include "language/bindings/feature.h"
-#include "language/plugins/raw_registry.h"
+#include "language/plugins/registry.h"
 
 #include "downward/operator_counting/delete_relaxation_if_constraints.h"
 
@@ -100,9 +100,9 @@ public:
 
 namespace downward::cli::operator_counting {
 
-void add_delete_relaxation_if_constraints_feature(RawRegistry& raw_registry)
+void add_delete_relaxation_if_constraints_feature(Registry& registry)
 {
-    raw_registry.insert_feature_plugin<DeleteRelaxationIFConstraintsFeature>(
+    registry.insert_feature_plugin<DeleteRelaxationIFConstraintsFeature>(
         "downward",
         "operator_counting");
 }

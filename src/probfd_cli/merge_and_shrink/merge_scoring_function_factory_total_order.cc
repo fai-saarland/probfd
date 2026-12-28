@@ -2,7 +2,7 @@
 
 #include "language/bindings/argument.h"
 #include "language/bindings/feature.h"
-#include "language/plugins/raw_registry.h"
+#include "language/plugins/registry.h"
 
 #include "downward_cli/utils/rng_options.h"
 
@@ -89,19 +89,19 @@ public:
 
 namespace probfd::cli::merge_and_shrink {
 
-void add_merge_scoring_function_total_order_feature(RawRegistry& raw_registry)
+void add_merge_scoring_function_total_order_feature(Registry& registry)
 {
-    raw_registry.insert_feature_plugin<MergeScoringFunctionTotalOrderFeature>(
+    registry.insert_feature_plugin<MergeScoringFunctionTotalOrderFeature>(
         "probfd",
         "merge_and_shrink");
 
-    raw_registry.insert_enum_information<AtomicTSOrder>(
+    registry.insert_enum_information<AtomicTSOrder>(
         {"probfd", "merge_and_shrink", "AtomicTSOrder"},
         {{"reverse_level", "the variable order of Fast Downward"},
          {"level", "opposite of reverse_level"},
          {"enum_random", "a randomized order"}});
 
-    raw_registry.insert_enum_information<ProductTSOrder>(
+    registry.insert_enum_information<ProductTSOrder>(
         {"probfd", "merge_and_shrink", "ProductTSOrder"},
         {{"old_to_new",
           "consider composite transition systems from oldest to most recent"},

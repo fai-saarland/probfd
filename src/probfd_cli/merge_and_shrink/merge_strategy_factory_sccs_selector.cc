@@ -4,7 +4,7 @@
 
 #include "language/bindings/argument.h"
 #include "language/bindings/feature.h"
-#include "language/plugins/raw_registry.h"
+#include "language/plugins/registry.h"
 
 #include "downward_cli/utils/logging_options.h"
 
@@ -80,9 +80,9 @@ public:
 
 namespace probfd::cli::merge_and_shrink {
 
-void add_merge_strategy_factory_sccs_selector_feature(RawRegistry& raw_registry)
+void add_merge_strategy_factory_sccs_selector_feature(Registry& registry)
 {
-    raw_registry.insert_feature_plugin<MergeStrategyFactorySCCsSelectorFeature>(
+    registry.insert_feature_plugin<MergeStrategyFactorySCCsSelectorFeature>(
         "probfd",
         "merge_and_shrink");
 }

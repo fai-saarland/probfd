@@ -1,7 +1,7 @@
 #include "downward_cli/merge_and_shrink/shrink_random_feature.h"
 
 #include "language/bindings/feature.h"
-#include "language/plugins/raw_registry.h"
+#include "language/plugins/registry.h"
 
 #include "downward_cli/merge_and_shrink/shrink_bucket_based_options.h"
 
@@ -37,9 +37,9 @@ public:
 
 namespace downward::cli::merge_and_shrink {
 
-void add_shrink_random_feature(RawRegistry& raw_registry)
+void add_shrink_random_feature(Registry& registry)
 {
-    raw_registry.insert_feature_plugin<ShrinkRandomFeature>(
+    registry.insert_feature_plugin<ShrinkRandomFeature>(
         "downward",
         "merge_and_shrink");
 }

@@ -2,7 +2,7 @@
 #define DOWNWARD_CLI_UTILS_BYTE_LITERAL_SUFFIXES_H
 
 namespace language::plugins {
-class RawRegistry;
+class Registry;
 }
 
 namespace downward::cli::utils {
@@ -14,7 +14,7 @@ namespace downward::cli::utils {
   size represented by an integer, e.g. Megabytes for 10_MB, and a float gives
   the size represented by a floating-point number, e.g. FMegabytes for 1.5_MB.
 */
-void add_byte_literal_suffixes(language::plugins::RawRegistry& raw_registry);
+void add_byte_literal_suffixes(language::plugins::Registry& registry);
 
 } // namespace downward::cli::utils
 

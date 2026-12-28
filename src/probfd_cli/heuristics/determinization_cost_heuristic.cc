@@ -2,7 +2,7 @@
 
 #include "language/bindings/argument.h"
 #include "language/bindings/feature.h"
-#include "language/plugins/raw_registry.h"
+#include "language/plugins/registry.h"
 
 #include "probfd/heuristics/determinization_cost_heuristic.h"
 
@@ -41,9 +41,9 @@ public:
 
 namespace probfd::cli::heuristics {
 
-void add_determinization_cost_heuristic_feature(RawRegistry& raw_registry)
+void add_determinization_cost_heuristic_feature(Registry& registry)
 {
-    raw_registry.insert_feature_plugin<DeterminizationHeuristicFactoryFeature>(
+    registry.insert_feature_plugin<DeterminizationHeuristicFactoryFeature>(
         "probfd",
         "heuristics");
 }

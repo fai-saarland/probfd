@@ -2,13 +2,12 @@
 #define DOWNWARD_CLI_SEARCH_ALGORITHMS_LAZY_WASTAR_FEATURE_H
 
 namespace language::plugins {
-class RawRegistry;
+class Registry;
 }
 
 namespace downward::cli::search_algorithms {
 
-void add_lazy_wastar_feature(
-    language::plugins::RawRegistry& raw_registry);
+void add_lazy_wastar_feature(language::plugins::Registry& registry);
 
 }
 

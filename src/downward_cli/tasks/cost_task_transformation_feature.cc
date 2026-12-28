@@ -1,7 +1,7 @@
 #include "downward_cli/tasks/cost_task_transformation_feature.h"
 
 #include "language/bindings/feature.h"
-#include "language/plugins/raw_registry.h"
+#include "language/plugins/registry.h"
 
 #include "downward_cli/operator_cost_options.h"
 
@@ -65,9 +65,9 @@ public:
 
 namespace downward::cli::tasks {
 
-void add_cost_task_transformation_features(RawRegistry& raw_registry)
+void add_cost_task_transformation_features(Registry& registry)
 {
-    raw_registry.insert_feature_plugin<CostAdaptedTaskTransformationFeature>(
+    registry.insert_feature_plugin<CostAdaptedTaskTransformationFeature>(
         "downward",
         "tasks");
 }

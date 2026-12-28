@@ -1,7 +1,7 @@
 #include "downward_cli/heuristics/lm_cut_heuristic_feature.h"
 
 #include "language/bindings/feature.h"
-#include "language/plugins/raw_registry.h"
+#include "language/plugins/registry.h"
 
 #include "downward_cli/heuristics/heuristic_options.h"
 
@@ -85,9 +85,9 @@ public:
 
 namespace downward::cli::heuristics {
 
-void add_landmark_cut_heuristic_feature(RawRegistry& raw_registry)
+void add_landmark_cut_heuristic_feature(Registry& registry)
 {
-    raw_registry.insert_feature_plugin<LandmarkCutHeuristicFeature>(
+    registry.insert_feature_plugin<LandmarkCutHeuristicFeature>(
         "downward",
         "heuristics");
 }

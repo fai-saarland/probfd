@@ -2,7 +2,7 @@
 
 #include "language/bindings/argument.h"
 #include "language/bindings/feature.h"
-#include "language/plugins/raw_registry.h"
+#include "language/plugins/registry.h"
 
 #include <format>
 #include <limits>
@@ -95,28 +95,26 @@ public:
 
 } // namespace
 
-void add_number_suffixes(RawRegistry& raw_registry)
+void add_number_suffixes(Registry& registry)
 {
-    raw_registry
-        .insert_literal_suffix_plugin<MultiplicationSuffix<1000, 'k'>>();
-    raw_registry
-        .insert_literal_suffix_plugin<MultiplicationSuffix<1000, 'K'>>();
-    raw_registry
+    registry.insert_literal_suffix_plugin<MultiplicationSuffix<1000, 'k'>>();
+    registry.insert_literal_suffix_plugin<MultiplicationSuffix<1000, 'K'>>();
+    registry
         .insert_literal_suffix_plugin<MultiplicationSuffix<1'000'000, 'm'>>();
-    raw_registry
+    registry
         .insert_literal_suffix_plugin<MultiplicationSuffix<1'000'000, 'M'>>();
-    raw_registry.insert_literal_suffix_plugin<
+    registry.insert_literal_suffix_plugin<
         MultiplicationSuffix<1'000'000'000, 'g'>>();
-    raw_registry.insert_literal_suffix_plugin<
+    registry.insert_literal_suffix_plugin<
         MultiplicationSuffix<1'000'000'000, 'G'>>();
 }
 
-void add_time_suffixes(RawRegistry& raw_registry)
+void add_time_suffixes(Registry& registry)
 {
-    raw_registry.insert_literal_suffix_plugin<TimeSuffix<Milliseconds>>();
-    raw_registry.insert_literal_suffix_plugin<TimeSuffix<Seconds>>();
-    raw_registry.insert_literal_suffix_plugin<TimeSuffix<Minutes>>();
-    raw_registry.insert_literal_suffix_plugin<TimeSuffix<Hours>>();
+    registry.insert_literal_suffix_plugin<TimeSuffix<Milliseconds>>();
+    registry.insert_literal_suffix_plugin<TimeSuffix<Seconds>>();
+    registry.insert_literal_suffix_plugin<TimeSuffix<Minutes>>();
+    registry.insert_literal_suffix_plugin<TimeSuffix<Hours>>();
 }
 
 } // namespace language::plugins

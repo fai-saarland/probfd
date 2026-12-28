@@ -3,7 +3,7 @@
 
 #include "language/bindings/argument.h"
 #include "language/bindings/feature.h"
-#include "language/plugins/raw_registry.h"
+#include "language/plugins/registry.h"
 
 #include "downward/search_algorithms/enforced_hill_climbing_search.h"
 
@@ -117,12 +117,12 @@ public:
 
 namespace downward::cli::search_algorithms {
 
-void add_enforce_hill_climbing_search_feature(RawRegistry& raw_registry)
+void add_enforce_hill_climbing_search_feature(Registry& registry)
 {
-    raw_registry.insert_feature_plugin<EnforcedHillClimbingSearchFeature>(
+    registry.insert_feature_plugin<EnforcedHillClimbingSearchFeature>(
         "downward",
         "search_algorithms");
-    raw_registry.insert_enum_information<PreferredUsage>(
+    registry.insert_enum_information<PreferredUsage>(
         {"downward", "enforced_hill_climbing_search", "PreferredUsage"},
         {{"prune_by_preferred",
           "prune successors achieved by non-preferred operators"},

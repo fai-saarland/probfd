@@ -101,7 +101,7 @@ public:
       Documents the feature type that the information describes. Creates the
       type if it does not exist yet.
     */
-    const FeatureType&
+    FeatureType&
     document_feature_type(const bindings::TypeInformation& information);
 
     /*

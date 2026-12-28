@@ -1,7 +1,7 @@
 #include "probfd_cli/pdbs/trivial_finder_factory.h"
 
 #include "language/bindings/feature.h"
-#include "language/plugins/raw_registry.h"
+#include "language/plugins/registry.h"
 
 #include "probfd/pdbs/trivial_finder_factory.h"
 
@@ -29,9 +29,9 @@ public:
 
 namespace probfd::cli::pdbs {
 
-void add_trivial_finder_factory_feature(RawRegistry& raw_registry)
+void add_trivial_finder_factory_feature(Registry& registry)
 {
-    raw_registry.insert_feature_plugin<TrivialFinderFactoryFeature>(
+    registry.insert_feature_plugin<TrivialFinderFactoryFeature>(
         "probfd",
         "pdbs");
 }

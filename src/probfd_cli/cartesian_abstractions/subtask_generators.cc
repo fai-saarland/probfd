@@ -2,7 +2,7 @@
 
 #include "language/bindings/argument.h"
 #include "language/bindings/feature.h"
-#include "language/plugins/raw_registry.h"
+#include "language/plugins/registry.h"
 
 #include "downward_cli/utils/rng_options.h"
 
@@ -90,24 +90,24 @@ public:
 
 namespace probfd::cli::cartesian_abstractions {
 
-void add_subtask_generator_features(RawRegistry& raw_registry)
+void add_subtask_generator_features(Registry& registry)
 {
-    auto& category = raw_registry.insert_type_information<SubtaskGenerator>(
-        "PSubtaskGenerator");
+    auto& category =
+        registry.insert_type_information<SubtaskGenerator>("PSubtaskGenerator");
     category.document_synopsis(
         "Subtask generator (used by the CEGAR heuristic).");
 
-    raw_registry.insert_feature_plugin<TaskDuplicatorFeature>(
+    registry.insert_feature_plugin<TaskDuplicatorFeature>(
         "probfd",
         "cartesian_abstractions");
-    raw_registry.insert_feature_plugin<GoalDecompositionFeature>(
+    registry.insert_feature_plugin<GoalDecompositionFeature>(
         "probfd",
         "cartesian_abstractions");
-    raw_registry.insert_feature_plugin<LandmarkDecompositionFeature>(
+    registry.insert_feature_plugin<LandmarkDecompositionFeature>(
         "probfd",
         "cartesian_abstractions");
 
-    raw_registry.insert_enum_information<FactOrder>(
+    registry.insert_enum_information<FactOrder>(
         {"probfd", "cartesian_abstractions", "FactOrder"},
         {{"enum_original", "according to their (internal) variable index"},
          {"enum_random", "according to a random permutation"},

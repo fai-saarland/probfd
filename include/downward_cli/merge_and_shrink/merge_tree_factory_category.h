@@ -2,12 +2,12 @@
 #define DOWNWARD_CLI_MERGE_AND_SHRINK_MERGE_TREE_FACTORY_CATEGORY_H
 
 namespace language::plugins {
-class RawRegistry;
+class Registry;
 }
 
 namespace downward::cli::merge_and_shrink {
 
-void add_merge_tree_categories(language::plugins::RawRegistry& raw_registry);
+void add_merge_tree_categories(language::plugins::Registry& registry);
 
 }
 

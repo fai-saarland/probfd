@@ -12,7 +12,7 @@
 
 #include "probfd/algorithms/exhaustive_ao.h"
 
-#include "language/plugins/raw_registry.h"
+#include "language/plugins/registry.h"
 
 #include <memory>
 #include <string>
@@ -122,9 +122,9 @@ public:
 
 namespace probfd::cli::solvers {
 
-void add_exhaustive_ao_solver_features(RawRegistry& raw_registry)
+void add_exhaustive_ao_solver_features(Registry& registry)
 {
-    raw_registry.insert_feature_plugins<ExhaustiveAOSolverFeature>(
+    registry.insert_feature_plugins<ExhaustiveAOSolverFeature>(
         "probfd",
         "solvers");
 }

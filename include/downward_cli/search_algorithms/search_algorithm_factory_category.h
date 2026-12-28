@@ -2,13 +2,13 @@
 #define DOWNWARD_CLI_SEARCH_ALGORITHMS_SEARCH_ALGORITHM_FACTORY_CATEGORY_H
 
 namespace language::plugins {
-class RawRegistry;
+class Registry;
 }
 
 namespace downward::cli::search_algorithms {
 
 void add_search_algorithm_factory_category(
-    language::plugins::RawRegistry& raw_registry);
+    language::plugins::Registry& registry);
 
 }
 

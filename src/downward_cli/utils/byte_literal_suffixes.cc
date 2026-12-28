@@ -2,7 +2,7 @@
 
 #include "language/bindings/argument.h"
 #include "language/bindings/feature.h"
-#include "language/plugins/raw_registry.h"
+#include "language/plugins/registry.h"
 
 #include "downward/utils/byte_units.h"
 #include "downward/utils/string_literal.h"
@@ -135,42 +135,42 @@ constexpr auto convert_size = [](From&& from) {
 };
 
 template <typename From, typename To>
-void add_conversion(RawRegistry& raw_registry)
+void add_conversion(Registry& registry)
 {
     if constexpr (!std::same_as<From, To> && is_lossless<From, To>) {
-        raw_registry.insert_conversion<From, To, convert_size<From, To>>();
+        registry.insert_conversion<From, To, convert_size<From, To>>();
     }
 }
 
 template <typename From, typename... Tos>
-void add_conversions_from(RawRegistry& raw_registry)
+void add_conversions_from(Registry& registry)
 {
-    (add_conversion<From, Tos>(raw_registry), ...);
+    (add_conversion<From, Tos>(registry), ...);
 }
 
 template <typename... Units>
-void add_byte_units(RawRegistry& raw_registry)
+void add_byte_units(Registry& registry)
 {
     (
         [&] {
-            raw_registry
+            registry
                 .insert_value_type_information<typename Units::IntegerSize>(
                     std::string(Units::integer_type_name))
                 .document_synopsis(
                     std::format(
                         "A size in {}, represented by an integer.",
                         Units::name));
-            raw_registry
+            registry
                 .insert_value_type_information<typename Units::FloatSize>(
                     std::format("F{}", Units::integer_type_name))
                 .document_synopsis(
                     std::format(
                         "A size in {}, represented by a floating-point number.",
                         Units::name));
-            raw_registry.insert_literal_suffix_plugin<IntegerByteSuffix<Units>>(
+            registry.insert_literal_suffix_plugin<IntegerByteSuffix<Units>>(
                 "downward",
                 "byte_literals");
-            raw_registry.insert_literal_suffix_plugin<FloatByteSuffix<Units>>(
+            registry.insert_literal_suffix_plugin<FloatByteSuffix<Units>>(
                 "downward",
                 "byte_literals");
         }(),
@@ -179,18 +179,18 @@ void add_byte_units(RawRegistry& raw_registry)
     (add_conversions_from<
          typename Units::IntegerSize,
          typename Units::IntegerSize...,
-         typename Units::FloatSize...>(raw_registry),
+         typename Units::FloatSize...>(registry),
      ...);
     (add_conversions_from<
          typename Units::FloatSize,
          typename Units::IntegerSize...,
-         typename Units::FloatSize...>(raw_registry),
+         typename Units::FloatSize...>(registry),
      ...);
 }
 
 } // namespace
 
-void add_byte_literal_suffixes(RawRegistry& raw_registry)
+void add_byte_literal_suffixes(Registry& registry)
 {
     add_byte_units<
         ByteUnit<Bytes, FBytes, "bytes", "Bytes">,
@@ -206,7 +206,7 @@ void add_byte_literal_suffixes(RawRegistry& raw_registry)
         // ByteUnit<Pebibytes, FPebibytes, "pebibytes", "Pebibytes">,
         // ByteUnit<Exabytes, FExabytes, "exabytes", "Exabytes">,
         // ByteUnit<Exbibytes, FExbibytes, "exbibytes", "Exbibytes">>
-        >(raw_registry);
+        >(registry);
 }
 
 } // namespace downward::cli::utils

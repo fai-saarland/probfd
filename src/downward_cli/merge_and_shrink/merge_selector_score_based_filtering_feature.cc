@@ -2,7 +2,7 @@
 
 #include "language/bindings/argument.h"
 #include "language/bindings/feature.h"
-#include "language/plugins/raw_registry.h"
+#include "language/plugins/registry.h"
 
 #include "downward/merge_and_shrink/merge_selector_score_based_filtering.h"
 
@@ -43,9 +43,9 @@ public:
 
 namespace downward::cli::merge_and_shrink {
 
-void add_merge_selector_score_based_filtering_feature(RawRegistry& raw_registry)
+void add_merge_selector_score_based_filtering_feature(Registry& registry)
 {
-    raw_registry.insert_feature_plugin<MergeSelectorScoreBasedFilteringFeature>(
+    registry.insert_feature_plugin<MergeSelectorScoreBasedFilteringFeature>(
         "downward",
         "merge_and_shrink");
 }

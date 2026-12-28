@@ -3,7 +3,7 @@
 #include "downward_cli/utils/rng_options.h"
 
 #include "language/bindings/feature.h"
-#include "language/plugins/raw_registry.h"
+#include "language/plugins/registry.h"
 
 #include "downward/merge_and_shrink/merge_tree.h"
 #include "downward/merge_and_shrink/merge_tree_factory.h"
@@ -58,10 +58,10 @@ public:
 };
 } // namespace
 
-void add_merge_tree_categories(RawRegistry& raw_registry)
+void add_merge_tree_categories(Registry& registry)
 {
     auto& category =
-        raw_registry.insert_type_information<MergeTreeFactory>("MergeTree");
+        registry.insert_type_information<MergeTreeFactory>("MergeTree");
     category.document_synopsis(
         "This page describes the available merge trees that can be used to "
         "precompute a merge strategy, either for the entire task or a "
@@ -74,19 +74,19 @@ void add_merge_tree_categories(RawRegistry& raw_registry)
         "'combined' merge strategies.");
 
     auto& update_category =
-        raw_registry.insert_type_information<MergeUpdateStrategy>(
+        registry.insert_type_information<MergeUpdateStrategy>(
             "MergeUpdateStrategy");
     update_category.document_synopsis(
         "The merge update strategy controls which merge tree nodes "
         "survives when two siblings are merged.");
 
-    raw_registry.insert_feature_plugin<MergeUpdateStrategyUseFirstFeature>(
+    registry.insert_feature_plugin<MergeUpdateStrategyUseFirstFeature>(
         "downward",
         "merge_and_shrink");
-    raw_registry.insert_feature_plugin<MergeUpdateStrategyUseSecondFeature>(
+    registry.insert_feature_plugin<MergeUpdateStrategyUseSecondFeature>(
         "downward",
         "merge_and_shrink");
-    raw_registry.insert_feature_plugin<MergeUpdateStrategyUseRandomFeature>(
+    registry.insert_feature_plugin<MergeUpdateStrategyUseRandomFeature>(
         "downward",
         "merge_and_shrink");
 }

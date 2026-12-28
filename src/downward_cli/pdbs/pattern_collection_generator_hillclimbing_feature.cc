@@ -5,7 +5,7 @@
 #include "downward_cli/pdbs/pattern_generator_options.h"
 
 #include "language/bindings/feature.h"
-#include "language/plugins/raw_registry.h"
+#include "language/plugins/registry.h"
 
 #include "downward_cli/heuristics/heuristic_options.h"
 
@@ -93,10 +93,9 @@ public:
 
 namespace downward::cli::pdbs {
 
-void add_pattern_collection_generator_hillclimbing_feature(
-    RawRegistry& raw_registry)
+void add_pattern_collection_generator_hillclimbing_feature(Registry& registry)
 {
-    raw_registry
+    registry
         .insert_feature_plugin<PatternCollectionGeneratorHillclimbingFeature>(
             "downward",
             "pdbs");

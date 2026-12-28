@@ -2,13 +2,13 @@
 #define PROBFD_CLI_HEURISTICS_DETERMINIZATION_COST_HEURISTIC_H
 
 namespace language::plugins {
-class RawRegistry;
+class Registry;
 }
 
 namespace probfd::cli::heuristics {
 
 void add_determinization_cost_heuristic_feature(
-    language::plugins::RawRegistry& raw_registry);
+    language::plugins::Registry& registry);
 
 }
 

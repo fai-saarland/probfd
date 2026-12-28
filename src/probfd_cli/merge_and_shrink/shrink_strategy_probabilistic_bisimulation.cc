@@ -2,7 +2,7 @@
 
 #include "language/bindings/argument.h"
 #include "language/bindings/feature.h"
-#include "language/plugins/raw_registry.h"
+#include "language/plugins/registry.h"
 
 #include "probfd/merge_and_shrink/shrink_strategy_probabilistic_bisimulation.h"
 
@@ -51,14 +51,13 @@ public:
 
 namespace probfd::cli::merge_and_shrink {
 
-void add_shrink_strategy_probabilistic_bisimulation_feature(
-    RawRegistry& raw_registry)
+void add_shrink_strategy_probabilistic_bisimulation_feature(Registry& registry)
 {
-    raw_registry.insert_feature_plugin<ShrinkProbabilisticBisimulationFeature>(
+    registry.insert_feature_plugin<ShrinkProbabilisticBisimulationFeature>(
         "probfd",
         "merge_and_shrink");
 
-    raw_registry.insert_enum_information<
+    registry.insert_enum_information<
         ShrinkStrategyProbabilisticBisimulation::AtLimit>(
         {"probfd",
          "merge_and_shrink",
