@@ -369,11 +369,11 @@ private:
     {
         std::vector<plugins::ArgumentValue> arguments(
             call.num_parameters,
-            {nullptr, nullptr});
+            {.value = nullptr});
         for (std::size_t i = 0; i != call.arguments.size(); ++i) {
             const Slot& argument = call.arguments[i];
-            arguments[call.argument_positions[i]] = {at(argument.offset),
-                                                     argument.operations};
+            arguments[call.argument_positions[i]] = {.value =
+                                                         at(argument.offset)};
         }
 
         // The trace of the instruction ends with the block of the feature.
@@ -397,7 +397,7 @@ private:
         std::vector<plugins::ArgumentValue> arguments;
         arguments.reserve(call.arguments.size());
         for (const Slot& argument : call.arguments) {
-            arguments.push_back({at(argument.offset), argument.operations});
+            arguments.push_back({.value = at(argument.offset)});
         }
 
         // The feature is only known now, so its block is added to the trace

@@ -3,7 +3,6 @@
 #include "language/bindings/argument.h"
 #include "language/bindings/feature.h"
 #include "language/bindings/feature_documentation.h"
-#include "language/plugins/value_operations.h"
 #include "language/semantics/type_registry.h"
 
 #include <memory>
@@ -128,10 +127,10 @@ namespace {
 template <typename T>
 ArgumentValue argument(T& value)
 {
-    return {&value, &get_value_operations<T>()};
+    return {.value = &value};
 }
 
-constexpr ArgumentValue NO_VALUE{nullptr, nullptr};
+constexpr ArgumentValue NO_VALUE{.value = nullptr};
 
 // Calls the VM function of the feature, which constructs an int.
 int call_vm_function(
