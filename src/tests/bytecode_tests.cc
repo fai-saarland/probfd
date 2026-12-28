@@ -94,7 +94,7 @@ TEST(BytecodeTests, test_negate)
 {
     Emitter emitter;
     emitter.emit_constant(42);
-    emitter.emit_negate();
+    emitter.emit_negate(NumberType::INT);
 
     EXPECT_EQ(execute<int>(emitter.release_program()), -42);
 }
@@ -103,7 +103,7 @@ TEST(BytecodeTests, test_negate_double)
 {
     Emitter emitter;
     emitter.emit_constant(2.5);
-    emitter.emit_negate();
+    emitter.emit_negate(NumberType::DOUBLE);
 
     EXPECT_EQ(execute<double>(emitter.release_program()), -2.5);
 }

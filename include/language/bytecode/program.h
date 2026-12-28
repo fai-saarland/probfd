@@ -71,9 +71,13 @@ struct MakeList {
     std::vector<std::size_t> elements;
 };
 
+/// The types of the numbers, to which the arithmetic instructions apply.
+enum class NumberType { INT, DOUBLE };
+
 /// Negates the int or the double in place. The negation of the int that
 /// represents infinity is the int that represents -infinity, and vice versa.
 struct Negate {
+    NumberType type;
     Slot value;
 };
 
@@ -84,6 +88,7 @@ enum class ArithmeticOperator { ADD, SUBTRACT, MULTIPLY, DIVIDE, REMAINDER };
 /// result in left and destroys right. The remainder is only defined for ints.
 struct Arithmetic {
     ArithmeticOperator op;
+    NumberType type;
     Slot left;
     Slot right;
 };

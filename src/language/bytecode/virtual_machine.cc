@@ -300,7 +300,7 @@ private:
     std::size_t execute(std::size_t instruction, const Negate& negate)
     {
         void* value = at(negate.value.offset);
-        if (negate.value.operations->type == typeid(int)) {
+        if (negate.type == NumberType::INT) {
             // The largest and the smallest int represent infinity and
             // -infinity, so negating one gives the other.
             int& number = *static_cast<int*>(value);
@@ -312,7 +312,6 @@ private:
                 number = -number;
             }
         } else {
-            assert(negate.value.operations->type == typeid(double));
             double& number = *static_cast<double*>(value);
             number = -number;
         }
@@ -323,14 +322,13 @@ private:
     {
         void* left = at(arithmetic.left.offset);
         const void* right = at(arithmetic.right.offset);
-        if (arithmetic.left.operations->type == typeid(int)) {
+        if (arithmetic.type == NumberType::INT) {
             int& result = *static_cast<int*>(left);
             const int other = *static_cast<const int*>(right);
             report_errors(get_trace(instruction), [&] {
                 result = apply(arithmetic.op, result, other);
             });
         } else {
-            assert(arithmetic.left.operations->type == typeid(double));
             double& result = *static_cast<double*>(left);
             result = apply(
                 arithmetic.op,

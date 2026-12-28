@@ -1431,8 +1431,13 @@ ExpressionDecorator::visit_prefix(const PrefixExpression& expression)
                 type->name());
         }
 
+        const bytecode::NumberType number_type =
+            *type == types.get_type<int>() ? bytecode::NumberType::INT
+                                           : bytecode::NumberType::DOUBLE;
+
         return {.expression = std::make_unique<DecoratedUnaryExpression>(
                     expr_operator.type,
+                    number_type,
                     std::move(decorated_expression)),
                 .type = type};
     }
@@ -1487,8 +1492,10 @@ ExpressionDecorator::visit_binary(const BinaryExpression& expression)
     }
 
     const Type* type = &int_type;
+    bytecode::NumberType number_type = bytecode::NumberType::INT;
     if (*left.type == double_type || *right.type == double_type) {
         type = &double_type;
+        number_type = bytecode::NumberType::DOUBLE;
         for (TypedDecoratedExpressionPtr* operand : {&left, &right}) {
             if (*operand->type == int_type) {
                 operand->expression = convert_into(
@@ -1501,6 +1508,7 @@ ExpressionDecorator::visit_binary(const BinaryExpression& expression)
 
     return {.expression = std::make_unique<DecoratedBinaryExpression>(
                 expr_operator.type,
+                number_type,
                 std::move(left.expression),
                 std::move(right.expression)),
             .type = type};

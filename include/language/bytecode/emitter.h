@@ -135,12 +135,12 @@ public:
 
     void emit_make_list(std::size_t num_elements, const semantics::Type& type);
 
-    // Negates the int or the double on top of the stack.
-    void emit_negate();
+    // Negates the number of the type on top of the stack.
+    void emit_negate(NumberType type);
 
-    // Applies the operator to the two ints or doubles on top of the stack,
+    // Applies the operator to the two numbers of the type on top of the stack,
     // which are replaced by the result.
-    void emit_arithmetic(ArithmeticOperator op);
+    void emit_arithmetic(ArithmeticOperator op, NumberType type);
 
     // Converts the value on top of the stack by the conversion.
     void emit_convert(const semantics::Conversion& conversion);
