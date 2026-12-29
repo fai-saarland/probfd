@@ -9,7 +9,7 @@
 
 #include "downward/axiom_evaluator.h"
 #include "downward/utils/collections.h"
-#include "downward/utils/system.h"
+#include "downward/utils/exit_code.h"
 
 #include "downward/axiom_space.h"
 #include "downward/axioms.h"

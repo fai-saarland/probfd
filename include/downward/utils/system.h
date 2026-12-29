@@ -7,45 +7,19 @@
 
 #if defined(_WIN32)
 #define OPERATING_SYSTEM WINDOWS
-#include "downward/utils/system_windows.h"
 #elif defined(__APPLE__)
 #define OPERATING_SYSTEM OSX
-#include "downward/utils/system_unix.h"
 #else
 #define OPERATING_SYSTEM LINUX
-#include "downward/utils/system_unix.h"
 #endif
 
 #include "downward/utils/byte_units.h"
 
-#include <iostream>
-#include <source_location>
-#include <stdlib.h>
+namespace downward::utils {
+enum class ExitCode;
+}
 
 namespace downward::utils {
-enum class ExitCode {
-    /*
-      For a full list of exit codes, please see driver/returncodes.py. Here,
-      we only list codes that are used by the search component of the planner.
-    */
-    // 0-9: exit codes denoting a plan was found
-    SUCCESS = 0,
-
-    // 10-19: exit codes denoting no plan was found (without any error)
-    SEARCH_UNSOLVABLE = 11, // Task is provably unsolvable with given bound.
-    SEARCH_UNSOLVED_INCOMPLETE = 12, // Search ended without finding a solution.
-
-    // 20-29: "expected" failures
-    SEARCH_OUT_OF_MEMORY = 22,
-    SEARCH_OUT_OF_TIME = 23,
-
-    // 30-39: unrecoverable errors
-    SEARCH_CRITICAL_ERROR = 32,
-    SEARCH_INPUT_ERROR = 33,
-    SEARCH_UNSUPPORTED = 34,
-    SEARCH_UNIMPLEMENTED = 35
-};
-
 [[noreturn]]
 extern void exit_with_reentrant(ExitCode returncode);
 

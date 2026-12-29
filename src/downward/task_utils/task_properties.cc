@@ -1,8 +1,8 @@
 #include "downward/task_utils/task_properties.h"
 
+#include "downward/utils/exit_code.h"
 #include "downward/utils/logging.h"
 #include "downward/utils/memory.h"
-#include "downward/utils/system.h"
 
 #include "downward/axiom_space.h"
 #include "downward/initial_state_values.h"

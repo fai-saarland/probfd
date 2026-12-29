@@ -56,3 +56,43 @@ target_compile_options(common_cxx_warnings INTERFACE
     # Enable additional warnings:
     #   /w15038: data member 'member1' will be initialized after data member 'member2'
 target_link_libraries(common_cxx_flags INTERFACE common_cxx_warnings)
+
+# Precompile the most frequently used standard library headers once and reuse
+# the result in all object libraries (see create_library in macros.cmake).
+option(
+    USE_PRECOMPILED_HEADERS
+    "Precompile frequently used standard library headers to speed up the build."
+    TRUE)
+
+if (USE_PRECOMPILED_HEADERS)
+    file(CONFIGURE
+        OUTPUT ${PROJECT_BINARY_DIR}/common_pch.cc
+        CONTENT "")
+    add_library(common_pch OBJECT ${PROJECT_BINARY_DIR}/common_pch.cc)
+    set_target_properties(common_pch PROPERTIES FOLDER "ObjLibs")
+    target_link_libraries(common_pch PUBLIC common_cxx_flags)
+    target_precompile_headers(common_pch PRIVATE
+        <algorithm>
+        <chrono>
+        <concepts>
+        <deque>
+        <format>
+        <functional>
+        <iostream>
+        <limits>
+        <map>
+        <memory>
+        <optional>
+        <print>
+        <ranges>
+        <set>
+        <sstream>
+        <string>
+        <string_view>
+        <tuple>
+        <type_traits>
+        <unordered_map>
+        <unordered_set>
+        <utility>
+        <vector>)
+endif()

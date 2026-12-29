@@ -12,10 +12,10 @@
 
 #include "downward/utils/collections.h"
 #include "downward/utils/exceptions.h"
+#include "downward/utils/exit_code.h"
 #include "downward/utils/logging.h"
 #include "downward/utils/rng.h"
 #include "downward/utils/rng_options.h"
-#include "downward/utils/system.h"
 
 #include <cassert>
 #include <iostream>

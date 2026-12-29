@@ -11,8 +11,8 @@
 #include "downward/initial_state_values.h"
 #include "downward/state.h"
 
+#include "downward/utils/exit_code.h"
 #include "downward/utils/logging.h"
-#include "downward/utils/system.h"
 
 #include <cassert>
 

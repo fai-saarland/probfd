@@ -1,5 +1,7 @@
 #include "downward/utils/system.h"
 
+#include "downward/utils/exit_code.h"
+
 #if OPERATING_SYSTEM == LINUX || OPERATING_SYSTEM == OSX
 /*
   NOTE:
@@ -19,8 +21,6 @@
 
   See also: issue479
 */
-
-#include "downward/utils/system_unix.h"
 
 #include <csignal>
 #include <cstdio>

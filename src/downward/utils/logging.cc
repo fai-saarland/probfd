@@ -1,10 +1,18 @@
 #include "downward/utils/logging.h"
 
+#include <iostream>
 #include <memory>
 
 using namespace std;
 
 namespace downward::utils {
+
+Log::Log(Verbosity verbosity)
+    : stream(std::cout)
+    , verbosity(verbosity)
+{
+}
+
 /*
   NOTE: When adding more options to Log, make sure to adapt the if block in
   get_log_for_verbosity below to test for *all* default values used for

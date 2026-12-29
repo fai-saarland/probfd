@@ -2,7 +2,7 @@
 
 #include "downward/lp/lp_solver.h"
 
-#include "downward/utils/system.h"
+#include "downward/utils/exit_code.h"
 
 #include <span>
 

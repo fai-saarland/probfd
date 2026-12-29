@@ -1,5 +1,6 @@
 #include "downward/utils/system.h"
 
+#include "downward/utils/exit_code.h"
 #include "downward/utils/logging.h"
 #include "downward/utils/timer.h"
 
@@ -52,4 +53,4 @@ void exit_with_reentrant(ExitCode exitcode)
     report_exit_code_reentrant(exitcode);
     _Exit(static_cast<int>(exitcode));
 }
-} // namespace utils
+} // namespace downward::utils
