@@ -13,7 +13,7 @@
 #include "probfd/merge_and_shrink/transition_system.h"
 #include "probfd/merge_and_shrink/utils.h"
 
-#include "probfd/heuristics/blind_heuristic.h"
+#include "probfd/heuristic.h"
 
 #include "probfd/utils/guards.h"
 
@@ -194,13 +194,10 @@ void MergeAndShrinkAlgorithm::run_merge_and_shrink_algorithm(
         for (const int index : fts) {
             fts.get_distances(index).compute_distances(
                 fts.get_labels(),
+                fts.get_termination_costs(),
                 fts.get_transition_system(index),
                 compute_liveness,
-                log,
-                heuristics::BlindHeuristic<int>(
-                    get_operators(task),
-                    get_cost_function(task),
-                    get_termination_costs(task)));
+                log);
         }
     }
 
@@ -411,6 +408,7 @@ void MergeAndShrinkAlgorithm::main_loop(
 
                 factor.distances->compute_distances(
                     fts.get_labels(),
+                    fts.get_termination_costs(),
                     *factor.transition_system,
                     compute_liveness,
                     log,

@@ -61,6 +61,7 @@ struct Factor {
 
     bool apply_abstraction(
         const Labels& labels,
+        const TerminationCostPair& termination_costs,
         const StateEquivalenceRelation& state_equivalence_relation,
         bool do_compute_goal_distances,
         bool do_compute_liveness,
@@ -75,15 +76,6 @@ struct Factor {
     void dump(downward::utils::LogProxy& log) const;
 
     void statistics(downward::utils::LogProxy& log) const;
-};
-
-/*
-  The termination costs of the non-goal states and of the goal states of the
-  factored transition system.
-*/
-struct TerminationCostPair {
-    value_t non_goal_termination_cost;
-    value_t goal_termination_cost;
 };
 
 /*

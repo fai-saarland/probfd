@@ -9,6 +9,7 @@
 #include <vector>
 
 namespace probfd::merge_and_shrink {
+struct TerminationCostPair;
 class Distances;
 class Labels;
 class TransitionSystem;
@@ -30,6 +31,7 @@ public:
     FactorDistances(
         std::unique_ptr<merge_and_shrink::FactoredMapping> factored_mapping,
         const merge_and_shrink::Labels& labels,
+        const merge_and_shrink::TerminationCostPair& termination_costs,
         const merge_and_shrink::TransitionSystem& ts);
 
     ~FactorDistances();

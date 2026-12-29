@@ -38,6 +38,13 @@ using namespace probfd::merge_and_shrink::shrink_strategies;
 
 using namespace tests;
 
+namespace {
+// The termination costs of a planning task with the default termination costs.
+const TerminationCostPair DEFAULT_TERMINATION_COSTS{
+    .non_goal_termination_cost = INFINITE_VALUE,
+    .goal_termination_cost = 0_vt};
+} // namespace
+
 TEST(MnSTests, test_atomic_fts)
 {
     BlocksWorldFactIndex fact_index(1);
@@ -259,7 +266,11 @@ TEST(MnSTests, test_projection_distances)
         auto value_table = json::read<std::vector<value_t>>(d_file);
 
         std::vector distances(ts.get_size(), -INFINITE_VALUE);
-        compute_goal_distances(labels, ts, distances);
+        compute_goal_distances(
+            labels,
+            DEFAULT_TERMINATION_COSTS,
+            ts,
+            distances);
 
         for (size_t k = 0; k != value_table.size(); ++k) {
             if (std::isinf(value_table[k]))
@@ -289,7 +300,11 @@ TEST(MnSTests, test_projection_distances2)
             auto value_table = json::read<std::vector<value_t>>(d_file);
 
             std::vector distances(ts.get_size(), -INFINITE_VALUE);
-            compute_goal_distances(labels, ts, distances);
+            compute_goal_distances(
+                labels,
+                DEFAULT_TERMINATION_COSTS,
+                ts,
+                distances);
 
             for (size_t k = 0; k != value_table.size(); ++k) {
                 if (std::isinf(value_table[k]))
@@ -318,7 +333,7 @@ TEST(MnSTests, test_projection_distances3)
     auto value_table = json::read<std::vector<value_t>>(d_file);
 
     std::vector distances(ts.get_size(), -INFINITE_VALUE);
-    compute_goal_distances(labels, ts, distances);
+    compute_goal_distances(labels, DEFAULT_TERMINATION_COSTS, ts, distances);
 
     for (size_t k = 0; k != value_table.size(); ++k) {
         if (std::isinf(value_table[k]))
@@ -340,7 +355,8 @@ TEST(MnSTests, test_bisimulation_distance_preserved)
     auto ts = json::read<TransitionSystem>(ts_file);
 
     Distances distances;
-    distances.compute_distances(labels, ts, false, log);
+    distances
+        .compute_distances(labels, DEFAULT_TERMINATION_COSTS, ts, false, log);
 
     ShrinkStrategyBisimulation bisimulation(
         ShrinkStrategyBisimulation::AtLimit::RETURN,
@@ -363,7 +379,11 @@ TEST(MnSTests, test_bisimulation_distance_preserved)
     ts.apply_abstraction(labels, eq_relation, abs_mapping, log);
 
     std::vector new_distances(ts.get_size(), -INFINITE_VALUE);
-    compute_goal_distances(labels, ts, new_distances);
+    compute_goal_distances(
+        labels,
+        DEFAULT_TERMINATION_COSTS,
+        ts,
+        new_distances);
 
     auto old_distances = distances.extract_goal_distances();
 
@@ -387,7 +407,8 @@ TEST(MnSTests, test_prune_solvable)
     auto ts = json::read<TransitionSystem>(e_file);
 
     Distances distances;
-    distances.compute_distances(labels, ts, false, log);
+    distances
+        .compute_distances(labels, DEFAULT_TERMINATION_COSTS, ts, false, log);
 
     PruneStrategySolvable prune;
     auto eq_relation = prune.compute_pruning_abstraction(ts, distances, log);
@@ -402,7 +423,11 @@ TEST(MnSTests, test_prune_solvable)
     ts.apply_abstraction(labels, eq_relation, abs_mapping, log);
 
     std::vector new_distances(ts.get_size(), -INFINITE_VALUE);
-    compute_goal_distances(labels, ts, new_distances);
+    compute_goal_distances(
+        labels,
+        DEFAULT_TERMINATION_COSTS,
+        ts,
+        new_distances);
 
     auto old_distances = distances.extract_goal_distances();
 
@@ -429,7 +454,8 @@ TEST(MnSTests, test_prune_alive)
     auto ts = json::read<TransitionSystem>(e_file);
 
     Distances distances;
-    distances.compute_distances(labels, ts, true, log);
+    distances
+        .compute_distances(labels, DEFAULT_TERMINATION_COSTS, ts, true, log);
 
     PruneStrategyAlive prune;
     auto eq_relation = prune.compute_pruning_abstraction(ts, distances, log);
@@ -444,7 +470,11 @@ TEST(MnSTests, test_prune_alive)
     ts.apply_abstraction(labels, eq_relation, abs_mapping, log);
 
     std::vector new_distances(ts.get_size(), -INFINITE_VALUE);
-    compute_goal_distances(labels, ts, new_distances);
+    compute_goal_distances(
+        labels,
+        DEFAULT_TERMINATION_COSTS,
+        ts,
+        new_distances);
 
     auto old_distances = distances.extract_goal_distances();
 
@@ -503,12 +533,20 @@ TEST(MnSTests, test_label_reduction)
 
     auto& ts = fts.get_transition_system(index);
     std::vector old_distances(ts.get_size(), -INFINITE_VALUE);
-    compute_goal_distances(fts.get_labels(), ts, old_distances);
+    compute_goal_distances(
+        fts.get_labels(),
+        fts.get_termination_costs(),
+        ts,
+        old_distances);
 
     label_reduction.reduce(0, 0, fts, log);
 
     std::vector new_distances(ts.get_size(), -INFINITE_VALUE);
-    compute_goal_distances(fts.get_labels(), ts, new_distances);
+    compute_goal_distances(
+        fts.get_labels(),
+        fts.get_termination_costs(),
+        ts,
+        new_distances);
 
     for (size_t k = 0; k != old_distances.size(); ++k) {
         if (old_distances[k] == INFINITE_VALUE)
@@ -553,7 +591,8 @@ TEST(MnSTests, test_combine_dead_ends_distances)
     auto ts = json::read<TransitionSystem>(ts_stream);
 
     Distances distances;
-    distances.compute_distances(labels, ts, false, log);
+    distances
+        .compute_distances(labels, DEFAULT_TERMINATION_COSTS, ts, false, log);
 
     ASSERT_EQ(distances.get_goal_distance(A), INFINITE_VALUE);
     ASSERT_EQ(distances.get_goal_distance(B), INFINITE_VALUE);
@@ -565,9 +604,70 @@ TEST(MnSTests, test_combine_dead_ends_distances)
     const std::vector abs_mapping{0, 0, 1};
 
     ts.apply_abstraction(labels, eq_relation, abs_mapping, log);
-    distances.apply_abstraction(labels, ts, eq_relation, false, log);
+    distances.apply_abstraction(
+        labels,
+        DEFAULT_TERMINATION_COSTS,
+        ts,
+        eq_relation,
+        false,
+        log);
 
     ASSERT_NEAR(distances.get_goal_distance(0), 2_vt, 0.001)
         << "Goal distance of the combined dead ends not recomputed!";
     ASSERT_EQ(distances.get_goal_distance(1), 0_vt);
+}
+
+/*
+  The state a reaches the goal g with cost 1, the state b is a dead end. With a
+  finite non-goal termination cost n, b terminates with cost n instead of being
+  unsolvable. The goal state g may also represent non-goal states, so it
+  terminates with cost min(g, n).
+*/
+TEST(MnSTests, test_termination_costs_distances)
+{
+    enum { A, B, G };
+
+    utils::LogProxy log(std::make_shared<utils::Log>(utils::Verbosity::SILENT));
+
+    std::istringstream labels_stream(R"({
+        "label_infos": [{"cost": 1, "probabilities": [1]}],
+        "max_num_labels": 1,
+        "num_active_labels": 1
+    })");
+    const auto labels = json::read<Labels>(labels_stream);
+
+    std::istringstream ts_stream(R"({
+        "incorporated_variables": [0],
+        "label_to_local_label": [0],
+        "local_label_infos": [{
+            "labels": [0],
+            "transitions": [{"src": 0, "targets": [2]}],
+            "cost": 1
+        }],
+        "init_state": 0,
+        "goal_states": [false, false, true]
+    })");
+    const auto ts = json::read<TransitionSystem>(ts_stream);
+
+    std::vector<value_t> distances(ts.get_size());
+
+    compute_goal_distances(
+        labels,
+        {.non_goal_termination_cost = 10_vt, .goal_termination_cost = 2_vt},
+        ts,
+        distances);
+
+    ASSERT_NEAR(distances[A], 3_vt, 0.001);
+    ASSERT_NEAR(distances[B], 10_vt, 0.001);
+    ASSERT_NEAR(distances[G], 2_vt, 0.001);
+
+    compute_goal_distances(
+        labels,
+        {.non_goal_termination_cost = 1_vt, .goal_termination_cost = 2_vt},
+        ts,
+        distances);
+
+    ASSERT_NEAR(distances[A], 1_vt, 0.001);
+    ASSERT_NEAR(distances[B], 1_vt, 0.001);
+    ASSERT_NEAR(distances[G], 1_vt, 0.001);
 }

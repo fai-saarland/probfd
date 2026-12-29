@@ -26,11 +26,12 @@ FactorDistances::FactorDistances(
 FactorDistances::FactorDistances(
     std::unique_ptr<FactoredMapping> factored_mapping,
     const Labels& labels,
+    const TerminationCostPair& termination_costs,
     const TransitionSystem& ts)
     : factored_mapping(std::move(factored_mapping))
     , distance_table(ts.get_size(), DISTANCE_UNKNOWN)
 {
-    compute_goal_distances(labels, ts, distance_table);
+    compute_goal_distances(labels, termination_costs, ts, distance_table);
 }
 
 FactorDistances::~FactorDistances() = default;

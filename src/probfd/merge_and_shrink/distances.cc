@@ -47,11 +47,22 @@ struct ProbabilisticTransition {
 class ExplicitMDP : public MDP<int, const ProbabilisticTransition*> {
     std::vector<std::vector<ProbabilisticTransition>> transitions_;
     std::vector<bool> goal_flags_;
+    value_t goal_termination_cost_;
+    value_t non_goal_termination_cost_;
 
 public:
-    ExplicitMDP(const Labels& labels, const TransitionSystem& transition_system)
+    ExplicitMDP(
+        const Labels& labels,
+        const TerminationCostPair& termination_costs,
+        const TransitionSystem& transition_system)
         : transitions_(transition_system.get_size())
         , goal_flags_(transition_system.get_size())
+        , goal_termination_cost_(
+              std::min(
+                  termination_costs.goal_termination_cost,
+                  termination_costs.non_goal_termination_cost))
+        , non_goal_termination_cost_(
+              termination_costs.non_goal_termination_cost)
     {
         namespace vws = std::views;
 
@@ -141,7 +152,8 @@ public:
 
     value_t get_termination_cost(int state) override
     {
-        return goal_flags_[state] ? 0_vt : INFINITE_VALUE;
+        return goal_flags_[state] ? goal_termination_cost_
+                                  : non_goal_termination_cost_;
     }
 
     value_t get_action_cost(const ProbabilisticTransition* action) override
@@ -153,20 +165,24 @@ public:
 
 void Distances::compute_distances(
     const Labels& labels,
+    const TerminationCostPair& termination_costs,
     const TransitionSystem& transition_system,
     bool compute_liveness,
     utils::LogProxy& log)
 {
     compute_distances(
         labels,
+        termination_costs,
         transition_system,
         compute_liveness,
         log,
-        heuristics::ConstantHeuristic<int>(0_vt));
+        heuristics::ConstantHeuristic<int>(
+            get_cost_lower_bound(labels, termination_costs)));
 }
 
 void Distances::compute_distances(
     const Labels& labels,
+    const TerminationCostPair& termination_costs,
     const TransitionSystem& transition_system,
     bool compute_liveness,
     utils::LogProxy& log,
@@ -204,6 +220,7 @@ void Distances::compute_distances(
     goal_distances.resize(num_states);
     compute_goal_distances(
         labels,
+        termination_costs,
         transition_system,
         goal_distances,
         heuristic);
@@ -222,6 +239,7 @@ void Distances::compute_distances(
 
 void Distances::apply_abstraction(
     const Labels& labels,
+    const TerminationCostPair& termination_costs,
     const TransitionSystem& transition_system,
     const StateEquivalenceRelation& state_equivalence_relation,
     bool compute_liveness,
@@ -319,7 +337,12 @@ void Distances::apply_abstraction(
         goal_distances.clear();
         liveness_computed = false;
         goal_distances_computed = false;
-        compute_distances(labels, transition_system, compute_liveness, log);
+        compute_distances(
+            labels,
+            termination_costs,
+            transition_system,
+            compute_liveness,
+            log);
         return;
     }
 
@@ -376,20 +399,38 @@ void Distances::statistics(
     }
 }
 
+value_t get_cost_lower_bound(
+    const Labels& labels,
+    const TerminationCostPair& termination_costs)
+{
+    const bool non_negative_costs = std::ranges::all_of(
+        labels.get_active_labels() | std::views::values,
+        [](const LabelInfo& label_info) { return label_info.cost >= 0_vt; });
+
+    return non_negative_costs ? std::min(
+                                    termination_costs.goal_termination_cost,
+                                    termination_costs.non_goal_termination_cost)
+                              : -INFINITE_VALUE;
+}
+
 void compute_goal_distances(
     const Labels& labels,
+    const TerminationCostPair& termination_costs,
     const TransitionSystem& transition_system,
     std::span<value_t> distances)
 {
     compute_goal_distances(
         labels,
+        termination_costs,
         transition_system,
         distances,
-        heuristics::ConstantHeuristic<int>(0_vt));
+        heuristics::ConstantHeuristic<int>(
+            get_cost_lower_bound(labels, termination_costs)));
 }
 
 void compute_goal_distances(
     const Labels& labels,
+    const TerminationCostPair& termination_costs,
     const TransitionSystem& transition_system,
     std::span<value_t> distances,
     const Heuristic<int>& heuristic)
@@ -398,7 +439,7 @@ void compute_goal_distances(
 
     assert(std::cmp_equal(distances.size(), transition_system.get_size()));
 
-    ExplicitMDP explicit_mdp(labels, transition_system);
+    ExplicitMDP explicit_mdp(labels, termination_costs, transition_system);
 
     TATopologicalValueIteration<int, const ProbabilisticTransition*> tatvi(
         0.0001,

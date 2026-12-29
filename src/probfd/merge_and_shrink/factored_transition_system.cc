@@ -55,6 +55,7 @@ Factor::~Factor() = default;
 
 bool Factor::apply_abstraction(
     const Labels& labels,
+    const TerminationCostPair& termination_costs,
     const StateEquivalenceRelation& state_equivalence_relation,
     bool do_compute_goal_distances,
     bool do_compute_liveness,
@@ -80,6 +81,7 @@ bool Factor::apply_abstraction(
     if (do_compute_goal_distances) {
         distances->apply_abstraction(
             labels,
+            termination_costs,
             *transition_system,
             state_equivalence_relation,
             do_compute_liveness,
@@ -216,6 +218,7 @@ bool FactoredTransitionSystem::apply_abstraction(
 
     const bool b = factor.apply_abstraction(
         labels,
+        termination_costs,
         state_equivalence_relation,
         do_compute_goal_distances,
         do_compute_liveness,

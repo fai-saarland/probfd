@@ -61,7 +61,11 @@ void extract_factor(
         distances->are_goal_distances_computed()) {
         factor_distances.emplace_back(std::move(fm), *distances);
     } else {
-        factor_distances.emplace_back(std::move(fm), fts.get_labels(), *ts);
+        factor_distances.emplace_back(
+            std::move(fm),
+            fts.get_labels(),
+            fts.get_termination_costs(),
+            *ts);
     }
 }
 
