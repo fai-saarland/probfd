@@ -23,6 +23,17 @@ create_library(
 )
 
 create_library(
+    NAME topological_value_iteration_tests
+    HELP "Enables topological value iteration tests"
+    SOURCES
+        tests/topological_value_iteration_tests
+    DEPENDS
+        GTest::gtest
+        probfd_core
+    TARGET probfd_tests
+)
+
+create_library(
     NAME lexer_tests
     HELP "Enables lexer tests"
     SOURCES
