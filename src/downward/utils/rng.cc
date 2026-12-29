@@ -1,37 +1,47 @@
 #include "downward/utils/rng.h"
 
-#include "downward/utils/system.h"
-
+#include <algorithm>
+#include <array>
 #include <chrono>
+#include <random>
 
 using namespace std;
 
 namespace downward::utils {
-/*
-  Ideally, one would use true randomness here from std::random_device. However,
-  there exist platforms where this returns non-random data, which is condoned by
-  the standard. On these platforms one would need to additionally seed with time
-  and process ID (PID), and therefore generally seeding with time and PID only
-  is probably good enough.
-*/
-RandomNumberGenerator::RandomNumberGenerator()
+
+namespace {
+std::seed_seq get_default_seed()
 {
-    unsigned int secs = static_cast<unsigned int>(
-        chrono::system_clock::now().time_since_epoch().count());
-    seed(secs + get_process_id());
+    std::random_device rd;
+
+    // Fill an array with enough random data to cover the 624-integer state
+    std::array<std::uint32_t, std::mt19937::state_size> seed_data{};
+    std::ranges::generate(seed_data, std::ref(rd));
+
+    // Create a seed sequence and initialize the engine
+    return std::seed_seq(seed_data.begin(), seed_data.end());
+}
+} // namespace
+
+RandomNumberGenerator::RandomNumberGenerator()
+    : RandomNumberGenerator(get_default_seed())
+{
+}
+
+RandomNumberGenerator::RandomNumberGenerator(std::seed_seq&& seq)
+    : rng(seq)
+{
 }
 
 RandomNumberGenerator::RandomNumberGenerator(int seed_)
+    : rng(seed_)
 {
-    seed(seed_);
 }
 
-RandomNumberGenerator::~RandomNumberGenerator()
-{
-}
+RandomNumberGenerator::~RandomNumberGenerator() = default;
 
 void RandomNumberGenerator::seed(int seed)
 {
     rng.seed(seed);
 }
-} // namespace utils
+} // namespace downward::utils

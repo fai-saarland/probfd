@@ -7,6 +7,7 @@
 #include <vector>
 
 namespace downward::utils {
+
 class RandomNumberGenerator {
     // Mersenne Twister random number generator.
     std::mt19937 rng;
@@ -15,8 +16,10 @@ public:
     RandomNumberGenerator(); // Seed with a value depending on time and process
                              // ID.
     explicit RandomNumberGenerator(int seed);
+
     RandomNumberGenerator(const RandomNumberGenerator&) = delete;
     RandomNumberGenerator& operator=(const RandomNumberGenerator&) = delete;
+
     ~RandomNumberGenerator();
 
     void seed(int seed);
@@ -53,6 +56,9 @@ public:
     {
         std::shuffle(vec.begin(), vec.end(), rng);
     }
+
+private:
+    explicit RandomNumberGenerator(std::seed_seq&& seq);
 };
 } // namespace utils
 
