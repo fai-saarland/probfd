@@ -9,7 +9,7 @@ namespace downward::utils {
 class RandomNumberGenerator;
 }
 
-namespace probfd::merge_and_shrink {
+namespace probfd::merge_and_shrink::merge_strategies {
 
 class MergeScoringFunctionSingleRandom : public MergeScoringFunction {
     std::shared_ptr<downward::utils::RandomNumberGenerator> rng;
@@ -33,6 +33,6 @@ public:
     }
 };
 
-} // namespace probfd::merge_and_shrink
+} // namespace probfd::merge_and_shrink::merge_strategies
 
 #endif

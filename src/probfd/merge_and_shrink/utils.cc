@@ -75,7 +75,7 @@ static bool shrink_factor(
     int index,
     std::size_t new_size,
     std::size_t shrink_threshold_before_merge,
-    const ShrinkStrategy& shrink_strategy,
+    const shrink_strategies::ShrinkStrategy& shrink_strategy,
     bool compute_goal_distances,
     bool compute_liveness,
     utils::LogProxy& log)
@@ -126,7 +126,7 @@ bool shrink_before_merge_step(
     size_t max_states,
     size_t max_states_before_merge,
     size_t shrink_threshold_before_merge,
-    const ShrinkStrategy& shrink_strategy,
+    const shrink_strategies::ShrinkStrategy& shrink_strategy,
     bool compute_goal_distances,
     bool compute_liveness,
     utils::LogProxy& log)

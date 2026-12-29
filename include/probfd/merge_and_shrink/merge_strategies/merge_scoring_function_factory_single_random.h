@@ -9,7 +9,7 @@ namespace downward::utils {
 class RandomNumberGenerator;
 }
 
-namespace probfd::merge_and_shrink {
+namespace probfd::merge_and_shrink::merge_strategies {
 
 class MergeScoringFunctionFactorySingleRandom
     : public MergeScoringFunctionFactory {
@@ -29,6 +29,6 @@ private:
         downward::utils::LogProxy& log) const override;
 };
 
-} // namespace probfd::merge_and_shrink
+} // namespace probfd::merge_and_shrink::merge_strategies
 
 #endif

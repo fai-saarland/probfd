@@ -5,9 +5,10 @@
 #include "probfd/merge_and_shrink/prune_strategies/prune_strategy.h"
 
 using namespace probfd::merge_and_shrink;
+using namespace probfd::merge_and_shrink::prune_strategies;
 using namespace language::plugins;
 
-namespace probfd::cli::merge_and_shrink {
+namespace probfd::cli::merge_and_shrink::prune_strategies {
 
 void add_prune_strategy_category(Registry& registry)
 {

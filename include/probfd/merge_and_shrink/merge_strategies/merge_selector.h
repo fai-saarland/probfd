@@ -14,7 +14,7 @@ namespace probfd::merge_and_shrink {
 class FactoredTransitionSystem;
 }
 
-namespace probfd::merge_and_shrink {
+namespace probfd::merge_and_shrink::merge_strategies {
 
 class MergeSelector {
 public:
@@ -38,6 +38,6 @@ protected:
         const std::vector<int>& indices_subset);
 };
 
-} // namespace probfd::merge_and_shrink
+} // namespace probfd::merge_and_shrink::merge_strategies
 
 #endif

@@ -6,11 +6,11 @@
 #include <memory>
 #include <vector>
 
-namespace probfd::merge_and_shrink {
+namespace probfd::merge_and_shrink::merge_strategies {
 class MergeScoringFunction;
 }
 
-namespace probfd::merge_and_shrink {
+namespace probfd::merge_and_shrink::merge_strategies {
 
 class MergeSelectorScoreBasedFiltering : public MergeSelector {
     std::vector<std::shared_ptr<MergeScoringFunction>> merge_scoring_functions;
@@ -27,6 +27,6 @@ public:
     bool requires_goal_distances() const override;
 };
 
-} // namespace probfd::merge_and_shrink
+} // namespace probfd::merge_and_shrink::merge_strategies
 
 #endif

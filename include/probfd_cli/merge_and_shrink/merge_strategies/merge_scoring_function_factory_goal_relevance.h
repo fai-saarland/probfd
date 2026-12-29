@@ -5,7 +5,7 @@ namespace language::plugins {
 class Registry;
 }
 
-namespace probfd::cli::merge_and_shrink {
+namespace probfd::cli::merge_and_shrink::merge_strategies {
 
 void add_merge_scoring_function_goal_relevance_feature(
     language::plugins::Registry& registry);

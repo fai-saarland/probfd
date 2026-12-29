@@ -14,7 +14,7 @@ using namespace downward::merge_and_shrink;
 using namespace language;
 using namespace language::bindings;
 
-namespace probfd::cli::merge_and_shrink {
+namespace probfd::cli::merge_and_shrink::merge_strategies {
 
 ArgumentGroup<std::tuple_size_v<MergeTreeFactoryArgs>>
 get_merge_tree_factory_arguments()

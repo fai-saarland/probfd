@@ -5,7 +5,7 @@
 
 #include <vector>
 
-namespace probfd::merge_and_shrink {
+namespace probfd::merge_and_shrink::shrink_strategies {
 
 /*
   NOTE: In case where we must merge across buckets (i.e. when
@@ -61,6 +61,6 @@ private:
         const Distances& distances) const;
 };
 
-} // namespace probfd::merge_and_shrink
+} // namespace probfd::merge_and_shrink::shrink_strategies
 
 #endif

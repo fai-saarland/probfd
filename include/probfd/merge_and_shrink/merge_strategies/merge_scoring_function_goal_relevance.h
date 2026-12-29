@@ -3,7 +3,7 @@
 
 #include "probfd/merge_and_shrink/merge_strategies/merge_scoring_function.h"
 
-namespace probfd::merge_and_shrink {
+namespace probfd::merge_and_shrink::merge_strategies {
 
 class MergeScoringFunctionGoalRelevance : public MergeScoringFunction {
 public:
@@ -15,6 +15,6 @@ public:
     bool requires_goal_distances() const override { return false; }
 };
 
-} // namespace probfd::merge_and_shrink
+} // namespace probfd::merge_and_shrink::merge_strategies
 
 #endif // PROBFD_MERGE_AND_SHRINK_MERGE_STRATEGIES_MERGE_SCORING_FUNCTION_GOAL_RELEVANCE_H

@@ -15,7 +15,7 @@ using namespace std;
 using namespace language;
 using namespace language::bindings;
 
-namespace probfd::cli::merge_and_shrink {
+namespace probfd::cli::merge_and_shrink::shrink_strategies {
 
 ArgumentGroup<std::tuple_size_v<BucketBasedShrinkArgs>>
 get_bucket_based_shrink_arguments()

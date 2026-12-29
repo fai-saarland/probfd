@@ -9,7 +9,7 @@
 using namespace std;
 using namespace downward;
 
-namespace probfd::merge_and_shrink {
+namespace probfd::merge_and_shrink::merge_strategies {
 /*
   Compute a state equivalence relation for the given transition system with
   the given shrink strategy, respecting the given size limit new_size. If the
@@ -21,7 +21,7 @@ static unique_ptr<TransitionSystem> copy_and_shrink_ts(
     const Labels& labels,
     const TransitionSystem& ts,
     const Distances& distances,
-    const ShrinkStrategy& shrink_strategy,
+    const shrink_strategies::ShrinkStrategy& shrink_strategy,
     int new_size,
     utils::LogProxy& log)
 {
@@ -60,7 +60,7 @@ unique_ptr<TransitionSystem> shrink_before_merge_externally(
     const FactoredTransitionSystem& fts,
     int index1,
     int index2,
-    const ShrinkStrategy& shrink_strategy,
+    const shrink_strategies::ShrinkStrategy& shrink_strategy,
     size_t max_states,
     size_t max_states_before_merge,
     size_t shrink_threshold_before_merge,

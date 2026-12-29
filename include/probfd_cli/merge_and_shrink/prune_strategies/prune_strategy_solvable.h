@@ -5,7 +5,7 @@ namespace language::plugins {
 class Registry;
 }
 
-namespace probfd::cli::merge_and_shrink {
+namespace probfd::cli::merge_and_shrink::prune_strategies {
 
 void add_prune_strategy_solvable_feature(language::plugins::Registry& registry);
 

@@ -9,7 +9,7 @@
 using namespace std;
 using namespace downward;
 
-namespace probfd::merge_and_shrink {
+namespace probfd::merge_and_shrink::merge_strategies {
 
 MergeStrategyPrecomputed::MergeStrategyPrecomputed(
     unique_ptr<downward::merge_and_shrink::MergeTree> merge_tree)

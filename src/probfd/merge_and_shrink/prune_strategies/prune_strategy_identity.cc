@@ -4,7 +4,7 @@
 
 using namespace downward;
 
-namespace probfd::merge_and_shrink {
+namespace probfd::merge_and_shrink::prune_strategies {
 
 StateEquivalenceRelation PruneStrategyIdentity::compute_pruning_abstraction(
     const TransitionSystem& ts,

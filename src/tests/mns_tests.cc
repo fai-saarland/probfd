@@ -32,6 +32,9 @@
 using namespace downward;
 using namespace probfd;
 using namespace probfd::merge_and_shrink;
+using namespace probfd::merge_and_shrink::label_reductions;
+using namespace probfd::merge_and_shrink::prune_strategies;
+using namespace probfd::merge_and_shrink::shrink_strategies;
 
 using namespace tests;
 

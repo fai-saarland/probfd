@@ -23,7 +23,9 @@
 using namespace std;
 using namespace downward;
 using namespace probfd::merge_and_shrink;
+using namespace probfd::merge_and_shrink::merge_strategies;
 using namespace probfd::cli::merge_and_shrink;
+using namespace probfd::cli::merge_and_shrink::merge_strategies;
 
 using namespace language;
 using namespace language::bindings;
@@ -36,7 +38,7 @@ class MergeStrategyFactorySCCsTreeFeature
           construct_shared<
               MergeStrategyFactorySCCsTree,
               downward::utils::Verbosity,
-              probfd::merge_and_shrink::OrderOfSCCs,
+              probfd::merge_and_shrink::merge_strategies::OrderOfSCCs,
               shared_ptr<MergeTreeFactory>>> {
 public:
     MergeStrategyFactorySCCsTreeFeature()
@@ -79,7 +81,7 @@ public:
 };
 } // namespace
 
-namespace probfd::cli::merge_and_shrink {
+namespace probfd::cli::merge_and_shrink::merge_strategies {
 
 void add_merge_strategy_factory_sccs_tree_feature(Registry& registry)
 {

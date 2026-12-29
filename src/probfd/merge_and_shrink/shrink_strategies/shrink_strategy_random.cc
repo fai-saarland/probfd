@@ -7,7 +7,7 @@
 
 using namespace std;
 
-namespace probfd::merge_and_shrink {
+namespace probfd::merge_and_shrink::shrink_strategies {
 
 ShrinkStrategyRandom::ShrinkStrategyRandom(
     std::shared_ptr<downward::utils::RandomNumberGenerator> rng)

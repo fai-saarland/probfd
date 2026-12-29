@@ -3,11 +3,11 @@
 
 #include "probfd/merge_and_shrink/merge_strategies/merge_strategy_factory.h"
 
-namespace probfd::merge_and_shrink {
+namespace probfd::merge_and_shrink::merge_strategies {
 class MergeSelectorFactory;
-} // namespace probfd::merge_and_shrink
+} // namespace probfd::merge_and_shrink::merge_strategies
 
-namespace probfd::merge_and_shrink {
+namespace probfd::merge_and_shrink::merge_strategies {
 
 enum class OrderOfSCCs {
     TOPOLOGICAL,
@@ -25,6 +25,6 @@ protected:
         OrderOfSCCs order_of_sccs);
 };
 
-} // namespace probfd::merge_and_shrink
+} // namespace probfd::merge_and_shrink::merge_strategies
 
 #endif

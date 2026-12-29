@@ -8,10 +8,13 @@
 
 namespace probfd::merge_and_shrink {
 class FactoredTransitionSystem;
-class MergeStrategy;
 } // namespace probfd::merge_and_shrink
 
-namespace probfd::merge_and_shrink {
+namespace probfd::merge_and_shrink::merge_strategies {
+class MergeStrategy;
+} // namespace probfd::merge_and_shrink::merge_strategies
+
+namespace probfd::merge_and_shrink::merge_strategies {
 
 class MergeStrategyFactory {
 protected:
@@ -36,6 +39,6 @@ protected:
     virtual void dump_strategy_specific_options() const = 0;
 };
 
-} // namespace probfd::merge_and_shrink
+} // namespace probfd::merge_and_shrink::merge_strategies
 
 #endif

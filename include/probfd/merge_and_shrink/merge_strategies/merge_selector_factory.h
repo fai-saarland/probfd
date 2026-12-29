@@ -12,10 +12,13 @@ class LogProxy;
 
 namespace probfd::merge_and_shrink {
 class FactoredTransitionSystem;
+}
+
+namespace probfd::merge_and_shrink::merge_strategies {
 class MergeSelector;
 }
 
-namespace probfd::merge_and_shrink {
+namespace probfd::merge_and_shrink::merge_strategies {
 
 class MergeSelectorFactory {
 public:
@@ -39,6 +42,6 @@ protected:
     }
 };
 
-} // namespace probfd::merge_and_shrink
+} // namespace probfd::merge_and_shrink::merge_strategies
 
 #endif

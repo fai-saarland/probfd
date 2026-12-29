@@ -20,7 +20,7 @@ class LogProxy;
 class RandomNumberGenerator;
 } // namespace downward::utils
 
-namespace probfd::merge_and_shrink {
+namespace probfd::merge_and_shrink::merge_strategies {
 
 class TaskVariableInitialOrderFactory {
 public:
@@ -83,6 +83,6 @@ create_variable_order_cg_goal_random_factory(
 std::unique_ptr<TaskVariableOrderFactory>
 create_variable_order_goal_cg_level_factory();
 
-} // namespace probfd::merge_and_shrink
+} // namespace probfd::merge_and_shrink::merge_strategies
 
 #endif // PROBFD_MERGE_AND_SHRINK_MERGE_STRATEGIES_TASK_VARIABLE_ORDER_FACTORY_H

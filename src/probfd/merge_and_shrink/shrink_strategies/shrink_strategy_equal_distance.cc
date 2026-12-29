@@ -16,7 +16,7 @@
 using namespace std;
 using namespace downward;
 
-namespace probfd::merge_and_shrink {
+namespace probfd::merge_and_shrink::shrink_strategies {
 
 ShrinkStrategyEqualDistance::ShrinkStrategyEqualDistance(
     std::shared_ptr<utils::RandomNumberGenerator> rng,

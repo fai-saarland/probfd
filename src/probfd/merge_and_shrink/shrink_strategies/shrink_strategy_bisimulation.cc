@@ -20,7 +20,7 @@
 using namespace std;
 using namespace downward;
 
-namespace probfd::merge_and_shrink {
+namespace probfd::merge_and_shrink::shrink_strategies {
 namespace {
 
 /* A successor signature characterizes the behaviour of an abstract

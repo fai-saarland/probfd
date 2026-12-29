@@ -3,7 +3,7 @@
 
 #include "probfd/merge_and_shrink/prune_strategies/prune_strategy.h"
 
-namespace probfd::merge_and_shrink {
+namespace probfd::merge_and_shrink::prune_strategies {
 
 class PruneStrategyIdentity : public PruneStrategy {
 public:
@@ -18,6 +18,6 @@ public:
     void dump_options(downward::utils::LogProxy& log) const override;
 };
 
-} // namespace probfd::merge_and_shrink
+} // namespace probfd::merge_and_shrink::prune_strategies
 
 #endif

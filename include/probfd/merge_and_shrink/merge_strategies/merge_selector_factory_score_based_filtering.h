@@ -6,11 +6,11 @@
 #include <memory>
 #include <vector>
 
-namespace probfd::merge_and_shrink {
+namespace probfd::merge_and_shrink::merge_strategies {
 class MergeScoringFunctionFactory;
 }
 
-namespace probfd::merge_and_shrink {
+namespace probfd::merge_and_shrink::merge_strategies {
 
 class MergeSelectorFactoryScoreBasedFiltering : public MergeSelectorFactory {
     std::vector<std::shared_ptr<MergeScoringFunctionFactory>>
@@ -41,6 +41,6 @@ protected:
         downward::utils::LogProxy& log) const override;
 };
 
-} // namespace probfd::merge_and_shrink
+} // namespace probfd::merge_and_shrink::merge_strategies
 
 #endif

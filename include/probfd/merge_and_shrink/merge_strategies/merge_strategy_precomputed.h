@@ -9,7 +9,7 @@ namespace downward::merge_and_shrink {
 class MergeTree;
 }
 
-namespace probfd::merge_and_shrink {
+namespace probfd::merge_and_shrink::merge_strategies {
 class MergeStrategyPrecomputed : public MergeStrategy {
     std::unique_ptr<downward::merge_and_shrink::MergeTree> merge_tree;
 
@@ -22,6 +22,6 @@ public:
     std::pair<int, int> get_next(const FactoredTransitionSystem& fts) override;
 };
 
-} // namespace probfd::merge_and_shrink
+} // namespace probfd::merge_and_shrink::merge_strategies
 
 #endif

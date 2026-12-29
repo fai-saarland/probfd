@@ -25,6 +25,7 @@ using namespace language::plugins;
 using utils::ExitCode;
 
 using namespace probfd::merge_and_shrink;
+using namespace probfd::merge_and_shrink::label_reductions;
 
 namespace {
 
@@ -174,7 +175,7 @@ public:
 
 } // namespace
 
-namespace probfd::cli::merge_and_shrink {
+namespace probfd::cli::merge_and_shrink::label_reductions {
 
 void add_label_reduction_features(Registry& registry)
 {

@@ -8,13 +8,13 @@
 
 #include <tuple>
 
-namespace probfd::cli::merge_and_shrink {
+namespace probfd::cli::merge_and_shrink::merge_strategies {
 
 using MergeStrategyArgs = std::tuple<downward::utils::Verbosity>;
 
 extern language::bindings::ArgumentGroup<std::tuple_size_v<MergeStrategyArgs>>
 get_merge_strategy_arguments();
 
-} // namespace probfd::cli::merge_and_shrink
+} // namespace probfd::cli::merge_and_shrink::merge_strategies
 
 #endif

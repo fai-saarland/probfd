@@ -12,7 +12,7 @@ class Distances;
 class TransitionSystem;
 }
 
-namespace probfd::merge_and_shrink {
+namespace probfd::merge_and_shrink::prune_strategies {
 
 /*
   A pruning strategy specifies which states from a factor are pruned in between
@@ -33,6 +33,6 @@ public:
     virtual void dump_options(downward::utils::LogProxy& log) const = 0;
 };
 
-} // namespace probfd::merge_and_shrink
+} // namespace probfd::merge_and_shrink::prune_strategies
 
 #endif

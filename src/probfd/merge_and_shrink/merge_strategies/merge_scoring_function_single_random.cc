@@ -11,7 +11,7 @@
 using namespace std;
 using namespace downward;
 
-namespace probfd::merge_and_shrink {
+namespace probfd::merge_and_shrink::merge_strategies {
 
 MergeScoringFunctionSingleRandom::MergeScoringFunctionSingleRandom(
     std::shared_ptr<utils::RandomNumberGenerator> rng)

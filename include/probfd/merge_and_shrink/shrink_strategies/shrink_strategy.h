@@ -16,7 +16,7 @@ class Labels;
 class TransitionSystem;
 } // namespace probfd::merge_and_shrink
 
-namespace probfd::merge_and_shrink {
+namespace probfd::merge_and_shrink::shrink_strategies {
 
 class ShrinkStrategy {
 public:
@@ -57,6 +57,6 @@ protected:
     dump_strategy_specific_options(downward::utils::LogProxy& log) const = 0;
 };
 
-} // namespace probfd::merge_and_shrink
+} // namespace probfd::merge_and_shrink::shrink_strategies
 
 #endif

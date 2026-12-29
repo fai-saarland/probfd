@@ -9,20 +9,32 @@
 
 #include <memory>
 
-namespace probfd::merge_and_shrink {
+namespace probfd::merge_and_shrink::merge_strategies {
 class MergeStrategyFactory;
+} // namespace probfd::merge_and_shrink::merge_strategies
+
+namespace probfd::merge_and_shrink::shrink_strategies {
 class ShrinkStrategy;
-class LabelReduction;
+} // namespace probfd::merge_and_shrink::shrink_strategies
+
+namespace probfd::merge_and_shrink::prune_strategies {
 class PruneStrategy;
-} // namespace probfd::merge_and_shrink
+} // namespace probfd::merge_and_shrink::prune_strategies
+
+namespace probfd::merge_and_shrink::label_reductions {
+class LabelReduction;
+} // namespace probfd::merge_and_shrink::label_reductions
 
 namespace probfd::cli::merge_and_shrink {
 
 using MergeAndShrinkAlgorithmArgs = std::tuple<
-    std::shared_ptr<probfd::merge_and_shrink::MergeStrategyFactory>,
-    std::shared_ptr<probfd::merge_and_shrink::ShrinkStrategy>,
-    std::shared_ptr<probfd::merge_and_shrink::PruneStrategy>,
-    std::shared_ptr<probfd::merge_and_shrink::LabelReductionFactory>,
+    std::shared_ptr<
+        probfd::merge_and_shrink::merge_strategies::MergeStrategyFactory>,
+    std::shared_ptr<
+        probfd::merge_and_shrink::shrink_strategies::ShrinkStrategy>,
+    std::shared_ptr<probfd::merge_and_shrink::prune_strategies::PruneStrategy>,
+    std::shared_ptr<
+        probfd::merge_and_shrink::label_reductions::LabelReductionFactory>,
     int,
     int,
     int,

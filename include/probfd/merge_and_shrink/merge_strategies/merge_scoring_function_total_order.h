@@ -13,7 +13,7 @@ namespace downward::utils {
 class RandomNumberGenerator;
 }
 
-namespace probfd::merge_and_shrink {
+namespace probfd::merge_and_shrink::merge_strategies {
 
 class MergeScoringFunctionTotalOrder : public MergeScoringFunction {
     std::vector<std::pair<int, int>> merge_candidate_order;
@@ -35,6 +35,6 @@ public:
     bool requires_goal_distances() const override { return false; }
 };
 
-} // namespace probfd::merge_and_shrink
+} // namespace probfd::merge_and_shrink::merge_strategies
 
 #endif

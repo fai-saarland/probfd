@@ -8,8 +8,9 @@
 
 using namespace language::plugins;
 using namespace probfd::merge_and_shrink;
+using namespace probfd::merge_and_shrink::merge_strategies;
 
-namespace probfd::cli::merge_and_shrink {
+namespace probfd::cli::merge_and_shrink::merge_strategies {
 
 void add_merge_tree_factory_category(Registry& registry)
 {

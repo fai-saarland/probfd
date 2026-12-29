@@ -11,7 +11,7 @@ namespace downward::utils {
 class RandomNumberGenerator;
 }
 
-namespace probfd::merge_and_shrink {
+namespace probfd::merge_and_shrink::shrink_strategies {
 
 /* A base class for bucket-based shrink strategies.
 
@@ -60,6 +60,6 @@ protected:
         const Distances& Distances) const = 0;
 };
 
-} // namespace probfd::merge_and_shrink
+} // namespace probfd::merge_and_shrink::shrink_strategies
 
 #endif

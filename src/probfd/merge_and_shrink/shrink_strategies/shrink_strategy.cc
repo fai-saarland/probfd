@@ -5,7 +5,7 @@
 using namespace std;
 using namespace downward;
 
-namespace probfd::merge_and_shrink {
+namespace probfd::merge_and_shrink::shrink_strategies {
 
 void ShrinkStrategy::dump_options(utils::LogProxy& log) const
 {

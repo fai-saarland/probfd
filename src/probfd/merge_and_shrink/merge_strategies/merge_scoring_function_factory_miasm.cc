@@ -17,10 +17,10 @@
 using namespace std;
 using namespace downward;
 
-namespace probfd::merge_and_shrink {
+namespace probfd::merge_and_shrink::merge_strategies {
 
 MergeScoringFunctionFactoryMIASM::MergeScoringFunctionFactoryMIASM(
-    std::shared_ptr<ShrinkStrategy> shrink_strategy,
+    std::shared_ptr<shrink_strategies::ShrinkStrategy> shrink_strategy,
     int max_states,
     int max_states_before_merge,
     int shrink_threshold_before_merge,
@@ -57,7 +57,7 @@ MergeScoringFunctionFactoryMIASM::MergeScoringFunctionFactoryMIASM(
 }
 
 MergeScoringFunctionFactoryMIASM::MergeScoringFunctionFactoryMIASM(
-    std::shared_ptr<ShrinkStrategy> shrink_strategy,
+    std::shared_ptr<shrink_strategies::ShrinkStrategy> shrink_strategy,
     int max_states,
     int max_states_before_merge,
     int shrink_threshold_before_merge,

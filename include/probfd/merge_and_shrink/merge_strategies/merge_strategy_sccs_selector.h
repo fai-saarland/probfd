@@ -8,12 +8,15 @@
 #include <vector>
 
 namespace probfd::merge_and_shrink {
-class MergeSelector;
-class MergeTreeFactory;
 class MergeTree;
 } // namespace probfd::merge_and_shrink
 
-namespace probfd::merge_and_shrink {
+namespace probfd::merge_and_shrink::merge_strategies {
+class MergeSelector;
+class MergeTreeFactory;
+} // namespace probfd::merge_and_shrink::merge_strategies
+
+namespace probfd::merge_and_shrink::merge_strategies {
 
 class MergeStrategySCCsSelector : public MergeStrategy {
     std::shared_ptr<MergeSelector> merge_selector;
@@ -31,6 +34,6 @@ public:
     std::pair<int, int> get_next(const FactoredTransitionSystem& fts) override;
 };
 
-} // namespace probfd::merge_and_shrink
+} // namespace probfd::merge_and_shrink::merge_strategies
 
 #endif

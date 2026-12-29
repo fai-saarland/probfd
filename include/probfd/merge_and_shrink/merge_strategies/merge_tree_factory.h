@@ -22,7 +22,7 @@ namespace probfd::merge_and_shrink {
 class FactoredTransitionSystem;
 } // namespace probfd::merge_and_shrink
 
-namespace probfd::merge_and_shrink {
+namespace probfd::merge_and_shrink::merge_strategies {
 
 class MergeTreeFactory {
 protected:
@@ -61,6 +61,6 @@ protected:
     }
 };
 
-} // namespace probfd::merge_and_shrink
+} // namespace probfd::merge_and_shrink::merge_strategies
 
 #endif

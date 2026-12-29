@@ -12,7 +12,7 @@ namespace downward::utils {
 class RandomNumberGenerator;
 }
 
-namespace probfd::cli::merge_and_shrink {
+namespace probfd::cli::merge_and_shrink::shrink_strategies {
 
 using BucketBasedShrinkArgs =
     std::tuple<std::shared_ptr<downward::utils::RandomNumberGenerator>>;
@@ -21,6 +21,6 @@ extern language::bindings::ArgumentGroup<
     std::tuple_size_v<BucketBasedShrinkArgs>>
 get_bucket_based_shrink_arguments();
 
-} // namespace probfd::cli::merge_and_shrink
+} // namespace probfd::cli::merge_and_shrink::shrink_strategies
 
 #endif

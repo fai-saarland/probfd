@@ -3,11 +3,11 @@
 
 #include "probfd/merge_and_shrink/merge_strategies/merge_strategy_factory.h"
 
-namespace probfd::merge_and_shrink {
+namespace probfd::merge_and_shrink::merge_strategies {
 class MergeSelectorFactory;
 }
 
-namespace probfd::merge_and_shrink {
+namespace probfd::merge_and_shrink::merge_strategies {
 
 class MergeStrategyFactoryStateless : public MergeStrategyFactory {
     std::shared_ptr<MergeSelectorFactory> merge_selector_factory;
@@ -30,6 +30,6 @@ protected:
     void dump_strategy_specific_options() const override;
 };
 
-} // namespace probfd::merge_and_shrink
+} // namespace probfd::merge_and_shrink::merge_strategies
 
 #endif

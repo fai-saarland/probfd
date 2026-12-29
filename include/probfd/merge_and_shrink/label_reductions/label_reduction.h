@@ -16,7 +16,7 @@ namespace probfd::merge_and_shrink {
 class FactoredTransitionSystem;
 }
 
-namespace probfd::merge_and_shrink {
+namespace probfd::merge_and_shrink::label_reductions {
 
 /*
   two_transition_systems: compute the 'combinable relation'
@@ -71,6 +71,6 @@ public:
     bool reduce_before_merging() const { return lr_before_merging; }
 };
 
-} // namespace probfd::merge_and_shrink
+} // namespace probfd::merge_and_shrink::label_reductions
 
 #endif

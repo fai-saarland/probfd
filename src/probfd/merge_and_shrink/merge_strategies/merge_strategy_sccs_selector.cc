@@ -9,7 +9,7 @@
 
 using namespace std;
 
-namespace probfd::merge_and_shrink {
+namespace probfd::merge_and_shrink::merge_strategies {
 
 MergeStrategySCCsSelector::MergeStrategySCCsSelector(
     const shared_ptr<MergeSelector>& merge_selector,

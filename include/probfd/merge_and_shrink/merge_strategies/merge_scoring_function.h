@@ -14,7 +14,7 @@ namespace probfd::merge_and_shrink {
 class FactoredTransitionSystem;
 }
 
-namespace probfd::merge_and_shrink {
+namespace probfd::merge_and_shrink::merge_strategies {
 
 class MergeScoringFunction {
 public:
@@ -28,6 +28,6 @@ public:
     virtual bool requires_goal_distances() const = 0;
 };
 
-} // namespace probfd::merge_and_shrink
+} // namespace probfd::merge_and_shrink::merge_strategies
 
 #endif // PROBFD_MERGE_AND_SHRINK_MERGE_STRATEGIES_MERGE_SCORING_FUNCTION_H

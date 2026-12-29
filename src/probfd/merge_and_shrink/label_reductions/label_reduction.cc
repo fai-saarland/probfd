@@ -26,7 +26,7 @@ using namespace downward;
 
 using utils::ExitCode;
 
-namespace probfd::merge_and_shrink {
+namespace probfd::merge_and_shrink::label_reductions {
 
 namespace {
 void compute_label_mapping(

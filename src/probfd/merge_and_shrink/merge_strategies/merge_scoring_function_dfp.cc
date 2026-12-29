@@ -10,7 +10,7 @@
 using namespace std;
 using namespace downward;
 
-namespace probfd::merge_and_shrink {
+namespace probfd::merge_and_shrink::merge_strategies {
 
 static bool is_self_loop(const Transition& transition)
 {

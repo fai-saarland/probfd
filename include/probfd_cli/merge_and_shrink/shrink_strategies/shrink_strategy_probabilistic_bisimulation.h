@@ -5,7 +5,7 @@ namespace language::plugins {
 class Registry;
 }
 
-namespace probfd::cli::merge_and_shrink {
+namespace probfd::cli::merge_and_shrink::shrink_strategies {
 
 void add_shrink_strategy_probabilistic_bisimulation_feature(
     language::plugins::Registry& registry);

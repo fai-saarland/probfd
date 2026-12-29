@@ -15,7 +15,7 @@
 using namespace std;
 using namespace downward;
 
-namespace probfd::merge_and_shrink {
+namespace probfd::merge_and_shrink::merge_strategies {
 
 using downward::merge_and_shrink::MergeTree;
 using downward::merge_and_shrink::MergeTreeNode;

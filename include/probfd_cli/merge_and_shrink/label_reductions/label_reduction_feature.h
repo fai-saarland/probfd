@@ -5,7 +5,7 @@ namespace language::plugins {
 class Registry;
 }
 
-namespace probfd::cli::merge_and_shrink {
+namespace probfd::cli::merge_and_shrink::label_reductions {
 
 void add_label_reduction_features(language::plugins::Registry& registry);
 

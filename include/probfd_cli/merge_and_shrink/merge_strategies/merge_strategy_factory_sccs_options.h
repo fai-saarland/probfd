@@ -7,18 +7,19 @@
 
 #include <tuple>
 
-namespace probfd::merge_and_shrink {
+namespace probfd::merge_and_shrink::merge_strategies {
 enum class OrderOfSCCs;
 }
 
-namespace probfd::cli::merge_and_shrink {
+namespace probfd::cli::merge_and_shrink::merge_strategies {
 
-using MergeStrategySCCsArgs = std::tuple<probfd::merge_and_shrink::OrderOfSCCs>;
+using MergeStrategySCCsArgs =
+    std::tuple<probfd::merge_and_shrink::merge_strategies::OrderOfSCCs>;
 
 extern language::bindings::ArgumentGroup<
     std::tuple_size_v<MergeStrategySCCsArgs>>
 get_merge_strategy_sccs_arguments();
 
-} // namespace probfd::cli::merge_and_shrink
+} // namespace probfd::cli::merge_and_shrink::merge_strategies
 
 #endif

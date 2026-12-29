@@ -7,7 +7,7 @@ namespace probfd::merge_and_shrink {
 class FactoredTransitionSystem;
 }
 
-namespace probfd::merge_and_shrink {
+namespace probfd::merge_and_shrink::merge_strategies {
 
 /*
   A merge strategy dictates the order in which transition systems of the
@@ -49,6 +49,6 @@ public:
     get_next(const FactoredTransitionSystem& fts) = 0;
 };
 
-} // namespace probfd::merge_and_shrink
+} // namespace probfd::merge_and_shrink::merge_strategies
 
 #endif

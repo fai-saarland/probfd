@@ -14,7 +14,7 @@
 using namespace std;
 using namespace downward;
 
-namespace probfd::merge_and_shrink {
+namespace probfd::merge_and_shrink::merge_strategies {
 
 MergeSelectorScoreBasedFiltering::MergeSelectorScoreBasedFiltering(
     std::vector<shared_ptr<MergeScoringFunction>> scoring_functions)

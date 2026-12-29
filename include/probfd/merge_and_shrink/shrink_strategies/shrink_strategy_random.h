@@ -3,7 +3,7 @@
 
 #include "probfd/merge_and_shrink/shrink_strategies/shrink_strategy_bucket_based.h"
 
-namespace probfd::merge_and_shrink {
+namespace probfd::merge_and_shrink::shrink_strategies {
 
 class ShrinkStrategyRandom : public ShrinkStrategyBucketBased {
 public:
@@ -33,6 +33,6 @@ protected:
     }
 };
 
-} // namespace probfd::merge_and_shrink
+} // namespace probfd::merge_and_shrink::shrink_strategies
 
 #endif

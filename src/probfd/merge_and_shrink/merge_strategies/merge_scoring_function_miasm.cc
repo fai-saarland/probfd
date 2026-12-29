@@ -13,12 +13,12 @@
 using namespace std;
 using namespace downward;
 
-namespace probfd::merge_and_shrink {
+namespace probfd::merge_and_shrink::merge_strategies {
 
 MergeScoringFunctionMIASM::MergeScoringFunctionMIASM(
     const FactoredTransitionSystem& fts,
     bool use_caching,
-    shared_ptr<ShrinkStrategy> shrink_strategy,
+    shared_ptr<shrink_strategies::ShrinkStrategy> shrink_strategy,
     int max_states,
     int max_states_before_merge,
     int threshold_before_merge)

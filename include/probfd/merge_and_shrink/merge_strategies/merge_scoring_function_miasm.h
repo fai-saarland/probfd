@@ -8,15 +8,15 @@
 #include <memory>
 #include <optional>
 
-namespace probfd::merge_and_shrink {
+namespace probfd::merge_and_shrink::shrink_strategies {
 class ShrinkStrategy;
 }
 
-namespace probfd::merge_and_shrink {
+namespace probfd::merge_and_shrink::merge_strategies {
 
 class MergeScoringFunctionMIASM : public MergeScoringFunction {
     const bool use_caching;
-    const std::shared_ptr<ShrinkStrategy> shrink_strategy;
+    const std::shared_ptr<shrink_strategies::ShrinkStrategy> shrink_strategy;
     const int max_states;
     const int max_states_before_merge;
     const int shrink_threshold_before_merge;
@@ -28,7 +28,7 @@ public:
     MergeScoringFunctionMIASM(
         const FactoredTransitionSystem& fts,
         bool use_caching,
-        std::shared_ptr<ShrinkStrategy> shrink_strategy,
+        std::shared_ptr<shrink_strategies::ShrinkStrategy> shrink_strategy,
         int max_states,
         int max_states_before_merge,
         int threshold_before_merge);
@@ -42,6 +42,6 @@ public:
     bool requires_goal_distances() const override { return true; }
 };
 
-} // namespace probfd::merge_and_shrink
+} // namespace probfd::merge_and_shrink::merge_strategies
 
 #endif

@@ -17,7 +17,7 @@
 using namespace std;
 using namespace downward;
 
-namespace probfd::merge_and_shrink {
+namespace probfd::merge_and_shrink::merge_strategies {
 
 MergeScoringFunctionFactoryTotalOrder::MergeScoringFunctionFactoryTotalOrder(
     AtomicTSOrder atomic_ts_order,

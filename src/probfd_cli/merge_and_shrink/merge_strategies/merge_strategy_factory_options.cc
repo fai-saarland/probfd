@@ -10,7 +10,7 @@ using namespace downward;
 using namespace language;
 using namespace language::bindings;
 
-namespace probfd::cli::merge_and_shrink {
+namespace probfd::cli::merge_and_shrink::merge_strategies {
 
 ArgumentGroup<std::tuple_size_v<MergeStrategyArgs>>
 get_merge_strategy_arguments()

@@ -23,7 +23,9 @@ using namespace downward;
 using namespace downward::utils;
 
 using namespace probfd::merge_and_shrink;
+using namespace probfd::merge_and_shrink::merge_strategies;
 using namespace probfd::cli::merge_and_shrink;
+using namespace probfd::cli::merge_and_shrink::merge_strategies;
 
 using namespace language;
 using namespace language::bindings;
@@ -160,7 +162,7 @@ public:
 
 } // namespace
 
-namespace probfd::cli::merge_and_shrink {
+namespace probfd::cli::merge_and_shrink::merge_strategies {
 
 void add_merge_tree_factory_linear_feature(Registry& registry)
 {

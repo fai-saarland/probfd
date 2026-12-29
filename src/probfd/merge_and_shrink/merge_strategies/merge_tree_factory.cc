@@ -10,7 +10,7 @@
 using namespace std;
 using namespace downward;
 
-namespace probfd::merge_and_shrink {
+namespace probfd::merge_and_shrink::merge_strategies {
 
 MergeTreeFactory::MergeTreeFactory(
     std::shared_ptr<downward::merge_and_shrink::MergeUpdateStrategy>

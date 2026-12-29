@@ -18,6 +18,7 @@
 using namespace std;
 using namespace downward;
 using namespace probfd::merge_and_shrink;
+using namespace probfd::merge_and_shrink::merge_strategies;
 
 using namespace language;
 using namespace language::bindings;
@@ -87,7 +88,7 @@ public:
 };
 } // namespace
 
-namespace probfd::cli::merge_and_shrink {
+namespace probfd::cli::merge_and_shrink::merge_strategies {
 
 void add_merge_scoring_function_total_order_feature(Registry& registry)
 {

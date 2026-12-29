@@ -5,11 +5,11 @@
 
 #include "probfd/merge_and_shrink/merge_strategies/merge_strategy_factory_sccs_order.h"
 
-namespace probfd::merge_and_shrink {
+namespace probfd::merge_and_shrink::merge_strategies {
 class MergeTreeFactory;
-} // namespace probfd::merge_and_shrink
+} // namespace probfd::merge_and_shrink::merge_strategies
 
-namespace probfd::merge_and_shrink {
+namespace probfd::merge_and_shrink::merge_strategies {
 
 class MergeStrategyFactorySCCsTree : public MergeStrategyFactorySCCs {
     std::shared_ptr<MergeTreeFactory> merge_tree_factory;
@@ -32,6 +32,6 @@ protected:
     void dump_strategy_specific_options() const override;
 };
 
-} // namespace probfd::merge_and_shrink
+} // namespace probfd::merge_and_shrink::merge_strategies
 
 #endif

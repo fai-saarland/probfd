@@ -25,7 +25,7 @@ using downward::utils::ExitCode;
 
 using namespace downward::variable_order;
 
-namespace probfd::merge_and_shrink {
+namespace probfd::merge_and_shrink::merge_strategies {
 
 namespace {
 

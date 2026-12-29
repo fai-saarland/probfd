@@ -12,7 +12,7 @@ class Distances;
 class TransitionSystem;
 } // namespace probfd::merge_and_shrink
 
-namespace probfd::merge_and_shrink {
+namespace probfd::merge_and_shrink::prune_strategies {
 
 class PruneStrategySolvable : public PruneStrategy {
 public:
@@ -27,6 +27,6 @@ public:
     void dump_options(downward::utils::LogProxy&) const override {}
 };
 
-} // namespace probfd::merge_and_shrink
+} // namespace probfd::merge_and_shrink::prune_strategies
 
 #endif

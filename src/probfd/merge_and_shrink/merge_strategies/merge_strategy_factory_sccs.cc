@@ -3,7 +3,7 @@
 using namespace std;
 using namespace downward;
 
-namespace probfd::merge_and_shrink {
+namespace probfd::merge_and_shrink::merge_strategies {
 
 MergeStrategyFactorySCCs::MergeStrategyFactorySCCs(
     utils::Verbosity verbosity,

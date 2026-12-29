@@ -11,12 +11,12 @@ namespace downward::merge_and_shrink {
 class MergeTree;
 }
 
-namespace probfd::merge_and_shrink {
+namespace probfd::merge_and_shrink::merge_strategies {
 class MergeSelector;
 class MergeTreeFactory;
-} // namespace probfd::merge_and_shrink
+} // namespace probfd::merge_and_shrink::merge_strategies
 
-namespace probfd::merge_and_shrink {
+namespace probfd::merge_and_shrink::merge_strategies {
 
 class MergeStrategySCCsTree : public MergeStrategy {
     SharedProbabilisticTask task;
@@ -38,6 +38,6 @@ public:
     std::pair<int, int> get_next(const FactoredTransitionSystem& fts) override;
 };
 
-} // namespace probfd::merge_and_shrink
+} // namespace probfd::merge_and_shrink::merge_strategies
 
 #endif

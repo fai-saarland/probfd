@@ -3,7 +3,7 @@
 
 #include "probfd/merge_and_shrink/shrink_strategies/shrink_strategy.h"
 
-namespace probfd::merge_and_shrink {
+namespace probfd::merge_and_shrink::shrink_strategies {
 
 class ShrinkStrategyProbabilisticBisimulation : public ShrinkStrategy {
 public:
@@ -44,6 +44,6 @@ private:
         StateEquivalenceRelation& equivalence_relation) const;
 };
 
-} // namespace probfd::merge_and_shrink
+} // namespace probfd::merge_and_shrink::shrink_strategies
 
 #endif
