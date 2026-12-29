@@ -667,6 +667,11 @@ void TATopologicalValueIteration<State, Action, UseInterval>::scc_found(
             solvable_exits_beg = partition.begin();
         }
 
+        auto unsolvable_begin()
+        {
+            return partition.begin();
+        }
+
         auto solvable_begin()
         {
             return solvable_beg;
@@ -787,14 +792,17 @@ void TATopologicalValueIteration<State, Action, UseInterval>::scc_found(
         }
 
         if (partition.has_solvable()) {
+            // The unsolvable states whose parent transitions have not been
+            // deactivated yet. Initially, these are the states without active
+            // transitions.
+            auto unsolv_it = partition.unsolvable_begin();
+
             // Compute the set of solvable states of this SCC.
             for (;;) {
                 timer.throw_if_expired();
 
                 // Collect states that can currently reach an exit and mark
                 // other states unsolvable.
-                auto unsolv_it = partition.solvable_begin();
-
                 partition.mark_non_exit_states_unsolvable();
 
                 for (auto it = partition.solvable_end();
