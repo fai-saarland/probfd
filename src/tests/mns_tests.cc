@@ -25,6 +25,7 @@
 #include <format>
 #include <fstream>
 #include <numeric>
+#include <sstream>
 #include <utility>
 
 using namespace downward;
@@ -517,4 +518,57 @@ TEST(MnSTests, test_label_reduction)
             ASSERT_NEAR(old_distances[k], new_distances[k], 0.0001)
                 << "Distance of state " << k << " not preserved!";
     }
+}
+
+/*
+  The state a reaches the goal g or the dead end b with probability 0.5 each, so
+  a and b both have the goal distance infinity. Combining a and b makes the
+  combined state solvable, since its only transition leads to the goal or back
+  to itself. Its goal distance must therefore be recomputed instead of being
+  taken over from a and b.
+*/
+TEST(MnSTests, test_combine_dead_ends_distances)
+{
+    enum { A, B, G };
+
+    utils::LogProxy log(std::make_shared<utils::Log>(utils::Verbosity::SILENT));
+
+    std::istringstream labels_stream(R"({
+        "label_infos": [{"cost": 1, "probabilities": [0.5, 0.5]}],
+        "max_num_labels": 1,
+        "num_active_labels": 1
+    })");
+    const auto labels = json::read<Labels>(labels_stream);
+
+    std::istringstream ts_stream(R"({
+        "incorporated_variables": [0],
+        "label_to_local_label": [0],
+        "local_label_infos": [{
+            "labels": [0],
+            "transitions": [{"src": 0, "targets": [2, 1]}],
+            "cost": 1
+        }],
+        "init_state": 0,
+        "goal_states": [false, false, true]
+    })");
+    auto ts = json::read<TransitionSystem>(ts_stream);
+
+    Distances distances;
+    distances.compute_distances(labels, ts, false, log);
+
+    ASSERT_EQ(distances.get_goal_distance(A), INFINITE_VALUE);
+    ASSERT_EQ(distances.get_goal_distance(B), INFINITE_VALUE);
+    ASSERT_EQ(distances.get_goal_distance(G), 0_vt);
+
+    // Combine a and b into the abstract state 0, g becomes the abstract
+    // state 1.
+    const StateEquivalenceRelation eq_relation{{A, B}, {G}};
+    const std::vector abs_mapping{0, 0, 1};
+
+    ts.apply_abstraction(labels, eq_relation, abs_mapping, log);
+    distances.apply_abstraction(labels, ts, eq_relation, false, log);
+
+    ASSERT_NEAR(distances.get_goal_distance(0), 2_vt, 0.001)
+        << "Goal distance of the combined dead ends not recomputed!";
+    ASSERT_EQ(distances.get_goal_distance(1), 0_vt);
 }

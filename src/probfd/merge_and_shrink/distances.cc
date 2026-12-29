@@ -279,6 +279,19 @@ void Distances::apply_abstraction(
             break;
         }
 
+        /*
+          Combining states with infinite goal distance can make the combined
+          state solvable, e.g., if one of them reaches the goal with positive
+          probability and the other one otherwise. Its goal distance must then
+          be recomputed, even though the goal distances of the combined states
+          are equal.
+        */
+        if (new_goal_dist == INFINITE_VALUE &&
+            std::next(pos) != state_eqv_class.end()) {
+            recompute_goal_distances = true;
+            break;
+        }
+
         if (compute_liveness) {
             const bool is_alive = liveness[*pos];
             new_liveness[new_state] = is_alive;
