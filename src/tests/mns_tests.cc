@@ -8,7 +8,8 @@
 
 #include "probfd/merge_and_shrink/shrink_strategies/shrink_strategy_bisimulation.h"
 
-#include "probfd/merge_and_shrink/prune_strategies/prune_strategy_alive.h"
+#include "probfd/merge_and_shrink/prune_strategies/prune_strategy_reachable.h"
+#include "probfd/merge_and_shrink/prune_strategies/prune_strategy_sequential.h"
 #include "probfd/merge_and_shrink/prune_strategies/prune_strategy_solvable.h"
 
 #include "probfd/merge_and_shrink/label_reductions/label_reduction.h"
@@ -457,8 +458,8 @@ TEST(MnSTests, test_prune_alive)
     distances
         .compute_distances(labels, DEFAULT_TERMINATION_COSTS, ts, true, log);
 
-    PruneStrategyAlive prune;
-    auto eq_relation = prune.compute_pruning_abstraction(ts, distances, log);
+    auto prune = create_prune_strategy_alive();
+    auto eq_relation = prune->compute_pruning_abstraction(ts, distances, log);
 
     std::vector abs_mapping(ts.get_size(), PRUNED_STATE);
     for (size_t i = 0; i != eq_relation.size(); ++i) {
@@ -484,6 +485,56 @@ TEST(MnSTests, test_prune_alive)
     for (size_t k = 0; k != old_distances.size(); ++k) {
         if (!distances.is_alive(k))
             ASSERT_TRUE(abs_mapping[k] == PRUNED_STATE);
+        else
+            ASSERT_NEAR(old_distances[k], new_distances[abs_mapping[k]], 0.0001)
+                << "Distance of state " << k << " not preserved!";
+    }
+}
+
+TEST(MnSTests, test_prune_reachable)
+{
+    utils::LogProxy log(std::make_shared<utils::Log>(utils::Verbosity::SILENT));
+
+    std::ifstream labels_file(get_test_resource("mns_tests/bw3_labels.json"));
+    const auto labels = json::read<Labels>(labels_file);
+
+    std::ifstream e_file(get_test_resource("mns_tests/bw3_ts_0123456.json"));
+    auto ts = json::read<TransitionSystem>(e_file);
+
+    Distances distances;
+    distances
+        .compute_distances(labels, DEFAULT_TERMINATION_COSTS, ts, false, log);
+
+    std::vector<bool> is_reachable(ts.get_size(), false);
+    compute_forward_reachability(ts, [](int) { return false; }, is_reachable);
+
+    PruneStrategyReachable prune;
+    auto eq_relation = prune.compute_pruning_abstraction(ts, distances, log);
+
+    std::vector abs_mapping(ts.get_size(), PRUNED_STATE);
+    for (size_t i = 0; i != eq_relation.size(); ++i) {
+        for (const auto& eq_class = eq_relation[i]; int state : eq_class) {
+            abs_mapping[state] = static_cast<int>(i);
+        }
+    }
+
+    ts.apply_abstraction(labels, eq_relation, abs_mapping, log);
+
+    std::vector new_distances(ts.get_size(), -INFINITE_VALUE);
+    compute_goal_distances(
+        labels,
+        DEFAULT_TERMINATION_COSTS,
+        ts,
+        new_distances);
+
+    auto old_distances = distances.extract_goal_distances();
+
+    for (size_t k = 0; k != old_distances.size(); ++k) {
+        if (!is_reachable[k])
+            ASSERT_TRUE(abs_mapping[k] == PRUNED_STATE);
+        else if (std::isinf(old_distances[k]))
+            ASSERT_TRUE(std::isinf(new_distances[abs_mapping[k]]))
+                << "Distance of state " << k << " not preserved!";
         else
             ASSERT_NEAR(old_distances[k], new_distances[abs_mapping[k]], 0.0001)
                 << "Distance of state " << k << " not preserved!";

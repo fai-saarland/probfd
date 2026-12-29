@@ -3,6 +3,8 @@
 
 #include "probfd/merge_and_shrink/types.h"
 
+#include <vector>
+
 namespace downward::utils {
 class LogProxy;
 }
@@ -10,7 +12,7 @@ class LogProxy;
 namespace probfd::merge_and_shrink {
 class Distances;
 class TransitionSystem;
-}
+} // namespace probfd::merge_and_shrink
 
 namespace probfd::merge_and_shrink::prune_strategies {
 
@@ -22,9 +24,27 @@ class PruneStrategy {
 public:
     virtual ~PruneStrategy() = default;
 
-    virtual StateEquivalenceRelation compute_pruning_abstraction(
+    /*
+      Computes the pruning abstraction of the given transition system, which
+      contains a singleton equivalence class for every state that is not
+      pruned.
+    */
+    StateEquivalenceRelation compute_pruning_abstraction(
         const TransitionSystem& ts,
         const Distances& distances,
+        downward::utils::LogProxy& log);
+
+    /*
+      Marks the states of the given transition system that are pruned by this
+      strategy. States that are already marked as pruned are considered to be
+      removed from the transition system, together with all transitions that
+      start or end in them. The given distances are the distances of the
+      transition system without any pruning.
+    */
+    virtual void prune_states(
+        const TransitionSystem& ts,
+        const Distances& distances,
+        std::vector<bool>& is_pruned,
         downward::utils::LogProxy& log) = 0;
 
     virtual bool requires_liveness() const = 0;

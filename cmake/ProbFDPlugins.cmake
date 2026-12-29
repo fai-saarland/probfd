@@ -993,6 +993,34 @@ create_library(
 )
 
 create_library(
+    NAME prune_reachable_feature
+    HELP "Enables reachable prune strategy plugin"
+    SOURCES
+    probfd_cli/merge_and_shrink/prune_strategies/prune_strategy_reachable
+    DEPENDS
+        pa_merge_and_shrink
+        prune_strategy_category
+        parser
+        plugins
+    TARGET
+        probfd
+)
+
+create_library(
+    NAME prune_sequential_feature
+    HELP "Enables sequential prune strategy plugin"
+    SOURCES
+    probfd_cli/merge_and_shrink/prune_strategies/prune_strategy_sequential
+    DEPENDS
+        pa_merge_and_shrink
+        prune_strategy_category
+        parser
+        plugins
+    TARGET
+        probfd
+)
+
+create_library(
     NAME pa_merge_and_shrink_heuristic_feature
     HELP "Enables the Merge-and-shrink heuristic plugin"
     SOURCES

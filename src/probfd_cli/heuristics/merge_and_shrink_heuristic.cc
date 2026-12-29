@@ -253,7 +253,9 @@ void MergeAndShrinkHeuristicFactory::dump_options(utils::LogProxy log) const
             shrink_threshold_before_merge);
         log.println();
 
+        log.print("Prune strategy: ");
         prune_strategy->dump_options(log);
+        log.println();
 
         log.println();
 
