@@ -10,8 +10,8 @@
 
 #include "downward/task_utils/task_properties.h"
 #include "downward/utils/collections.h"
+#include "downward/utils/exit_code.h"
 #include "downward/utils/logging.h"
-#include "downward/utils/system.h"
 
 using namespace std;
 using downward::utils::ExitCode;

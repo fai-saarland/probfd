@@ -8,8 +8,8 @@
 #include "downward/merge_and_shrink/types.h"
 
 #include "downward/task_utils/task_properties.h"
+#include "downward/utils/exit_code.h"
 #include "downward/utils/markup.h"
-#include "downward/utils/system.h"
 
 #include "downward/task_transformation.h"
 

@@ -2,7 +2,7 @@
 #include "search.h"
 #include "translate.h"
 
-#include "downward/utils/system.h"
+#include "downward/utils/exit_code.h"
 #include "probfd/utils/timed.h"
 
 #include <argparse/argparse.hpp>

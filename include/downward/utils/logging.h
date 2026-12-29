@@ -29,11 +29,7 @@ class Log {
     const Verbosity verbosity;
 
 public:
-    explicit Log(Verbosity verbosity)
-        : stream(std::cout)
-        , verbosity(verbosity)
-    {
-    }
+    explicit Log(Verbosity verbosity);
 
     template <StreamInsertable T>
     Log& operator<<(const T& elem)

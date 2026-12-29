@@ -6,8 +6,8 @@
 
 #include "downward/task_utils/task_properties.h"
 #include "downward/utils/collections.h"
+#include "downward/utils/exit_code.h"
 #include "downward/utils/memory.h"
-#include "downward/utils/system.h"
 
 #include <limits>
 #include <unordered_map>

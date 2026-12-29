@@ -72,6 +72,7 @@ create_library(
         downward/utils/rng
         downward/utils/rng_options
         downward/utils/strings
+        downward/utils/exit_code
         downward/utils/system
         downward/utils/system_unix
         downward/utils/system_windows

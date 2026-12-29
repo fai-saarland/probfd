@@ -13,7 +13,7 @@
 #include "language/bindings/plugin.h"
 #include "language/plugins/registry.h"
 
-#include "downward/utils/system.h"
+#include "downward/utils/exit_code.h"
 
 #include <cassert>
 #include <charconv>

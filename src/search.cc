@@ -34,6 +34,7 @@
 #include "probfd/termination_costs.h"
 
 #include "downward/utils/exceptions.h"
+#include "downward/utils/exit_code.h"
 #include "downward/utils/logging.h"
 #include "downward/utils/strings.h"
 #include "downward/utils/system.h"
