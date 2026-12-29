@@ -3,6 +3,7 @@
 
 #include "downward/abstract_task.h"
 #include "downward/axioms.h"
+#include "downward/state.h"
 #include "downward/state_id.h"
 
 #include "downward/algorithms/int_hash_set.h"

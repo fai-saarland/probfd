@@ -4,6 +4,7 @@
 #include "downward/operator_cost.h"
 #include "downward/per_state_information.h"
 #include "downward/search_node_info.h"
+#include "downward/state.h"
 
 #include <vector>
 

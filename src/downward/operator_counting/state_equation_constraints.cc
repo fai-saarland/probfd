@@ -6,6 +6,8 @@
 #include "downward/utils/logging.h"
 #include "downward/utils/markup.h"
 
+#include "downward/state.h"
+
 using namespace std;
 
 namespace downward::operator_counting {

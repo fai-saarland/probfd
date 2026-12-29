@@ -2,6 +2,7 @@
 #define PER_STATE_ARRAY_H
 
 #include "downward/per_state_information.h"
+#include "downward/state.h"
 
 #include <cassert>
 #include <unordered_map>

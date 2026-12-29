@@ -1,5 +1,6 @@
 #include "downward/classical_operator_space.h"
 
+#include "downward/state.h"
 #include "downward/state_registry.h"
 
 #include "downward/task_utils/task_properties.h"
