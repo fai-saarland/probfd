@@ -78,7 +78,7 @@ LocalLabelInfo::LocalLabelInfo(const json::JsonObject& object)
 void LocalLabelInfo::add_label(int label, value_t label_cost)
 {
     label_group.push_back(label);
-    if (label_cost != -1) {
+    if (label_cost != INACTIVE_LABEL_COST) {
         cost = min(cost, label_cost);
     }
     assert(is_consistent());
@@ -143,7 +143,7 @@ void LocalLabelInfo::deactivate()
 {
     utils::release_vector_memory(transitions);
     utils::release_vector_memory(label_group);
-    cost = -1;
+    cost = INACTIVE_LABEL_COST;
 }
 
 bool LocalLabelInfo::is_consistent() const

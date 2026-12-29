@@ -87,13 +87,13 @@ Labels::Labels(
 
 value_t Labels::get_label_cost(int label) const
 {
-    assert(label_infos[label].cost != -1_vt);
+    assert(label_infos[label].cost != INACTIVE_LABEL_COST);
     return label_infos[label].cost;
 }
 
 const std::vector<value_t>& Labels::get_label_probabilities(int label) const
 {
-    assert(label_infos[label].cost != -1_vt);
+    assert(label_infos[label].cost != INACTIVE_LABEL_COST);
     return label_infos[label].probabilities;
 }
 
@@ -111,7 +111,7 @@ void Labels::reduce_labels(const vector<int>& old_labels)
         label_infos[old_labels.front()];
 
     value_t new_label_cost = first_label_cost;
-    first_label_cost = -1_vt;
+    first_label_cost = INACTIVE_LABEL_COST;
 
     for (const int old_label : std::views::drop(old_labels, 1)) {
         auto& [cost, probabilities] = label_infos[old_label];
@@ -120,7 +120,7 @@ void Labels::reduce_labels(const vector<int>& old_labels)
 
         if (cost < new_label_cost) { new_label_cost = cost; }
 
-        cost = -1_vt;
+        cost = INACTIVE_LABEL_COST;
         utils::release_vector_memory(probabilities);
     }
 
@@ -135,7 +135,7 @@ void Labels::dump_labels(utils::LogProxy log) const
     log.println("active labels:");
     for (size_t label = 0; label < label_infos.size(); ++label) {
         if (const auto& [cost, probabilities] = label_infos[label];
-            cost != -1_vt) {
+            cost != INACTIVE_LABEL_COST) {
             log.println(
                 "label {}, cost {}, probabilities {}",
                 label,
