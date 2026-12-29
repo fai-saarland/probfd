@@ -17,7 +17,7 @@ MergeStrategySCCsSelector::MergeStrategySCCsSelector(
     : merge_selector(merge_selector)
     , non_singleton_cg_sccs(std::move(non_singleton_cg_sccs))
 {
-    std::ranges::reverse(non_singleton_cg_sccs);
+    std::ranges::reverse(this->non_singleton_cg_sccs);
 }
 
 MergeStrategySCCsSelector::~MergeStrategySCCsSelector() = default;

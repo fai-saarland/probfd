@@ -22,7 +22,7 @@ MergeStrategySCCsTree::MergeStrategySCCsTree(
     , non_singleton_cg_sccs(std::move(non_singleton_cg_sccs))
     , current_merge_tree(nullptr)
 {
-    std::ranges::reverse(non_singleton_cg_sccs);
+    std::ranges::reverse(this->non_singleton_cg_sccs);
 }
 
 MergeStrategySCCsTree::~MergeStrategySCCsTree() = default;
