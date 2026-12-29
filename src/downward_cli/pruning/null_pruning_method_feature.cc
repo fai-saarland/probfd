@@ -7,7 +7,7 @@
 
 #include "downward/pruning/null_pruning_method.h"
 
-#include "downward/utils/logging.h"
+#include "downward/utils/verbosity.h"
 
 using namespace std;
 

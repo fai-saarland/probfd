@@ -8,7 +8,7 @@
 
 #include "downward/pdbs/pattern_collection_generator_multiple_cegar.h"
 
-#include "downward/utils/logging.h"
+#include "downward/utils/verbosity.h"
 
 using namespace std;
 using namespace downward::utils;

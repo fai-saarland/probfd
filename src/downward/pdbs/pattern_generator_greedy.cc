@@ -7,9 +7,9 @@
 
 #include "downward/task_utils/variable_order.h"
 
-#include "downward/utils/logging.h"
 #include "downward/utils/math.h"
 #include "downward/utils/validation.h"
+#include "downward/utils/verbosity.h"
 
 #include <iostream>
 

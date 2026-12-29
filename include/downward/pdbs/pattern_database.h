@@ -3,6 +3,7 @@
 
 #include "downward/pdbs/types.h"
 
+#include "downward/abstract_task.h"
 #include "downward/operator_id.h"
 #include "downward/state.h"
 

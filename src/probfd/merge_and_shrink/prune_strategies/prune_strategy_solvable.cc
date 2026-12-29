@@ -3,7 +3,7 @@
 #include "probfd/merge_and_shrink/distances.h"
 #include "probfd/merge_and_shrink/transition_system.h"
 
-#include "downward/utils/logging.h"
+#include "downward/utils/log_proxy.h"
 
 #include <cassert>
 

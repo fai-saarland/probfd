@@ -3,8 +3,6 @@
 
 #include "language/bindings/argument.h"
 
-#include "downward/utils/logging.h"
-
 #include <tuple>
 
 namespace probfd::merge_and_shrink::merge_strategies {

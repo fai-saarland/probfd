@@ -3,7 +3,7 @@
 
 #include "downward/merge_and_shrink/merge_scoring_function.h"
 
-#include "downward/utils/logging.h"
+#include "downward/utils/log_proxy.h"
 
 #include <memory>
 #include <optional>

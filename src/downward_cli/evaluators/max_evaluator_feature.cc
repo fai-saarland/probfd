@@ -7,7 +7,7 @@
 
 #include "downward/evaluators/max_evaluator.h"
 
-#include "downward/utils/logging.h"
+#include "downward/utils/verbosity.h"
 
 #include "downward/task_dependent_factory.h"
 #include "downward/utils/validation.h"

@@ -5,7 +5,7 @@
 
 #include "downward/landmarks/util.h"
 
-#include "downward/utils/logging.h"
+#include "downward/utils/verbosity.h"
 
 #include "downward/abstract_task.h"
 #include "downward/axiom_utils.h"

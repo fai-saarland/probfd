@@ -3,7 +3,8 @@
 #include "downward/pdbs/cegar.h"
 #include "downward/pdbs/pattern_database.h"
 
-#include "downward/utils/logging.h"
+#include "downward/utils/log_proxy.h"
+#include "downward/utils/verbosity.h"
 
 using namespace std;
 

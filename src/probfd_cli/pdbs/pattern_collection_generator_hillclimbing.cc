@@ -10,6 +10,7 @@
 
 #include "probfd/pdbs/pattern_collection_generator_hillclimbing.h"
 
+#include "downward/utils/durations.h"
 #include "downward/utils/rng_options.h"
 
 using namespace downward;

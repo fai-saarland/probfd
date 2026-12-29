@@ -6,7 +6,7 @@
 #include "downward/algorithms/named_vector.h"
 
 #include "downward/utils/exceptions.h"
-#include "downward/utils/logging.h"
+#include "downward/utils/log_proxy.h"
 #include "downward/utils/memory.h"
 #include "downward/utils/system.h"
 

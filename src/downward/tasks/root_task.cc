@@ -1,6 +1,7 @@
 #include "downward/tasks/root_task.h"
 
 #include "downward/abstract_task.h"
+#include "downward/axiom_evaluator.h"
 #include "downward/initial_state_values.h"
 #include "downward/state_registry.h"
 
@@ -9,6 +10,7 @@
 #include "downward/utils/timer.h"
 
 #include "downward/operator_cost_function.h"
+#include "downward/variable_space.h"
 
 #include <cassert>
 #include <iostream>

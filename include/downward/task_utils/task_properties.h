@@ -4,48 +4,23 @@
 #include "downward/axiom_utils.h"
 #include "downward/goal_fact_list.h"
 #include "downward/per_task_information.h"
-#include "downward/state.h"
+#include "downward/variable_space.h"
 
 #include "downward/algorithms/int_packer.h"
 
 namespace downward {
+class State;
+
 template <typename>
 class OperatorCostFunction;
 }
 
 namespace downward::task_properties {
 
-inline bool is_applicable(const AxiomOrOperatorProxy& op, const State& state)
-{
-    for (const auto [var, value] : op.get_preconditions()) {
-        if (state[var] != value) return false;
-    }
-    return true;
-}
-
-inline bool is_applicable(const OperatorProxy& op, const State& state)
-{
-    for (const auto [var, value] : op.get_preconditions()) {
-        if (state[var] != value) return false;
-    }
-    return true;
-}
-
-inline bool is_applicable(const PartialOperatorProxy& op, const State& state)
-{
-    for (const auto [var, value] : op.get_preconditions()) {
-        if (state[var] != value) return false;
-    }
-    return true;
-}
-
-inline bool is_goal_state(const GoalFactList& goals, const State& state)
-{
-    for (const auto [var, value] : goals) {
-        if (state[var] != value) return false;
-    }
-    return true;
-}
+extern bool is_applicable(const AxiomOrOperatorProxy& op, const State& state);
+extern bool is_applicable(const OperatorProxy& op, const State& state);
+extern bool is_applicable(const PartialOperatorProxy& op, const State& state);
+extern bool is_goal_state(const GoalFactList& goals, const State& state);
 
 /*
   Return true iff all operators have cost 1.

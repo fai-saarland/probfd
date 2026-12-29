@@ -5,7 +5,7 @@
 #include "probfd/pdbs/types.h"
 
 #include "downward/utils/hash.h"
-#include "downward/utils/logging.h"
+#include "downward/utils/logging_component.h"
 
 #include <cstdlib>
 #include <memory>

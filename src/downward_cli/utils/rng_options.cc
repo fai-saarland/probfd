@@ -6,6 +6,8 @@
 #include "language/bindings/argument.h"
 #include "language/bindings/feature.h"
 
+#include "language/plugins/registry.h"
+
 using namespace std;
 
 using namespace language::bindings;

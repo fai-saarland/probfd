@@ -8,11 +8,11 @@
 
 #include "downward/task_utils/causal_graph.h"
 
-#include "downward/utils/logging.h"
 #include "downward/utils/math.h"
 #include "downward/utils/rng.h"
 #include "downward/utils/rng_options.h"
 #include "downward/utils/validation.h"
+#include "downward/utils/verbosity.h"
 
 #include <algorithm>
 #include <cassert>

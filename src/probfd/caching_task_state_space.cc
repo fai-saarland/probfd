@@ -5,7 +5,7 @@
 #include "probfd/pmf.h"
 #include "probfd/probabilistic_task.h"
 
-#include "downward/utils/logging.h"
+#include "downward/utils/log_proxy.h"
 
 #include "downward/evaluator.h"
 #include "downward/operator_id.h"

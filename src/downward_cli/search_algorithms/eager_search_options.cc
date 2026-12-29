@@ -3,7 +3,7 @@
 #include "downward_cli/open_lists/open_list_options.h"
 #include "downward_cli/search_algorithms/search_algorithm_options.h"
 
-#include "downward/utils/logging.h"
+#include "downward/utils/log_proxy.h"
 
 #include <memory>
 

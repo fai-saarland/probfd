@@ -8,8 +8,9 @@
 
 #include "downward/merge_and_shrink/merge_scoring_function_miasm.h"
 
-#include "downward/utils/logging.h"
+#include "downward/utils/log_proxy.h"
 #include "downward/utils/markup.h"
+#include "downward/utils/verbosity.h"
 
 using namespace std;
 

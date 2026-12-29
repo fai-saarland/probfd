@@ -8,6 +8,7 @@
 
 #include "probfd/heuristics/probability_aware_pdb_heuristic.h"
 
+#include "downward/utils/durations.h"
 #include "downward_cli/utils/logging_options.h"
 
 using namespace downward;

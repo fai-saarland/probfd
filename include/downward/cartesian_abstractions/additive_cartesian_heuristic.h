@@ -2,6 +2,7 @@
 #define CEGAR_ADDITIVE_CARTESIAN_HEURISTIC_H
 
 #include "downward/heuristic.h"
+#include "downward/utils/durations.h"
 
 #include <vector>
 

@@ -4,7 +4,7 @@
 
 #include "downward/task_utils/causal_graph.h"
 #include "downward/utils/exit_code.h"
-#include "downward/utils/logging.h"
+#include "downward/utils/log_proxy.h"
 #include "downward/utils/rng.h"
 
 #include "downward/abstract_task.h"

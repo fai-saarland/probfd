@@ -4,7 +4,7 @@
 
 #include "downward_cli/evaluators/evaluator_options.h"
 
-#include "downward/utils/logging.h"
+#include "downward/utils/log_proxy.h"
 
 #include "downward/evaluator.h"
 

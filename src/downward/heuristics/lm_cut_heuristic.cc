@@ -4,8 +4,8 @@
 
 #include "downward/state.h"
 
-#include "downward/utils/logging.h"
 #include "downward/utils/memory.h"
+#include "downward/utils/verbosity.h"
 
 #include "downward/task_transformation.h"
 

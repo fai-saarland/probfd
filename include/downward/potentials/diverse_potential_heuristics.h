@@ -3,7 +3,8 @@
 
 #include "downward/potentials/potential_optimizer.h"
 
-#include "downward/utils/logging.h"
+#include "downward/utils/log_proxy.h"
+#include "downward/utils/verbosity.h"
 
 #include <memory>
 #include <unordered_map>

@@ -3,7 +3,7 @@
 
 #include "probfd/pdbs/pattern_collection_generator_multiple.h"
 
-#include "downward/utils/logging.h"
+#include "downward/utils/verbosity.h"
 
 #include <memory>
 #include <unordered_set>

@@ -4,8 +4,8 @@
 #include "downward/landmarks/landmark_graph.h"
 
 #include "downward/utils/exit_code.h"
-#include "downward/utils/logging.h"
 #include "downward/utils/validation.h"
+#include "downward/utils/verbosity.h"
 
 #include <algorithm>
 #include <set>

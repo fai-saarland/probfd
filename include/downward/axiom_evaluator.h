@@ -1,10 +1,13 @@
 #ifndef AXIOM_EVALUATOR_H
 #define AXIOM_EVALUATOR_H
 
-#include "downward/abstract_task.h"
-
 #include <memory>
 #include <vector>
+
+namespace downward {
+class AxiomSpace;
+class VariableSpace;
+} // namespace downward
 
 namespace downward {
 

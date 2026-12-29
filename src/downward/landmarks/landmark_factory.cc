@@ -9,8 +9,9 @@
 #include "downward/classical_operator_space.h"
 #include "downward/initial_state_values.h"
 
-#include "downward/utils/logging.h"
+#include "downward/utils/log_proxy.h"
 #include "downward/utils/timer.h"
+#include "downward/utils/verbosity.h"
 
 #include <fstream>
 #include <limits>

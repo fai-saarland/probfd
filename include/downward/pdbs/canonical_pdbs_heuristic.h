@@ -5,6 +5,7 @@
 #include "downward/pdbs/pattern_generator.h"
 
 #include "downward/heuristic.h"
+#include "downward/utils/durations.h"
 
 namespace downward::pdbs {
 

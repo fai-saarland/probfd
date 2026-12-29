@@ -20,8 +20,9 @@
 
 #include "probfd/task_heuristic_factory.h"
 
-#include "downward/utils/logging.h"
+#include "downward/utils/log_proxy.h"
 #include "downward/utils/validation.h"
+#include "downward/utils/verbosity.h"
 #include "downward_cli/utils/logging_options.h"
 #include "probfd/merge_and_shrink/merge_strategies/merge_strategy_factory.h"
 #include "probfd/merge_and_shrink/prune_strategies/prune_strategy.h"

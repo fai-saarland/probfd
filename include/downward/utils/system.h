@@ -1,18 +1,6 @@
 #ifndef UTILS_SYSTEM_H
 #define UTILS_SYSTEM_H
 
-#define LINUX 0
-#define OSX 1
-#define WINDOWS 2
-
-#if defined(_WIN32)
-#define OPERATING_SYSTEM WINDOWS
-#elif defined(__APPLE__)
-#define OPERATING_SYSTEM OSX
-#else
-#define OPERATING_SYSTEM LINUX
-#endif
-
 #include "downward/utils/byte_units.h"
 
 namespace downward::utils {

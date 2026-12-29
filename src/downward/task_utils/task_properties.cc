@@ -1,12 +1,13 @@
 #include "downward/task_utils/task_properties.h"
 
 #include "downward/utils/exit_code.h"
-#include "downward/utils/logging.h"
+#include "downward/utils/log_proxy.h"
 #include "downward/utils/memory.h"
 
 #include "downward/axiom_space.h"
 #include "downward/initial_state_values.h"
 #include "downward/operator_cost_function.h"
+#include "downward/state.h"
 
 #include <algorithm>
 #include <iostream>
@@ -16,6 +17,38 @@ using namespace std;
 using downward::utils::ExitCode;
 
 namespace downward::task_properties {
+
+bool is_applicable(const AxiomOrOperatorProxy& op, const State& state)
+{
+    for (const auto [var, value] : op.get_preconditions()) {
+        if (state[var] != value) return false;
+    }
+    return true;
+}
+
+bool is_applicable(const OperatorProxy& op, const State& state)
+{
+    for (const auto [var, value] : op.get_preconditions()) {
+        if (state[var] != value) return false;
+    }
+    return true;
+}
+
+bool is_applicable(const PartialOperatorProxy& op, const State& state)
+{
+    for (const auto [var, value] : op.get_preconditions()) {
+        if (state[var] != value) return false;
+    }
+    return true;
+}
+
+bool is_goal_state(const GoalFactList& goals, const State& state)
+{
+    for (const auto [var, value] : goals) {
+        if (state[var] != value) return false;
+    }
+    return true;
+}
 
 bool is_unit_cost(
     const OperatorSpace& operators,

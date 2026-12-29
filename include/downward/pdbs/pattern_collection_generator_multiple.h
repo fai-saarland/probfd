@@ -2,6 +2,7 @@
 #define PDBS_PATTERN_COLLECTION_GENERATOR_MULTIPLE_H
 
 #include "downward/pdbs/pattern_generator.h"
+#include "downward/utils/durations.h"
 
 #include <set>
 #include <unordered_set>

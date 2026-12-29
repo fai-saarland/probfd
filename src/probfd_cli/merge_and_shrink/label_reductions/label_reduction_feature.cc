@@ -3,7 +3,7 @@
 #include "probfd/merge_and_shrink/label_reductions/label_reduction.h"
 #include "probfd/merge_and_shrink/label_reductions/label_reduction_factory.h"
 
-#include "downward/utils/logging.h"
+#include "downward/utils/log_proxy.h"
 #include "downward/utils/markup.h"
 #include "downward/utils/rng.h"
 
@@ -21,8 +21,6 @@ using namespace downward;
 using namespace language;
 using namespace language::bindings;
 using namespace language::plugins;
-
-using utils::ExitCode;
 
 using namespace probfd::merge_and_shrink;
 using namespace probfd::merge_and_shrink::label_reductions;

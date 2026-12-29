@@ -7,8 +7,8 @@
 
 #include "downward/pruning/stubborn_sets_ec.h"
 
-#include "downward/utils/logging.h"
 #include "downward/utils/markup.h"
+#include "downward/utils/verbosity.h"
 
 using namespace std;
 

@@ -10,7 +10,7 @@
 #include "probfd/mdp.h"
 #include "probfd/pmf.h"
 
-#include "downward/utils/logging.h"
+#include "downward/utils/log_proxy.h"
 #include "probfd/merge_and_shrink/labels.h"
 
 #include <cassert>

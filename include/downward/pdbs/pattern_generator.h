@@ -5,7 +5,8 @@
 #include "downward/pdbs/pattern_information.h"
 #include "downward/pdbs/types.h"
 
-#include "downward/utils/logging.h"
+#include "downward/utils/log_proxy.h"
+#include "downward/utils/verbosity.h"
 
 #include "downward/abstract_task.h"
 

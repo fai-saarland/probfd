@@ -3,8 +3,8 @@
 #include "downward/pdbs/cegar.h"
 #include "downward/pdbs/utils.h"
 
-#include "downward/utils/logging.h"
 #include "downward/utils/rng_options.h"
+#include "downward/utils/verbosity.h"
 
 using namespace std;
 

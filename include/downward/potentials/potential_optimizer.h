@@ -1,6 +1,7 @@
 #ifndef POTENTIALS_POTENTIAL_OPTIMIZER_H
 #define POTENTIALS_POTENTIAL_OPTIMIZER_H
 
+#include "downward/abstract_task.h"
 #include "downward/state.h"
 
 #include "downward/lp/lp_solver.h"

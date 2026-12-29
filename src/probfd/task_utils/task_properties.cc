@@ -6,7 +6,7 @@
 
 #include "downward/initial_state_values.h"
 #include "downward/utils/exit_code.h"
-#include "downward/utils/logging.h"
+#include "downward/utils/log_proxy.h"
 
 #include "downward/operator_cost_function.h"
 #include "probfd/probabilistic_operator_space.h"

@@ -9,7 +9,7 @@
 
 #include "downward/task_utils/successor_generator.h"
 
-#include "downward/utils/logging.h"
+#include "downward/utils/verbosity.h"
 
 #include <cassert>
 #include <memory>

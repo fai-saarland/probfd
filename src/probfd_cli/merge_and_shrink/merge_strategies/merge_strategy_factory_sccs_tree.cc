@@ -15,8 +15,8 @@
 #include "probfd/merge_and_shrink/merge_strategies/merge_tree_factory.h"
 #include "probfd/merge_and_shrink/transition_system.h"
 
-#include "downward/utils/logging.h"
 #include "downward/utils/markup.h"
+#include "downward/utils/verbosity.h"
 
 #include "probfd_cli/merge_and_shrink/merge_strategies/merge_strategy_factory_options.h"
 

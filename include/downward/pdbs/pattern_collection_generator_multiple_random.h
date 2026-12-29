@@ -2,6 +2,7 @@
 #define PDBS_PATTERN_COLLECTION_GENERATOR_MULTIPLE_RANDOM_H
 
 #include "downward/pdbs/pattern_collection_generator_multiple.h"
+#include "downward/utils/durations.h"
 
 namespace downward::pdbs {
 class PatternCollectionGeneratorMultipleRandom

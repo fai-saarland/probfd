@@ -1,6 +1,6 @@
 #include "downward/heuristics/goal_count_heuristic.h"
 
-#include "downward/utils/logging.h"
+#include "downward/utils/verbosity.h"
 
 #include "downward/task_transformation.h"
 

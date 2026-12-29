@@ -3,7 +3,7 @@
 #include "downward/merge_and_shrink/factored_transition_system.h"
 #include "downward/merge_and_shrink/transition_system.h"
 
-#include "downward/utils/logging.h"
+#include "downward/utils/log_proxy.h"
 
 #include "downward/utils/rng.h"
 #include "downward/utils/rng_options.h"

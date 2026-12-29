@@ -15,7 +15,7 @@
 #include "probfd/probabilistic_task.h"
 
 #include "downward/utils/countdown_timer.h"
-#include "downward/utils/logging.h"
+#include "downward/utils/log_proxy.h"
 #include "downward/utils/math.h"
 #include "downward/utils/rng.h"
 

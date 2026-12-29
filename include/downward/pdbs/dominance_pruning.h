@@ -7,7 +7,7 @@
 
 #include "downward/utils/countdown_timer.h"
 #include "downward/utils/hash.h"
-#include "downward/utils/logging.h"
+#include "downward/utils/log_proxy.h"
 
 #include <cassert>
 #include <vector>

@@ -10,7 +10,7 @@
 #include "downward/initial_state_values.h"
 #include "downward/state.h"
 
-#include "downward/utils/logging.h"
+#include "downward/utils/verbosity.h"
 
 #include <iostream>
 #include <unordered_map>
