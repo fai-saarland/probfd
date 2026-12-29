@@ -2,6 +2,18 @@
 
 #include "downward/utils/exit_code.h"
 
+#define LINUX 0
+#define OSX 1
+#define WINDOWS 2
+
+#if defined(_WIN32)
+#define OPERATING_SYSTEM WINDOWS
+#elif defined(__APPLE__)
+#define OPERATING_SYSTEM OSX
+#else
+#define OPERATING_SYSTEM LINUX
+#endif
+
 #if OPERATING_SYSTEM == WINDOWS
 
 // TODO: find re-entrant alternatives on Windows.
