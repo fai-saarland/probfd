@@ -2,6 +2,7 @@
 #define PROBFD_MERGE_AND_SHRINK_MERGE_STRATEGIES_MERGE_SELECTOR_FACTORY_H
 
 #include <memory>
+#include <string>
 #include <vector>
 
 namespace downward::utils {
