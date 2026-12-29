@@ -137,8 +137,11 @@ static void compute_signatures(
         for (const auto& [src, targets] : local_label_info.get_transitions()) {
             assert(signatures[src].state == src);
 
-            std::vector<int> target_groups(targets.size());
-            for (int target : targets) { target_groups.emplace_back(target); }
+            std::vector<int> target_groups;
+            target_groups.reserve(targets.size());
+            for (const int target : targets) {
+                target_groups.emplace_back(state_to_group[target]);
+            }
             signatures[src].succ_signature.emplace(
                 label_group_counter,
                 target_groups);
@@ -200,7 +203,9 @@ ShrinkStrategyBisimulation::compute_equivalence_relation(
                 }
             }
 
-            if (num_new_groups == 0) { continue; }
+            if (num_new_groups == 0) {
+                continue;
+            }
 
             if (at_limit == AtLimit::RETURN &&
                 num_groups + num_new_groups > target_size) {
@@ -214,6 +219,10 @@ ShrinkStrategyBisimulation::compute_equivalence_relation(
             // Split into new groups.
             stable = false;
 
+            // The states with the first signature keep the old group. Each
+            // further signature gets a new group for all of its states.
+            int new_group = signatures[sig_start].group;
+
             for (int i = sig_start + 1; i < sig_end; ++i) {
                 const Signature& prev_sig = signatures[i - 1];
                 const Signature& curr_sig = signatures[i];
@@ -221,10 +230,11 @@ ShrinkStrategyBisimulation::compute_equivalence_relation(
                 assert(prev_sig.group == curr_sig.group);
 
                 if (prev_sig.succ_signature != curr_sig.succ_signature) {
-                    state_to_group[curr_sig.state] = num_groups;
-                    assert(num_groups <= target_size);
-                    if (++num_groups == target_size) break;
+                    if (num_groups == target_size) goto break_outer_loop;
+                    new_group = num_groups++;
                 }
+
+                state_to_group[curr_sig.state] = new_group;
             }
         }
     }
