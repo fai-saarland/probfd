@@ -370,48 +370,47 @@ create_library(
         probfd/merge_and_shrink/factored_mapping
         probfd/merge_and_shrink/factored_transition_system
         probfd/merge_and_shrink/fts_factory
-        probfd/merge_and_shrink/label_equivalence_relation
-        probfd/merge_and_shrink/label_reduction
+        probfd/merge_and_shrink/label_reductions/label_reduction
         probfd/merge_and_shrink/labels
         probfd/merge_and_shrink/merge_and_shrink_algorithm
-        probfd/merge_and_shrink/merge_scoring_function_dfp
-        probfd/merge_and_shrink/merge_scoring_function_goal_relevance
-        probfd/merge_and_shrink/merge_scoring_function_miasm
-        probfd/merge_and_shrink/merge_scoring_function_miasm_utils
-        probfd/merge_and_shrink/merge_scoring_function_single_random
-        probfd/merge_and_shrink/merge_scoring_function_total_order
-        probfd/merge_and_shrink/merge_scoring_function_factory
-        probfd/merge_and_shrink/merge_scoring_function_factory_dfp
-        probfd/merge_and_shrink/merge_scoring_function_factory_goal_relevance
-        probfd/merge_and_shrink/merge_scoring_function_factory_miasm
-        probfd/merge_and_shrink/merge_scoring_function_factory_single_random
-        probfd/merge_and_shrink/merge_scoring_function_factory_total_order
-        probfd/merge_and_shrink/merge_selector
-        probfd/merge_and_shrink/merge_selector_factory
-        probfd/merge_and_shrink/merge_selector_score_based_filtering
-        probfd/merge_and_shrink/merge_selector_factory_score_based_filtering
-        probfd/merge_and_shrink/merge_strategy_factory
-        probfd/merge_and_shrink/merge_strategy_factory_precomputed
-        probfd/merge_and_shrink/merge_strategy_factory_sccs
-        probfd/merge_and_shrink/merge_strategy_factory_sccs_selector
-        probfd/merge_and_shrink/merge_strategy_factory_sccs_tree
-        probfd/merge_and_shrink/merge_strategy_factory_stateless
-        probfd/merge_and_shrink/merge_strategy_precomputed
-        probfd/merge_and_shrink/merge_strategy_sccs_selector
-        probfd/merge_and_shrink/merge_strategy_sccs_tree
-        probfd/merge_and_shrink/merge_strategy_stateless
-        probfd/merge_and_shrink/merge_tree_factory
-        probfd/merge_and_shrink/merge_tree_factory_linear
-        probfd/merge_and_shrink/shrink_strategy
-        probfd/merge_and_shrink/shrink_strategy_bucket_based
-        probfd/merge_and_shrink/shrink_strategy_equal_distance
-        probfd/merge_and_shrink/shrink_strategy_random
-        probfd/merge_and_shrink/shrink_strategy_bisimulation
-        probfd/merge_and_shrink/shrink_strategy_probabilistic_bisimulation
-        probfd/merge_and_shrink/prune_strategy_identity
-        probfd/merge_and_shrink/prune_strategy_alive
-        probfd/merge_and_shrink/prune_strategy_solvable
-        probfd/merge_and_shrink/task_variable_order_factory
+        probfd/merge_and_shrink/merge_strategies/merge_scoring_function_dfp
+        probfd/merge_and_shrink/merge_strategies/merge_scoring_function_goal_relevance
+        probfd/merge_and_shrink/merge_strategies/merge_scoring_function_miasm
+        probfd/merge_and_shrink/merge_strategies/merge_scoring_function_miasm_utils
+        probfd/merge_and_shrink/merge_strategies/merge_scoring_function_single_random
+        probfd/merge_and_shrink/merge_strategies/merge_scoring_function_total_order
+        probfd/merge_and_shrink/merge_strategies/merge_scoring_function_factory
+        probfd/merge_and_shrink/merge_strategies/merge_scoring_function_factory_dfp
+        probfd/merge_and_shrink/merge_strategies/merge_scoring_function_factory_goal_relevance
+        probfd/merge_and_shrink/merge_strategies/merge_scoring_function_factory_miasm
+        probfd/merge_and_shrink/merge_strategies/merge_scoring_function_factory_single_random
+        probfd/merge_and_shrink/merge_strategies/merge_scoring_function_factory_total_order
+        probfd/merge_and_shrink/merge_strategies/merge_selector
+        probfd/merge_and_shrink/merge_strategies/merge_selector_factory
+        probfd/merge_and_shrink/merge_strategies/merge_selector_score_based_filtering
+        probfd/merge_and_shrink/merge_strategies/merge_selector_factory_score_based_filtering
+        probfd/merge_and_shrink/merge_strategies/merge_strategy_factory
+        probfd/merge_and_shrink/merge_strategies/merge_strategy_factory_precomputed
+        probfd/merge_and_shrink/merge_strategies/merge_strategy_factory_sccs
+        probfd/merge_and_shrink/merge_strategies/merge_strategy_factory_sccs_selector
+        probfd/merge_and_shrink/merge_strategies/merge_strategy_factory_sccs_tree
+        probfd/merge_and_shrink/merge_strategies/merge_strategy_factory_stateless
+        probfd/merge_and_shrink/merge_strategies/merge_strategy_precomputed
+        probfd/merge_and_shrink/merge_strategies/merge_strategy_sccs_selector
+        probfd/merge_and_shrink/merge_strategies/merge_strategy_sccs_tree
+        probfd/merge_and_shrink/merge_strategies/merge_strategy_stateless
+        probfd/merge_and_shrink/merge_strategies/merge_tree_factory
+        probfd/merge_and_shrink/merge_strategies/merge_tree_factory_linear
+        probfd/merge_and_shrink/shrink_strategies/shrink_strategy
+        probfd/merge_and_shrink/shrink_strategies/shrink_strategy_bucket_based
+        probfd/merge_and_shrink/shrink_strategies/shrink_strategy_equal_distance
+        probfd/merge_and_shrink/shrink_strategies/shrink_strategy_random
+        probfd/merge_and_shrink/shrink_strategies/shrink_strategy_bisimulation
+        probfd/merge_and_shrink/shrink_strategies/shrink_strategy_probabilistic_bisimulation
+        probfd/merge_and_shrink/prune_strategies/prune_strategy_identity
+        probfd/merge_and_shrink/prune_strategies/prune_strategy_alive
+        probfd/merge_and_shrink/prune_strategies/prune_strategy_solvable
+        probfd/merge_and_shrink/merge_strategies/task_variable_order_factory
         probfd/merge_and_shrink/transition_system
         probfd/merge_and_shrink/transition
         probfd/merge_and_shrink/types

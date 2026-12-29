@@ -3,7 +3,7 @@
 
 #include "language/bindings/argument.h"
 
-#include "probfd/merge_and_shrink/label_reduction_factory.h"
+#include "probfd/merge_and_shrink/label_reductions/label_reduction_factory.h"
 
 #include "downward/utils/timer.h"
 

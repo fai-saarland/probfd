@@ -595,7 +595,7 @@ create_library(
     NAME plabel_reduction_feature
     HELP "Enables exact label reduction plugin"
     SOURCES
-    probfd_cli/merge_and_shrink/label_reduction_feature
+    probfd_cli/merge_and_shrink/label_reductions/label_reduction_feature
     DEPENDS
         pa_merge_and_shrink
         parser
@@ -608,7 +608,7 @@ create_library(
     NAME pmerge_strategy_factory_category
     HELP "Enables merge strategy factory category plugin"
     SOURCES
-    probfd_cli/merge_and_shrink/merge_strategy_factory_category
+    probfd_cli/merge_and_shrink/merge_strategies/merge_strategy_factory_category
     DEPENDS
         pa_merge_and_shrink
         parser
@@ -621,7 +621,7 @@ create_library(
     NAME pmerge_strategy_factory_options
     HELP "Enables the base merge strategy factory options"
     SOURCES
-    probfd_cli/merge_and_shrink/merge_strategy_factory_options
+    probfd_cli/merge_and_shrink/merge_strategies/merge_strategy_factory_options
     DEPENDS
         pa_merge_and_shrink
         parser
@@ -634,7 +634,7 @@ create_library(
     NAME pmerge_strategy_factory_precomputed
     HELP "Enables precomputed merge strategy factory plugin"
     SOURCES
-    probfd_cli/merge_and_shrink/merge_strategy_factory_precomputed
+    probfd_cli/merge_and_shrink/merge_strategies/merge_strategy_factory_precomputed
     DEPENDS
         pmerge_strategy_factory_category
         pmerge_strategy_factory_options
@@ -649,8 +649,8 @@ create_library(
     NAME pmerge_strategy_factory_sccs
     HELP "Enables merge strategy factory SCC plugin"
     SOURCES
-    probfd_cli/merge_and_shrink/merge_strategy_factory_sccs_options
-    probfd_cli/merge_and_shrink/merge_strategy_factory_sccs_order
+    probfd_cli/merge_and_shrink/merge_strategies/merge_strategy_factory_sccs_options
+    probfd_cli/merge_and_shrink/merge_strategies/merge_strategy_factory_sccs_order
     DEPENDS
         pmerge_strategy_factory_category
         pmerge_strategy_factory_options
@@ -665,7 +665,7 @@ create_library(
     NAME pmerge_strategy_factory_sccs_selector
     HELP "Enables merge strategy factory SCC selector plugin"
     SOURCES
-    probfd_cli/merge_and_shrink/merge_strategy_factory_sccs_selector
+    probfd_cli/merge_and_shrink/merge_strategies/merge_strategy_factory_sccs_selector
     DEPENDS
     pmerge_strategy_factory_sccs
     parser
@@ -678,7 +678,7 @@ create_library(
     NAME pmerge_strategy_factory_sccs_tree
     HELP "Enables merge strategy factory SCC tree plugin"
     SOURCES
-    probfd_cli/merge_and_shrink/merge_strategy_factory_sccs_tree
+    probfd_cli/merge_and_shrink/merge_strategies/merge_strategy_factory_sccs_tree
     DEPENDS
     pmerge_strategy_factory_sccs
     parser
@@ -691,7 +691,7 @@ create_library(
     NAME pmerge_strategy_factory_stateless
     HELP "Enables stateless merge strategy factory plugin"
     SOURCES
-    probfd_cli/merge_and_shrink/merge_strategy_factory_stateless
+    probfd_cli/merge_and_shrink/merge_strategies/merge_strategy_factory_stateless
     DEPENDS
         pmerge_strategy_factory_category
         pmerge_strategy_factory_options
@@ -706,7 +706,7 @@ create_library(
     NAME pmerge_selector_category
     HELP "Enables merge selector category plugin"
     SOURCES
-    probfd_cli/merge_and_shrink/merge_selector_factory_category
+    probfd_cli/merge_and_shrink/merge_strategies/merge_selector_factory_category
     DEPENDS
         pa_merge_and_shrink
         parser
@@ -719,7 +719,7 @@ create_library(
     NAME pmerge_selector_score_based_filtering_feature
     HELP "Enables merge selector score-based plugin"
     SOURCES
-    probfd_cli/merge_and_shrink/merge_selector_factory_score_based_filtering
+    probfd_cli/merge_and_shrink/merge_strategies/merge_selector_factory_score_based_filtering
     DEPENDS
         pa_merge_and_shrink
         parser
@@ -732,7 +732,7 @@ create_library(
     NAME pmerge_scoring_function_category
     HELP "Enables merge scoring function category plugin"
     SOURCES
-    probfd_cli/merge_and_shrink/merge_scoring_function_factory_category
+    probfd_cli/merge_and_shrink/merge_strategies/merge_scoring_function_factory_category
     DEPENDS
         pa_merge_and_shrink
         parser
@@ -745,7 +745,7 @@ create_library(
     NAME pmerge_scoring_function_dfp_feature
     HELP "Enables merge scoring function dfp plugin"
     SOURCES
-    probfd_cli/merge_and_shrink/merge_scoring_function_factory_dfp
+    probfd_cli/merge_and_shrink/merge_strategies/merge_scoring_function_factory_dfp
     DEPENDS
         pmerge_scoring_function_category
         pa_merge_and_shrink
@@ -759,7 +759,7 @@ create_library(
     NAME pmerge_scoring_function_goal_relevance_feature
     HELP "Enables merge scoring function goal relevance plugin"
     SOURCES
-    probfd_cli/merge_and_shrink/merge_scoring_function_factory_goal_relevance
+    probfd_cli/merge_and_shrink/merge_strategies/merge_scoring_function_factory_goal_relevance
     DEPENDS
         pmerge_scoring_function_category
         pa_merge_and_shrink
@@ -773,7 +773,7 @@ create_library(
     NAME pmerge_scoring_function_miasm_feature
     HELP "Enables merge scoring function miasm plugin"
     SOURCES
-    probfd_cli/merge_and_shrink/merge_scoring_function_factory_miasm
+    probfd_cli/merge_and_shrink/merge_strategies/merge_scoring_function_factory_miasm
     DEPENDS
         pmerge_scoring_function_category
         pa_merge_and_shrink
@@ -787,7 +787,7 @@ create_library(
     NAME pmerge_scoring_function_single_random_feature
     HELP "Enables merge scoring function single random plugin"
     SOURCES
-    probfd_cli/merge_and_shrink/merge_scoring_function_factory_single_random
+    probfd_cli/merge_and_shrink/merge_strategies/merge_scoring_function_factory_single_random
     DEPENDS
         pmerge_scoring_function_category
         pa_merge_and_shrink
@@ -801,7 +801,7 @@ create_library(
     NAME pmerge_scoring_function_total_order_feature
     HELP "Enables merge scoring function total order plugin"
     SOURCES
-    probfd_cli/merge_and_shrink/merge_scoring_function_factory_total_order
+    probfd_cli/merge_and_shrink/merge_strategies/merge_scoring_function_factory_total_order
     DEPENDS
         pmerge_scoring_function_category
         pa_merge_and_shrink
@@ -815,7 +815,7 @@ create_library(
     NAME pmerge_tree_factory_category
     HELP "Enables merge tree factory category plugin"
     SOURCES
-    probfd_cli/merge_and_shrink/merge_tree_factory_category
+    probfd_cli/merge_and_shrink/merge_strategies/merge_tree_factory_category
     DEPENDS
         pa_merge_and_shrink
         parser
@@ -828,7 +828,7 @@ create_library(
     NAME pmerge_tree_factory_options
     HELP "Enables merge tree factory options"
     SOURCES
-    probfd_cli/merge_and_shrink/merge_tree_factory_options
+    probfd_cli/merge_and_shrink/merge_strategies/merge_tree_factory_options
     DEPENDS
         pa_merge_and_shrink
         parser
@@ -841,7 +841,7 @@ create_library(
     NAME pmerge_tree_factory_linear
     HELP "Enables linear merge tree factory plugin"
     SOURCES
-    probfd_cli/merge_and_shrink/merge_tree_factory_linear
+    probfd_cli/merge_and_shrink/merge_strategies/merge_tree_factory_linear
     DEPENDS
         pmerge_tree_factory_category
         pmerge_tree_factory_options
@@ -856,7 +856,7 @@ create_library(
     NAME pshrink_strategy_category
     HELP "Enables shrink strategy category plugin"
     SOURCES
-    probfd_cli/merge_and_shrink/shrink_strategy_category
+    probfd_cli/merge_and_shrink/shrink_strategies/shrink_strategy_category
     DEPENDS
         pa_merge_and_shrink
         parser
@@ -869,7 +869,7 @@ create_library(
     NAME pshrink_strategy_bucket_based_options
     HELP "Enables bucket-based shrink strategy options"
     SOURCES
-    probfd_cli/merge_and_shrink/shrink_strategy_bucket_based_options
+    probfd_cli/merge_and_shrink/shrink_strategies/shrink_strategy_bucket_based_options
     DEPENDS
         pa_merge_and_shrink
         pshrink_strategy_category
@@ -883,7 +883,7 @@ create_library(
     NAME pshrink_strategy_equal_distance_feature
     HELP "Enables equal distance shrink strategy plugin"
     SOURCES
-    probfd_cli/merge_and_shrink/shrink_strategy_equal_distance
+    probfd_cli/merge_and_shrink/shrink_strategies/shrink_strategy_equal_distance
     DEPENDS
         pa_merge_and_shrink
         pshrink_strategy_category
@@ -898,7 +898,7 @@ create_library(
     NAME pshrink_strategy_random_feature
     HELP "Enables random shrink strategy plugin"
     SOURCES
-    probfd_cli/merge_and_shrink/shrink_strategy_random
+    probfd_cli/merge_and_shrink/shrink_strategies/shrink_strategy_random
     DEPENDS
         pa_merge_and_shrink
         pshrink_strategy_category
@@ -913,7 +913,7 @@ create_library(
     NAME pshrink_strategy_bisimulation_feature
     HELP "Enables bisimulation shrink strategy plugin"
     SOURCES
-    probfd_cli/merge_and_shrink/shrink_strategy_bisimulation
+    probfd_cli/merge_and_shrink/shrink_strategies/shrink_strategy_bisimulation
     DEPENDS
         pa_merge_and_shrink
         pshrink_strategy_category
@@ -927,7 +927,7 @@ create_library(
     NAME pshrink_strategy_probabilistic_bisimulation_feature
     HELP "Enables probabilistic bisimulation shrink strategy plugin"
     SOURCES
-    probfd_cli/merge_and_shrink/shrink_strategy_probabilistic_bisimulation
+    probfd_cli/merge_and_shrink/shrink_strategies/shrink_strategy_probabilistic_bisimulation
     DEPENDS
         pa_merge_and_shrink
         pshrink_strategy_category
@@ -941,7 +941,7 @@ create_library(
     NAME prune_strategy_category
     HELP "Enables prune strategy category plugin"
     SOURCES
-    probfd_cli/merge_and_shrink/prune_strategy_category
+    probfd_cli/merge_and_shrink/prune_strategies/prune_strategy_category
     DEPENDS
         pa_merge_and_shrink
         parser
@@ -954,7 +954,7 @@ create_library(
     NAME prune_alive_feature
     HELP "Enables alive prune strategy plugin"
     SOURCES
-    probfd_cli/merge_and_shrink/prune_strategy_alive
+    probfd_cli/merge_and_shrink/prune_strategies/prune_strategy_alive
     DEPENDS
         pa_merge_and_shrink
         prune_strategy_category
@@ -968,7 +968,7 @@ create_library(
     NAME prune_solvable_feature
     HELP "Enables solvable prune strategy plugin"
     SOURCES
-    probfd_cli/merge_and_shrink/prune_strategy_solvable
+    probfd_cli/merge_and_shrink/prune_strategies/prune_strategy_solvable
     DEPENDS
         pa_merge_and_shrink
         prune_strategy_category
@@ -982,7 +982,7 @@ create_library(
     NAME prune_identity_feature
     HELP "Enables identity prune strategy plugin"
     SOURCES
-    probfd_cli/merge_and_shrink/prune_strategy_identity
+    probfd_cli/merge_and_shrink/prune_strategies/prune_strategy_identity
     DEPENDS
         pa_merge_and_shrink
         prune_strategy_category
