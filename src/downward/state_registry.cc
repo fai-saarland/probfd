@@ -4,7 +4,7 @@
 #include "downward/per_state_information.h"
 #include "downward/state.h"
 
-#include "downward/utils/logging.h"
+#include "downward/utils/log_proxy.h"
 
 using namespace std;
 

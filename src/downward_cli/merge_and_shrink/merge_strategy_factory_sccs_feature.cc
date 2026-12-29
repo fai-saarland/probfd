@@ -8,8 +8,8 @@
 
 #include "downward/merge_and_shrink/merge_strategy_factory_sccs.h"
 
-#include "downward/utils/logging.h"
 #include "downward/utils/markup.h"
+#include "downward/utils/verbosity.h"
 
 using namespace std;
 using namespace downward::merge_and_shrink;

@@ -3,7 +3,7 @@
 #include "downward/merge_and_shrink/distances.h"
 #include "downward/merge_and_shrink/labels.h"
 
-#include "downward/utils/logging.h"
+#include "downward/utils/log_proxy.h"
 #include "downward/utils/memory.h"
 
 #include <algorithm>

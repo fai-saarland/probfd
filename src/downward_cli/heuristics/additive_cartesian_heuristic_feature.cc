@@ -12,10 +12,10 @@
 #include "downward/cartesian_abstractions/cartesian_heuristic_function.h"
 #include "downward/cartesian_abstractions/cost_saturation.h"
 
-#include "downward/utils/logging.h"
 #include "downward/utils/markup.h"
 #include "downward/utils/rng_options.h"
 #include "downward/utils/validation.h"
+#include "downward/utils/verbosity.h"
 
 #include "downward/task_dependent_factory.h"
 #include "downward/task_transformation.h"

@@ -12,13 +12,13 @@
 
 #include "downward/utils/collections.h"
 #include "downward/utils/countdown_timer.h"
-#include "downward/utils/logging.h"
 #include "downward/utils/math.h"
 #include "downward/utils/memory.h"
 #include "downward/utils/rng.h"
 #include "downward/utils/rng_options.h"
 #include "downward/utils/timer.h"
 #include "downward/utils/validation.h"
+#include "downward/utils/verbosity.h"
 
 #include <algorithm>
 #include <cassert>

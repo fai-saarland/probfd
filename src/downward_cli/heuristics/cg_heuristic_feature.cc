@@ -8,8 +8,8 @@
 
 #include "downward/heuristics/cg_heuristic.h"
 
-#include "downward/utils/logging.h"
 #include "downward/utils/validation.h"
+#include "downward/utils/verbosity.h"
 
 #include "downward/task_dependent_factory.h"
 #include "downward/task_transformation.h"

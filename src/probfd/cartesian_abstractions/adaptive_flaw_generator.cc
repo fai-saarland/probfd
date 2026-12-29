@@ -1,6 +1,6 @@
 #include "probfd/cartesian_abstractions/adaptive_flaw_generator.h"
 
-#include "downward/utils/logging.h"
+#include "downward/utils/log_proxy.h"
 
 #include <ostream>
 #include <utility>

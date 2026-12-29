@@ -4,9 +4,10 @@
 #include "downward/potentials/potential_max_heuristic.h"
 #include "downward/potentials/util.h"
 
-#include "downward/utils/logging.h"
+#include "downward/utils/log_proxy.h"
 #include "downward/utils/rng.h"
 #include "downward/utils/timer.h"
+#include "downward/utils/verbosity.h"
 
 using namespace std;
 

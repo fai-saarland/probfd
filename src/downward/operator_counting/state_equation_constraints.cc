@@ -3,8 +3,9 @@
 #include "downward/lp/lp_solver.h"
 
 #include "downward/task_utils/task_properties.h"
-#include "downward/utils/logging.h"
+#include "downward/utils/log_proxy.h"
 #include "downward/utils/markup.h"
+#include "downward/utils/verbosity.h"
 
 #include "downward/state.h"
 

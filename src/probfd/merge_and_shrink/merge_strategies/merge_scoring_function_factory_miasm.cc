@@ -9,8 +9,9 @@
 #include "probfd/merge_and_shrink/transition_system.h"
 #include "probfd/merge_and_shrink/utils.h"
 
-#include "downward/utils/logging.h"
+#include "downward/utils/log_proxy.h"
 #include "downward/utils/validation.h"
+#include "downward/utils/verbosity.h"
 
 using namespace std;
 using namespace downward;

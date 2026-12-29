@@ -7,7 +7,7 @@
 
 #include "downward_cli/utils/rng_options.h"
 
-#include "downward/utils/logging.h"
+#include "downward/utils/log_proxy.h"
 
 using namespace std;
 

@@ -13,7 +13,7 @@
 #include "downward/pdbs/pattern_generator_cegar.h"
 
 #include "downward/utils/durations.h"
-#include "downward/utils/logging.h"
+#include "downward/utils/verbosity.h"
 
 using namespace std;
 using namespace downward::utils;

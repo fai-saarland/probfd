@@ -7,7 +7,7 @@
 
 #include "downward/utils/collections.h"
 #include "downward/utils/exit_code.h"
-#include "downward/utils/logging.h"
+#include "downward/utils/log_proxy.h"
 #include "downward/views/convert.h"
 #include "downward/views/transform.h"
 

@@ -3,8 +3,9 @@
 #include "downward/pdbs/dominance_pruning.h"
 #include "downward/pdbs/utils.h"
 
-#include "downward/utils/logging.h"
+#include "downward/utils/log_proxy.h"
 #include "downward/utils/timer.h"
+#include "downward/utils/verbosity.h"
 
 #include "downward/task_transformation.h"
 

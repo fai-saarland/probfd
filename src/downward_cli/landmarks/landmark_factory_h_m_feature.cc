@@ -10,7 +10,7 @@
 
 #include "downward/landmarks/landmark_factory_h_m.h"
 
-#include "downward/utils/logging.h"
+#include "downward/utils/verbosity.h"
 
 using namespace std;
 using namespace downward;

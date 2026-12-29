@@ -4,8 +4,8 @@
 #include "downward/landmarks/landmark_factory_h_m.h"
 #include "downward/landmarks/landmark_graph.h"
 
-#include "downward/utils/logging.h"
 #include "downward/utils/memory.h"
+#include "downward/utils/verbosity.h"
 
 #include <algorithm>
 

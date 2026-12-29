@@ -8,7 +8,7 @@
 #include "language/bindings/argument.h"
 #include "language/bindings/feature.h"
 
-#include "downward/utils/logging.h"
+#include "downward/utils/log_proxy.h"
 
 #include "downward/operator_cost.h"
 

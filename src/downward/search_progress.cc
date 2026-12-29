@@ -3,7 +3,7 @@
 #include "downward/evaluation_context.h"
 #include "downward/evaluator.h"
 
-#include "downward/utils/logging.h"
+#include "downward/utils/log_proxy.h"
 
 #include <iostream>
 #include <string>

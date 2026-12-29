@@ -10,8 +10,6 @@
 #include "probfd/state_id.h"
 #include "probfd/value_type.h"
 
-#include "downward/utils/logging.h"
-
 #include "downward/state.h"
 #include "downward/state_registry.h"
 

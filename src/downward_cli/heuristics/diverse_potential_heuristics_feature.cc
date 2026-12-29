@@ -12,8 +12,8 @@
 #include "downward/potentials/fact_potential_function.h"
 #include "downward/potentials/potential_max_heuristic.h"
 
-#include "downward/utils/logging.h"
 #include "downward/utils/validation.h"
+#include "downward/utils/verbosity.h"
 
 #include "downward/tasks/root_task.h"
 

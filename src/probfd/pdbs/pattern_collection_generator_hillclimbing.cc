@@ -20,7 +20,7 @@
 
 #include "downward/utils/collections.h"
 #include "downward/utils/countdown_timer.h"
-#include "downward/utils/logging.h"
+#include "downward/utils/logging_component.h"
 #include "downward/utils/math.h"
 #include "downward/utils/timer.h"
 #include "downward/utils/validation.h"

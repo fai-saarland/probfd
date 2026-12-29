@@ -13,7 +13,8 @@
 
 #include "downward/cartesian_abstractions/refinement_hierarchy.h"
 
-#include "downward/utils/logging.h"
+#include "downward/utils/log_proxy.h"
+#include "downward/utils/verbosity.h"
 
 #include "downward/axiom_space.h"
 #include "downward/goal_fact_list.h"

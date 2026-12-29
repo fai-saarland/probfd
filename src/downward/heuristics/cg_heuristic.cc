@@ -6,7 +6,7 @@
 #include "downward/task_utils/causal_graph.h"
 #include "downward/task_utils/task_properties.h"
 
-#include "downward/utils/logging.h"
+#include "downward/utils/verbosity.h"
 
 #include "downward/operator_cost_function.h"
 #include "downward/task_transformation.h"

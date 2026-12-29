@@ -3,7 +3,7 @@
 #include "probfd/merge_and_shrink/prune_strategies/prune_strategy_reachable.h"
 #include "probfd/merge_and_shrink/prune_strategies/prune_strategy_solvable.h"
 
-#include "downward/utils/logging.h"
+#include "downward/utils/log_proxy.h"
 
 #include <algorithm>
 #include <ranges>

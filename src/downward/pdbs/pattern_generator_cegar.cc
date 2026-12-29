@@ -5,10 +5,10 @@
 
 #include "downward/state.h"
 
-#include "downward/utils/logging.h"
 #include "downward/utils/rng.h"
 #include "downward/utils/rng_options.h"
 #include "downward/utils/validation.h"
+#include "downward/utils/verbosity.h"
 
 #include <vector>
 

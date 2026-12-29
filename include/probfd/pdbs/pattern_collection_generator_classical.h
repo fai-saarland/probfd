@@ -3,7 +3,7 @@
 
 #include "probfd/pdbs/pattern_collection_generator.h"
 
-#include "downward/utils/logging.h"
+#include "downward/utils/logging_component.h"
 
 #include <memory>
 

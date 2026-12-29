@@ -9,7 +9,7 @@
 
 #include "downward/task_utils/causal_graph.h"
 
-#include "downward/utils/logging.h"
+#include "downward/utils/logging_component.h"
 #include "downward/utils/validation.h"
 
 #include "downward/goal_fact_list.h"

@@ -4,8 +4,6 @@
 
 #include "language/bindings/argument.h"
 
-#include "downward/utils/logging.h"
-
 #include <tuple>
 
 namespace downward::merge_and_shrink {

@@ -6,7 +6,7 @@
 #include "downward/pdbs/validation.h"
 
 #include "downward/utils/collections.h"
-#include "downward/utils/logging.h"
+#include "downward/utils/log_proxy.h"
 #include "downward/utils/timer.h"
 
 #include <cassert>

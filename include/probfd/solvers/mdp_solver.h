@@ -9,7 +9,8 @@
 #include "probfd/task_state_space.h"
 #include "probfd/task_state_space_factory_fwd.h"
 
-#include "downward/utils/logging.h"
+#include "downward/utils/log_proxy.h"
+#include "downward/utils/verbosity.h"
 
 #include <memory>
 #include <string>

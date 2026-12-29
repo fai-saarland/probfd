@@ -1,7 +1,8 @@
 #ifndef PROBFD_MERGE_AND_SHRINK_MERGE_STRATEGIES_MERGE_STRATEGY_FACTORY_H
 #define PROBFD_MERGE_AND_SHRINK_MERGE_STRATEGIES_MERGE_STRATEGY_FACTORY_H
 
-#include "downward/utils/logging.h"
+#include "downward/utils/log_proxy.h"
+#include "downward/utils/verbosity.h"
 
 #include <string>
 

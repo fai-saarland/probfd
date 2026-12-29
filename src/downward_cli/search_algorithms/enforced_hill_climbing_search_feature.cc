@@ -7,7 +7,7 @@
 
 #include "downward/search_algorithms/enforced_hill_climbing_search.h"
 
-#include "downward/utils/logging.h"
+#include "downward/utils/verbosity.h"
 
 #include "downward/evaluator.h"
 #include "downward/task_dependent_factory.h"

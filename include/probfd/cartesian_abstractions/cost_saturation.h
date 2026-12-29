@@ -6,13 +6,16 @@
 #include "probfd/value_type.h"
 
 #include "downward/utils/durations.h"
-#include "downward/utils/logging.h"
 
 #include <functional>
 #include <memory>
 #include <vector>
 
 // Forward Declarations
+namespace downward::utils {
+class LogProxy;
+}
+
 namespace probfd::cartesian_abstractions {
 class CartesianHeuristicFunction;
 class FlawGeneratorFactory;

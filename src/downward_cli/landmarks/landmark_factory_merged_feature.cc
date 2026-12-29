@@ -8,7 +8,7 @@
 
 #include "downward/landmarks/landmark_factory_merged.h"
 
-#include "downward/utils/logging.h"
+#include "downward/utils/verbosity.h"
 
 using namespace std;
 using namespace downward::landmarks;

@@ -5,7 +5,7 @@
 #include "probfd/merge_and_shrink/merge_strategies/merge_scoring_function.h"
 #include "probfd/merge_and_shrink/merge_strategies/merge_scoring_function_factory.h"
 
-#include "downward/utils/logging.h"
+#include "downward/utils/log_proxy.h"
 
 using namespace std;
 using namespace downward;

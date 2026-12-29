@@ -7,8 +7,8 @@
 #include "downward/goal_fact_list.h"
 #include "downward/state.h"
 
-#include "downward/utils/logging.h"
 #include "downward/utils/validation.h"
+#include "downward/utils/verbosity.h"
 
 #include <iostream>
 #include <memory>

@@ -4,8 +4,9 @@
 #include "downward/abstract_task.h"
 #include "downward/operator_id.h"
 
-#include "downward/utils/logging.h"
+#include "downward/utils/log_proxy.h"
 #include "downward/utils/timer.h"
+#include "downward/utils/verbosity.h"
 
 #include <memory>
 #include <vector>

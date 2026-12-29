@@ -5,7 +5,7 @@
 
 #include "downward/state.h"
 
-#include "downward/utils/logging.h"
+#include "downward/utils/log_proxy.h"
 
 #include <algorithm>
 #include <cassert>

@@ -5,9 +5,10 @@
 #include "downward/cartesian_abstractions/types.h"
 #include "downward/cartesian_abstractions/utils.h"
 
-#include "downward/utils/logging.h"
+#include "downward/utils/log_proxy.h"
 #include "downward/utils/rng.h"
 #include "downward/utils/rng_options.h"
+#include "downward/utils/verbosity.h"
 
 #include "downward/task_transformation.h"
 

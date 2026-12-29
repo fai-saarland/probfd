@@ -6,8 +6,8 @@
 
 #include "downward/heuristics/additive_heuristic.h"
 
-#include "downward/utils/logging.h"
 #include "downward/utils/rng.h"
+#include "downward/utils/verbosity.h"
 
 #include "downward/transformations/identity_transformation.h"
 

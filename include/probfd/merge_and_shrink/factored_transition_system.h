@@ -4,8 +4,6 @@
 #include "probfd/merge_and_shrink/labels.h"
 #include "probfd/merge_and_shrink/types.h"
 
-#include "downward/utils/logging.h"
-
 #include <vector>
 
 namespace downward::utils {

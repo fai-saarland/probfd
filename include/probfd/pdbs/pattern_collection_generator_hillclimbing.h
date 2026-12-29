@@ -8,7 +8,7 @@
 #include "probfd/value_type.h"
 
 #include "downward/utils/durations.h"
-#include "downward/utils/logging.h"
+#include "downward/utils/logging_component.h"
 
 #include <concepts>
 #include <cstdint>

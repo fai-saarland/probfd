@@ -1,7 +1,7 @@
 #include "downward/pruning/limited_pruning.h"
 
-#include "downward/utils/logging.h"
 #include "downward/utils/validation.h"
+#include "downward/utils/verbosity.h"
 
 using namespace std;
 

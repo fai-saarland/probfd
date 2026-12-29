@@ -11,7 +11,8 @@
 #include "downward/state_registry.h"
 
 #include "downward/utils/countdown_timer.h"
-#include "downward/utils/logging.h"
+#include "downward/utils/log_proxy.h"
+#include "downward/utils/verbosity.h"
 
 #include <iostream>
 #include <vector>

@@ -4,7 +4,7 @@
 
 #include "probfd/merge_and_shrink/merge_strategies/merge_tree_factory.h"
 
-#include "downward/utils/logging.h"
+#include "downward/utils/log_proxy.h"
 
 using namespace language::plugins;
 using namespace probfd::merge_and_shrink;

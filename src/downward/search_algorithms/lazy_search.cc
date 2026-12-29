@@ -4,9 +4,9 @@
 
 #include "downward/task_utils/successor_generator.h"
 #include "downward/task_utils/task_properties.h"
-#include "downward/utils/logging.h"
 #include "downward/utils/rng.h"
 #include "downward/utils/rng_options.h"
+#include "downward/utils/verbosity.h"
 
 #include <algorithm>
 #include <limits>

@@ -65,7 +65,8 @@ create_library(
         downward/utils/collections
         downward/utils/countdown_timer
         downward/utils/hash
-        downward/utils/logging
+        downward/utils/log_proxy
+        downward/utils/logging_component
         downward/utils/markup
         downward/utils/math
         downward/utils/memory
@@ -73,6 +74,7 @@ create_library(
         downward/utils/rng_options
         downward/utils/strings
         downward/utils/exit_code
+        downward/utils/verbosity
         downward/utils/system
         downward/utils/system_unix
         downward/utils/system_windows

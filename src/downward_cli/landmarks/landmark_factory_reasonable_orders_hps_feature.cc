@@ -10,8 +10,8 @@
 
 #include "downward/landmarks/landmark_factory_reasonable_orders_hps.h"
 
-#include "downward/utils/logging.h"
 #include "downward/utils/markup.h"
+#include "downward/utils/verbosity.h"
 
 using namespace std;
 using namespace downward;

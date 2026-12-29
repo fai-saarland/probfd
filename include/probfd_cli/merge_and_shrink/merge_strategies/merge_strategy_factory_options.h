@@ -4,7 +4,7 @@
 
 #include "language/bindings/argument.h"
 
-#include "downward/utils/logging.h"
+#include "downward/utils/verbosity.h"
 
 #include <tuple>
 

@@ -8,7 +8,7 @@
 
 #include "downward/merge_and_shrink/shrink_fh.h"
 
-#include "downward/utils/logging.h"
+#include "downward/utils/log_proxy.h"
 #include "downward/utils/markup.h"
 
 using namespace std;

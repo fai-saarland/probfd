@@ -5,7 +5,8 @@
 
 #include "downward/utils/byte_units.h"
 #include "downward/utils/durations.h"
-#include "downward/utils/logging.h"
+#include "downward/utils/log_proxy.h"
+#include "downward/utils/verbosity.h"
 
 #include <memory>
 

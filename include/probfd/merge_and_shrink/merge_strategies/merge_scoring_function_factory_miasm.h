@@ -3,11 +3,13 @@
 
 #include "probfd/merge_and_shrink/merge_strategies/merge_scoring_function_factory.h"
 
-#include "downward/utils/logging.h"
-
 #include <memory>
 #include <optional>
 #include <vector>
+
+namespace downward::utils {
+class LogProxy;
+}
 
 namespace probfd::merge_and_shrink::shrink_strategies {
 class ShrinkStrategy;

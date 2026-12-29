@@ -21,7 +21,7 @@
 #include <memory>
 #include <vector>
 
-#include "downward/utils/logging.h"
+#include "downward/utils/verbosity.h"
 
 namespace downward {
 class Evaluator;

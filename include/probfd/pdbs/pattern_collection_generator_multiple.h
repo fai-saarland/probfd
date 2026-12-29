@@ -6,7 +6,7 @@
 
 #include "probfd/fdr_types.h"
 
-#include "downward/utils/logging.h"
+#include "downward/utils/logging_component.h"
 
 #include <memory>
 #include <string>

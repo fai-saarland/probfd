@@ -6,7 +6,7 @@
 #include "downward/abstract_task.h"
 #include "downward/axiom_utils.h"
 #include "downward/state.h"
-#include "downward/utils/logging.h"
+#include "downward/utils/log_proxy.h"
 
 #include <limits>
 

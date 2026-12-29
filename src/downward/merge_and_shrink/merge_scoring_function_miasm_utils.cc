@@ -6,7 +6,7 @@
 #include "downward/merge_and_shrink/transition_system.h"
 #include "downward/merge_and_shrink/utils.h"
 
-#include "downward/utils/logging.h"
+#include "downward/utils/log_proxy.h"
 #include "downward/utils/memory.h"
 
 #include <algorithm>

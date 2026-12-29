@@ -10,6 +10,7 @@
 #include "downward/abstract_task.h"
 #include "downward/state.h"
 
+#include "downward/utils/log_proxy.h"
 #include "downward/utils/rng.h"
 
 #include <algorithm>

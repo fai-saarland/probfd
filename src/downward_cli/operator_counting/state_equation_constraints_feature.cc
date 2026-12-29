@@ -7,8 +7,8 @@
 
 #include "downward/operator_counting/state_equation_constraints.h"
 
-#include "downward/utils/logging.h"
 #include "downward/utils/markup.h"
+#include "downward/utils/verbosity.h"
 
 using namespace std;
 using namespace downward::utils;

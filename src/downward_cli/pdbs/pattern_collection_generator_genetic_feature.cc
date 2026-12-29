@@ -10,8 +10,8 @@
 
 #include "downward/pdbs/pattern_collection_generator_genetic.h"
 
-#include "downward/utils/logging.h"
 #include "downward/utils/markup.h"
+#include "downward/utils/verbosity.h"
 
 using namespace std;
 using namespace downward::utils;

@@ -2,7 +2,7 @@
 
 #include "downward/merge_and_shrink/merge_tree.h"
 
-#include "downward/utils/logging.h"
+#include "downward/utils/log_proxy.h"
 
 #include "downward_cli/utils/rng_options.h"
 

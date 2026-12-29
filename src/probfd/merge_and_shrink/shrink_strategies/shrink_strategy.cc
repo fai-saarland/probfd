@@ -1,6 +1,6 @@
 #include "probfd/merge_and_shrink/shrink_strategies/shrink_strategy.h"
 
-#include "downward/utils/logging.h"
+#include "downward/utils/log_proxy.h"
 
 using namespace std;
 using namespace downward;

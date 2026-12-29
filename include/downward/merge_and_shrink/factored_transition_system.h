@@ -3,8 +3,6 @@
 
 #include "downward/merge_and_shrink/types.h"
 
-#include "downward/utils/logging.h"
-
 #include <memory>
 #include <vector>
 

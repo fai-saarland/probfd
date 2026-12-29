@@ -1,6 +1,6 @@
 #include "downward/pdbs/match_tree.h"
 
-#include "downward/utils/logging.h"
+#include "downward/utils/log_proxy.h"
 
 #include "downward/abstract_task.h"
 

@@ -10,7 +10,7 @@
 #include "downward/algorithms/sccs.h"
 #include "downward/task_utils/causal_graph.h"
 
-#include "downward/utils/logging.h"
+#include "downward/utils/verbosity.h"
 
 #include "downward/variable_space.h"
 

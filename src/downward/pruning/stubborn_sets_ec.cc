@@ -1,7 +1,7 @@
 #include "downward/pruning/stubborn_sets_ec.h"
 
 #include "downward/utils/collections.h"
-#include "downward/utils/logging.h"
+#include "downward/utils/verbosity.h"
 
 #include "downward/abstract_task.h"
 #include "downward/classical_operator_space.h"

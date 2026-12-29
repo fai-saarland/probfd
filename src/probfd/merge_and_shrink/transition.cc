@@ -2,7 +2,7 @@
 
 #include "probfd/json/json.h"
 
-#include "downward/utils/logging.h"
+#include "downward/utils/log_proxy.h"
 
 #include <iostream>
 

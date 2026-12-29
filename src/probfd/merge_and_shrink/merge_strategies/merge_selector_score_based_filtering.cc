@@ -3,7 +3,7 @@
 #include "probfd/merge_and_shrink/merge_strategies/merge_scoring_function.h"
 
 #include "downward/utils/exceptions.h"
-#include "downward/utils/logging.h"
+#include "downward/utils/log_proxy.h"
 #include "downward/views/transform.h"
 
 #include <algorithm>

@@ -5,9 +5,11 @@
 #include <vector>
 
 namespace downward {
-
 class AxiomSpace;
 class VariableSpace;
+} // namespace downward
+
+namespace downward {
 
 class AxiomEvaluator {
     struct AxiomRule;

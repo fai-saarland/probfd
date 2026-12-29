@@ -10,8 +10,8 @@
 #include "downward/search_algorithm.h"
 #include "downward/task_dependent_factory.h"
 
-#include "downward/utils/logging.h"
 #include "downward/utils/validation.h"
+#include "downward/utils/verbosity.h"
 
 using namespace std;
 using namespace downward;

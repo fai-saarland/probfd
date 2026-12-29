@@ -1,6 +1,6 @@
 #include "downward/pruning/stubborn_sets_simple.h"
 
-#include "downward/utils/logging.h"
+#include "downward/utils/verbosity.h"
 
 using namespace std;
 

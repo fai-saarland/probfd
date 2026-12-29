@@ -7,7 +7,7 @@
 
 #include "downward/merge_and_shrink/merge_scoring_function_single_random.h"
 
-#include "downward/utils/logging.h"
+#include "downward/utils/log_proxy.h"
 
 using namespace std;
 using namespace downward::merge_and_shrink;

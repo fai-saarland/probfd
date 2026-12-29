@@ -12,8 +12,9 @@
 
 #include "probfd_cli/merge_and_shrink/merge_and_shrink_algorithm_options.h"
 
-#include "downward/utils/logging.h"
+#include "downward/utils/log_proxy.h"
 #include "downward/utils/markup.h"
+#include "downward/utils/verbosity.h"
 
 using namespace std;
 using namespace downward;

@@ -3,7 +3,8 @@
 
 #include "downward/operator_counting/constraint_generator.h"
 
-#include "downward/utils/logging.h"
+#include "downward/utils/log_proxy.h"
+#include "downward/utils/verbosity.h"
 
 #include <set>
 
