@@ -2,7 +2,6 @@
 #define PROBFD_MERGE_AND_SHRINK_MERGE_STRATEGIES_MERGE_STRATEGY_FACTORY_H
 
 #include "downward/utils/logging.h"
-#include "probfd/probabilistic_task.h"
 
 #include <string>
 
@@ -27,9 +26,8 @@ public:
 
     void dump_options() const;
 
-    virtual std::unique_ptr<MergeStrategy> compute_merge_strategy(
-        const SharedProbabilisticTask& task,
-        const FactoredTransitionSystem& fts) = 0;
+    virtual std::unique_ptr<MergeStrategy>
+    compute_merge_strategy(const FactoredTransitionSystem& fts) = 0;
 
     virtual bool requires_liveness() const = 0;
     virtual bool requires_goal_distances() const = 0;

@@ -410,7 +410,7 @@ create_library(
         probfd/merge_and_shrink/prune_strategies/prune_strategy_identity
         probfd/merge_and_shrink/prune_strategies/prune_strategy_alive
         probfd/merge_and_shrink/prune_strategies/prune_strategy_solvable
-        probfd/merge_and_shrink/merge_strategies/task_variable_order_factory
+        probfd/merge_and_shrink/merge_strategies/factor_order_factory
         probfd/merge_and_shrink/transition_system
         probfd/merge_and_shrink/transition
         probfd/merge_and_shrink/types

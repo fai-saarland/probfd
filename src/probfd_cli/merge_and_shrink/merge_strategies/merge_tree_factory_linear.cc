@@ -9,7 +9,7 @@
 #include "probfd/merge_and_shrink/merge_strategies/merge_tree_factory_linear.h"
 
 #include "probfd/merge_and_shrink/factored_transition_system.h"
-#include "probfd/merge_and_shrink/merge_strategies/task_variable_order_factory.h"
+#include "probfd/merge_and_shrink/merge_strategies/factor_order_factory.h"
 #include "probfd/merge_and_shrink/transition_system.h"
 
 #include "downward_cli/utils/rng_options.h"
@@ -41,7 +41,7 @@ class MergeTreeFactoryLinearFeature
           construct_shared<
               MergeTreeFactoryLinear,
               std::shared_ptr<downward::merge_and_shrink::MergeUpdateStrategy>,
-              shared_ptr<TaskVariableOrderFactory>>> {
+              shared_ptr<FactorOrderFactory>>> {
 public:
     MergeTreeFactoryLinearFeature()
         : FunctionFeature(
@@ -49,7 +49,7 @@ public:
               get_merge_tree_factory_arguments(),
               Argument(
                   "variable_order",
-                  "the order in which atomic transition systems are merged",
+                  "the order in which the transition systems are merged",
                   "cg_goal_level()"))
     {
         document_title("Linear merge trees");
@@ -69,93 +69,89 @@ public:
     }
 };
 
-class TaskVariableOrderFactoryLevelFeature
+class FactorOrderFactoryLevelFeature
     : public SharedFunctionFeature<
-          TaskVariableOrderFactory,
-          create_variable_order_level_factory> {
+          FactorOrderFactory,
+          create_factor_order_level_factory> {
 public:
-    TaskVariableOrderFactoryLevelFeature()
+    FactorOrderFactoryLevelFeature()
         : FunctionFeature("level")
     {
-        document_title("Level variable order");
-        document_synopsis(
-            "Variables are ordered according to their level in the causal "
-            "graph.");
+        document_title("Level factor order");
+        document_synopsis("Factors are ordered by ascending index.");
     }
 };
 
-class TaskVariableOrderFactoryReverseLevelFeature
+class FactorOrderFactoryReverseLevelFeature
     : public SharedFunctionFeature<
-          TaskVariableOrderFactory,
-          create_variable_order_reverse_level_factory> {
+          FactorOrderFactory,
+          create_factor_order_reverse_level_factory> {
 public:
-    TaskVariableOrderFactoryReverseLevelFeature()
+    FactorOrderFactoryReverseLevelFeature()
         : FunctionFeature("reverse_level")
     {
-        document_title("Reverse-level variable order");
-        document_synopsis(
-            "Variables are ordered reverse to their level in the causal "
-            "graph.");
+        document_title("Reverse-level factor order");
+        document_synopsis("Factors are ordered by descending index.");
     }
 };
 
-class TaskVariableOrderFactoryRandomFeature
+class FactorOrderFactoryRandomFeature
     : public SharedFunctionFeature<
-          TaskVariableOrderFactory,
-          create_variable_order_random_factory> {
+          FactorOrderFactory,
+          create_factor_order_random_factory> {
 public:
-    TaskVariableOrderFactoryRandomFeature()
+    FactorOrderFactoryRandomFeature()
         : FunctionFeature("random", get_rng_arguments())
     {
-        document_title("Random variable order");
-        document_synopsis("Variables are ordered randomly.");
+        document_title("Random factor order");
+        document_synopsis("Factors are ordered randomly.");
     }
 };
 
-class TaskVariableOrderFactoryCGGoalLevelFeature
+class FactorOrderFactoryCGGoalLevelFeature
     : public SharedFunctionFeature<
-          TaskVariableOrderFactory,
-          create_variable_order_cg_goal_level_factory> {
+          FactorOrderFactory,
+          create_factor_order_cg_goal_level_factory> {
 public:
-    TaskVariableOrderFactoryCGGoalLevelFeature()
+    FactorOrderFactoryCGGoalLevelFeature()
         : FunctionFeature("cg_goal_level")
     {
-        document_title("CG-Goal-Level variable order");
+        document_title("CG-Goal-Level factor order");
         document_synopsis(
-            "Variables are prioritized first if they have an arc to a "
-            "previously added variable, second if their goal value is defined "
-            "and third according to their level in the causal graph.");
+            "Factors are prioritized first if they have an arc to a "
+            "previously added factor, second if they have a non-goal state "
+            "and third by ascending index.");
     }
 };
 
-class TaskVariableOrderFactoryGoalCGLevelFeature
+class FactorOrderFactoryGoalCGLevelFeature
     : public SharedFunctionFeature<
-          TaskVariableOrderFactory,
-          create_variable_order_goal_cg_level_factory> {
+          FactorOrderFactory,
+          create_factor_order_goal_cg_level_factory> {
 public:
-    TaskVariableOrderFactoryGoalCGLevelFeature()
+    FactorOrderFactoryGoalCGLevelFeature()
         : FunctionFeature("goal_cg_level")
     {
-        document_title("Goal-CG-Level variable order");
+        document_title("Goal-CG-Level factor order");
         document_synopsis(
-            "Variables are prioritized first if their goal value is defined, "
-            "second if they have an arc to a previously added variable, and "
-            "third according to their level in the causal graph.");
+            "Factors are prioritized first if they have a non-goal state, "
+            "second if they have an arc to a previously added factor, and "
+            "third by ascending index.");
     }
 };
 
-class TaskVariableOrderFactoryGoalCGRandomFeature
+class FactorOrderFactoryGoalCGRandomFeature
     : public SharedFunctionFeature<
-          TaskVariableOrderFactory,
-          create_variable_order_cg_goal_random_factory> {
+          FactorOrderFactory,
+          create_factor_order_cg_goal_random_factory> {
 public:
-    TaskVariableOrderFactoryGoalCGRandomFeature()
+    FactorOrderFactoryGoalCGRandomFeature()
         : FunctionFeature("cg_goal_random", get_rng_arguments())
     {
-        document_title("CG-Goal-Random variable order");
+        document_title("CG-Goal-Random factor order");
         document_synopsis(
-            "Variables are prioritized first if they have an arc to a "
-            "previously added variable, second if their goal value is defined "
+            "Factors are prioritized first if they have an arc to a "
+            "previously added factor, second if they have a non-goal state "
             "and third randomly.");
     }
 };
@@ -170,25 +166,24 @@ void add_merge_tree_factory_linear_feature(Registry& registry)
         "probfd",
         "merge_and_shrink");
 
-    registry.insert_type_information<TaskVariableOrderFactory>(
-        "PTaskVariableOrderFactory");
+    registry.insert_type_information<FactorOrderFactory>("PFactorOrderFactory");
 
-    registry.insert_feature_plugin<TaskVariableOrderFactoryLevelFeature>(
+    registry.insert_feature_plugin<FactorOrderFactoryLevelFeature>(
         "probfd",
         "merge_and_shrink");
-    registry.insert_feature_plugin<TaskVariableOrderFactoryReverseLevelFeature>(
+    registry.insert_feature_plugin<FactorOrderFactoryReverseLevelFeature>(
         "probfd",
         "merge_and_shrink");
-    registry.insert_feature_plugin<TaskVariableOrderFactoryRandomFeature>(
+    registry.insert_feature_plugin<FactorOrderFactoryRandomFeature>(
         "probfd",
         "merge_and_shrink");
-    registry.insert_feature_plugin<TaskVariableOrderFactoryCGGoalLevelFeature>(
+    registry.insert_feature_plugin<FactorOrderFactoryCGGoalLevelFeature>(
         "probfd",
         "merge_and_shrink");
-    registry.insert_feature_plugin<TaskVariableOrderFactoryGoalCGLevelFeature>(
+    registry.insert_feature_plugin<FactorOrderFactoryGoalCGLevelFeature>(
         "probfd",
         "merge_and_shrink");
-    registry.insert_feature_plugin<TaskVariableOrderFactoryGoalCGRandomFeature>(
+    registry.insert_feature_plugin<FactorOrderFactoryGoalCGRandomFeature>(
         "probfd",
         "merge_and_shrink");
 }

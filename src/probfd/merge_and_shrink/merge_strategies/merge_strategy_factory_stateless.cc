@@ -18,7 +18,6 @@ MergeStrategyFactoryStateless::MergeStrategyFactoryStateless(
 }
 
 unique_ptr<MergeStrategy> MergeStrategyFactoryStateless::compute_merge_strategy(
-    const SharedProbabilisticTask&,
     const FactoredTransitionSystem& fts)
 {
     auto merge_selector = merge_selector_factory->compute_selector(fts);

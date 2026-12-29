@@ -2,7 +2,6 @@
 #define PROBFD_MERGE_AND_SHRINK_MERGE_STRATEGIES_MERGE_STRATEGY_SCCS_TREE_H
 
 #include "probfd/merge_and_shrink/merge_strategies/merge_strategy.h"
-#include "probfd/probabilistic_task.h"
 
 #include <memory>
 #include <vector>
@@ -19,8 +18,6 @@ class MergeTreeFactory;
 namespace probfd::merge_and_shrink::merge_strategies {
 
 class MergeStrategySCCsTree : public MergeStrategy {
-    SharedProbabilisticTask task;
-
     std::shared_ptr<MergeTreeFactory> merge_tree_factory;
     std::vector<std::vector<int>> non_singleton_cg_sccs;
 
@@ -29,7 +26,6 @@ class MergeStrategySCCsTree : public MergeStrategy {
 
 public:
     MergeStrategySCCsTree(
-        SharedProbabilisticTask task,
         const std::shared_ptr<MergeTreeFactory>& merge_tree_factory,
         std::vector<std::vector<int>>&& non_singleton_cg_sccs);
 

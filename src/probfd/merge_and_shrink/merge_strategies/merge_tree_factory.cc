@@ -2,7 +2,6 @@
 
 #include "downward/merge_and_shrink/merge_tree.h"
 
-#include "downward/utils/exceptions.h"
 #include "downward/utils/logging.h"
 
 #include <iostream>
@@ -29,15 +28,4 @@ void MergeTreeFactory::dump_options(utils::LogProxy& log) const
     dump_tree_specific_options(log);
 }
 
-unique_ptr<downward::merge_and_shrink::MergeTree>
-MergeTreeFactory::compute_merge_tree(
-    const SharedProbabilisticTask&,
-    const FactoredTransitionSystem&,
-    const vector<int>&)
-{
-    throw utils::CriticalError(
-        "This merge tree does not support being computed on a subset "
-        "of indices for a given factored transition system!");
-}
-
-} // namespace probfd::merge_and_shrink
+} // namespace probfd::merge_and_shrink::merge_strategies

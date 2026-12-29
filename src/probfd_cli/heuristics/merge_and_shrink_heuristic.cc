@@ -183,7 +183,6 @@ std::unique_ptr<FDRHeuristic> MergeAndShrinkHeuristicFactory::create_object(
 
     run_merge_and_shrink_algorithm(
         fts,
-        task,
         *merge_strategy,
         *shrink_strategy,
         label_reduction.get(),

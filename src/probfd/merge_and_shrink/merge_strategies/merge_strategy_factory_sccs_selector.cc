@@ -9,8 +9,6 @@
 
 #include "probfd/task_utils/causal_graph.h"
 
-#include "probfd/probabilistic_task.h"
-
 #include "downward/algorithms/sccs.h"
 #include "downward/task_utils/causal_graph.h"
 
@@ -38,7 +36,6 @@ MergeStrategyFactorySCCsSelector::MergeStrategyFactorySCCsSelector(
 
 unique_ptr<MergeStrategy>
 MergeStrategyFactorySCCsSelector::compute_merge_strategy(
-    const SharedProbabilisticTask&,
     const FactoredTransitionSystem& fts)
 {
     const causal_graph::ProbabilisticCausalGraph cgraph(fts);

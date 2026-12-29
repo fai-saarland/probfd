@@ -109,7 +109,6 @@ public:
 
     void run_merge_and_shrink_algorithm(
         FactoredTransitionSystem& fts,
-        const SharedProbabilisticTask& task,
         utils::LogProxy log) const;
 
 private:
@@ -163,7 +162,6 @@ MergeAndShrinkAlgorithm::MergeAndShrinkAlgorithm(
 
 void MergeAndShrinkAlgorithm::run_merge_and_shrink_algorithm(
     FactoredTransitionSystem& fts,
-    const SharedProbabilisticTask& task,
     utils::LogProxy log) const
 {
     const auto starting_peak_memory = utils::get_peak_memory_in_kib();
@@ -257,7 +255,7 @@ void MergeAndShrinkAlgorithm::run_merge_and_shrink_algorithm(
     }
 
     const unique_ptr<merge_strategies::MergeStrategy> merge_strategy =
-        merge_strategy_factory.compute_merge_strategy(task, fts);
+        merge_strategy_factory.compute_merge_strategy(fts);
 
     main_loop(
         fts,
@@ -494,7 +492,6 @@ void MergeAndShrinkAlgorithm::main_loop(
 
 void run_merge_and_shrink_algorithm(
     FactoredTransitionSystem& fts,
-    const SharedProbabilisticTask& task,
     merge_strategies::MergeStrategyFactory& merge_strategy,
     shrink_strategies::ShrinkStrategy& shrink_strategy,
     label_reductions::LabelReduction* label_reduction,
@@ -515,7 +512,7 @@ void run_merge_and_shrink_algorithm(
         shrink_threshold_before_merge,
         main_loop_max_time);
 
-    algorithm.run_merge_and_shrink_algorithm(fts, task, log);
+    algorithm.run_merge_and_shrink_algorithm(fts, log);
 }
 
 } // namespace probfd::merge_and_shrink

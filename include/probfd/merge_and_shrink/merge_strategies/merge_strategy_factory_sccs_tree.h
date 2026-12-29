@@ -20,9 +20,8 @@ public:
         OrderOfSCCs order_of_sccs,
         std::shared_ptr<MergeTreeFactory> merge_tree_factory);
 
-    std::unique_ptr<MergeStrategy> compute_merge_strategy(
-        const SharedProbabilisticTask& task,
-        const FactoredTransitionSystem& fts) override;
+    std::unique_ptr<MergeStrategy>
+    compute_merge_strategy(const FactoredTransitionSystem& fts) override;
 
     bool requires_liveness() const override;
     bool requires_goal_distances() const override;
