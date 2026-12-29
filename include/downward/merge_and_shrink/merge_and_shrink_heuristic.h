@@ -2,6 +2,7 @@
 #define MERGE_AND_SHRINK_MERGE_AND_SHRINK_HEURISTIC_H
 
 #include "downward/heuristic.h"
+#include "downward/utils/durations.h"
 
 #include <memory>
 

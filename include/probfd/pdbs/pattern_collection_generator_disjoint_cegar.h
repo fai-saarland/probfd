@@ -5,6 +5,7 @@
 
 #include "probfd/aliases.h"
 
+#include "downward/utils/durations.h"
 #include "downward/utils/logging.h"
 
 #include <memory>

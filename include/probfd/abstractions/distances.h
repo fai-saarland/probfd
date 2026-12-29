@@ -35,6 +35,7 @@ void compute_value_table(
 } // namespace probfd
 
 #define GUARD_INCLUDE_PROBFD_ABSTRACTIONS_DISTANCES_H
+#include "downward/utils/durations.h"
 #include "probfd/abstractions/distances_impl.h"
 #undef GUARD_INCLUDE_PROBFD_ABSTRACTIONS_DISTANCES_H
 

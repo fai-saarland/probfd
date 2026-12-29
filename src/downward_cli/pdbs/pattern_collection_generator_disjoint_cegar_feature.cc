@@ -11,6 +11,7 @@
 #include "downward_cli/pdbs/utils.h"
 
 #include "downward/pdbs/pattern_collection_generator_disjoint_cegar.h"
+#include "downward/utils/durations.h"
 
 using namespace std;
 using namespace downward::utils;

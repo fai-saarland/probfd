@@ -8,6 +8,7 @@
 
 #include "probfd/heuristics/additive_cartesian_heuristic.h"
 
+#include "downward/utils/durations.h"
 #include "downward_cli/utils/logging_options.h"
 
 using namespace downward;

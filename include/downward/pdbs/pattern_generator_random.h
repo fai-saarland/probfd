@@ -2,6 +2,7 @@
 #define PDBS_PATTERN_GENERATOR_RANDOM_H
 
 #include "downward/pdbs/pattern_generator.h"
+#include "downward/utils/durations.h"
 
 namespace downward::utils {
 class RandomNumberGenerator;

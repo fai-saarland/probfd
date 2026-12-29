@@ -5,6 +5,7 @@
 #include "downward/pdbs/types.h"
 
 #include "downward/state.h"
+#include "downward/utils/durations.h"
 
 #include <cstdlib>
 #include <memory>

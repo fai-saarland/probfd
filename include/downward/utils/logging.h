@@ -1,9 +1,6 @@
 #ifndef UTILS_LOGGING_H
 #define UTILS_LOGGING_H
 
-#include "downward/utils/system.h"
-#include "downward/utils/timer.h"
-
 #include <memory>
 #include <ostream>
 #include <ranges>

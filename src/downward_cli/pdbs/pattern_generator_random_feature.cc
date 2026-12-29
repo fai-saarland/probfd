@@ -11,6 +11,7 @@
 #include "downward_cli/utils/rng_options.h"
 
 #include "downward/pdbs/pattern_generator_random.h"
+#include "downward/utils/durations.h"
 
 using namespace std;
 using namespace downward::utils;

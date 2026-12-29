@@ -10,6 +10,7 @@
 #include "downward/pdbs/dominance_pruning.h"
 
 #include "downward/utils/logging.h"
+#include "downward/utils/timer.h"
 
 #include <algorithm>
 

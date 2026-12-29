@@ -1,6 +1,7 @@
 #ifndef PROBFD_MERGE_AND_SHRINK_MERGE_AND_SHRINK_ALGORITHM_H
 #define PROBFD_MERGE_AND_SHRINK_MERGE_AND_SHRINK_ALGORITHM_H
 
+#include "downward/utils/durations.h"
 #include "downward/utils/logging.h"
 
 #include <memory>

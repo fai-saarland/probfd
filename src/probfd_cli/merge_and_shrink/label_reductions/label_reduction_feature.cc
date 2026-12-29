@@ -22,8 +22,6 @@ using namespace language;
 using namespace language::bindings;
 using namespace language::plugins;
 
-using utils::ExitCode;
-
 using namespace probfd::merge_and_shrink;
 using namespace probfd::merge_and_shrink::label_reductions;
 

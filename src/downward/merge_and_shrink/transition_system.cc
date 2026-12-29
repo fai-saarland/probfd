@@ -16,7 +16,6 @@
 #include <unordered_set>
 
 using namespace std;
-using downward::utils::ExitCode;
 
 namespace downward::merge_and_shrink {
 ostream& operator<<(ostream& os, const Transition& trans)

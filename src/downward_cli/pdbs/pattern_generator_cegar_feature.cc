@@ -12,6 +12,7 @@
 
 #include "downward/pdbs/pattern_generator_cegar.h"
 
+#include "downward/utils/durations.h"
 #include "downward/utils/logging.h"
 
 using namespace std;

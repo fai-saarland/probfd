@@ -5,6 +5,7 @@
 #include "probfd/heuristic.h"
 #include "probfd/task_heuristic_factory.h"
 
+#include "downward/utils/durations.h"
 #include "downward/utils/logging.h"
 
 #include <memory>

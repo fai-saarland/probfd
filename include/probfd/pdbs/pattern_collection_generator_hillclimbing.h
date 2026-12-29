@@ -7,6 +7,7 @@
 #include "probfd/fdr_types.h"
 #include "probfd/value_type.h"
 
+#include "downward/utils/durations.h"
 #include "downward/utils/logging.h"
 
 #include <concepts>

@@ -19,6 +19,7 @@
 #include "downward/task_utils/task_variable_order_factory.h"
 #include "downward/task_utils/variable_order.h"
 
+#include "downward/utils/durations.h"
 #include "downward/utils/logging.h"
 
 #include "downward/state.h"

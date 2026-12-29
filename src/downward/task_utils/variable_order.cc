@@ -19,8 +19,6 @@ using namespace std;
 
 namespace vws = std::views;
 
-using downward::utils::ExitCode;
-
 namespace downward::variable_order {
 
 namespace {

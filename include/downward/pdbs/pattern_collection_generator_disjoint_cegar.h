@@ -2,6 +2,7 @@
 #define PDBS_PATTERN_COLLECTION_GENERATOR_DISJOINT_CEGAR_H
 
 #include "downward/pdbs/pattern_generator.h"
+#include "downward/utils/durations.h"
 
 namespace downward::utils {
 class RandomNumberGenerator;
