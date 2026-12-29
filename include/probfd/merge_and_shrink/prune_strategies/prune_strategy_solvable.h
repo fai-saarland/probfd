@@ -14,17 +14,19 @@ class TransitionSystem;
 
 namespace probfd::merge_and_shrink::prune_strategies {
 
+// Prunes the states with an infinite goal distance.
 class PruneStrategySolvable : public PruneStrategy {
 public:
-    StateEquivalenceRelation compute_pruning_abstraction(
+    void prune_states(
         const TransitionSystem& ts,
         const Distances& distances,
+        std::vector<bool>& is_pruned,
         downward::utils::LogProxy& log) override;
 
     bool requires_liveness() const override;
     bool requires_goal_distances() const override;
 
-    void dump_options(downward::utils::LogProxy&) const override {}
+    void dump_options(downward::utils::LogProxy& log) const override;
 };
 
 } // namespace probfd::merge_and_shrink::prune_strategies

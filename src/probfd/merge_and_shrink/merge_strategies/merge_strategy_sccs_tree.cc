@@ -14,11 +14,9 @@ using namespace std;
 namespace probfd::merge_and_shrink::merge_strategies {
 
 MergeStrategySCCsTree::MergeStrategySCCsTree(
-    SharedProbabilisticTask task,
     const shared_ptr<MergeTreeFactory>& merge_tree_factory,
     vector<vector<int>>&& non_singleton_cg_sccs)
-    : task(std::move(task))
-    , merge_tree_factory(merge_tree_factory)
+    : merge_tree_factory(merge_tree_factory)
     , non_singleton_cg_sccs(std::move(non_singleton_cg_sccs))
     , current_merge_tree(nullptr)
 {
@@ -54,10 +52,8 @@ MergeStrategySCCsTree::get_next(const FactoredTransitionSystem& fts)
         }
 
         // Compute a merge tree for this set.
-        current_merge_tree = merge_tree_factory->compute_merge_tree(
-            task,
-            fts,
-            current_ts_indices);
+        current_merge_tree =
+            merge_tree_factory->compute_merge_tree(fts, current_ts_indices);
     } else {
         // Add the most recent product to the current index set.
         current_ts_indices.push_back(fts.get_size() - 1);

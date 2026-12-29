@@ -3,7 +3,7 @@
 #include "language/bindings/feature.h"
 #include "language/plugins/registry.h"
 
-#include "probfd/merge_and_shrink/prune_strategies/prune_strategy_alive.h"
+#include "probfd/merge_and_shrink/prune_strategies/prune_strategy_sequential.h"
 
 using namespace probfd::merge_and_shrink;
 using namespace probfd::merge_and_shrink::prune_strategies;
@@ -15,9 +15,7 @@ using namespace language::plugins;
 
 namespace {
 class PruneStrategyAliveFeature
-    : public SharedFunctionFeature<
-          PruneStrategy,
-          construct_shared<PruneStrategyAlive>> {
+    : public SharedFunctionFeature<PruneStrategy, create_prune_strategy_alive> {
 public:
     PruneStrategyAliveFeature()
         : FunctionFeature("prune_alive")

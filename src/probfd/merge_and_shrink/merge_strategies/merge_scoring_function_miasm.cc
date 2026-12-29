@@ -6,8 +6,6 @@
 #include "probfd/merge_and_shrink/shrink_strategies/shrink_strategy.h"
 #include "probfd/merge_and_shrink/transition_system.h"
 
-#include "probfd/probabilistic_task.h"
-
 #include "downward/utils/logging.h"
 
 using namespace std;
@@ -64,8 +62,12 @@ vector<double> MergeScoringFunctionMIASM::compute_scores(
 
         // Compute distances for the product and count the alive states.
         Distances distances;
-        distances
-            .compute_distances(fts.get_labels(), *product, true, silent_log);
+        distances.compute_distances(
+            fts.get_labels(),
+            fts.get_termination_costs(),
+            *product,
+            true,
+            silent_log);
 
         const int num_states = product->get_size();
         int alive_states_count = 0;

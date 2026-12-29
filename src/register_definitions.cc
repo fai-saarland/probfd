@@ -171,6 +171,8 @@
 #include "probfd_cli/merge_and_shrink/prune_strategies/prune_strategy_alive.h"
 #include "probfd_cli/merge_and_shrink/prune_strategies/prune_strategy_category.h"
 #include "probfd_cli/merge_and_shrink/prune_strategies/prune_strategy_identity.h"
+#include "probfd_cli/merge_and_shrink/prune_strategies/prune_strategy_reachable.h"
+#include "probfd_cli/merge_and_shrink/prune_strategies/prune_strategy_sequential.h"
 #include "probfd_cli/merge_and_shrink/prune_strategies/prune_strategy_solvable.h"
 #include "probfd_cli/merge_and_shrink/shrink_strategies/shrink_strategy_bisimulation.h"
 #include "probfd_cli/merge_and_shrink/shrink_strategies/shrink_strategy_category.h"
@@ -464,6 +466,10 @@ static void register_probfd_definitions(Registry& registry)
         add_prune_strategy_identity_feature(registry);
     probfd::cli::merge_and_shrink::prune_strategies::
         add_prune_strategy_solvable_feature(registry);
+    probfd::cli::merge_and_shrink::prune_strategies::
+        add_prune_strategy_reachable_feature(registry);
+    probfd::cli::merge_and_shrink::prune_strategies::
+        add_prune_strategy_sequential_feature(registry);
     probfd::cli::merge_and_shrink::shrink_strategies::
         add_shrink_strategy_bisimulation_feature(registry);
     probfd::cli::merge_and_shrink::shrink_strategies::

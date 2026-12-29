@@ -55,6 +55,7 @@ Factor::~Factor() = default;
 
 bool Factor::apply_abstraction(
     const Labels& labels,
+    const TerminationCostPair& termination_costs,
     const StateEquivalenceRelation& state_equivalence_relation,
     bool do_compute_goal_distances,
     bool do_compute_liveness,
@@ -80,6 +81,7 @@ bool Factor::apply_abstraction(
     if (do_compute_goal_distances) {
         distances->apply_abstraction(
             labels,
+            termination_costs,
             *transition_system,
             state_equivalence_relation,
             do_compute_liveness,
@@ -135,10 +137,12 @@ void Factor::statistics(utils::LogProxy& log) const
 
 FactoredTransitionSystem::FactoredTransitionSystem(
     Labels labels,
-    vector<Factor> factors)
+    vector<Factor> factors,
+    TerminationCostPair termination_costs)
     : labels(std::move(labels))
     , factors(std::move(factors))
     , num_active_entries(this->factors.size())
+    , termination_costs(termination_costs)
 {
     assert(
         std::ranges::all_of(
@@ -214,6 +218,7 @@ bool FactoredTransitionSystem::apply_abstraction(
 
     const bool b = factor.apply_abstraction(
         labels,
+        termination_costs,
         state_equivalence_relation,
         do_compute_goal_distances,
         do_compute_liveness,

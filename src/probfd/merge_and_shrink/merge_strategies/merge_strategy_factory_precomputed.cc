@@ -1,5 +1,6 @@
 #include "probfd/merge_and_shrink/merge_strategies/merge_strategy_factory_precomputed.h"
 
+#include "probfd/merge_and_shrink/factored_transition_system.h"
 #include "probfd/merge_and_shrink/merge_strategies/merge_strategy_precomputed.h"
 #include "probfd/merge_and_shrink/merge_strategies/merge_tree_factory.h"
 
@@ -20,11 +21,14 @@ MergeStrategyFactoryPrecomputed::MergeStrategyFactoryPrecomputed(
 
 unique_ptr<MergeStrategy>
 MergeStrategyFactoryPrecomputed::compute_merge_strategy(
-    const SharedProbabilisticTask& task,
-    const FactoredTransitionSystem&)
+    const FactoredTransitionSystem& fts)
 {
+    vector<int> factors;
+    factors.reserve(fts.get_num_active_entries());
+    for (const int factor : fts) factors.push_back(factor);
+
     return std::make_unique<MergeStrategyPrecomputed>(
-        merge_tree_factory->compute_merge_tree(task));
+        merge_tree_factory->compute_merge_tree(fts, factors));
 }
 
 bool MergeStrategyFactoryPrecomputed::requires_liveness() const

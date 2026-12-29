@@ -2,7 +2,6 @@
 #define PROBFD_MERGE_AND_SHRINK_MERGE_STRATEGIES_MERGE_STRATEGY_SCCS_SELECTOR_H
 
 #include "probfd/merge_and_shrink/merge_strategies/merge_strategy.h"
-#include "probfd/probabilistic_task.h"
 
 #include <memory>
 #include <vector>

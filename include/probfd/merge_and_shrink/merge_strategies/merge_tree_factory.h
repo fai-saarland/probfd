@@ -1,8 +1,6 @@
 #ifndef PROBFD_MERGE_AND_SHRINK_MERGE_STRATEGIES_MERGE_TREE_FACTORY_H
 #define PROBFD_MERGE_AND_SHRINK_MERGE_STRATEGIES_MERGE_TREE_FACTORY_H
 
-#include "probfd/probabilistic_task.h"
-
 #include <memory>
 #include <string>
 #include <tuple>
@@ -38,17 +36,12 @@ public:
 
     void dump_options(downward::utils::LogProxy& log) const;
 
-    // Compute a merge tree for the given entire task.
-    virtual std::unique_ptr<downward::merge_and_shrink::MergeTree>
-    compute_merge_tree(const SharedProbabilisticTask& task) = 0;
-
-    /* Compute a merge tree for the given current factored transition,
+    /* Compute a merge tree for the given current factored transition
        system, possibly for a subset of indices. */
     virtual std::unique_ptr<downward::merge_and_shrink::MergeTree>
     compute_merge_tree(
-        const SharedProbabilisticTask& task,
         const FactoredTransitionSystem& fts,
-        const std::vector<int>& indices_subset);
+        const std::vector<int>& indices_subset) = 0;
 
     virtual bool requires_liveness() const = 0;
     virtual bool requires_goal_distances() const = 0;

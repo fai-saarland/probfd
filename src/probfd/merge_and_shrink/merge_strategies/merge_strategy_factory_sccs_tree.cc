@@ -7,8 +7,6 @@
 
 #include "probfd/task_utils/causal_graph.h"
 
-#include "probfd/probabilistic_task.h"
-
 #include "downward/algorithms/sccs.h"
 #include "downward/task_utils/causal_graph.h"
 
@@ -35,7 +33,6 @@ MergeStrategyFactorySCCsTree::MergeStrategyFactorySCCsTree(
 }
 
 unique_ptr<MergeStrategy> MergeStrategyFactorySCCsTree::compute_merge_strategy(
-    const SharedProbabilisticTask& task,
     const FactoredTransitionSystem& fts)
 {
     const causal_graph::ProbabilisticCausalGraph cgraph(fts);
@@ -96,7 +93,6 @@ unique_ptr<MergeStrategy> MergeStrategyFactorySCCsTree::compute_merge_strategy(
     }
 
     return std::make_unique<MergeStrategySCCsTree>(
-        task,
         merge_tree_factory,
         std::move(non_singleton_cg_sccs));
 }

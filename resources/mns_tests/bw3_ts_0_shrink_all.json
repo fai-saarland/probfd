@@ -107,12 +107,12 @@
             ]
         },
         {
-            "cost": -1,
+            "cost": "-inf",
             "labels": [],
             "transitions": []
         },
         {
-            "cost": -1,
+            "cost": "-inf",
             "labels": [],
             "transitions": []
         },
@@ -146,17 +146,17 @@
             ]
         },
         {
-            "cost": -1,
+            "cost": "-inf",
             "labels": [],
             "transitions": []
         },
         {
-            "cost": -1,
+            "cost": "-inf",
             "labels": [],
             "transitions": []
         },
         {
-            "cost": -1,
+            "cost": "-inf",
             "labels": [],
             "transitions": []
         },
@@ -183,12 +183,12 @@
             ]
         },
         {
-            "cost": -1,
+            "cost": "-inf",
             "labels": [],
             "transitions": []
         },
         {
-            "cost": -1,
+            "cost": "-inf",
             "labels": [],
             "transitions": []
         }

@@ -61,6 +61,7 @@ struct Factor {
 
     bool apply_abstraction(
         const Labels& labels,
+        const TerminationCostPair& termination_costs,
         const StateEquivalenceRelation& state_equivalence_relation,
         bool do_compute_goal_distances,
         bool do_compute_liveness,
@@ -103,9 +104,13 @@ private:
     Labels labels;
     std::vector<Factor> factors;
     std::size_t num_active_entries;
+    TerminationCostPair termination_costs;
 
 public:
-    FactoredTransitionSystem(Labels labels, std::vector<Factor> factors);
+    FactoredTransitionSystem(
+        Labels labels,
+        std::vector<Factor> factors,
+        TerminationCostPair termination_costs);
 
     // Merge-and-shrink transformations.
     /*
@@ -175,6 +180,11 @@ public:
     std::size_t get_size() const
     {
         return factors.size();
+    }
+
+    const TerminationCostPair& get_termination_costs() const
+    {
+        return termination_costs;
     }
 
     /*

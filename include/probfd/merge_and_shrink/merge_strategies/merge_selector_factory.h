@@ -1,9 +1,8 @@
 #ifndef PROBFD_MERGE_AND_SHRINK_MERGE_STRATEGIES_MERGE_SELECTOR_FACTORY_H
 #define PROBFD_MERGE_AND_SHRINK_MERGE_STRATEGIES_MERGE_SELECTOR_FACTORY_H
 
-#include "probfd/probabilistic_task.h"
-
 #include <memory>
+#include <string>
 #include <vector>
 
 namespace downward::utils {

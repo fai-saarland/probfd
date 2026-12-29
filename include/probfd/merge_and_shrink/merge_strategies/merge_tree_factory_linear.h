@@ -3,32 +3,22 @@
 
 #include "probfd/merge_and_shrink/merge_strategies/merge_tree_factory.h"
 
-#include "downward/task_utils/variable_order.h"
-
-namespace downward::utils {
-class RandomNumberGenerator;
-}
-
 namespace probfd::merge_and_shrink::merge_strategies {
-class TaskVariableOrderFactory;
+class FactorOrderFactory;
 }
 
 namespace probfd::merge_and_shrink::merge_strategies {
 
 class MergeTreeFactoryLinear : public MergeTreeFactory {
-    std::shared_ptr<TaskVariableOrderFactory> variable_order_factory;
+    std::shared_ptr<FactorOrderFactory> factor_order_factory;
 
 public:
     MergeTreeFactoryLinear(
         std::shared_ptr<downward::merge_and_shrink::MergeUpdateStrategy>
             merge_update_strategy,
-        std::shared_ptr<TaskVariableOrderFactory> variable_order_factory);
-
-    std::unique_ptr<downward::merge_and_shrink::MergeTree>
-    compute_merge_tree(const SharedProbabilisticTask& task) override;
+        std::shared_ptr<FactorOrderFactory> factor_order_factory);
 
     std::unique_ptr<downward::merge_and_shrink::MergeTree> compute_merge_tree(
-        const SharedProbabilisticTask& task,
         const FactoredTransitionSystem& fts,
         const std::vector<int>& indices_subset) override;
 

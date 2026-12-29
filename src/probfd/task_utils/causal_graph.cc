@@ -46,6 +46,15 @@ bool is_redundant_effect(
     return contains_fact(op.get_preconditions(), eff_fact) ||
            contains_fact(eff.get_conditions(), eff_fact);
 }
+
+std::vector<int>
+get_active_factors(const merge_and_shrink::FactoredTransitionSystem& fts)
+{
+    std::vector<int> factors;
+    factors.reserve(fts.get_num_active_entries());
+    for (const int factor : fts) factors.push_back(factor);
+    return factors;
+}
 } // namespace
 
 static utils::HashMap<
@@ -280,15 +289,21 @@ ProbabilisticCausalGraph::ProbabilisticCausalGraph(
 
 ProbabilisticCausalGraph::ProbabilisticCausalGraph(
     const merge_and_shrink::FactoredTransitionSystem& fts)
+    : ProbabilisticCausalGraph(fts, get_active_factors(fts))
 {
     assert(fts.get_num_active_entries() == fts.get_size());
+}
 
+ProbabilisticCausalGraph::ProbabilisticCausalGraph(
+    const merge_and_shrink::FactoredTransitionSystem& fts,
+    std::span<const int> factors)
+{
     const std::size_t num_labels = fts.get_labels().get_num_total_labels();
 
     std::vector<std::set<int>> lbl_to_pre_factors(num_labels);
     std::vector<std::set<int>> lbl_to_state_change_factors(num_labels);
 
-    for (int factor_idx : fts) {
+    for (int factor_idx : factors) {
         const auto& factor = fts.get_transition_system(factor_idx);
         for (const auto& local_label_info : factor.label_infos()) {
             std::unordered_set<int> source_states;

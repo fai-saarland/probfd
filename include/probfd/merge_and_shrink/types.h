@@ -1,6 +1,8 @@
 #ifndef PROBFD_MERGE_AND_SHRINK_TYPES_H
 #define PROBFD_MERGE_AND_SHRINK_TYPES_H
 
+#include "probfd/value_type.h"
+
 #include <forward_list>
 #include <vector>
 
@@ -18,6 +20,15 @@ static constexpr int PRUNED_STATE = -1;
 */
 using StateEquivalenceClass = std::forward_list<int>;
 using StateEquivalenceRelation = std::vector<StateEquivalenceClass>;
+
+/*
+  The termination costs of the non-goal states and of the goal states of the
+  factored transition system.
+*/
+struct TerminationCostPair {
+    value_t non_goal_termination_cost;
+    value_t goal_termination_cost;
+};
 
 } // namespace probfd::merge_and_shrink
 

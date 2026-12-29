@@ -61,7 +61,11 @@ void extract_factor(
         distances->are_goal_distances_computed()) {
         factor_distances.emplace_back(std::move(fm), *distances);
     } else {
-        factor_distances.emplace_back(std::move(fm), fts.get_labels(), *ts);
+        factor_distances.emplace_back(
+            std::move(fm),
+            fts.get_labels(),
+            fts.get_termination_costs(),
+            *ts);
     }
 }
 
@@ -179,7 +183,6 @@ std::unique_ptr<FDRHeuristic> MergeAndShrinkHeuristicFactory::create_object(
 
     run_merge_and_shrink_algorithm(
         fts,
-        task,
         *merge_strategy,
         *shrink_strategy,
         label_reduction.get(),
@@ -250,7 +253,9 @@ void MergeAndShrinkHeuristicFactory::dump_options(utils::LogProxy log) const
             shrink_threshold_before_merge);
         log.println();
 
+        log.print("Prune strategy: ");
         prune_strategy->dump_options(log);
+        log.println();
 
         log.println();
 

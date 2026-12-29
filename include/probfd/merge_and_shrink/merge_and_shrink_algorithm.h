@@ -1,8 +1,6 @@
 #ifndef PROBFD_MERGE_AND_SHRINK_MERGE_AND_SHRINK_ALGORITHM_H
 #define PROBFD_MERGE_AND_SHRINK_MERGE_AND_SHRINK_ALGORITHM_H
 
-#include "probfd/probabilistic_task.h"
-
 #include "downward/utils/logging.h"
 
 #include <memory>
@@ -36,10 +34,9 @@ class LabelReduction;
 namespace probfd::merge_and_shrink {
 
 /// Runs the merge-and-shrink algorithm on the given factored TS
-/// for the given planning task with the given settings.
+/// with the given settings.
 void run_merge_and_shrink_algorithm(
     FactoredTransitionSystem& fts,
-    const SharedProbabilisticTask& task,
     merge_strategies::MergeStrategyFactory& merge_strategy,
     shrink_strategies::ShrinkStrategy& shrink_strategy,
     label_reductions::LabelReduction* label_reduction,

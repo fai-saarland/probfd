@@ -63,14 +63,20 @@ public:
     std::vector<value_t> extract_goal_distances()
     { return std::move(goal_distances); }
 
+    /*
+      Computes the goal distances with a constant lower bound as the initial
+      estimate, see get_cost_lower_bound.
+    */
     void compute_distances(
         const Labels& labels,
+        const TerminationCostPair& termination_costs,
         const TransitionSystem& transition_system,
         bool compute_liveness,
         downward::utils::LogProxy& log);
 
     void compute_distances(
         const Labels& labels,
+        const TerminationCostPair& termination_costs,
         const TransitionSystem& transition_system,
         bool compute_liveness,
         downward::utils::LogProxy& log,
@@ -87,6 +93,7 @@ public:
     */
     void apply_abstraction(
         const Labels& labels,
+        const TerminationCostPair& termination_costs,
         const TransitionSystem& transition_system,
         const StateEquivalenceRelation& state_equivalence_relation,
         bool compute_liveness,
@@ -115,13 +122,30 @@ void compute_forward_reachability(
     std::invocable<int> auto is_pruned,
     std::vector<bool>& reachability);
 
+/*
+  Returns a lower bound on the goal distances of all abstract states: the
+  minimum of both termination costs if all label costs are non-negative,
+  negative infinity otherwise.
+*/
+value_t get_cost_lower_bound(
+    const Labels& labels,
+    const TerminationCostPair& termination_costs);
+
+/*
+  Computes the goal distances of the abstract states. The termination cost of
+  an abstract non-goal state is the non-goal termination cost. An abstract goal
+  state may also represent non-goal states, so its termination cost is the
+  minimum of both termination costs.
+*/
 void compute_goal_distances(
     const Labels& labels,
+    const TerminationCostPair& termination_costs,
     const TransitionSystem& transition_system,
     std::span<value_t> distances);
 
 void compute_goal_distances(
     const Labels& labels,
+    const TerminationCostPair& termination_costs,
     const TransitionSystem& transition_system,
     std::span<value_t> distances,
     const Heuristic<int>& heuristic);

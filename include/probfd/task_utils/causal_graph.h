@@ -3,6 +3,7 @@
 
 #include "probfd/probabilistic_task.h"
 
+#include <span>
 #include <vector>
 
 namespace downward {
@@ -40,6 +41,14 @@ public:
 
     explicit ProbabilisticCausalGraph(
         const merge_and_shrink::FactoredTransitionSystem& fts);
+
+    /* Computes the causal graph between the given factors of a factored
+       transition system. The graph is indexed by the factor indices of the
+       factored transition system. Only arcs between the given factors are
+       contained in the graph. */
+    ProbabilisticCausalGraph(
+        const merge_and_shrink::FactoredTransitionSystem& fts,
+        std::span<const int> factors);
 
     /*
       All below methods querying neighbors (of some sort or other) of

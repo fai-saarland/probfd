@@ -13,13 +13,9 @@
 #include "probfd/merge_and_shrink/transition_system.h"
 #include "probfd/merge_and_shrink/utils.h"
 
-#include "probfd/heuristics/blind_heuristic.h"
-
-#include "probfd/task_utils/task_properties.h"
+#include "probfd/heuristic.h"
 
 #include "probfd/utils/guards.h"
-
-#include "downward/task_utils/task_properties.h"
 
 #include "downward/utils/countdown_timer.h"
 #include "downward/utils/system.h"
@@ -113,7 +109,6 @@ public:
 
     void run_merge_and_shrink_algorithm(
         FactoredTransitionSystem& fts,
-        const SharedProbabilisticTask& task,
         utils::LogProxy log) const;
 
 private:
@@ -167,15 +162,8 @@ MergeAndShrinkAlgorithm::MergeAndShrinkAlgorithm(
 
 void MergeAndShrinkAlgorithm::run_merge_and_shrink_algorithm(
     FactoredTransitionSystem& fts,
-    const SharedProbabilisticTask& task,
     utils::LogProxy log) const
 {
-    const auto& axioms = get_axioms(task);
-    const auto& operators = get_operators(task);
-
-    downward::task_properties::verify_no_axioms(axioms);
-    task_properties::verify_no_conditional_effects(operators);
-
     const auto starting_peak_memory = utils::get_peak_memory_in_kib();
 
     const utils::Timer timer;
@@ -204,13 +192,10 @@ void MergeAndShrinkAlgorithm::run_merge_and_shrink_algorithm(
         for (const int index : fts) {
             fts.get_distances(index).compute_distances(
                 fts.get_labels(),
+                fts.get_termination_costs(),
                 fts.get_transition_system(index),
                 compute_liveness,
-                log,
-                heuristics::BlindHeuristic<int>(
-                    get_operators(task),
-                    get_cost_function(task),
-                    get_termination_costs(task)));
+                log);
         }
     }
 
@@ -270,7 +255,7 @@ void MergeAndShrinkAlgorithm::run_merge_and_shrink_algorithm(
     }
 
     const unique_ptr<merge_strategies::MergeStrategy> merge_strategy =
-        merge_strategy_factory.compute_merge_strategy(task, fts);
+        merge_strategy_factory.compute_merge_strategy(fts);
 
     main_loop(
         fts,
@@ -421,6 +406,7 @@ void MergeAndShrinkAlgorithm::main_loop(
 
                 factor.distances->compute_distances(
                     fts.get_labels(),
+                    fts.get_termination_costs(),
                     *factor.transition_system,
                     compute_liveness,
                     log,
@@ -506,7 +492,6 @@ void MergeAndShrinkAlgorithm::main_loop(
 
 void run_merge_and_shrink_algorithm(
     FactoredTransitionSystem& fts,
-    const SharedProbabilisticTask& task,
     merge_strategies::MergeStrategyFactory& merge_strategy,
     shrink_strategies::ShrinkStrategy& shrink_strategy,
     label_reductions::LabelReduction* label_reduction,
@@ -527,7 +512,7 @@ void run_merge_and_shrink_algorithm(
         shrink_threshold_before_merge,
         main_loop_max_time);
 
-    algorithm.run_merge_and_shrink_algorithm(fts, task, log);
+    algorithm.run_merge_and_shrink_algorithm(fts, log);
 }
 
 } // namespace probfd::merge_and_shrink

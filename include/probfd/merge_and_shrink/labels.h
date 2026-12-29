@@ -39,12 +39,19 @@ struct LabelInfo {
 };
 
 /*
+  The cost that marks an inactive label. A label cost of negative infinity is
+  never supported, so this value cannot be confused with the cost of an active
+  label.
+*/
+inline constexpr value_t INACTIVE_LABEL_COST = -INFINITE_VALUE;
+
+/*
   This class serves both as a container class to handle the set of all
   labels and to perform label reduction on this set.
 
   Labels are identified via integers indexing label_costs, which stores their
-  costs. When using label reductions, labels that become inactive are set to
-  -1 in label_costs.
+  costs. When using label reductions, the costs of labels that become inactive
+  are set to INACTIVE_LABEL_COST in label_costs.
 */
 class Labels {
     std::vector<LabelInfo> label_infos;
@@ -81,8 +88,9 @@ public:
     {
         using namespace std::views;
         return zip(iota(0U, label_infos.size()), label_infos) |
-               filter(
-                   [](const auto& p) { return std::get<1>(p).cost != -1_vt; });
+               filter([](const auto& p) {
+                   return std::get<1>(p).cost != INACTIVE_LABEL_COST;
+               });
     }
 
     void dump_labels(downward::utils::LogProxy log) const;
