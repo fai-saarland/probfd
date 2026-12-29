@@ -15,11 +15,7 @@
 
 #include "probfd/heuristics/blind_heuristic.h"
 
-#include "probfd/task_utils/task_properties.h"
-
 #include "probfd/utils/guards.h"
-
-#include "downward/task_utils/task_properties.h"
 
 #include "downward/utils/countdown_timer.h"
 #include "downward/utils/system.h"
@@ -170,12 +166,6 @@ void MergeAndShrinkAlgorithm::run_merge_and_shrink_algorithm(
     const SharedProbabilisticTask& task,
     utils::LogProxy log) const
 {
-    const auto& axioms = get_axioms(task);
-    const auto& operators = get_operators(task);
-
-    downward::task_properties::verify_no_axioms(axioms);
-    task_properties::verify_no_conditional_effects(operators);
-
     const auto starting_peak_memory = utils::get_peak_memory_in_kib();
 
     const utils::Timer timer;

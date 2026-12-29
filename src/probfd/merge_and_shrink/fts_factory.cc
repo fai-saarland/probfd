@@ -11,6 +11,8 @@
 #include "probfd/probabilistic_task.h"
 #include "probfd/value_type.h"
 
+#include "downward/task_utils/task_properties.h"
+
 #include "downward/utils/collections.h"
 #include "downward/utils/logging.h"
 
@@ -267,12 +269,17 @@ FactoredTransitionSystem create_factored_transition_system(
     const ProbabilisticTaskTuple& task,
     utils::LogProxy& log)
 {
+    const auto& variables = get_variables(task);
+    const auto& axioms = get_axioms(task);
+    const auto& operators = get_operators(task);
+
+    downward::task_properties::verify_no_axioms(axioms);
+    task_properties::verify_no_conditional_effects(operators);
+
     if (log.is_at_least_normal()) {
         log.println("Building atomic transition systems... ");
     }
 
-    const auto& variables = get_variables(task);
-    const auto& operators = get_operators(task);
     const auto& cost_function = get<OperatorCostFunction<value_t>&>(task);
 
     Labels labels(operators, cost_function);
