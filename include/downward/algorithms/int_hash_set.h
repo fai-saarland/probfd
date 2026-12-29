@@ -3,7 +3,6 @@
 
 #include "downward/utils/collections.h"
 #include "downward/utils/exceptions.h"
-#include "downward/utils/logging.h"
 
 #include <algorithm>
 #include <cassert>
@@ -299,7 +298,8 @@ public:
         return insert(key, hasher(key));
     }
 
-    void dump(utils::LogProxy& log) const
+    template <typename Log>
+    void dump(Log& log) const
     {
         int num_buckets = capacity();
         log << "[";
@@ -315,7 +315,8 @@ public:
         log << "]" << std::endl;
     }
 
-    void print_statistics(utils::LogProxy& log) const
+    template <typename Log>
+    void print_statistics(Log& log) const
     {
         assert(!buckets.empty());
         int num_buckets = capacity();

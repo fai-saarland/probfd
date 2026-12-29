@@ -111,6 +111,10 @@ namespace downward::int_packer {
 class IntPacker;
 }
 
+namespace downward::utils {
+class LogProxy;
+}
+
 namespace downward {
 using PackedStateBin = int_packer::IntPacker::Bin;
 
