@@ -1,10 +1,10 @@
 #include "probfd_cli/merge_and_shrink/merge_and_shrink_algorithm_options.h"
 
-#include "probfd/merge_and_shrink/label_reduction.h"
+#include "probfd/merge_and_shrink/label_reductions/label_reduction.h"
 #include "probfd/merge_and_shrink/labels.h"
-#include "probfd/merge_and_shrink/merge_strategy_factory.h"
-#include "probfd/merge_and_shrink/prune_strategy.h"
-#include "probfd/merge_and_shrink/shrink_strategy.h"
+#include "probfd/merge_and_shrink/merge_strategies/merge_strategy_factory.h"
+#include "probfd/merge_and_shrink/prune_strategies/prune_strategy.h"
+#include "probfd/merge_and_shrink/shrink_strategies/shrink_strategy.h"
 
 #include "downward/utils/math.h"
 

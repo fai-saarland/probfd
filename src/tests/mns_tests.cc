@@ -6,12 +6,12 @@
 #include "probfd/merge_and_shrink/fts_factory.h"
 #include "probfd/merge_and_shrink/transition_system.h"
 
-#include "probfd/merge_and_shrink/shrink_strategy_bisimulation.h"
+#include "probfd/merge_and_shrink/shrink_strategies/shrink_strategy_bisimulation.h"
 
-#include "probfd/merge_and_shrink/prune_strategy_alive.h"
-#include "probfd/merge_and_shrink/prune_strategy_solvable.h"
+#include "probfd/merge_and_shrink/prune_strategies/prune_strategy_alive.h"
+#include "probfd/merge_and_shrink/prune_strategies/prune_strategy_solvable.h"
 
-#include "probfd/merge_and_shrink/label_reduction.h"
+#include "probfd/merge_and_shrink/label_reductions/label_reduction.h"
 
 #include "probfd/json/json.h"
 
@@ -32,6 +32,9 @@
 using namespace downward;
 using namespace probfd;
 using namespace probfd::merge_and_shrink;
+using namespace probfd::merge_and_shrink::label_reductions;
+using namespace probfd::merge_and_shrink::prune_strategies;
+using namespace probfd::merge_and_shrink::shrink_strategies;
 
 using namespace tests;
 

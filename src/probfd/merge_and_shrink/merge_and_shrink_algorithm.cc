@@ -4,12 +4,12 @@
 #include "probfd/merge_and_shrink/factored_mapping.h"
 #include "probfd/merge_and_shrink/factored_transition_system.h"
 #include "probfd/merge_and_shrink/fts_factory.h"
-#include "probfd/merge_and_shrink/label_reduction.h"
+#include "probfd/merge_and_shrink/label_reductions/label_reduction.h"
 #include "probfd/merge_and_shrink/labels.h"
-#include "probfd/merge_and_shrink/merge_strategy.h"
-#include "probfd/merge_and_shrink/merge_strategy_factory.h"
-#include "probfd/merge_and_shrink/prune_strategy.h"
-#include "probfd/merge_and_shrink/shrink_strategy.h"
+#include "probfd/merge_and_shrink/merge_strategies/merge_strategy.h"
+#include "probfd/merge_and_shrink/merge_strategies/merge_strategy_factory.h"
+#include "probfd/merge_and_shrink/prune_strategies/prune_strategy.h"
+#include "probfd/merge_and_shrink/shrink_strategies/shrink_strategy.h"
 #include "probfd/merge_and_shrink/transition_system.h"
 #include "probfd/merge_and_shrink/utils.h"
 
@@ -84,10 +84,10 @@ void report_peak_memory_delta(
 }
 
 class MergeAndShrinkAlgorithm {
-    MergeStrategyFactory& merge_strategy_factory;
-    ShrinkStrategy& shrink_strategy;
-    LabelReduction* label_reduction;
-    PruneStrategy& prune_strategy;
+    merge_strategies::MergeStrategyFactory& merge_strategy_factory;
+    shrink_strategies::ShrinkStrategy& shrink_strategy;
+    label_reductions::LabelReduction* label_reduction;
+    prune_strategies::PruneStrategy& prune_strategy;
 
     // Options for shrinking
     // Hard limit: the maximum size of a transition system at any point.
@@ -102,10 +102,10 @@ class MergeAndShrinkAlgorithm {
 
 public:
     MergeAndShrinkAlgorithm(
-        MergeStrategyFactory& merge_strategy_factory,
-        ShrinkStrategy& shrink_strategy,
-        LabelReduction* label_reduction,
-        PruneStrategy& prune_strategy,
+        merge_strategies::MergeStrategyFactory& merge_strategy_factory,
+        shrink_strategies::ShrinkStrategy& shrink_strategy,
+        label_reductions::LabelReduction* label_reduction,
+        prune_strategies::PruneStrategy& prune_strategy,
         int max_states,
         int max_states_before_merge,
         int shrink_threshold_before_merge,
@@ -121,7 +121,7 @@ private:
 
     void main_loop(
         FactoredTransitionSystem& fts,
-        MergeStrategy& merge_strategy,
+        merge_strategies::MergeStrategy& merge_strategy,
         bool compute_liveness,
         bool compute_goal_distances,
         const utils::CountdownTimer& timer,
@@ -130,10 +130,10 @@ private:
 };
 
 MergeAndShrinkAlgorithm::MergeAndShrinkAlgorithm(
-    MergeStrategyFactory& merge_strategy_factory,
-    ShrinkStrategy& shrink_strategy,
-    LabelReduction* label_reduction,
-    PruneStrategy& prune_strategy,
+    merge_strategies::MergeStrategyFactory& merge_strategy_factory,
+    shrink_strategies::ShrinkStrategy& shrink_strategy,
+    label_reductions::LabelReduction* label_reduction,
+    prune_strategies::PruneStrategy& prune_strategy,
     int max_states,
     int max_states_before_merge,
     int shrink_threshold_before_merge,
@@ -269,7 +269,7 @@ void MergeAndShrinkAlgorithm::run_merge_and_shrink_algorithm(
         }
     }
 
-    const unique_ptr<MergeStrategy> merge_strategy =
+    const unique_ptr<merge_strategies::MergeStrategy> merge_strategy =
         merge_strategy_factory.compute_merge_strategy(task, fts);
 
     main_loop(
@@ -312,7 +312,7 @@ void MergeAndShrinkAlgorithm::warn_on_unusual_options(utils::LogProxy log) const
 
 void MergeAndShrinkAlgorithm::main_loop(
     FactoredTransitionSystem& fts,
-    MergeStrategy& merge_strategy,
+    merge_strategies::MergeStrategy& merge_strategy,
     bool compute_liveness,
     bool compute_goal_distances,
     const utils::CountdownTimer& timer,
@@ -507,10 +507,10 @@ void MergeAndShrinkAlgorithm::main_loop(
 void run_merge_and_shrink_algorithm(
     FactoredTransitionSystem& fts,
     const SharedProbabilisticTask& task,
-    MergeStrategyFactory& merge_strategy,
-    ShrinkStrategy& shrink_strategy,
-    LabelReduction* label_reduction,
-    PruneStrategy& prune_strategy,
+    merge_strategies::MergeStrategyFactory& merge_strategy,
+    shrink_strategies::ShrinkStrategy& shrink_strategy,
+    label_reductions::LabelReduction* label_reduction,
+    prune_strategies::PruneStrategy& prune_strategy,
     int max_states,
     int max_states_before_merge,
     int shrink_threshold_before_merge,

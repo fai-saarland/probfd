@@ -13,7 +13,7 @@
 #include "probfd/merge_and_shrink/factored_mapping.h"
 #include "probfd/merge_and_shrink/factored_transition_system.h"
 #include "probfd/merge_and_shrink/fts_factory.h"
-#include "probfd/merge_and_shrink/label_reduction.h"
+#include "probfd/merge_and_shrink/label_reductions/label_reduction.h"
 #include "probfd/merge_and_shrink/merge_and_shrink_algorithm.h"
 #include "probfd/merge_and_shrink/transition_system.h"
 #include "probfd/merge_and_shrink/utils.h"
@@ -23,8 +23,8 @@
 #include "downward/utils/logging.h"
 #include "downward/utils/validation.h"
 #include "downward_cli/utils/logging_options.h"
-#include "probfd/merge_and_shrink/merge_strategy_factory.h"
-#include "probfd/merge_and_shrink/prune_strategy.h"
+#include "probfd/merge_and_shrink/merge_strategies/merge_strategy_factory.h"
+#include "probfd/merge_and_shrink/prune_strategies/prune_strategy.h"
 
 #include <stdexcept>
 
@@ -33,6 +33,10 @@ using namespace downward;
 using namespace probfd;
 using namespace probfd::heuristics;
 using namespace probfd::merge_and_shrink;
+using namespace probfd::merge_and_shrink::label_reductions;
+using namespace probfd::merge_and_shrink::merge_strategies;
+using namespace probfd::merge_and_shrink::prune_strategies;
+using namespace probfd::merge_and_shrink::shrink_strategies;
 
 using namespace probfd::cli::heuristics;
 using namespace probfd::cli::merge_and_shrink;

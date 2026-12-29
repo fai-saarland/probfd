@@ -151,32 +151,32 @@
 #include "probfd_cli/heuristics/scp_heuristic.h"
 #include "probfd_cli/heuristics/ucp_heuristic.h"
 
-#include "probfd_cli/merge_and_shrink/label_reduction_feature.h"
-#include "probfd_cli/merge_and_shrink/merge_scoring_function_factory_category.h"
-#include "probfd_cli/merge_and_shrink/merge_scoring_function_factory_dfp.h"
-#include "probfd_cli/merge_and_shrink/merge_scoring_function_factory_goal_relevance.h"
-#include "probfd_cli/merge_and_shrink/merge_scoring_function_factory_miasm.h"
-#include "probfd_cli/merge_and_shrink/merge_scoring_function_factory_single_random.h"
-#include "probfd_cli/merge_and_shrink/merge_scoring_function_factory_total_order.h"
-#include "probfd_cli/merge_and_shrink/merge_selector_factory_category.h"
-#include "probfd_cli/merge_and_shrink/merge_selector_factory_score_based_filtering.h"
-#include "probfd_cli/merge_and_shrink/merge_strategy_factory_category.h"
-#include "probfd_cli/merge_and_shrink/merge_strategy_factory_precomputed.h"
-#include "probfd_cli/merge_and_shrink/merge_strategy_factory_sccs_order.h"
-#include "probfd_cli/merge_and_shrink/merge_strategy_factory_sccs_selector.h"
-#include "probfd_cli/merge_and_shrink/merge_strategy_factory_sccs_tree.h"
-#include "probfd_cli/merge_and_shrink/merge_strategy_factory_stateless.h"
-#include "probfd_cli/merge_and_shrink/merge_tree_factory_category.h"
-#include "probfd_cli/merge_and_shrink/merge_tree_factory_linear.h"
-#include "probfd_cli/merge_and_shrink/prune_strategy_alive.h"
-#include "probfd_cli/merge_and_shrink/prune_strategy_category.h"
-#include "probfd_cli/merge_and_shrink/prune_strategy_identity.h"
-#include "probfd_cli/merge_and_shrink/prune_strategy_solvable.h"
-#include "probfd_cli/merge_and_shrink/shrink_strategy_bisimulation.h"
-#include "probfd_cli/merge_and_shrink/shrink_strategy_category.h"
-#include "probfd_cli/merge_and_shrink/shrink_strategy_equal_distance.h"
-#include "probfd_cli/merge_and_shrink/shrink_strategy_probabilistic_bisimulation.h"
-#include "probfd_cli/merge_and_shrink/shrink_strategy_random.h"
+#include "probfd_cli/merge_and_shrink/label_reductions/label_reduction_feature.h"
+#include "probfd_cli/merge_and_shrink/merge_strategies/merge_scoring_function_factory_category.h"
+#include "probfd_cli/merge_and_shrink/merge_strategies/merge_scoring_function_factory_dfp.h"
+#include "probfd_cli/merge_and_shrink/merge_strategies/merge_scoring_function_factory_goal_relevance.h"
+#include "probfd_cli/merge_and_shrink/merge_strategies/merge_scoring_function_factory_miasm.h"
+#include "probfd_cli/merge_and_shrink/merge_strategies/merge_scoring_function_factory_single_random.h"
+#include "probfd_cli/merge_and_shrink/merge_strategies/merge_scoring_function_factory_total_order.h"
+#include "probfd_cli/merge_and_shrink/merge_strategies/merge_selector_factory_category.h"
+#include "probfd_cli/merge_and_shrink/merge_strategies/merge_selector_factory_score_based_filtering.h"
+#include "probfd_cli/merge_and_shrink/merge_strategies/merge_strategy_factory_category.h"
+#include "probfd_cli/merge_and_shrink/merge_strategies/merge_strategy_factory_precomputed.h"
+#include "probfd_cli/merge_and_shrink/merge_strategies/merge_strategy_factory_sccs_order.h"
+#include "probfd_cli/merge_and_shrink/merge_strategies/merge_strategy_factory_sccs_selector.h"
+#include "probfd_cli/merge_and_shrink/merge_strategies/merge_strategy_factory_sccs_tree.h"
+#include "probfd_cli/merge_and_shrink/merge_strategies/merge_strategy_factory_stateless.h"
+#include "probfd_cli/merge_and_shrink/merge_strategies/merge_tree_factory_category.h"
+#include "probfd_cli/merge_and_shrink/merge_strategies/merge_tree_factory_linear.h"
+#include "probfd_cli/merge_and_shrink/prune_strategies/prune_strategy_alive.h"
+#include "probfd_cli/merge_and_shrink/prune_strategies/prune_strategy_category.h"
+#include "probfd_cli/merge_and_shrink/prune_strategies/prune_strategy_identity.h"
+#include "probfd_cli/merge_and_shrink/prune_strategies/prune_strategy_solvable.h"
+#include "probfd_cli/merge_and_shrink/shrink_strategies/shrink_strategy_bisimulation.h"
+#include "probfd_cli/merge_and_shrink/shrink_strategies/shrink_strategy_category.h"
+#include "probfd_cli/merge_and_shrink/shrink_strategies/shrink_strategy_equal_distance.h"
+#include "probfd_cli/merge_and_shrink/shrink_strategies/shrink_strategy_probabilistic_bisimulation.h"
+#include "probfd_cli/merge_and_shrink/shrink_strategies/shrink_strategy_random.h"
 
 #include "probfd_cli/occupation_measures/constraint_generator_factory_category.h"
 #include "probfd_cli/occupation_measures/subcategory.h"
@@ -422,50 +422,57 @@ static void register_probfd_definitions(Registry& registry)
         registry);
 
     // Merge-and-shrink
-    probfd::cli::merge_and_shrink::add_label_reduction_features(registry);
-    probfd::cli::merge_and_shrink::add_merge_scoring_function_category(
-        registry);
-    probfd::cli::merge_and_shrink::add_merge_scoring_function_dfp_feature(
-        registry);
-    probfd::cli::merge_and_shrink::
+    probfd::cli::merge_and_shrink::label_reductions::
+        add_label_reduction_features(registry);
+    probfd::cli::merge_and_shrink::merge_strategies::
+        add_merge_scoring_function_category(registry);
+    probfd::cli::merge_and_shrink::merge_strategies::
+        add_merge_scoring_function_dfp_feature(registry);
+    probfd::cli::merge_and_shrink::merge_strategies::
         add_merge_scoring_function_goal_relevance_feature(registry);
-    probfd::cli::merge_and_shrink::add_merge_scoring_function_miasm_feature(
-        registry);
-    probfd::cli::merge_and_shrink::
+    probfd::cli::merge_and_shrink::merge_strategies::
+        add_merge_scoring_function_miasm_feature(registry);
+    probfd::cli::merge_and_shrink::merge_strategies::
         add_merge_scoring_function_single_random_feature(registry);
-    probfd::cli::merge_and_shrink::
+    probfd::cli::merge_and_shrink::merge_strategies::
         add_merge_scoring_function_total_order_feature(registry);
-    probfd::cli::merge_and_shrink::add_merge_selector_category(registry);
-    probfd::cli::merge_and_shrink::
+    probfd::cli::merge_and_shrink::merge_strategies::
+        add_merge_selector_category(registry);
+    probfd::cli::merge_and_shrink::merge_strategies::
         add_merge_selector_score_based_filtering_feature(registry);
-    probfd::cli::merge_and_shrink::add_merge_strategy_factory_category(
-        registry);
-    probfd::cli::merge_and_shrink::
+    probfd::cli::merge_and_shrink::merge_strategies::
+        add_merge_strategy_factory_category(registry);
+    probfd::cli::merge_and_shrink::merge_strategies::
         add_merge_strategy_factory_precomputed_feature(registry);
-    probfd::cli::merge_and_shrink::add_merge_strategy_factory_sccs_order(
-        registry);
-    probfd::cli::merge_and_shrink::add_merge_strategy_factory_sccs_tree_feature(
-        registry);
-    probfd::cli::merge_and_shrink::
+    probfd::cli::merge_and_shrink::merge_strategies::
+        add_merge_strategy_factory_sccs_order(registry);
+    probfd::cli::merge_and_shrink::merge_strategies::
+        add_merge_strategy_factory_sccs_tree_feature(registry);
+    probfd::cli::merge_and_shrink::merge_strategies::
         add_merge_strategy_factory_sccs_selector_feature(registry);
-    probfd::cli::merge_and_shrink::add_merge_strategy_factory_stateless_feature(
-        registry);
-    probfd::cli::merge_and_shrink::add_merge_tree_factory_category(registry);
-    probfd::cli::merge_and_shrink::add_merge_tree_factory_linear_feature(
-        registry);
-    probfd::cli::merge_and_shrink::add_prune_strategy_category(registry);
-    probfd::cli::merge_and_shrink::add_prune_strategy_alive_feature(registry);
-    probfd::cli::merge_and_shrink::add_prune_strategy_identity_feature(
-        registry);
-    probfd::cli::merge_and_shrink::add_prune_strategy_solvable_feature(
-        registry);
-    probfd::cli::merge_and_shrink::add_shrink_strategy_bisimulation_feature(
-        registry);
-    probfd::cli::merge_and_shrink::add_shrink_strategy_category(registry);
-    probfd::cli::merge_and_shrink::add_shrink_strategy_equal_distance_feature(
-        registry);
-    probfd::cli::merge_and_shrink::add_shrink_strategy_random_feature(registry);
-    probfd::cli::merge_and_shrink::
+    probfd::cli::merge_and_shrink::merge_strategies::
+        add_merge_strategy_factory_stateless_feature(registry);
+    probfd::cli::merge_and_shrink::merge_strategies::
+        add_merge_tree_factory_category(registry);
+    probfd::cli::merge_and_shrink::merge_strategies::
+        add_merge_tree_factory_linear_feature(registry);
+    probfd::cli::merge_and_shrink::prune_strategies::
+        add_prune_strategy_category(registry);
+    probfd::cli::merge_and_shrink::prune_strategies::
+        add_prune_strategy_alive_feature(registry);
+    probfd::cli::merge_and_shrink::prune_strategies::
+        add_prune_strategy_identity_feature(registry);
+    probfd::cli::merge_and_shrink::prune_strategies::
+        add_prune_strategy_solvable_feature(registry);
+    probfd::cli::merge_and_shrink::shrink_strategies::
+        add_shrink_strategy_bisimulation_feature(registry);
+    probfd::cli::merge_and_shrink::shrink_strategies::
+        add_shrink_strategy_category(registry);
+    probfd::cli::merge_and_shrink::shrink_strategies::
+        add_shrink_strategy_equal_distance_feature(registry);
+    probfd::cli::merge_and_shrink::shrink_strategies::
+        add_shrink_strategy_random_feature(registry);
+    probfd::cli::merge_and_shrink::shrink_strategies::
         add_shrink_strategy_probabilistic_bisimulation_feature(registry);
 
     // Occupation Measures

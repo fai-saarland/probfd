@@ -12,9 +12,12 @@ class LogProxy;
 
 namespace probfd::merge_and_shrink {
 class FactoredTransitionSystem;
-class ShrinkStrategy;
 class TransitionSystem;
 } // namespace probfd::merge_and_shrink
+
+namespace probfd::merge_and_shrink::shrink_strategies {
+class ShrinkStrategy;
+} // namespace probfd::merge_and_shrink::shrink_strategies
 
 namespace probfd::merge_and_shrink {
 
@@ -56,7 +59,7 @@ extern bool shrink_before_merge_step(
     std::size_t max_states,
     std::size_t max_states_before_merge,
     std::size_t shrink_threshold_before_merge,
-    const ShrinkStrategy& shrink_strategy,
+    const shrink_strategies::ShrinkStrategy& shrink_strategy,
     bool compute_goal_distances,
     bool compute_liveness,
     downward::utils::LogProxy& log);

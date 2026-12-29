@@ -14,12 +14,24 @@ class LogProxy;
 
 namespace probfd::merge_and_shrink {
 class FactoredTransitionSystem;
-class LabelReduction;
+} // namespace probfd::merge_and_shrink
+
+namespace probfd::merge_and_shrink::merge_strategies {
 class MergeStrategyFactory;
 class MergeStrategy;
+} // namespace probfd::merge_and_shrink::merge_strategies
+
+namespace probfd::merge_and_shrink::shrink_strategies {
 class ShrinkStrategy;
+} // namespace probfd::merge_and_shrink::shrink_strategies
+
+namespace probfd::merge_and_shrink::prune_strategies {
 class PruneStrategy;
-} // namespace probfd::merge_and_shrink
+} // namespace probfd::merge_and_shrink::prune_strategies
+
+namespace probfd::merge_and_shrink::label_reductions {
+class LabelReduction;
+} // namespace probfd::merge_and_shrink::label_reductions
 
 namespace probfd::merge_and_shrink {
 
@@ -28,10 +40,10 @@ namespace probfd::merge_and_shrink {
 void run_merge_and_shrink_algorithm(
     FactoredTransitionSystem& fts,
     const SharedProbabilisticTask& task,
-    MergeStrategyFactory& merge_strategy,
-    ShrinkStrategy& shrink_strategy,
-    LabelReduction* label_reduction,
-    PruneStrategy& prune_strategy,
+    merge_strategies::MergeStrategyFactory& merge_strategy,
+    shrink_strategies::ShrinkStrategy& shrink_strategy,
+    label_reductions::LabelReduction* label_reduction,
+    prune_strategies::PruneStrategy& prune_strategy,
     int max_states,
     int max_states_before_merge,
     int shrink_threshold_before_merge,
