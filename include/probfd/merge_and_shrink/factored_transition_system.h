@@ -78,6 +78,15 @@ struct Factor {
 };
 
 /*
+  The termination costs of the non-goal states and of the goal states of the
+  factored transition system.
+*/
+struct TerminationCostPair {
+    value_t non_goal_termination_cost;
+    value_t goal_termination_cost;
+};
+
+/*
   NOTE: A "factor" of this factored transition system is identfied by its
   index as used in the vectors in this class. Since transformations like
   merging also add and remove factors, not all indices are necessarily
@@ -103,9 +112,13 @@ private:
     Labels labels;
     std::vector<Factor> factors;
     std::size_t num_active_entries;
+    TerminationCostPair termination_costs;
 
 public:
-    FactoredTransitionSystem(Labels labels, std::vector<Factor> factors);
+    FactoredTransitionSystem(
+        Labels labels,
+        std::vector<Factor> factors,
+        TerminationCostPair termination_costs);
 
     // Merge-and-shrink transformations.
     /*
@@ -175,6 +188,11 @@ public:
     std::size_t get_size() const
     {
         return factors.size();
+    }
+
+    const TerminationCostPair& get_termination_costs() const
+    {
+        return termination_costs;
     }
 
     /*

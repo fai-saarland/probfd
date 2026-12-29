@@ -9,6 +9,7 @@
 #include "probfd/task_utils/task_properties.h"
 
 #include "probfd/probabilistic_task.h"
+#include "probfd/termination_costs.h"
 #include "probfd/value_type.h"
 
 #include "downward/task_utils/task_properties.h"
@@ -317,7 +318,15 @@ FactoredTransitionSystem create_factored_transition_system(
         distances = std::make_unique<Distances>();
     }
 
-    return FactoredTransitionSystem(std::move(labels), std::move(factors));
+    const TerminationCosts& termination_costs = get_termination_costs(task);
+
+    return FactoredTransitionSystem(
+        std::move(labels),
+        std::move(factors),
+        {.non_goal_termination_cost =
+             termination_costs.get_non_goal_termination_cost(),
+         .goal_termination_cost =
+             termination_costs.get_goal_termination_cost()});
 }
 
 } // namespace probfd::merge_and_shrink

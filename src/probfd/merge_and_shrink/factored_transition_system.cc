@@ -135,10 +135,12 @@ void Factor::statistics(utils::LogProxy& log) const
 
 FactoredTransitionSystem::FactoredTransitionSystem(
     Labels labels,
-    vector<Factor> factors)
+    vector<Factor> factors,
+    TerminationCostPair termination_costs)
     : labels(std::move(labels))
     , factors(std::move(factors))
     , num_active_entries(this->factors.size())
+    , termination_costs(termination_costs)
 {
     assert(
         std::ranges::all_of(
