@@ -24,6 +24,30 @@ using namespace downward;
 
 namespace probfd::causal_graph {
 
+namespace {
+bool contains_fact(const auto& facts, const FactPair& fact)
+{
+    for (const FactPair f : facts) {
+        if (f == fact) return true;
+    }
+    return false;
+}
+
+/*
+  An effect is redundant if its variable already has the effect value in every
+  state in which the effect is triggered, i.e., if the operator precondition
+  or the effect condition requires the effect fact.
+*/
+bool is_redundant_effect(
+    const ProbabilisticOperatorProxy& op,
+    const ProbabilisticEffectProxy& eff)
+{
+    const FactPair eff_fact = eff.get_fact();
+    return contains_fact(op.get_preconditions(), eff_fact) ||
+           contains_fact(eff.get_conditions(), eff_fact);
+}
+} // namespace
+
 static utils::HashMap<
     std::tuple<
         const VariableSpace*,
@@ -112,11 +136,14 @@ struct ProbabilisticCausalGraphBuilder {
     {
         auto outcomes = op.get_outcomes();
 
+        // Redundant effects are ignored, since they never change the state.
+
         // Handle pre->eff links from preconditions.
         for (const FactPair pre : op.get_preconditions()) {
             const int pre_var_id = pre.var;
             for (auto outcome : outcomes) {
                 for (ProbabilisticEffectProxy eff : outcome.get_effects()) {
+                    if (is_redundant_effect(op, eff)) continue;
                     if (const int eff_var_id = eff.get_fact().var;
                         pre_var_id != eff_var_id)
                         handle_pre_eff_arc(pre_var_id, eff_var_id);
@@ -129,6 +156,7 @@ struct ProbabilisticCausalGraphBuilder {
         // Handle pre->eff links from effect conditions.
         for (auto outcome : outcomes) {
             for (ProbabilisticEffectProxy eff : outcome.get_effects()) {
+                if (is_redundant_effect(op, eff)) continue;
                 int eff_var_id = eff.get_fact().var;
                 eff_vars.insert(eff_var_id);
                 for (const FactPair pre : eff.get_conditions()) {
