@@ -3,10 +3,12 @@
 
 #include "language/bindings/argument.h"
 
-#include "language/plugins/registry.h"
-
 #include <memory>
 #include <tuple>
+
+namespace language::plugins {
+class Registry;
+}
 
 namespace downward::utils {
 class RandomNumberGenerator;
