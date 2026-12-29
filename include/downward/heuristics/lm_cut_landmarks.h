@@ -1,6 +1,7 @@
 #ifndef HEURISTICS_LM_CUT_LANDMARKS_H
 #define HEURISTICS_LM_CUT_LANDMARKS_H
 
+#include "downward/abstract_task.h"
 #include "downward/state.h"
 
 #include "downward/algorithms/priority_queues.h"

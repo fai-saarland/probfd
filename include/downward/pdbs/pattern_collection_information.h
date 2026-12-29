@@ -3,6 +3,7 @@
 
 #include "downward/pdbs/types.h"
 
+#include "downward/abstract_task.h"
 #include "downward/axiom_space.h"
 #include "downward/classical_operator_space.h"
 #include "downward/goal_fact_list.h"
