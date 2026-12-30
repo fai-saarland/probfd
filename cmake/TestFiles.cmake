@@ -5,8 +5,8 @@ create_library(
         tests/fp_tests
     DEPENDS
         GTest::gtest
-        probfd_core
         core_probabilistic_tasks
+        probfd_core
     TARGET probfd_tests
 )
 
@@ -17,8 +17,8 @@ create_library(
         tests/interval_tests
     DEPENDS
         GTest::gtest
-        probfd_core
         core_probabilistic_tasks
+        probfd_core
     TARGET probfd_tests
 )
 
@@ -76,8 +76,8 @@ create_library(
         tests/bytecode_tests
     DEPENDS
         GTest::gtest
-        plugins
         parser
+        plugins
     TARGET probfd_tests
 )
 
@@ -165,9 +165,9 @@ create_library(
         tests/function_call_tests
     DEPENDS
         GTest::gtest
-        plugins
-        parser
         byte_literal_suffixes
+        parser
+        plugins
     TARGET probfd_tests
 )
 
@@ -195,18 +195,23 @@ create_library(
 
 create_library(
     NAME test_utils
+    HEADERS
+        tests/tasks/blocksworld
+        tests/test_resources
     SOURCES
         tests/tasks/blocksworld
         tests/test_resources
     DEPENDS
         GTest::gtest
-        probfd_core
         core_probabilistic_tasks
+        probfd_core
 )
 
 create_library(
     NAME engine_tests
     HELP "Enables search algorithm tests"
+    HEADERS
+        tests/verification/policy_verification
     SOURCES
         tests/engine_tests
     DEPENDS
@@ -234,9 +239,9 @@ create_library(
         tests/pdb_tests
     DEPENDS
         GTest::gtest
-        test_utils
         probability_aware_pdbs
         probfd_core
+        test_utils
     TARGET probfd_tests
 )
 
@@ -247,13 +252,13 @@ create_library(
         tests/mns_tests
     DEPENDS
         GTest::gtest
-        test_utils
         pa_merge_and_shrink
         probfd_core
+        test_utils
         # TODO remove
-        plugins
-        parser
         logging_options
+        parser
+        plugins
         rng_options
     TARGET
         probfd_tests

@@ -13,21 +13,26 @@
 #    create_library(
 #        NAME <NAME>
 #        [ HELP <HELP> ]
-#        SOURCES
-#            <FILE_1> [ <FILE_2> ... ]
+#        [ HEADERS <HEADER_1> [ <HEADER_2> ... ] ]
+#        [ SOURCES <SOURCE_1> [ <SOURCE_2> ... ] ]
 #        [ DEPENDS <LIBRARY_NAME_1> [ <LIBRARY_NAME_2> ... ] ]
 #        [ TARGET <TARGET_NAME> ]
 #    )
 #
 # <HELP> is used to describe the cmake option, for example in ccmake.
-# SOURCES lists the source files that are part of the library. Entries are
-#    listed without extension. For an entry <file>, both <file>.h and <file>.cc
-#    are added if the files exist.
+# HEADERS lists the header files that are part of the library, SOURCES the
+#    source files. Entries are listed without extension: a HEADERS entry <file>
+#    stands for include/<file>.h, a SOURCES entry <file> for src/<file>.cc.
+#    Every listed file must exist. A file with both a header and a source file
+#    is listed in both. Header-only files are listed in HEADERS only, so that
+#    IDEs see them as part of the project. A library without SOURCES is an
+#    interface library.
 # DEPENDS lists libraries that will be compiled as dependencies if this library
 #    is enabled.
 # TARGET links the library into the given target (e.g. probfd) if it is
 #    enabled. Only libraries with a TARGET get a LIBRARY_<NAME>_ENABLED option;
 #    all others are only compiled when needed as a dependency.
+# Keep the HEADERS, SOURCES and DEPENDS lists sorted alphabetically.
 
 include(common_cxx_flags)
 include(macros)
@@ -46,7 +51,16 @@ FetchContent_Declare(
 
 FetchContent_MakeAvailable(argparse)
 
-add_executable(probfd planner.cc search.cc list_features.cc translate.cc register_definitions.cc)
+add_executable(probfd
+    ${PROJECT_SOURCE_DIR}/include/list_features.h
+    ${PROJECT_SOURCE_DIR}/include/register_definitions.h
+    ${PROJECT_SOURCE_DIR}/include/search.h
+    ${PROJECT_SOURCE_DIR}/include/translate.h
+    planner.cc
+    search.cc
+    list_features.cc
+    translate.cc
+    register_definitions.cc)
 target_link_libraries(probfd PUBLIC argparse)
 
 # On Windows we have to copy all DLLs next to the generated binary.
