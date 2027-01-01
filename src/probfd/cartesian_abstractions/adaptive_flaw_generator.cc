@@ -52,6 +52,8 @@ std::optional<Flaw> AdaptiveFlawGenerator::generate_flaw(
 
         if (flaw) return flaw;
 
+        ++current_generator_;
+
         if (log.is_at_least_normal()) {
             log.println("Switching to the next flaw generator.");
         }
