@@ -55,7 +55,7 @@ PatternCollectionGeneratorMultipleCegar::
     , flaw_strategy_(std::move(flaw_strategy))
     , use_wildcard_policies_(use_wildcard_policies)
 {
-    utils::validate_param_gt("convergence_epsilon", convergence_epsilon_, 1);
+    utils::validate_param_gt("convergence_epsilon", convergence_epsilon_, 0);
     utils::validate_param_non_null("flaw_strategy", flaw_strategy_);
 }
 
