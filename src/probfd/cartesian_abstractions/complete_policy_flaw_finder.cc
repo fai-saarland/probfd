@@ -23,7 +23,6 @@
 #include "downward/state_id.h"
 #include "probfd/probabilistic_operator_space.h"
 
-#include <cassert>
 #include <deque>
 #include <ostream>
 #include <ranges>
@@ -82,9 +81,13 @@ optional<Flaw> CompletePolicyFlawFinder::find_flaw(
 
         const auto decision = policy.get_decision(abstract_state->get_id());
 
-        // Check for goal state
+        // Terminal states have no policy decision. If a terminal state is not
+        // an abstract goal, terminating is also optimal in its concrete
+        // states, e.g. because they are dead ends, so there is no flaw.
         if (!decision) {
-            assert(abstraction.get_goals().contains(abstract_state->get_id()));
+            if (!abstraction.get_goals().contains(abstract_state->get_id())) {
+                continue;
+            }
 
             if (!task_properties::is_goal_state(goals, state)) {
                 if (log.is_at_least_debug()) log.println("Goal test failed.");
