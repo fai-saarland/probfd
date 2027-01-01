@@ -133,7 +133,7 @@ bool PUCSFlawFinder::apply_policy(
                 auto& [expanded, path_probability] =
                     probabilities_[StateID(successor.get_id())];
                 const auto succ_prob =
-                    path_probability * outcome.get_probability();
+                    current_path_probability * outcome.get_probability();
 
                 if (!expanded && path_probability < succ_prob) {
                     path_probability = succ_prob;
